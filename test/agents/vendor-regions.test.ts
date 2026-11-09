@@ -148,6 +148,8 @@ test("the live upstream checkout, when present, still matches the vendored bytes
   // the live layer proves the anchor exists instead of assuming it: a `role: authored`
   // entry reaching this point must fail here, not recompute a digest of "undefined".
   const upstreamPath = entry.upstreamPath;
-  assert.ok(typeof upstreamPath === "string" && upstreamPath.length > 0, "agent-names.json must name its upstream path");
+  if (typeof upstreamPath !== "string" || upstreamPath.length === 0) {
+    assert.fail("agent-names.json must name its upstream path");
+  }
   assert.equal(entry.upstreamSha256, sha256Bytes(readFileSync(join(UPSTREAM_ROOT, upstreamPath))));
 });
