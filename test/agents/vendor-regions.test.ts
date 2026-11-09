@@ -144,5 +144,10 @@ test("the live upstream checkout, when present, still matches the vendored bytes
     assert.equal(region.text, `${upstream}\n`, `${region.file}:${region.start}-${region.end} is not byte-identical to upstream`);
   }
   const entry = parseVendorManifestEntry(JSON.parse(readFileSync(MANIFEST, "utf8")), "agent-names.json");
-  assert.equal(entry.upstreamSha256, sha256Bytes(readFileSync(join(UPSTREAM_ROOT, entry.upstreamPath))));
+  // A1's manifest model makes `upstreamPath` optional (authored entries omit it), so
+  // the live layer proves the anchor exists instead of assuming it: a `role: authored`
+  // entry reaching this point must fail here, not recompute a digest of "undefined".
+  const upstreamPath = entry.upstreamPath;
+  assert.ok(typeof upstreamPath === "string" && upstreamPath.length > 0, "agent-names.json must name its upstream path");
+  assert.equal(entry.upstreamSha256, sha256Bytes(readFileSync(join(UPSTREAM_ROOT, upstreamPath))));
 });
