@@ -1,0 +1,101 @@
+{
+  "reportSchemaVersion": 1,
+  "scenario": {
+    "path": "/mnt/tmp/lanes/b6/scenarios/e2e/unsupported/host.ts",
+    "contractVersion": 1
+  },
+  "target": {
+    "path": "/mnt/tmp/lanes/b6/scenarios/e2e/unsupported/targets/surface.js",
+    "sha256": "099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6"
+  },
+  "runtime": {
+    "name": "pi-workflow-simulator",
+    "version": "0.1.0",
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    }
+  },
+  "preflight": {
+    "status": "ok",
+    "cwd": "/mnt/tmp/pws-b6-evidence/project",
+    "agentScope": "both",
+    "agentsDigest": "a839ecf1581b2521e8f8437c5fc400f6400410f3b0856f87f22b5d7ea53bcf81",
+    "agents": [
+      {
+        "name": "oracle",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/oracle.md"
+      },
+      {
+        "name": "reviewer",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/reviewer.md"
+      },
+      {
+        "name": "worker",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/worker.md"
+      }
+    ],
+    "spawnBudget": {
+      "limit": 64,
+      "required": 0
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": [
+        {
+          "message": "workflowScript contains dynamic child launches; static validation proved 0 launch(es), so runtime fan-out enforcement remains authoritative for the configured budget of 64.",
+          "kind": "dynamic-spawn-count"
+        }
+      ]
+    },
+    "args": {
+      "ticket": 23,
+      "surface": "runs.host"
+    },
+    "target": {
+      "path": "/mnt/tmp/lanes/b6/scenarios/e2e/unsupported/targets/surface.js",
+      "sha256": "099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6"
+    },
+    "scenario": {
+      "path": "/mnt/tmp/lanes/b6/scenarios/e2e/unsupported/host.ts",
+      "contractVersion": 1
+    },
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    },
+    "errors": []
+  },
+  "calls": [],
+  "controls": [],
+  "checks": [
+    {
+      "name": "the-workflow-swallowed-the-refusal-and-still-claimed-pass",
+      "status": "passed"
+    }
+  ],
+  "execution": {
+    "outcome": "unsupported",
+    "failureKind": null,
+    "partial": false
+  },
+  "verdict": "UNSUPPORTED",
+  "expectation": {
+    "matched": true,
+    "expectedVerdict": "UNSUPPORTED",
+    "failedChecks": []
+  },
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/report.json",
+    "tracePath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/summary.md"
+  }
+}

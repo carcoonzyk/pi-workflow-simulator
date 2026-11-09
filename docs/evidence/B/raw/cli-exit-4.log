@@ -1,0 +1,30 @@
+# exit-4: errors/unknown-call.ts
+$ env -i PATH=/usr/bin:/bin HOME=/mnt/tmp/pws-b6-evidence/home /usr/bin/node /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/errors/unknown-call.ts --cwd /mnt/tmp/pws-b6-evidence/project --json
+# exit=4
+--- stdout
+{
+  "outcomeCategory": "simulation-error",
+  "exitCode": 4,
+  "verdict": "SIMULATION_ERROR",
+  "expectationMatched": true,
+  "scenarioPath": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/unknown-call.ts",
+  "targetPath": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/targets/unknown-call.js",
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/report.json",
+    "tracePath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/summary.md"
+  },
+  "failedChecks": [],
+  "faultCodes": [
+    "unknown-call"
+  ],
+  "checks": {
+    "passed": 1,
+    "failed": 0,
+    "error": 0
+  },
+  "calls": 1,
+  "message": "runner faults: unknown-call (no result table entry for 'ghost@1'; the table describes every launch the scenario expects)"
+}
+--- stderr
+report: /mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/report.json

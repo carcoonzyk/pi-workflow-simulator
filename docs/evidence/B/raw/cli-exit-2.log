@@ -1,0 +1,23 @@
+# exit-2: errors/invalid-entry-scenario.ts
+$ env -i PATH=/usr/bin:/bin HOME=/mnt/tmp/pws-b6-evidence/home /usr/bin/node /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/errors/invalid-entry-scenario.ts --cwd /mnt/tmp/pws-b6-evidence/project --json
+# exit=2
+--- stdout
+{
+  "outcomeCategory": "preflight-refused",
+  "exitCode": 2,
+  "verdict": null,
+  "expectationMatched": null,
+  "scenarioPath": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/invalid-entry-scenario.ts",
+  "targetPath": null,
+  "artifacts": null,
+  "failedChecks": [],
+  "faultCodes": [],
+  "checks": {
+    "passed": 0,
+    "failed": 0,
+    "error": 0
+  },
+  "calls": 0,
+  "message": "scenario: scenario module could not be loaded from \"/mnt/tmp/lanes/b6/scenarios/e2e/errors/invalid-entry-scenario.ts\": scenario.results[0]: takes exactly one of return/throw, got neither"
+}
+--- stderr

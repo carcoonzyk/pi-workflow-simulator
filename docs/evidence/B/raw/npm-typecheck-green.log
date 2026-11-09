@@ -1,0 +1,10 @@
+# pi-workflow-simulator B6 gate (pi-workflow-simulator#23)
+# git HEAD: 891ca70d150e7c5ff944080f6dbf1b97b64d05d3
+# date: 2026-11-10T05:45:04+08:00
+$ npm run typecheck
+
+> pi-workflow-simulator@0.1.0 typecheck
+> tsc -p tsconfig.json && tsc -p tsconfig.strict.json
+
+WALL=0.31 s
+# exit=0
