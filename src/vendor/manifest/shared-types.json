@@ -2,6 +2,6 @@
   "upstreamPath": "src/shared/types.ts",
   "upstreamSha256": "ed8718066c7b1362fcc979d49afde016eba87bd58e3a75e7a85310ca0060f24f",
   "vendoredPath": "src/vendor/pi-subagents/shared/types.ts",
-  "transformedRegion": "extract lines=34-34,38-38,51-81,138-138,142-145,168-182,1196-1206,1791-1795,1797-1805,1829-1831,1833-1842,1844-1860;projection SingleResult@1279-1396",
-  "vendoredSha256": "162314d2bf814289db354603de373c4e0720f129382a128b17d2ced6ee9c5f52"
+  "transformedRegion": "extract lines=34-34,38-38,51-81,138-138,142-145,168-182,1196-1206,1791-1795,1797-1805,1829-1831,1833-1842,1844-1860;projection SingleResult@1279-1367 keep=index,workflowKey,runId,agent,task,sessionName,context,exitCode,processSignal,detached,detachedReason,interrupted,timedOut,stopped,model,thinking,error,sessionFile,finalOutput,outputMode,savedOutputPath",
+  "vendoredSha256": "227ed476e34f3ea296fc17041ce8fadc601a4a4175a0b327e2b1f27fb34d6a04"
 }

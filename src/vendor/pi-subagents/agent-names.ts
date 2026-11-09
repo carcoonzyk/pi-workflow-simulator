@@ -81,19 +81,7 @@ export function resolveAgentName(name: string, agents: AgentConfig[]): { agent?:
 	}
 	return {};
 }
-// --- type projection: AgentConfig@137-270
-//
-// Vendored: pi-subagents agent-name resolution, read-only and side-effect free.
-// Source: pi-subagents v0.82.0, commit d85cc77024c745df19a84ed5b676ae2327331091.
-// Upstream: src/agents/agents.ts (every line above), src/shared/edit-distance.ts (closestMatch, imported).
-// License: MIT, Copyright (c) 2026 Nico Bailon - the full upstream text is in docs/vendor-manifest.md.
-// Authored here: these comments and the two narrowed structural interfaces below, nothing else.
-// Upstream's AgentConfig carries ~60 fields for launch configuration; name resolution reads
-// six of them, so the interface is narrowed instead of copied. Every member below exists
-// verbatim in the declared upstream range (test/vendor/provenance.ts checks each one).
-// Why this file exists (pi-workflow-simulator#7 section 1, #12): a simulated preflight must
-// reject a child agent name with the same canonical/local/alias rules and the same wording
-// the real run uses, otherwise a scenario can go green on a name production would refuse.
+// --- type projection: AgentConfig@137-201, ChainDiscoveryDiagnostic@259-263, AgentDiscoveryDiagnostic@265-270
 export interface AgentConfig {
 	name: string;
 	localName?: string;
@@ -103,12 +91,13 @@ export interface AgentConfig {
 	discoveryPriority?: number;
 }
 
-// Authored: flattened view of upstream AgentDiscoveryDiagnostic (agents.ts:265 =
-// ChainDiscoveryDiagnostic@259 plus 4 fields); only the fields findBlockingAgentDiagnostic reads.
-export interface AgentDiscoveryDiagnostic {
+export interface ChainDiscoveryDiagnostic {
 	source: AgentSource;
 	filePath: string;
 	error: string;
+}
+
+export interface AgentDiscoveryDiagnostic extends ChainDiscoveryDiagnostic {
 	name?: string;
 	runtimeName?: string;
 	packageSpecified?: boolean;

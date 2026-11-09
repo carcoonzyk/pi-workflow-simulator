@@ -26,25 +26,39 @@ read-only upstream checkout, not copied from prose. Note: the body of
 
 ## Transformation rule
 
-A vendored file may differ from upstream in exactly one region: the import
-header. Local specifiers are rewritten so the file resolves inside this
-repository (for example `./parallel-utils.ts` becomes a path into the vendored
-tree). The rule is recorded per entry in `transformedRegion` and nothing else may
-change:
+A vendored file may differ from upstream in exactly two *declared* regions: the
+import header and the type projection. Local specifiers are rewritten so the file
+resolves inside this repository (for example `./parallel-utils.ts` becomes a path
+into the vendored tree). The rule is recorded per entry in `transformedRegion` and
+nothing else may change:
 
 - no reformatting, no reordering, no dead-code removal, no type rewrites;
 - no semantic edits, no "small fixes" while copying;
 - no dependency substitution beyond that header (runtime third-party code stays
   `acorn@8.18.0`, the same version upstream locks).
 
-The header is also machine-checked, because it is the one region the digests
-cannot constrain: every declared header line must be a single `import`
-statement or blank (`test/vendor/provenance.ts:headerProblems`). The line ends
-at the import's terminating semicolon, so `import { X } from "./types.ts"; const
-injected = 1;` is rejected rather than accepted as "a line that starts with
-import" (review W-4). Without that rule a lane could park arbitrary capability
-bytes above the first upstream line and the provenance gate would still be
-green.
+The header is also machine-checked, because it is one region the digests cannot
+constrain: every declared header line must be a single `import` statement or
+blank (`test/vendor/provenance.ts:headerProblems`). The line ends at the import's
+terminating semicolon, so `import { X } from "./types.ts"; const injected = 1;`
+is rejected rather than accepted as "a line that starts with import" (review
+W-4). Without that rule a lane could park arbitrary capability bytes above the
+first upstream line and the provenance gate would still be green.
+
+Each header specifier is resolved in the provenance layer, not left to module
+resolution or `tsc` (pi-workflow-simulator#17 item 3):
+
+- `./x` / `../x` must resolve to a path that a manifest entry registers with
+  role `vendored`; a specifier that resolves anywhere else (including a file that
+  exists but has no entry) fails with the resolved path in the message;
+- `node:*` must be a real Node builtin (`module.isBuiltin`);
+- any other specifier must be the locked runtime dependency listed in
+  `LOCKED_DEPENDENCIES`, which `test/vendor/projection-guard.test.ts` pins to
+  `package.json`'s `dependencies` (`acorn@8.18.0`).
+
+So a header cannot point at an unrecorded implementation even if the file is
+present, and the failure is a provenance failure rather than a late typecheck
+error.
 
 Keeping the body byte-identical is what makes an upstream upgrade a readable
 diff instead of a review of a hand-rewritten kernel.
@@ -84,8 +98,50 @@ that describes something the gate cannot apply fails the gate.
 | `verbatim` | the vendored file is the upstream file, byte for byte |
 | `extract lines=159-193` | the vendored file is the concatenation of those upstream line ranges (1-based, inclusive) |
 | `extract header=2 lines=12-16,91-136` | as above, with a two-line import header added at the top; the header is the only authored bytes |
-| `…;projection SingleResult@1279-1396` | the slices are followed by a type-only projection whose every member must appear verbatim inside that upstream range |
+| `…;projection SingleResult@1279-1367 keep=index,workflowKey,…` | the slices are followed by one narrowed interface: the upstream declaration at that span, filtered to the named members, emitted in upstream order |
 | `authored` | no upstream body exists (only the barrel); the entry must also be `"role": "authored"` |
+
+### Type projections are derived, never read back (A1 + #17)
+
+A projection is a *narrowed* upstream declaration: the vendored file needs a type
+the kernel names without carrying the 40+ sibling types that declaration
+references. Narrowing is an authored decision, so the rule states it explicitly:
+each `;projection Name@from-to keep=m1,m2` clause names **one** upstream
+declaration span and the exact member names retained from it. A single
+cross-declaration span is not expressible, which is why `AgentConfig@137-270`
+(the pre-#17 form, which actually covered three declarations) is a parse error.
+
+`test/vendor/projection.ts` derives the expected block from upstream plus the
+rule and compares it member line by member line. Nothing is taken from the
+committed file — the old code rebuilt the expected bytes with
+`projectSection(vendoredBytes)`, so any projection drift was self-consistent and
+could not fail. What the derived comparison rejects:
+
+| Drift | Detected as |
+| --- | --- |
+| a member added that upstream has elsewhere | `member "x" is not declared in Name@from-to` |
+| a duplicate member line | `declares "x" more than once` |
+| renamed member | missing + undeclared, both named |
+| retyped member | `member "x" changed: upstream …, committed …` (optionality too) |
+| reordered members | `members are reordered (upstream order: …)` |
+| a runtime statement inside the body | `line "…" is not a member declaration` |
+| a statement between/after declarations | `"…" is outside any projection declaration` |
+| a changed declaration header (e.g. dropped `extends`) | `header drifted` |
+| an undeclared extra declaration | `undeclared projection declaration "X"` |
+
+Emission is canonical: declaration header line verbatim, the retained member
+lines verbatim (upstream order, comments dropped), closing brace, one blank line
+between declarations, marker first. The marker itself lists the declared spans,
+so the file states which declarations it carries. Because the whole block is
+derived, prose comments cannot live inside it; the rationale lives here and in
+the commit trail instead.
+
+A flattened view is allowed only by declaring *every* source declaration and its
+inheritance explicitly: `AgentDiscoveryDiagnostic` used to inline
+`ChainDiscoveryDiagnostic`'s members under a single span. It now keeps the
+upstream `extends` line, and both spans
+(`ChainDiscoveryDiagnostic@259-263`, `AgentDiscoveryDiagnostic@265-270`) are
+declared, so each member is traceable to the declaration that owns it.
 
 Why extractions exist: the kernel imports six sibling modules, and copying whole
 files would drag in the extension runtime (agent discovery, launch preflight, host
@@ -103,13 +159,15 @@ digests, so provenance degrades to manifest anchoring — never to a silent pass
 | Vendored file | Rule | Why |
 | --- | --- | --- |
 | `workflows/scripted-workflow.ts` | `verbatim` | the kernel itself (2742 lines) |
+| `agent-names.ts` | `extract header=1 lines=37,272-278,…;projection AgentConfig@137-201 …` | A2: agent-name resolution (`resolveAgentName`, `findBlockingAgentDiagnostic`, `suggestAgentName`, `formatAvailableAgentLines`) plus three narrowed declarations |
+| `shared/edit-distance.ts` | `extract lines=1-15,17-24,26-33` | A2: `closestMatch`, carried as its own entry so the import target is a registered file |
 | `runs/shared/parallel-utils.ts` | `extract lines=159-193` | `Semaphore`, `DEFAULT_GLOBAL_CONCURRENCY_LIMIT` |
 | `runs/shared/host-step-status.ts` | `extract lines=20-20` | `HOST_STEP_MAX_COUNT` |
 | `runs/shared/acceptance.ts` | `extract header=2 lines=171-204,226-237` | `parseGateInput`, `describeGateAcceptanceConflict` |
 | `workflows/host-command.ts` | `extract header=2 lines=10-14,16-36,41-43,52-87` | params/result types and `normalizeWorkflowHostCommandParams` — **not** `executeWorkflowHostCommand` |
 | `workflows/structured-workflow-scripts.ts` | `extract lines=34-38` | `isPlainRecord` |
 | `workflows/workflow-resources.ts` | `extract header=2 lines=12-16,91-136` | `normalizeWorkflowArgs` and `MAX_ARGS_*` |
-| `shared/types.ts` | `extract lines=34,38,51-81,138,142-145,168-182,1196-1206,1791-1795,1797-1805,1829-1831,1833-1842,1844-1860;projection SingleResult@1279-1396` | the type surface the kernel names |
+| `shared/types.ts` | `extract lines=34,38,51-81,138,142-145,168-182,1196-1206,1791-1795,1797-1805,1829-1831,1833-1842,1844-1860;projection SingleResult@1279-1367 keep=index,workflowKey,runId,agent,task,sessionName,context,exitCode,processSignal,detached,detachedReason,interrupted,timedOut,stopped,model,thinking,error,sessionFile,finalOutput,outputMode,savedOutputPath` | the type surface the kernel names; the span ends at the declaration's closing brace (1367), not mid-body |
 | `index.ts` | `authored` | compatibility barrel; re-exports only |
 
 ### One TypeScript setting follows upstream, not this repository
@@ -129,9 +187,11 @@ authored modules that merely import the kernel.
 `tsconfig.strict.json` extends the baseline, sets `exactOptionalPropertyTypes: true`
 again and compiles the **entire kernel-free authored surface**: `src/contracts`,
 `src/preflight`, `test/contracts`, `src/vendor/manifest.ts`, `test/guards` and
-`test/vendor/provenance.ts` (the manifest and provenance helpers do not import a
-vendored byte). `npm run typecheck` runs both projects, so that surface keeps the
-strict dimension while the verbatim kernel keeps its exception.
+`test/vendor/projection.ts`, `test/vendor/provenance.ts` and
+`test/vendor/upstream.ts` (the manifest and
+provenance helpers do not import a vendored byte). `npm run typecheck` runs both
+projects, so that surface keeps the strict dimension while the verbatim kernel
+keeps its exception.
 
 The residue is every module whose import graph reaches a vendored byte -
 `src/kernel/**`, `test/kernel/**`, `test/support`, `test/vendor/vendor-provenance.test.ts`.
@@ -187,6 +247,11 @@ authored import of `pi-subagents`, `@earendil-works/*`, `node:child_process`,
 Upgrading the baseline means explicitly comparing upstream files, re-copying,
 re-recording digests and re-running the differential verification. The simulator
 does not follow upstream commits automatically.
+
+When an upstream declaration changes shape, the projection legs fail with the
+declaration and member named; update the `keep=` list only if the narrowed
+surface genuinely changes, then re-record `vendoredSha256`. A projection that no
+longer matches its declared span is a re-vendor decision, not a formatting fix.
 
 ## MIT license (upstream, verbatim)
 

@@ -102,8 +102,8 @@ export function frontmatterList(raw: string | undefined): string[] | undefined {
  * Why this is authored here instead of carried: the upstream helper is
  * module-private, so exposing it needs an `export { … }` statement inside the
  * vendored file, and the manifest grammar has no channel for authored non-type
- * bytes (the header accepts imports/blank lines only and the type projection
- * accepts lines that exist verbatim upstream — see docs/vendor-manifest.md).
+ * bytes (the header accepts imports/blank lines only, and the type projection is
+ * rebuilt from the declared upstream member lines — see docs/vendor-manifest.md).
  * The rule is pinned at the catalog boundary by test/agents/aliases.test.ts.
  */
 export function canonicalAgentAliases(

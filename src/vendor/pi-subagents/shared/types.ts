@@ -106,13 +106,7 @@ export interface ExternalCliReceiptMetadata {
 	supervisor: { mode: "unsupported"; reason: string };
 	nonResumableReason: string;
 }
-// --- type projection: SingleResult (upstream src/shared/types.ts:1279-1396) ---
-// The upstream declaration references 40+ sibling types (Message from
-// @earendil-works/pi-ai, the acceptance ledger, every runner status), so the full
-// slice cannot be carried without vendoring the whole 3131-line module plus a
-// package this repository does not depend on. Every member below is copied
-// verbatim from that upstream slice; none is invented, and the kernel never reads
-// these fields at runtime because types are erased.
+// --- type projection: SingleResult@1279-1367
 export interface SingleResult {
 	index: number;
 	workflowKey?: string;
@@ -128,11 +122,11 @@ export interface SingleResult {
 	interrupted?: boolean;
 	timedOut?: boolean;
 	stopped?: boolean;
+	model?: string;
+	thinking?: string;
 	error?: string;
+	sessionFile?: string;
 	finalOutput?: string;
 	outputMode?: OutputMode;
 	savedOutputPath?: string;
-	sessionFile?: string;
-	model?: string;
-	thinking?: string;
 }

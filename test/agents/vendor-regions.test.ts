@@ -11,7 +11,7 @@ import {
   resolveAgentName,
   suggestAgentName,
 } from "../../src/vendor/pi-subagents/agent-names.ts";
-import { expectedVendoredBytes, parseTransformedRegion, type TransformedRegion } from "../vendor/provenance.ts";
+import { declaredHeader, expectedVendoredBytes, parseTransformedRegion, type TransformedRegion } from "../vendor/provenance.ts";
 
 /**
  * Provenance guard for the vendored agent-name resolver.
@@ -154,8 +154,16 @@ test("the narrowed interfaces are the declared projection of the upstream AgentC
   assert.equal(agentNames.kind, "extract");
   assert.equal(editDistance.kind, "extract");
   if (agentNames.kind !== "extract" || editDistance.kind !== "extract") return;
-  assert.deepEqual(agentNames.projection, { name: "AgentConfig", from: 137, to: 270 });
-  assert.equal(editDistance.projection, undefined, "the edit-distance entry carries no authored projection");
+  assert.deepEqual(
+    agentNames.projections.map((projection) => [projection.name, projection.from, projection.to]),
+    [
+      ["AgentConfig", 137, 201],
+      ["ChainDiscoveryDiagnostic", 259, 263],
+      ["AgentDiscoveryDiagnostic", 265, 270],
+    ],
+    "a projection is one upstream declaration span, not a cross-declaration range",
+  );
+  assert.deepEqual(editDistance.projections, [], "the edit-distance entry carries no authored projection");
 });
 
 test("every declared range still hashes to its frozen upstream digest", () => {
@@ -182,8 +190,11 @@ test("the live upstream checkout, when present, still reproduces the vendored by
     const upstream = readFileSync(join(UPSTREAM_ROOT, extraction.upstreamPath), "utf8");
     assert.equal(entry.upstreamSha256, sha256Bytes(upstream), `${extraction.upstreamPath}: upstream baseline changed`);
     const vendored = readFileSync(join(ROOT, extraction.vendoredPath), "utf8");
+    const rule = ruleOf(extraction);
+    // Only the declared import header comes from the committed file; the type
+    // projection is rebuilt from upstream (pi-workflow-simulator#17).
     assert.equal(
-      expectedVendoredBytes(upstream, ruleOf(extraction), vendored),
+      expectedVendoredBytes(upstream, rule, declaredHeader(rule, vendored)),
       vendored,
       `${extraction.vendoredPath} is not the declared transformation of ${extraction.upstreamPath}`,
     );

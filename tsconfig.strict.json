@@ -9,6 +9,8 @@
     "test/contracts/**/*.ts",
     "src/vendor/manifest.ts",
     "test/guards/**/*.ts",
-    "test/vendor/provenance.ts"
+    "test/vendor/projection.ts",
+    "test/vendor/provenance.ts",
+    "test/vendor/upstream.ts"
   ]
 }

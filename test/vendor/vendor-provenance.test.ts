@@ -8,6 +8,7 @@ import { runWorkflowScript as rawRunWorkflowScript, WorkflowScriptError as RawWo
 import {
 	availableUpstream,
 	BASELINE_COMMIT,
+	declaredHeader,
 	DEFAULT_UPSTREAM,
 	expectedVendoredBytes,
 	parseTransformedRegion,
@@ -66,7 +67,9 @@ test("each extraction is exactly its declared upstream slices behind the declare
 		const rule = parseTransformedRegion(entry.transformedRegion);
 		const upstreamBytes = readFileSync(join(UPSTREAM ?? "", entry.upstreamPath ?? ""), "utf8");
 		const vendoredBytes = readFileSync(join(ROOT, entry.vendoredPath), "utf8");
-		assert.equal(expectedVendoredBytes(upstreamBytes, rule, vendoredBytes), vendoredBytes, `${entry.vendoredPath} drifted from its declared slices`);
+		// The only committed input is the declared import header; the projection is derived.
+		const expected = expectedVendoredBytes(upstreamBytes, rule, declaredHeader(rule, vendoredBytes));
+		assert.equal(expected, vendoredBytes, `${entry.vendoredPath} drifted from its declared slices`);
 	}
 });
 
@@ -123,7 +126,8 @@ test("the gate bites on capability bytes hidden in a declared import header", ()
 		const upstreamPath = "src/runs/shared/host-step-status.ts";
 		const upstreamBytes = readFileSync(join(UPSTREAM ?? DEFAULT_UPSTREAM, upstreamPath), "utf8");
 		const slice = upstreamBytes.split("\n").slice(19, 20).join("\n");
-		const header = ['import { HOST_STEP_MAX_COUNT } from "./types.ts";', 'const injectedCapability = "hidden";'].join("\n");
+		// "acorn" is the locked dependency, so the header *shape* is the only detector here.
+		const header = ['import { HOST_STEP_MAX_COUNT } from "acorn";', 'const injectedCapability = "hidden";'].join("\n");
 		const tampered = `${header}\n${slice}\n`;
 		mkdirSync(join(fixture, "src/vendor/manifest"), { recursive: true });
 		mkdirSync(join(fixture, "src/vendor/pi-subagents/runs/shared"), { recursive: true });

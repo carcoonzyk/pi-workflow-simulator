@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { isBuiltin } from "node:module";
+import { dirname, join, relative, resolve } from "node:path";
 import { loadVendorManifest, vendorRoot, type VendorManifestEntry } from "../../src/vendor/manifest.ts";
+import { projectionProblems, renderProjection, type ProjectionDeclaration } from "./projection.ts";
+import { availableUpstream } from "./upstream.ts";
 
 /**
  * Upstream byte verification for the vendored tree.
@@ -12,17 +15,30 @@ import { loadVendorManifest, vendorRoot, type VendorManifestEntry } from "../../
  * upstream bytes, so "we copied it verbatim" is a measurement and not a claim.
  *
  * The single entry point `upstreamProvenanceProblems()` is used both by the
- * repository gate and by the bite-proof fixture, so a gate that stopped
+ * repository gate and by the bite-proof fixtures, so a gate that stopped
  * comparing bytes would also stop failing its own proof.
+ *
+ * Two declared regions are not pinned by the digest alone
+ * (docs/vendor-manifest.md): the authored import header and the narrowed type
+ * projection. Neither is trusted here. The projection is rebuilt from upstream plus the rule
+ * (`renderProjection`) and compared member line by member line; the header must
+ * be import/blank lines only, and every import must resolve to a registered
+ * vendored file or a locked dependency (pi-workflow-simulator#17).
  */
-export const BASELINE_COMMIT = "d85cc77024c745df19a84ed5b676ae2327331091";
-export const UPSTREAM_ENV = "PI_SUBAGENTS_UPSTREAM";
-export const DEFAULT_UPSTREAM = "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/参考/pi-subagents";
+export { availableUpstream, BASELINE_COMMIT, DEFAULT_UPSTREAM, readUpstreamCommit, UPSTREAM_ENV } from "./upstream.ts";
+export type { ProjectionDeclaration } from "./projection.ts";
 
 /**
  * Canonical grammar of `transformedRegion`. It is a DSL, not prose: the gate
  * parses it and reconstructs the vendored bytes from upstream, so an entry that
  * describes a transformation the gate cannot apply is a failure, not a comment.
+ *
+ * One upstream file may project several of its own declarations
+ * (`;projection Name@from-to keep=m1,m2` repeated). The member list is part of
+ * the rule because a narrowed interface is not derivable from upstream alone:
+ * which members survive is an authored decision, which members they *are* is an
+ * upstream fact. Keeping both in the manifest is what removes the old
+ * self-reference, where the expected projection was read from the committed file.
  */
 export type TransformedRegion =
 	| { readonly kind: "authored" }
@@ -33,20 +49,22 @@ export type TransformedRegion =
 			readonly headerLines: number;
 			/** Inclusive 1-based upstream line ranges, concatenated in order. */
 			readonly ranges: readonly (readonly [number, number])[];
-			/** Optional type-only projection appended after the slices. */
-			readonly projection?: { readonly name: string; readonly from: number; readonly to: number };
+			/** Type-only declarations appended after the slices, one span each. */
+			readonly projections: readonly ProjectionDeclaration[];
 	  };
 
-const EXTRACT_PATTERN = /^extract (?:header=(\d+) )?lines=((?:\d+-\d+)(?:,\d+-\d+)*)(?:;projection ([A-Za-z][A-Za-z0-9]*)@(\d+)-(\d+))?$/u;
+const EXTRACT_HEAD = /^extract (?:header=(\d+) )?lines=((?:\d+-\d+)(?:,\d+-\d+)*)((?:;projection \S+ \S+)+)?$/u;
+const PROJECTION_CLAUSE = /^projection ([A-Za-z_$][A-Za-z0-9_$]*)@(\d+)-(\d+) keep=([A-Za-z_$][A-Za-z0-9_$]*(?:,[A-Za-z_$][A-Za-z0-9_$]*)*)$/u;
+const GRAMMAR = "extract [header=N] lines=a-b[,c-d];projection Name@from-to keep=m1,m2";
 
 export function parseTransformedRegion(region: string): TransformedRegion {
 	// An authored shell has no upstream body to describe; the token is the
 	// declaration, and the file's own doc comment carries the reason.
 	if (region === "authored") return { kind: "authored" };
 	if (region === "verbatim") return { kind: "verbatim" };
-	const match = EXTRACT_PATTERN.exec(region);
-	if (!match) throw new Error(`transformedRegion is not in the canonical grammar: ${JSON.stringify(region)}`);
-	const [, header, ranges, projectionName, projectionFrom, projectionTo] = match;
+	const match = EXTRACT_HEAD.exec(region);
+	if (!match) throw new Error(`transformedRegion is not in the canonical grammar (${GRAMMAR}): ${JSON.stringify(region)}`);
+	const [, header, ranges, clauses] = match;
 	const parsedRanges = (ranges ?? "").split(",").map((range) => {
 		const [from, to] = range.split("-").map(Number);
 		if (from === undefined || to === undefined || !Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from) {
@@ -54,57 +72,61 @@ export function parseTransformedRegion(region: string): TransformedRegion {
 		}
 		return [from, to] as const;
 	});
-	const base = { kind: "extract" as const, headerLines: header === undefined ? 0 : Number(header), ranges: parsedRanges };
-	if (projectionName === undefined) return base;
-	return { ...base, projection: { name: projectionName, from: Number(projectionFrom), to: Number(projectionTo) } };
+	const projections = clauses === undefined ? [] : clauses.slice(1).split(";").map((clause) => parseProjectionClause(clause, region));
+	return { kind: "extract", headerLines: header === undefined ? 0 : Number(header), ranges: parsedRanges, projections };
 }
 
-/** Commit of the read-only upstream checkout, read without spawning git. */
-export function readUpstreamCommit(upstreamRoot: string): string | undefined {
-	const gitDir = join(upstreamRoot, ".git");
-	if (!existsSync(join(gitDir, "HEAD"))) return undefined;
-	const head = readFileSync(join(gitDir, "HEAD"), "utf8").trim();
-	if (!head.startsWith("ref: ")) return head;
-	const ref = head.slice("ref: ".length).trim();
-	const loose = join(gitDir, ref);
-	if (existsSync(loose)) return readFileSync(loose, "utf8").trim();
-	const packed = join(gitDir, "packed-refs");
-	if (!existsSync(packed)) return undefined;
-	for (const line of readFileSync(packed, "utf8").split("\n")) {
-		const [sha, name] = line.trim().split(" ");
-		if (name === ref && sha) return sha;
+function parseProjectionClause(clause: string, region: string): ProjectionDeclaration {
+	const match = PROJECTION_CLAUSE.exec(clause);
+	if (!match) {
+		throw new Error(`transformedRegion has a projection clause outside the canonical grammar (projection Name@from-to keep=m1,m2): ${JSON.stringify(clause)} in ${JSON.stringify(region)}`);
 	}
-	return undefined;
+	const [, name, from, to, members] = match;
+	const parsedFrom = Number(from);
+	const parsedTo = Number(to);
+	if (name === undefined || !Number.isInteger(parsedFrom) || !Number.isInteger(parsedTo) || parsedFrom < 1 || parsedTo < parsedFrom) {
+		throw new Error(`transformedRegion has an invalid projection span: ${clause}`);
+	}
+	return { name, from: parsedFrom, to: parsedTo, members: (members ?? "").split(",") };
 }
-
-/** `undefined` when the checkout is absent: callers then fall back to manifest anchors. */
-export function availableUpstream(root: string): string | undefined {
-	const candidate = process.env[UPSTREAM_ENV] ?? DEFAULT_UPSTREAM;
-	if (!existsSync(join(candidate, "src/workflows/scripted-workflow.ts"))) return undefined;
-	const commit = readUpstreamCommit(candidate);
-	return commit === BASELINE_COMMIT ? candidate : undefined;
-}
-
-const PROJECTION_MARKER = "// --- type projection: ";
 
 function lines(bytes: string): string[] {
 	return bytes.split("\n");
 }
 
-/** Rebuilds the vendored bytes from upstream, using only the declared rule. */
-export function expectedVendoredBytes(upstreamBytes: string, rule: TransformedRegion, vendoredBytes: string): string {
-	if (rule.kind === "authored") return vendoredBytes;
-	if (rule.kind === "verbatim") return upstreamBytes;
-	const body = rule.ranges.map(([from, to]) => `${lines(upstreamBytes).slice(from - 1, to).join("\n")}\n`).join("");
-	const header = rule.headerLines === 0 ? "" : `${lines(vendoredBytes).slice(0, rule.headerLines).join("\n")}\n`;
-	const projection = rule.projection === undefined ? "" : projectSection(vendoredBytes);
-	return header + body + projection;
+/**
+ * The declared import header, sliced out of the committed file.
+ *
+ * This is the only committed input `expectedVendoredBytes` accepts: the header is
+ * the one authored region, and it is validated line by line (`headerProblems`)
+ * before it is allowed to contribute bytes. The projection is NEVER taken from
+ * here - it is derived from upstream (`renderProjection`).
+ */
+export function declaredHeader(rule: TransformedRegion, vendoredBytes: string): string[] {
+	if (rule.kind !== "extract" || rule.headerLines === 0) return [];
+	return lines(vendoredBytes).slice(0, rule.headerLines);
+}
+
+/** Rebuilds the vendored bytes from upstream, using only the declared rule and the validated header. */
+export function expectedVendoredBytes(upstreamBytes: string, rule: TransformedRegion, header: readonly string[]): string {
+	switch (rule.kind) {
+		case "authored":
+			throw new Error("an authored entry has no upstream-derived bytes");
+		case "verbatim":
+			return upstreamBytes;
+		case "extract": {
+			const body = rule.ranges.map(([from, to]) => `${lines(upstreamBytes).slice(from - 1, to).join("\n")}\n`).join("");
+			const headerText = rule.headerLines === 0 || header.length === 0 ? "" : `${header.join("\n")}\n`;
+			const projection = rule.projections.length === 0 ? "" : renderProjection(upstreamBytes, rule.projections);
+			return headerText + body + projection;
+		}
+	}
 }
 
 /**
  * A declared import header may hold imports and blank lines and nothing else.
  *
- * Why this is a separate check: the header is copied from the *vendored* file
+ * Why this is a separate check: the header is copied from the *committed* file
  * itself (it is the one region allowed to differ from upstream), so neither the
  * digest nor the slice reconstruction constrains what it contains. Without this
  * rule a lane could park arbitrary capability bytes in the header and the
@@ -116,24 +138,60 @@ export function expectedVendoredBytes(upstreamBytes: string, rule: TransformedRe
  * (review W-4). A multi-statement line is never a valid import header.
  */
 const HEADER_LINE = /^(?:import\b[^;]*;?|)$/u;
+const IMPORT_FROM = /\bfrom\s*["']([^"']+)["']/u;
+const IMPORT_SIDE_EFFECT = /^import\s*["']([^"']+)["']/u;
+
+/**
+ * Packages a declared header may import. They must equal package.json's runtime
+ * dependencies (test/vendor/projection-guard.test.ts pins the equality): runtime
+ * third-party code is not vendored, so an unlocked package name in a header would
+ * be an unrecorded dependency.
+ */
+export const LOCKED_DEPENDENCIES: readonly string[] = ["acorn"];
+
+export interface HeaderRegistry {
+	/** Repository root the relative import is resolved against. */
+	readonly root: string;
+	/** Every `vendoredPath` the manifest registers with role `vendored`. */
+	readonly registered: ReadonlySet<string>;
+}
 
 /** Problems with the declared import header; empty when there is no header. */
-export function headerProblems(rule: TransformedRegion, vendoredBytes: string, vendoredPath: string): string[] {
+export function headerProblems(rule: TransformedRegion, vendoredBytes: string, vendoredPath: string, registry: HeaderRegistry): string[] {
 	if (rule.kind !== "extract" || rule.headerLines === 0) return [];
 	const problems: string[] = [];
-	lines(vendoredBytes)
-		.slice(0, rule.headerLines)
-		.forEach((line, index) => {
-			if (!HEADER_LINE.test(line)) problems.push(`${vendoredPath}: header line ${index + 1} is neither an import nor blank: ${JSON.stringify(line)}`);
-		});
+	declaredHeader(rule, vendoredBytes).forEach((line, index) => {
+		const where = `${vendoredPath}: header line ${index + 1}`;
+		if (!HEADER_LINE.test(line)) {
+			problems.push(`${where} is neither an import nor blank: ${JSON.stringify(line)}`);
+			return;
+		}
+		if (line.trim() === "") return;
+		const specifier = IMPORT_FROM.exec(line)?.[1] ?? IMPORT_SIDE_EFFECT.exec(line)?.[1];
+		if (specifier === undefined) {
+			problems.push(`${where} names no module specifier: ${JSON.stringify(line)}`);
+			return;
+		}
+		problems.push(...specifierProblems(specifier, vendoredPath, where, registry));
+	});
 	return problems;
 }
 
-/** The declared type projection block, from its marker to the end of the file. */
-export function projectSection(vendoredBytes: string): string {
-	const index = vendoredBytes.indexOf(PROJECTION_MARKER);
-	if (index < 0) return "";
-	return vendoredBytes.slice(index);
+/**
+ * An import in an authored header must land on bytes this repository has recorded:
+ * a manifest-registered vendored file, or a locked dependency. A specifier that
+ * points at anything else fails here instead of being caught later by module
+ * resolution or typecheck (pi-workflow-simulator#17 item 3).
+ */
+function specifierProblems(specifier: string, vendoredPath: string, where: string, registry: HeaderRegistry): string[] {
+	if (isBuiltin(specifier)) return [];
+	if (specifier.startsWith("./") || specifier.startsWith("../")) {
+		const target = relative(registry.root, resolve(dirname(join(registry.root, vendoredPath)), specifier)).split("\\").join("/");
+		if (registry.registered.has(target)) return [];
+		return [`${where} imports ${specifier}, which resolves to ${target} - not a manifest-registered vendored file`];
+	}
+	if (LOCKED_DEPENDENCIES.includes(specifier)) return [];
+	return [`${where} imports ${specifier}, which is neither a registered vendored file nor a locked dependency (${LOCKED_DEPENDENCIES.join(", ")})`];
 }
 
 function sha256(bytes: string): string {
@@ -159,16 +217,26 @@ export function upstreamProvenanceProblems(options: ProvenanceOptions = {}): str
 	const root = options.root ?? vendorRoot();
 	const upstreamRoot = options.upstreamRoot === undefined ? availableUpstream(root) : options.upstreamRoot;
 	const entries = loadVendorManifest(root);
+	const registry: HeaderRegistry = {
+		root,
+		registered: new Set(entries.filter((entry) => entry.role === "vendored").map((entry) => entry.vendoredPath)),
+	};
 	const problems: string[] = [];
 	for (const entry of entries) {
-		problems.push(...entryProblems(root, upstreamRoot, entry));
+		problems.push(...entryProblems({ root, upstreamRoot, registry }, entry));
 	}
 	return problems;
 }
 
-function entryProblems(root: string, upstreamRoot: string | undefined, entry: VendorManifestEntry): string[] {
+interface ProvenanceContext {
+	readonly root: string;
+	readonly upstreamRoot: string | undefined;
+	readonly registry: HeaderRegistry;
+}
+
+function entryProblems(context: ProvenanceContext, entry: VendorManifestEntry): string[] {
 	const problems: string[] = [];
-	const vendoredPath = join(root, entry.vendoredPath);
+	const vendoredPath = join(context.root, entry.vendoredPath);
 	if (!existsSync(vendoredPath)) {
 		problems.push(`${entry.vendoredPath}: vendored file is missing`);
 		return problems;
@@ -194,8 +262,12 @@ function entryProblems(root: string, upstreamRoot: string | undefined, entry: Ve
 		problems.push(`${entry.vendoredPath}: vendored entry is missing its upstream anchor`);
 		return problems;
 	}
-	if (upstreamRoot === undefined) return problems;
-	const upstreamPath = join(upstreamRoot, entry.upstreamPath);
+	// The header check needs only the manifest registry, so it runs even when the
+	// checkout is absent: an import target that is not recorded must never ride a
+	// missing upstream (pi-workflow-simulator#17 item 3).
+	problems.push(...headerProblems(rule, vendoredBytes, entry.vendoredPath, context.registry));
+	if (context.upstreamRoot === undefined) return problems;
+	const upstreamPath = join(context.upstreamRoot, entry.upstreamPath);
 	if (!existsSync(upstreamPath)) {
 		problems.push(`${entry.vendoredPath}: upstream file ${entry.upstreamPath} is missing from the checkout`);
 		return problems;
@@ -205,25 +277,19 @@ function entryProblems(root: string, upstreamRoot: string | undefined, entry: Ve
 		problems.push(`${entry.vendoredPath}: upstream bytes of ${entry.upstreamPath} do not match the recorded upstreamSha256`);
 		return problems;
 	}
-	const expected = expectedVendoredBytes(upstreamBytes, rule, vendoredBytes);
-	if (expected !== vendoredBytes) {
-		problems.push(`${entry.vendoredPath}: vendored bytes are not the declared transformation of ${entry.upstreamPath} (transformedRegion: ${entry.transformedRegion})`);
-	}
-	problems.push(...headerProblems(rule, vendoredBytes, entry.vendoredPath));
-	if (rule.kind === "extract" && rule.projection !== undefined) problems.push(...projectionProblems(upstreamBytes, rule.projection, vendoredBytes, entry.vendoredPath));
-	return problems;
-}
-
-/** Every declared projection member must exist verbatim in the upstream slice: no invented fields. */
-function projectionProblems(upstreamBytes: string, projection: { readonly name: string; readonly from: number; readonly to: number }, vendoredBytes: string, vendoredPath: string): string[] {
-	const slice = lines(upstreamBytes).slice(projection.from - 1, projection.to).join("\n");
-	const section = projectSection(vendoredBytes);
-	if (section === "") return [`${vendoredPath}: transformedRegion declares a ${projection.name} projection but the vendored file has none`];
-	const problems: string[] = [];
-	for (const rawLine of lines(section)) {
-		const line = rawLine.trim();
-		if (line === "" || line.startsWith("//") || line === "{" || line === "}" || line.startsWith("export interface ")) continue;
-		if (!slice.includes(line)) problems.push(`${vendoredPath}: projected member ${JSON.stringify(line)} does not exist in ${projection.name}@${projection.from}-${projection.to}`);
+	const declared = rule.kind === "extract" ? rule.projections : [];
+	const projectionIssues = projectionProblems(upstreamBytes, declared, vendoredBytes, entry.vendoredPath);
+	problems.push(...projectionIssues);
+	if (projectionIssues.length === 0) {
+		let expected: string | undefined;
+		try {
+			expected = expectedVendoredBytes(upstreamBytes, rule, declaredHeader(rule, vendoredBytes));
+		} catch (error) {
+			problems.push(`${entry.vendoredPath}: ${error instanceof Error ? error.message : String(error)}`);
+		}
+		if (expected !== undefined && expected !== vendoredBytes) {
+			problems.push(`${entry.vendoredPath}: vendored bytes are not the declared transformation of ${entry.upstreamPath} (transformedRegion: ${entry.transformedRegion})`);
+		}
 	}
 	return problems;
 }

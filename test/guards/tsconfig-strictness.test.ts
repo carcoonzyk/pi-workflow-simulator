@@ -60,7 +60,9 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "test/contracts/**/*.ts",
     "src/vendor/manifest.ts",
     "test/guards/**/*.ts",
+    "test/vendor/projection.ts",
     "test/vendor/provenance.ts",
+    "test/vendor/upstream.ts",
   ]);
   // The claim is "kernel-free", so the list must not name the kernel or a module
   // that imports it: a program containing the verbatim kernel cannot compile with
