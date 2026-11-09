@@ -1,117 +1,265 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as predicates from "../../src/checks/predicates.ts";
+import {
+  backwardFindings,
+  forwardFindings,
+  scanConsumers,
+  type CensusScan,
+  type ConsumerSite,
+} from "./predicates-census-scan.ts";
 
 /**
  * Consumer census for the shared pure predicates (lane B5,
- * pi-workflow-simulator#22 item 3; WCN D2).
+ * pi-workflow-simulator#22 item 3; WCN D2/D3).
  *
- * The predicate module is a new single fact source, so "which scenarios consume
- * which predicate" has to be data, not prose. This file reconciles it in both
- * directions over the production domain (every `.ts` under `scenarios/r5` and
- * `scenarios/r6`):
+ * The predicate module is a new single fact source, so "which files consume which
+ * predicate" has to be data that a gate reconciles in both directions:
  *
- * - forward: a name imported from the predicate module must be registered here;
- * - backward: a registered site must really import the predicate and mention it in
- *   the file body, so a deleted consumer cannot stay "covered" in the table;
- * - total: every exported predicate must have at least one production consumer
- *   (the independent fixtures live in `test/checks/predicates.test.ts` and are a
- *   separate axis).
+ * - forward: a file the scan finds consuming the module must be registered here,
+ *   and a registered name the file no longer takes is stale;
+ * - backward: a registered row must still carry a real import edge *and* use the
+ *   name in code (or re-export it), so deleting the call cannot be papered over
+ *   with a comment;
+ * - total: every exported predicate must have a scenario consumer (the
+ *   independent fixtures in `test/checks/predicates.test.ts` are the other axis).
+ *
+ * Review P1-1: the first version hard-coded the two scenario directories and the
+ * literal "../../src/checks/predicates.ts", so `scenarios/r5/nested/consumer.ts`
+ * and any future `scenarios/r7/...` escaped the census. The scan now walks the
+ * whole authored tree, resolves specifiers to real paths and follows barrels; the
+ * negative controls below keep every one of those mechanisms proved red-on-escape.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DOMAIN = ["scenarios/r5", "scenarios/r6"] as const;
+const PREDICATES = "src/checks/predicates.ts";
+const TMP_BASE = "/mnt/tmp";
+const EXPORTED = Object.keys(predicates).sort();
+const LOADED = new Set([".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"]);
 
-type PredicateName = keyof typeof predicates;
+/**
+ * Dynamic specifiers inside the census domain that are not static strings. One
+ * site, and only because it loads a generated probe by URL:
+ * `test/agents/upstream-alias-oracle.ts` imports `pathToFileURL(file).href` to
+ * execute the pinned upstream lines. A new computed specifier is a finding.
+ */
+const COMPUTED_IMPORT_SITES = ["test/agents/upstream-alias-oracle.ts"] as const;
 
-interface ConsumerSite {
-  readonly predicate: PredicateName;
-  /** Repository-relative POSIX path of the production module that consumes it. */
-  readonly file: string;
-}
-
-/** The census. One row per (predicate, consumer file); the count is the gap check. */
+/** The census. One row per (predicate, consumer file); `*` is the whole module. */
 const CONSUMERS: readonly ConsumerSite[] = [
-  { predicate: "launch", file: "scenarios/r5/definition.ts" },
-  { predicate: "calls", file: "scenarios/r5/definition.ts" },
-  { predicate: "pending", file: "scenarios/r5/definition.ts" },
   { predicate: "before", file: "scenarios/r5/definition.ts" },
+  { predicate: "calls", file: "scenarios/r5/definition.ts" },
+  { predicate: "launch", file: "scenarios/r5/definition.ts" },
+  { predicate: "pending", file: "scenarios/r5/definition.ts" },
   { predicate: "taskText", file: "scenarios/r5/definition.ts" },
+
   { predicate: "launch", file: "scenarios/r6/definition.ts" },
   { predicate: "overlaps", file: "scenarios/r6/definition.ts" },
   { predicate: "sameCwd", file: "scenarios/r6/definition.ts" },
   { predicate: "sharedWrites", file: "scenarios/r6/definition.ts" },
+
+  // The registry reads the module namespace (`Object.keys`) to prove the export
+  // list, and the fixture table imports every predicate by name plus the namespace.
+  { predicate: "*", file: "test/checks/predicates-census.test.ts" },
+  { predicate: "*", file: "test/checks/predicates.test.ts" },
+  { predicate: "before", file: "test/checks/predicates.test.ts" },
+  { predicate: "calls", file: "test/checks/predicates.test.ts" },
+  { predicate: "launch", file: "test/checks/predicates.test.ts" },
+  { predicate: "overlaps", file: "test/checks/predicates.test.ts" },
+  { predicate: "pending", file: "test/checks/predicates.test.ts" },
+  { predicate: "sameCwd", file: "test/checks/predicates.test.ts" },
+  { predicate: "sharedWrites", file: "test/checks/predicates.test.ts" },
+  { predicate: "taskText", file: "test/checks/predicates.test.ts" },
+
+  { predicate: "before", file: "test/scenario/r5-r6-r5-incidents.test.ts" },
+  { predicate: "launch", file: "test/scenario/r5-r6-r5-incidents.test.ts" },
+  { predicate: "taskText", file: "test/scenario/r5-r6-r5-incidents.test.ts" },
+
+  { predicate: "before", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
+  { predicate: "launch", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
+  { predicate: "overlaps", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
+  { predicate: "sameCwd", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
 ];
 
-function domainFiles(dir: string): string[] {
-  const found: string[] = [];
-  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) {
-      found.push(...domainFiles(path));
-      continue;
-    }
-    if (entry.isFile() && entry.name.endsWith(".ts")) found.push(path);
-  }
-  return found.sort();
+let cached: CensusScan | undefined;
+/** The real repository scan; shared by the five reconciliation tests. */
+function realScan(): CensusScan {
+  cached ??= scanConsumers({ root: ROOT, predicates: PREDICATES, exported: EXPORTED });
+  return cached;
 }
 
-/** Names imported from the predicate module by one production file. */
-function importedPredicates(file: string): string[] {
-  const source = readFileSync(join(ROOT, file), "utf8");
-  const pattern = /import\s*\{([^}]*)\}\s*from\s*"\.\.\/\.\.\/src\/checks\/predicates\.ts"/gu;
-  const names: string[] = [];
-  for (const match of source.matchAll(pattern)) {
-    for (const raw of (match[1] ?? "").split(",")) {
-      const name = raw.trim().replace(/^type\s+/u, "");
-      if (name !== "") names.push(name);
-    }
-  }
-  return names;
+const posix = (path: string): string => path.split("\\").join("/");
+
+/** Independent walk of one directory: the domain this census claims to cover. */
+function authoredUnder(directory: string): string[] {
+  return readdirSync(join(ROOT, directory), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.startsWith(".") && !entry.name.endsWith(".d.ts"))
+    .filter((entry) => LOADED.has(extname(entry.name).toLowerCase()))
+    .map((entry) => posix(relative(ROOT, join(entry.parentPath, entry.name))))
+    .sort();
 }
 
-const productionFiles = DOMAIN.flatMap(domainFiles);
-const importingFiles = productionFiles.filter((file) => importedPredicates(file).length > 0);
+const consumersOf = (scan: CensusScan, file: string): readonly string[] =>
+  scan.consumers.find((consumer) => consumer.file === file)?.predicates ?? [];
+
+const PREDICATE_SOURCE = readFileSync(join(ROOT, PREDICATES), "utf8");
+
+/** Scans a throwaway tree (under /mnt/tmp, never /tmp) holding a copy of the module. */
+function withFixture<T>(files: Readonly<Record<string, string>>, run: (scan: CensusScan) => T): T {
+  const root = mkdtempSync(join(TMP_BASE, "pws-census-"));
+  try {
+    for (const [file, content] of Object.entries({ [PREDICATES]: PREDICATE_SOURCE, ...files })) {
+      const absolute = join(root, file);
+      mkdirSync(dirname(absolute), { recursive: true });
+      writeFileSync(absolute, content);
+    }
+    return run(scanConsumers({ root, predicates: PREDICATES, exported: EXPORTED }));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
 test("the census domain is the production scenario domain, and it is not empty", () => {
-  assert.deepEqual(importingFiles, ["scenarios/r5/definition.ts", "scenarios/r6/definition.ts"], "the scanned domain must be exactly the production consumers");
-  assert.ok(productionFiles.length >= 8, `the domain must include the leg modules too, saw ${productionFiles.length} files`);
-  assert.ok(CONSUMERS.length >= 8, "a census with fewer rows than predicates would pass vacuously");
+  const scan = realScan();
+  assert.deepEqual(scan.parseFailures, [], "every authored file in the domain must parse; an unparsed file is an unaudited one");
+  assert.deepEqual(
+    scan.files.filter((file) => file.startsWith("scenarios/")),
+    authoredUnder("scenarios"),
+    "the scanned scenario domain must be every authored file under scenarios/, at any depth",
+  );
+  assert.deepEqual(
+    scan.files.filter((file) => file.startsWith("test/")),
+    authoredUnder("test"),
+    "the scanned test domain must be every authored file under test/, at any depth",
+  );
+  assert.deepEqual(
+    scan.consumers.map((consumer) => consumer.file).filter((file) => !file.startsWith("scenarios/") && !file.startsWith("test/")),
+    [],
+    "the shared predicates stay a scenario/checks concern: no src/ or bin/ consumer may hide outside the declared domain",
+  );
+  assert.deepEqual(
+    scan.facts
+      .filter((fact) => fact.computed > 0 && !COMPUTED_IMPORT_SITES.some((site) => site === fact.file))
+      .filter((fact) => fact.file.startsWith("scenarios/") || fact.file.startsWith("test/"))
+      .map((fact) => fact.file),
+    [],
+    "a computed specifier inside the domain is an audit hole; only the pinned probe loader may have one",
+  );
+  assert.deepEqual(scan.facts.flatMap((fact) => fact.unresolved.map((specifier) => `${fact.file}: ${specifier}`)), [], "a relative specifier that does not resolve is a finding, not a skip");
+  assert.ok(scan.files.filter((file) => file.startsWith("scenarios/")).length >= 8, "the domain must include the leg modules too");
+  assert.ok(CONSUMERS.length >= EXPORTED.length, "a census with fewer rows than predicates would pass vacuously");
 });
 
 test("forward: every predicate a production file imports is registered", () => {
-  for (const file of importingFiles) {
-    const registered = CONSUMERS.filter((site) => site.file === file).map((site) => site.predicate).sort();
-    assert.deepEqual(
-      [...new Set(importedPredicates(file))].sort(),
-      registered,
-      `${file}: an unregistered predicate consumer means the census is stale (or the import is unused)`,
-    );
-  }
+  assert.deepEqual(forwardFindings(CONSUMERS, realScan()), [], "an unregistered consumer means the census is stale");
 });
 
 test("backward: every registered site really imports and uses the predicate", () => {
-  for (const site of CONSUMERS) {
-    const source = readFileSync(join(ROOT, site.file), "utf8");
-    assert.ok(importedPredicates(site.file).includes(site.predicate), `${site.file} no longer imports ${site.predicate}`);
-    const call = `${site.predicate}(`;
-    const index = source.indexOf(call);
-    assert.ok(index !== -1, `${site.file} imports ${site.predicate} but never calls it: the declaration is not a consumer`);
-    const previous = index === 0 ? "" : source.slice(index - 1, index);
-    assert.ok(!/[A-Za-z0-9_$]/.test(previous), `${site.file} only mentions ${site.predicate} as part of a longer identifier`);
-  }
+  assert.deepEqual(backwardFindings(CONSUMERS, realScan()), [], "a registered name that is only imported, or only mentioned, is not a consumer");
 });
 
 test("total: every exported predicate has a production consumer", () => {
-  const exported = (Object.keys(predicates) as PredicateName[]).sort();
-  const consumed = [...new Set(CONSUMERS.map((site) => site.predicate))].sort();
-  assert.deepEqual(consumed, exported, "every shared predicate must be used by a scenario; an unused one is a rule bank in waiting");
+  const consumed = [...new Set(CONSUMERS.filter((row) => row.file.startsWith("scenarios/")).map((row) => row.predicate))].sort();
+  assert.deepEqual(consumed, EXPORTED, "every shared predicate must be used by a scenario; an unused one is a rule bank in waiting");
 });
 
-test("the census file itself lives outside the production domain", () => {
-  const relativePath = relative(ROOT, fileURLToPath(import.meta.url)).split("\\").join("/");
+test("the census file itself lives outside the production domain and is registered", () => {
+  const relativePath = posix(relative(ROOT, fileURLToPath(import.meta.url)));
   assert.equal(relativePath, "test/checks/predicates-census.test.ts");
-  assert.ok(!productionFiles.includes(relativePath));
+  assert.deepEqual(consumersOf(realScan(), relativePath), ["*"], "the registry reads the module namespace, and that is a consumer row like any other");
+  assert.ok(!relativePath.startsWith("scenarios/"), "the registry is test furniture, not production");
+});
+
+test("negative control: a consumer inside the domain at a different depth is counted and red", () => {
+  withFixture(
+    {
+      "scenarios/r5/nested/consumer.ts": 'import { launch } from "../../../src/checks/predicates.ts";\nexport const consume = () => launch;\n',
+    },
+    (scan) => {
+      const file = "scenarios/r5/nested/consumer.ts";
+      assert.deepEqual(consumersOf(scan, file), ["launch"], "the depth of a relative specifier must not change whether the import is seen");
+      const findings = forwardFindings([], scan);
+      assert.ok(findings.some((finding) => finding.includes(file)), `an unregistered nested consumer must be a finding, saw ${JSON.stringify(findings)}`);
+      const registered = [{ predicate: "launch", file }];
+      assert.deepEqual(forwardFindings(registered, scan), [], "the same row, once registered, reconciles");
+      assert.deepEqual(backwardFindings(registered, scan), [], "and the call is real, so backward agrees");
+    },
+  );
+});
+
+test("negative control: a consumer behind a re-export barrel is followed", () => {
+  withFixture(
+    {
+      "scenarios/shared/barrel.ts": 'export { overlaps, sameCwd as sameWorkingDirectory } from "../../src/checks/predicates.ts";\n',
+      "scenarios/shared/star.ts": 'export * from "../../src/checks/predicates.ts";\n',
+      "scenarios/r7/definition.ts":
+        'import { overlaps, sameWorkingDirectory as sameCwd } from "../shared/barrel.ts";\n' +
+        'import { sharedWrites } from "../shared/star.ts";\n' +
+        "export const check = () => overlaps && sameCwd && sharedWrites;\n",
+    },
+    (scan) => {
+      assert.deepEqual(consumersOf(scan, "scenarios/shared/barrel.ts"), ["overlaps", "sameCwd"], "the barrel re-exports two predicates by name");
+      assert.deepEqual(consumersOf(scan, "scenarios/shared/star.ts"), EXPORTED, "an export-star barrel re-exports every predicate");
+      assert.deepEqual(
+        consumersOf(scan, "scenarios/r7/definition.ts"),
+        ["overlaps", "sameCwd", "sharedWrites"],
+        "a consumer in the next scenario directory is resolved through the barrel, including the renamed export",
+      );
+      const findings = forwardFindings([], scan);
+      assert.ok(findings.some((finding) => finding.includes("scenarios/r7/definition.ts")), `a barrel-mediated consumer is still a consumer, saw ${JSON.stringify(findings)}`);
+      const registered = [
+        { predicate: "overlaps", file: "scenarios/shared/barrel.ts" },
+        { predicate: "sameCwd", file: "scenarios/shared/barrel.ts" },
+        ...EXPORTED.map((predicate) => ({ predicate, file: "scenarios/shared/star.ts" })),
+        { predicate: "overlaps", file: "scenarios/r7/definition.ts" },
+        { predicate: "sameCwd", file: "scenarios/r7/definition.ts" },
+        { predicate: "sharedWrites", file: "scenarios/r7/definition.ts" },
+      ];
+      assert.deepEqual(forwardFindings(registered, scan), [], "the whole chain is registrable");
+      assert.deepEqual(backwardFindings(registered, scan), [], "and every row is backed by a real edge, use or re-export");
+    },
+  );
+});
+
+test("negative control: a namespace re-export is followed to the member use", () => {
+  withFixture(
+    {
+      "scenarios/shared/ns.ts": 'export * as checks from "../../src/checks/predicates.ts";\n',
+      "scenarios/r7/ns-consumer.ts": 'import { checks } from "../shared/ns.ts";\nexport const verify = () => checks.overlaps;\n',
+    },
+    (scan) => {
+      assert.deepEqual(consumersOf(scan, "scenarios/r7/ns-consumer.ts"), ["*"], "the namespace is the module, so the row is the whole-module row");
+      const registered = [
+        { predicate: "*", file: "scenarios/shared/ns.ts" },
+        { predicate: "*", file: "scenarios/r7/ns-consumer.ts" },
+      ];
+      assert.deepEqual(forwardFindings(registered, scan), []);
+      assert.deepEqual(backwardFindings(registered, scan), []);
+      const dropped = [{ predicate: "*", file: "scenarios/shared/ns.ts" }];
+      assert.ok(
+        forwardFindings(dropped, scan).some((finding) => finding.includes("scenarios/r7/ns-consumer.ts")),
+        "the namespace consumer cannot be dropped from the registry silently",
+      );
+    },
+  );
+});
+
+test("negative control: prose is not a consumer and a comment cannot stand in for the call", () => {
+  withFixture(
+    {
+      "scenarios/r7/prose.ts": '// import { launch } from "../../src/checks/predicates.ts";\nexport const note = "launch( and sameCwd(";\n',
+      "scenarios/r7/commented.ts": 'import { sameCwd } from "../../src/checks/predicates.ts";\n// sameCwd(left, right)\nexport const unused = 1;\n',
+    },
+    (scan) => {
+      assert.deepEqual(consumersOf(scan, "scenarios/r7/prose.ts"), [], "a comment or a string that mentions an import is not an edge");
+      assert.deepEqual(consumersOf(scan, "scenarios/r7/commented.ts"), ["sameCwd"], "the import is real, so the file is a consumer");
+      const row = [{ predicate: "sameCwd", file: "scenarios/r7/commented.ts" }];
+      assert.deepEqual(forwardFindings(row, scan), [], "the row matches the import");
+      const findings = backwardFindings(row, scan);
+      assert.ok(findings.some((finding) => finding.includes("never uses it in code")), `a comment mentioning the call must not satisfy backward, saw ${JSON.stringify(findings)}`);
+      assert.ok(forwardFindings([{ predicate: "sameCwd", file: "scenarios/r7/prose.ts" }], scan).length > 0, "registering a file that never imports the module is a finding");
+    },
+  );
 });

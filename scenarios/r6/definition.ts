@@ -17,7 +17,11 @@
  * - the **write interval** is the launch lifetime the kernel already traced
  *   (`openedAt`/`settledAt`, monotonic event numbers, pending = still open). No
  *   wall clock and no filesystem read is involved, so the same table always yields
- *   the same answer;
+ *   the same answer. The ticket wording (#22) asks the scenario to declare the
+ *   interval as well; it deliberately does not. An interval is a kernel fact, and a
+ *   declared copy would be a second representation that can disagree with the
+ *   trace. Design #6 section 3 asks for the participant sets plus an observable
+ *   barrier (`before`/`overlaps`), which is exactly what is declared here;
  * - a **conflict** is the conjunction of four facts the scenario asks for with the
  *   shared predicates: both participants write, their declared path sets intersect,
  *   both launches declared the same `cwd`, and their lifetimes overlap.
