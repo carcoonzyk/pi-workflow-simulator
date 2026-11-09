@@ -18,16 +18,34 @@ export const VENDOR_TREE_DIR = "src/vendor/pi-subagents";
 const VENDOR_TREE_PREFIX = `${VENDOR_TREE_DIR}/`;
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
-const ENTRY_FIELDS = ["upstreamPath", "upstreamSha256", "vendoredPath", "transformedRegion", "vendoredSha256"] as const;
+const ENTRY_FIELDS = ["role", "upstreamPath", "upstreamSha256", "vendoredPath", "transformedRegion", "vendoredSha256"] as const;
+
+/**
+ * Where a file under the vendored tree came from.
+ *
+ * - `vendored`: copied (or sliced) out of an upstream file. It must name the
+ *   upstream path and the upstream digest, so provenance is falsifiable.
+ * - `authored`: glue that has no upstream counterpart (currently only the
+ *   compatibility barrel `src/vendor/pi-subagents/index.ts`). It may not claim
+ *   upstream bytes at all: an "authored" entry carrying an upstream digest would
+ *   be a provenance claim nothing can verify.
+ *
+ * The discriminator lives in the manifest rather than in a code allowlist so the
+ * census stays data-driven: adding a shell file is a manifest change a reviewer
+ * sees, not a hidden exception in the gate.
+ */
+export type VendorEntryRole = "vendored" | "authored";
 
 export interface VendorManifestEntry {
-  /** Path relative to the upstream pi-subagents repository root. */
-  readonly upstreamPath: string;
-  /** SHA-256 of the untouched upstream bytes. */
-  readonly upstreamSha256: string;
+  /** Defaults to `vendored` when the JSON omits it. */
+  readonly role: VendorEntryRole;
+  /** Path relative to the upstream pi-subagents repository root; authored entries omit it. */
+  readonly upstreamPath?: string;
+  /** SHA-256 of the untouched upstream bytes; authored entries omit it. */
+  readonly upstreamSha256?: string;
   /** Repository-relative POSIX path; must live under the vendored tree. */
   readonly vendoredPath: string;
-  /** The only permitted transformation (import-header rewrite), described in words. */
+  /** The permitted transformation, in the canonical grammar documented in docs/vendor-manifest.md. */
   readonly transformedRegion: string;
   /** SHA-256 of the vendored bytes as committed. */
   readonly vendoredSha256: string;
@@ -61,24 +79,47 @@ export function parseVendorManifestEntry(value: unknown, origin: string): Vendor
     }
     return raw;
   };
-  const upstreamPath = readField("upstreamPath");
-  const upstreamSha256 = readField("upstreamSha256");
+  const roleRaw = record["role"];
+  const role: VendorEntryRole = roleRaw === undefined ? "vendored" : roleRaw === "vendored" || roleRaw === "authored" ? roleRaw : (() => {
+    throw new Error(`vendor manifest ${origin}: field "role" must be "vendored" or "authored"`);
+  })();
   const vendoredPath = readField("vendoredPath");
   const transformedRegion = readField("transformedRegion");
   const vendoredSha256 = readField("vendoredSha256");
+  if (role === "authored") {
+    if (record["upstreamPath"] !== undefined || record["upstreamSha256"] !== undefined) {
+      throw new Error(`vendor manifest ${origin}: an authored entry must not claim upstream bytes (drop upstreamPath/upstreamSha256)`);
+    }
+    if (!SHA256_HEX.test(vendoredSha256)) {
+      throw new Error(`vendor manifest ${origin}: vendoredSha256 must be a lowercase sha256 hex digest`);
+    }
+    return authoredVendorEntry({ role, vendoredPath, transformedRegion, vendoredSha256 }, origin);
+  }
+  const upstreamPath = readField("upstreamPath");
+  const upstreamSha256 = readField("upstreamSha256");
   if (!SHA256_HEX.test(upstreamSha256)) {
     throw new Error(`vendor manifest ${origin}: upstreamSha256 must be a lowercase sha256 hex digest`);
   }
   if (!SHA256_HEX.test(vendoredSha256)) {
     throw new Error(`vendor manifest ${origin}: vendoredSha256 must be a lowercase sha256 hex digest`);
   }
+  assertVendoredPath(vendoredPath, origin);
+  return { role: "vendored", upstreamPath, upstreamSha256, vendoredPath, transformedRegion, vendoredSha256 };
+}
+
+/** One path rule for both roles: an entry can never claim an authored file. */
+function assertVendoredPath(vendoredPath: string, origin: string): void {
   if (!vendoredPath.startsWith(VENDOR_TREE_PREFIX)) {
     throw new Error(`vendor manifest ${origin}: vendoredPath must live under ${VENDOR_TREE_PREFIX} (got "${vendoredPath}")`);
   }
   if (vendoredPath.includes("\\") || vendoredPath.includes("..")) {
     throw new Error(`vendor manifest ${origin}: vendoredPath must be a normalized POSIX path`);
   }
-  return { upstreamPath, upstreamSha256, vendoredPath, transformedRegion, vendoredSha256 };
+}
+
+function authoredVendorEntry(entry: Omit<VendorManifestEntry, "upstreamPath" | "upstreamSha256">, origin: string): VendorManifestEntry {
+  assertVendoredPath(entry.vendoredPath, origin);
+  return entry;
 }
 
 /** Reads every `src/vendor/manifest/*.json` entry; throws on the first malformed file. */

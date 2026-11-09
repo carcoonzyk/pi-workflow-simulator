@@ -1,0 +1,7 @@
+{
+  "upstreamPath": "src/workflows/host-command.ts",
+  "upstreamSha256": "74aa9dcc29ec66f92cb9b419bb8c57d154cffa2b0bdd5aef6489baae72c56c6e",
+  "vendoredPath": "src/vendor/pi-subagents/workflows/host-command.ts",
+  "transformedRegion": "extract header=2 lines=10-14,16-36,41-43,52-87",
+  "vendoredSha256": "19774fcdc7a8ed11dd3c3d4e2ca3d85a9e80300a72d5f7e04d4b80a1f6238a6d"
+}

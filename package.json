@@ -12,8 +12,8 @@
     ".": "./src/contracts/index.ts"
   },
   "scripts": {
-    "test": "node --test test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "test": "node --test test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/vendor/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.strict.json"
   },
   "dependencies": {
     "acorn": "8.18.0"

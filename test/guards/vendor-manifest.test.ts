@@ -53,6 +53,7 @@ function makeFixture(): Fixture {
 
 function entryFor(file: VendoredFileFixture, upstreamPath: string): VendorManifestEntry {
   return {
+    role: "vendored",
     upstreamPath,
     upstreamSha256: sha256Bytes(`upstream:${upstreamPath}`),
     vendoredPath: file.path,
@@ -106,6 +107,7 @@ test("an entry without a vendored file is a failure", () => {
   const fixture = makeFixture();
   try {
     fixture.addEntry("ghost.json", {
+      role: "vendored",
       upstreamPath: "src/workflows/ghost.ts",
       upstreamSha256: sha256Bytes("ghost"),
       vendoredPath: `${TREE}/workflows/ghost.ts`,
@@ -149,12 +151,11 @@ test("the repository vendored tree reconciles with its manifest, digests include
   const root = vendorRoot();
   const entries = loadVendorManifest(root);
   const files = listVendoredFiles(root);
-  // A0 stage: the vendored tree is empty by design (A1 lands the first copied
-  // bytes). The gate is already wired to the repository root, so the digest
-  // comparison turns live for every file that arrives; the equality below is the
-  // stage sentinel that keeps "one entry per vendored file" true across that
-  // handover instead of leaving the census as an empty formality.
-  assert.equal(files.length, entries.length, "A0: an empty vendored tree must have an empty manifest");
+  // One entry per vendored file, in both directions. A1 landed the first copied
+  // bytes (the kernel plus its extractions) and one authored barrel, which is
+  // why this count is no longer zero; the equality is what keeps the census
+  // honest as each lane adds files.
+  assert.equal(files.length, entries.length, "the vendored tree and the manifest must describe the same files");
   assert.deepEqual(provenanceProblems(root), []);
   assert.doesNotThrow(() => assertVendorManifestComplete({ root }));
 });

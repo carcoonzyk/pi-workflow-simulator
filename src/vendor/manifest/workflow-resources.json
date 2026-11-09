@@ -1,0 +1,7 @@
+{
+  "upstreamPath": "src/workflows/workflow-resources.ts",
+  "upstreamSha256": "98bba4fcd24b2cd1ff7addcc384b46ec0e44ea46e8bf56dabc321e1b4059d227",
+  "vendoredPath": "src/vendor/pi-subagents/workflows/workflow-resources.ts",
+  "transformedRegion": "extract header=2 lines=12-16,91-136",
+  "vendoredSha256": "e3b983e4f5dd3ae343f0e5dcf17804e3c1cda3ab603b149a2a4eceacd2361df6"
+}
