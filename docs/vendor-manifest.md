@@ -218,7 +218,9 @@ still pulls the vendored file into the program. That is `src/contracts/**`, the
 kernel-free half of `src/agents` (`digest.ts`, `frontmatter.ts`, `ordering.ts`,
 `spawn-budget.ts`), `src/kernel/capabilities.ts` and `src/kernel/trace.ts`, the
 kernel-free half of `src/preflight` (`compatibility.ts`, `scenario-module.ts`,
-`target.ts`) and `src/vendor/manifest.ts`. On the test side it pins
+`target.ts`), the kernel-free half of `src/scenario` (`checks.ts`, `control.ts`,
+`data.ts`, `errors.ts`, `launch-engine.ts`, `table.ts`, `types.ts`,
+`verdict.ts`) and `src/vendor/manifest.ts`. On the test side it pins
 `test/contracts/**`, `test/guards/**` and
 `test/vendor/{projection,provenance,upstream}.ts`; the remaining `test/**`
 modules stay in the baseline project next to the kernel they exercise, and this
@@ -228,10 +230,11 @@ authored surface" sentence was broader than the include list, which left
 `npm run typecheck` runs both projects, so that surface keeps the strict
 dimension while the verbatim kernel keeps its exception.
 
-The residue is exactly the ten authored `src` modules whose import graph reaches a
-vendored byte - `src/agents/{catalog,directories,index,name-error}.ts`,
+The residue is exactly the thirteen authored `src` modules whose import graph
+reaches a vendored byte - `src/agents/{catalog,directories,index,name-error}.ts`,
 `src/kernel/{index,launch-bridge,simulation-kernel}.ts`,
-`src/preflight/{build-preflight,index,static-validation}.ts` - plus `test/kernel/**`,
+`src/preflight/{build-preflight,index,static-validation}.ts`,
+`src/scenario/{index,projection,runner}.ts` - plus `test/kernel/**`,
 `test/support`, `test/vendor/vendor-provenance.test.ts` and every other test
 module that imports them. Those stay in the baseline project for two reasons that
 cannot be worked around

@@ -152,6 +152,12 @@ const KERNEL_BOUND_AUTHORED = [
   "src/preflight/build-preflight.ts",
   "src/preflight/index.ts",
   "src/preflight/static-validation.ts",
+  // Lane B0 (pi-workflow-simulator#21): the runner, its projection and the barrel
+  // bind the kernel; the table, control scheduler, checks and verdict halves are
+  // kernel-free and stay in the strict program above.
+  "src/scenario/index.ts",
+  "src/scenario/projection.ts",
+  "src/scenario/runner.ts",
 ];
 
 test("the strict project re-enables exactly the one flag the vendored kernel forces off", () => {
@@ -207,6 +213,14 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/preflight/compatibility.ts",
     "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",
+    "src/scenario/checks.ts",
+    "src/scenario/control.ts",
+    "src/scenario/data.ts",
+    "src/scenario/errors.ts",
+    "src/scenario/launch-engine.ts",
+    "src/scenario/table.ts",
+    "src/scenario/types.ts",
+    "src/scenario/verdict.ts",
     "src/vendor/manifest.ts",
     "test/contracts/**/*.ts",
     "test/guards/**/*.ts",
