@@ -188,6 +188,54 @@ Upgrading the baseline means explicitly comparing upstream files, re-copying,
 re-recording digests and re-running the differential verification. The simulator
 does not follow upstream commits automatically.
 
+## The one authored adapter: alias canonicalization (A2, pi-workflow-simulator#16)
+
+Exactly one behaviour in this repository is copied from upstream instead of carried
+byte-for-byte: `canonicalAgentAliases` in `src/agents/frontmatter.ts`, the
+normalization upstream applies to a parsed `aliases` list before name resolution.
+Route B (decision: `pi-workflow-simulator#12` comment 8851) keeps it authored for a
+mechanical reason, not a convenient one: the upstream declaration is module-private,
+so carrying it would need an `export { normalizeAgentAliases };` statement inside
+the vendored file, and this grammar has no channel for authored non-type bytes — the
+header accepts imports and blank lines, the projection accepts members that exist
+verbatim upstream. Extending the grammar for five lines was rejected, so the copy is
+allowed **only** with the pinned identity and the differential below.
+
+The identity has one source in code, `test/agents/upstream-alias-oracle.ts:ALIAS_ADAPTER`:
+
+| Field | Value |
+| --- | --- |
+| Project | `pi-subagents` |
+| Version | `v0.82.0` |
+| Commit | `d85cc77024c745df19a84ed5b676ae2327331091` |
+| File | `src/agents/agents.ts` |
+| SHA-256 of that file | `98455d46a56551fad67982c6e02957321f05416bea211594347900aafef9090e` |
+| Declaration | module-private `normalizeAgentAliases` (raw alias list, agent name), lines **725-729** inclusive |
+| License | MIT (text below) — the adapter is a derived work of that declaration |
+
+Because the rule is authored, its compatibility claim is behavioural, and the
+behaviour is measured against upstream source rather than restated:
+
+- `test/agents/alias-diff.test.ts` reads lines 725-729 out of the baseline checkout,
+  compiles them and **executes** them. The expected value is upstream's own output;
+  the rule is never re-implemented as an expectation. Cases cover undefined and empty
+  input, trimming, blank removal, stable dedupe, the agent's own name, empty result →
+  `undefined`, case sensitivity, and an `agentName` whose surrounding whitespace is
+  *not* trimmed.
+- `test/agents/alias-diff-negative.test.ts` proves the failing side: a missing
+  checkout, a checkout on another commit, drifted bytes, and a reshaped declaration
+  each make the differential fail with the reason named. None of them skips, so a
+  machine without the read-only checkout fails exactly the upstream-dependent tests
+  on purpose while the rest of the suite keeps running.
+- The same file pins the consumer: `src/agents/catalog.ts` routes parsed aliases
+  through this adapter and nothing else, so canonicalization has one implementation.
+
+Upgrading the baseline means replaying the differential by hand: update
+`ALIAS_ADAPTER`, re-run both files, and record the new commit/version and the replay
+in `pi-workflow-simulator#16`. The simulator never follows upstream commits
+automatically, and this exception does not license any other authored copy of
+vendored logic.
+
 ## MIT license (upstream, verbatim)
 
 ```text
@@ -215,4 +263,6 @@ SOFTWARE.
 ```
 
 The vendored code is a compatibility baseline, not a claim of upstream
-endorsement: reports describe it as "compatible with this baseline".
+endorsement: reports describe it as "compatible with this baseline". The authored
+adapter described above is a derived work of the same upstream declaration and
+carries the same MIT terms; it is never described as vendored bytes.

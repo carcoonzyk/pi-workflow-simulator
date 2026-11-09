@@ -95,16 +95,29 @@ export function frontmatterList(raw: string | undefined): string[] | undefined {
 }
 
 /**
- * Canonicalizes a parsed alias list exactly the way upstream does at parse time
- * (pi-subagents v0.82.0 `src/agents/agents.ts:725-729`): trim each entry, drop
- * blanks, dedupe, drop the agent's own name; an empty result becomes `undefined`.
+ * Canonicalizes a parsed alias list exactly the way upstream does at parse time:
+ * trim each entry, drop blanks, dedupe, drop the agent's own name; an empty result
+ * becomes `undefined`.
+ *
+ * Source identity (pi-workflow-simulator#16 — the one authored copy of an upstream
+ * rule in this repository):
+ *   pi-subagents v0.82.0, commit d85cc77024c745df19a84ed5b676ae2327331091,
+ *   src/agents/agents.ts, sha256
+ *   98455d46a56551fad67982c6e02957321f05416bea211594347900aafef9090e,
+ *   module-private `normalizeAgentAliases` at lines 725-729 (inclusive), MIT.
  *
  * Why this is authored here instead of carried: the upstream helper is
- * module-private, so exposing it needs an `export { … }` statement inside the
+ * module-private, so carrying it would need an `export { … }` statement inside the
  * vendored file, and the manifest grammar has no channel for authored non-type
  * bytes (the header accepts imports/blank lines only and the type projection
  * accepts lines that exist verbatim upstream — see docs/vendor-manifest.md).
- * The rule is pinned at the catalog boundary by test/agents/aliases.test.ts.
+ * Extending the grammar for five lines was rejected, so route B pins this copy.
+ *
+ * The pin is measured, not asserted in prose: test/agents/alias-diff.test.ts reads
+ * lines 725-729 out of the baseline checkout, executes them and compares outputs
+ * case by case; test/agents/alias-diff-negative.test.ts fails loudly (never skips)
+ * when the checkout is absent, on another commit or reshaped; and catalog.ts is the
+ * only caller, so this rule exists once.
  */
 export function canonicalAgentAliases(
   rawAliases: readonly string[] | undefined,
