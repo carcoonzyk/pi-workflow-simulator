@@ -38,10 +38,13 @@ change:
   `acorn@8.18.0`, the same version upstream locks).
 
 The header is also machine-checked, because it is the one region the digests
-cannot constrain: every declared header line must be an `import` statement or
-blank (`test/vendor/provenance.ts:headerProblems`). Without that rule a lane
-could park arbitrary capability bytes above the first upstream line and the
-provenance gate would still be green.
+cannot constrain: every declared header line must be a single `import`
+statement or blank (`test/vendor/provenance.ts:headerProblems`). The line ends
+at the import's terminating semicolon, so `import { X } from "./types.ts"; const
+injected = 1;` is rejected rather than accepted as "a line that starts with
+import" (review W-4). Without that rule a lane could park arbitrary capability
+bytes above the first upstream line and the provenance gate would still be
+green.
 
 Keeping the body byte-identical is what makes an upstream upgrade a readable
 diff instead of a review of a hand-rewritten kernel.

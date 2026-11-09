@@ -177,13 +177,46 @@ function recordGlobalAlias(target: unknown, source: unknown, aliases: Set<string
 	if (aliases.has(source.name)) aliases.add(target.name);
 }
 
-/** Positions where the identifier *names* something instead of reading a value. */
-function isDefinitionName(node: AstNode, parent: AstNode): boolean {
+/**
+ * The identifier a destructuring pattern reads from: `globalThis` in
+ * `const { [name]: timer } = globalThis`, or in `({ [name]: timer } = g)`.
+ * A nested pattern has no statically known source object, so it resolves to
+ * `undefined` rather than guessing.
+ */
+function destructuringSourceName(ancestors: Ancestors): string | undefined {
+	const pattern = ancestors.at(-1);
+	const holder = ancestors.at(-2);
+	if (pattern === undefined || holder === undefined) return undefined;
+	let source: unknown;
+	if (holder.type === "VariableDeclarator" && holder.id === pattern) source = holder.init;
+	else if (holder.type === "AssignmentExpression" && holder.left === pattern) source = holder.right;
+	return isAstNode(source) && source.type === "Identifier" && typeof source.name === "string" ? source.name : undefined;
+}
+
+/**
+ * Positions where the identifier *names* something instead of reading a value.
+ *
+ * The `Property` case needs the grandparent because one node type serves two
+ * syntaxes, and the same position means opposite things in them:
+ * - object *literal* `{ setTimeout: 30 }`: the key names a field. Definition.
+ * - object *pattern* `{ setTimeout: st }`: the key reads that field off the
+ *   source object, so `const { setTimeout: st } = globalThis` reads the timer.
+ * - object *pattern* `{ delay: setTimeout }`: the value is the new binding.
+ *
+ * Filing a pattern key as a definition is a false green, not an
+ * over-approximation: the read leaves the census and a caught timer call
+ * completes silently (review round 3, P1).
+ */
+function isDefinitionName(node: AstNode, ancestors: Ancestors): boolean {
+	const parent = ancestors.at(-1);
+	if (parent === undefined) return false;
 	switch (parent.type) {
-		case "Property":
-			// A shorthand property ({ setTimeout }) reads the name; a longhand key
-			// ({ setTimeout: 30 }) only defines a field called setTimeout.
+		case "Property": {
+			if (ancestors.at(-2)?.type === "ObjectPattern") return parent.value === node;
+			// A shorthand literal property ({ setTimeout }) reads the name; a longhand
+			// key ({ setTimeout: 30 }) only defines a field called setTimeout.
 			return parent.computed !== true && parent.key === node && parent.shorthand !== true;
+		}
 		case "MethodDefinition":
 		case "PropertyDefinition":
 			return parent.computed !== true && parent.key === node;
@@ -220,12 +253,29 @@ function isDefinitionName(node: AstNode, parent: AstNode): boolean {
  * `const g = globalThis` and some local object apart, and the sandbox contains no
  * timer object at all, so the only way to obtain one is to read one of the names.
  *
- * Three rules cover the ways a name can be hidden:
- * 1. an identifier in a read position is a read of that name;
+ * Four rules cover the ways a name can be hidden:
+ * 1. an identifier in a read position is a read of that name - a destructuring
+ *    key included, because it reads that field off the source object exactly like
+ *    a member access does (`const { setTimeout: st } = globalThis`);
  * 2. a computed member whose property folds to a timer name is that same read - the
  *    name is spelled, only the identifier is gone (`["set" + "Timeout"]`);
  * 3. a computed member on the global object *or any alias of it* keeps the name
- *    dynamic, so the capability is refused as a dynamic global read.
+ *    dynamic, so the capability is refused as a dynamic global read;
+ * 4. a computed *destructuring key* gets the last two treatments as well: it
+ *    either folds to a timer name or stays dynamic on a global source object.
+ *
+ * Domain statement (restated after review round 3, which falsified an earlier
+ * "the scan domain equals the production domain" claim):
+ * - closed: identifier reads in every position acorn can produce (statements,
+ *   calls, member names, destructuring keys, defaults), constant-folded computed
+ *   names, dynamic computed members on a global object or an alias of one, and
+ *   the destructuring twins of both;
+ * - declared out of domain: a name assembled at runtime and handed to a reflective
+ *   API (`Reflect.get(globalThis, "set" + "Timeout")`) or written only as text in
+ *   a string. That is not a hidden clock: the kernel runs the script in
+ *   `vm.createContext` over its own sandbox object, where every timer name is
+ *   `"undefined"`, so the read yields `undefined` on the production sandbox too -
+ *   refusing it would mean inventing a capability production does not have.
  *
  * Over-approximation, stated rather than hidden: `local.setTimeout(...)` and
  * `local["setTimeout"]` on a script-local object whose field happens to be named
@@ -234,6 +284,64 @@ function isDefinitionName(node: AstNode, parent: AstNode): boolean {
  * clock). A script that does not parse is left to the kernel's own syntax error -
  * this scan never turns a parse failure into a capability verdict.
  */
+/**
+ * Records a hit under the capability's own feature name, so the map key and the
+ * ledger entry cannot drift into two spellings of the same capability.
+ */
+function recordHit(hits: Map<string, UnsupportedCapability>, capability: UnsupportedCapability): void {
+	if (!hits.has(capability.feature)) hits.set(capability.feature, capability);
+}
+
+/** The capability a read of `name` proves (one place defines the feature spelling). */
+function timerReadCapability(name: string): UnsupportedCapability {
+	return unsupportedCapability(`timer.${name}`, "read", UNMODELLED_SURFACE_REASONS.timer);
+}
+
+/** The capability a dynamic computed name on `base` proves (rule 3 and rule 4). */
+function dynamicGlobalCapability(base: string): UnsupportedCapability {
+	return unsupportedCapability(`global.${base}`, "computed-member-access", COMPUTED_GLOBAL_REASON);
+}
+
+/**
+ * Rules 2 and 3 on a computed member: a folded timer name is that same read, and a
+ * dynamic name on a global object (or an alias of one) is a dynamic global read.
+ * A literal global object keeps its own surface name, so a report reader sees
+ * "globalThis" rather than a guess about what the computed name would be.
+ */
+function scanComputedMember(node: AstNode, globalAliases: ReadonlySet<string>, hits: Map<string, UnsupportedCapability>): void {
+	if (node.type !== "MemberExpression" || node.computed !== true) return;
+	if (!isAstNode(node.object) || node.object.type !== "Identifier" || typeof node.object.name !== "string") return;
+	const base = node.object.name;
+	if (GLOBAL_OBJECT_NAMES.has(base)) {
+		recordHit(hits, dynamicGlobalCapability(base));
+		return;
+	}
+	const property = isAstNode(node.property) ? staticPropertyName(node.property) : undefined;
+	if (property !== undefined && UNMODELLED_TIMER_NAMES.has(property)) {
+		recordHit(hits, timerReadCapability(property));
+		return;
+	}
+	if (globalAliases.has(base)) recordHit(hits, dynamicGlobalCapability(base));
+}
+
+/**
+ * Rule 4 on a destructuring key: the name is not written as an identifier at all,
+ * so neither rule 1 nor the member rules can see it. A key that folds is a timer
+ * read; a key that stays dynamic leaves the source object as the only evidence,
+ * which refuses exactly like a computed member on a global object.
+ */
+function scanComputedPatternKey(node: AstNode, ancestors: Ancestors, globalAliases: ReadonlySet<string>, hits: Map<string, UnsupportedCapability>): void {
+	if (node.type !== "Property" || node.computed !== true || ancestors.at(-1)?.type !== "ObjectPattern") return;
+	const key = isAstNode(node.key) ? node.key : undefined;
+	const name = key === undefined ? undefined : staticPropertyName(key);
+	if (name !== undefined) {
+		if (UNMODELLED_TIMER_NAMES.has(name)) recordHit(hits, timerReadCapability(name));
+		return;
+	}
+	const base = destructuringSourceName(ancestors);
+	if (base !== undefined && globalAliases.has(base)) recordHit(hits, dynamicGlobalCapability(base));
+}
+
 export function scanUnmodelledAsyncCapabilities(script: string): readonly UnsupportedCapability[] {
 	let ast: unknown;
 	try {
@@ -252,28 +360,11 @@ export function scanUnmodelledAsyncCapabilities(script: string): readonly Unsupp
 			recordGlobalAlias(node.left, node.right, globalAliases);
 			return;
 		}
-		if (node.type === "MemberExpression" && node.computed === true && isAstNode(node.object) && node.object.type === "Identifier" && typeof node.object.name === "string") {
-			const base = node.object.name;
-			// A literal global object keeps its own surface name, so a report reader sees
-			// "globalThis" rather than a guess about what the computed name would be.
-			if (GLOBAL_OBJECT_NAMES.has(base)) {
-				hits.set(`global.${base}`, unsupportedCapability(`global.${base}`, "computed-member-access", COMPUTED_GLOBAL_REASON));
-				return;
-			}
-			const property = isAstNode(node.property) ? staticPropertyName(node.property) : undefined;
-			if (property !== undefined && UNMODELLED_TIMER_NAMES.has(property)) {
-				hits.set(`timer.${property}`, unsupportedCapability(`timer.${property}`, "read", UNMODELLED_SURFACE_REASONS.timer));
-				return;
-			}
-			if (globalAliases.has(base)) {
-				hits.set(`global.${base}`, unsupportedCapability(`global.${base}`, "computed-member-access", COMPUTED_GLOBAL_REASON));
-				return;
-			}
-		}
+		scanComputedMember(node, globalAliases, hits);
+		scanComputedPatternKey(node, ancestors, globalAliases, hits);
 		if (node.type !== "Identifier" || typeof node.name !== "string" || !UNMODELLED_TIMER_NAMES.has(node.name)) return;
-		const parent = ancestors.at(-1);
-		if (parent !== undefined && isDefinitionName(node, parent)) return;
-		hits.set(node.name, unsupportedCapability(`timer.${node.name}`, "read", UNMODELLED_SURFACE_REASONS.timer));
+		if (isDefinitionName(node, ancestors)) return;
+		recordHit(hits, timerReadCapability(node.name));
 	});
 	return [...hits.values()];
 }

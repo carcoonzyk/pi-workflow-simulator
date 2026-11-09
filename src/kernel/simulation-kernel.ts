@@ -159,6 +159,18 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 				ledger.record(unsupportedCapability("runs.lanes", "runs.lanes", UNMODELLED_SURFACE_REASONS.lanes));
 			};
 
+			/**
+			 * Declared boundary (review W-6): these stubs refuse *capability use*, and the
+			 * kernel traces the attempt before they run, so a caught call still ends
+			 * UNSUPPORTED. What the ledger deliberately does not carry is a call whose own
+			 * params the kernel rejects first - `runs.host("ci", { kind: "bogus" })` or
+			 * `runs.steer("a", "   ")` - because the kernel throws its validation error
+			 * before tracing and never reaches a surface. That is faithful reproduction,
+			 * not a false green: the real runtime raises the identical error for the same
+			 * script, and no host surface was ever obtained. Design #4 section 1 requires
+			 * unmodelled capabilities to stay UNSUPPORTED; it does not turn every
+			 * kernel-side argument error into one.
+			 */
 			const refuseHost = (key: string, _params: WorkflowHostCommandParams): Promise<WorkflowHostCommandResult> =>
 				Promise.reject(refuse("runs.host", `runs.host('${key}')`, UNMODELLED_SURFACE_REASONS.host));
 			const refuseSteer = (key: string, _message: string, _steerOptions: WorkflowSteerOptions): Promise<WorkflowSteerResult> =>

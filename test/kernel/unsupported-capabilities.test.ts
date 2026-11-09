@@ -135,6 +135,41 @@ return "swallowed";`,
 try { setTimeout(() => {}, 1); } catch {}
 return "swallowed";`,
 	],
+	// The rows below are the same read with the *name* moved out of identifier
+	// position. A destructuring key reads a field off the source object exactly
+	// like a member access does; filing it as a field name (which is what an
+	// object literal's key is) hides the read and the caught call completes
+	// silently (review round 3, P1).
+	[
+		"timer renamed out of the global object",
+		"timer.setTimeout",
+		`const { setTimeout: st } = globalThis;
+try { st(() => {}, 1); } catch {}
+return "swallowed";`,
+	],
+	[
+		"timer renamed out of an alias of the global object",
+		"timer.setInterval",
+		`const g = globalThis;
+const { setInterval: si } = g;
+try { si(() => {}, 1); } catch {}
+return "swallowed";`,
+	],
+	[
+		"timer renamed by an assignment destructuring",
+		"timer.setTimeout",
+		`let st;
+({ setTimeout: st } = globalThis);
+try { st(() => {}, 1); } catch {}
+return "swallowed";`,
+	],
+	[
+		"timer renamed by a computed destructuring key",
+		"timer.setTimeout",
+		`const { ["set" + "Timeout"]: st } = globalThis;
+try { st(() => {}, 1); } catch {}
+return "swallowed";`,
+	],
 	[
 		"computed timer name read through a global alias",
 		"timer.setTimeout",
@@ -171,6 +206,47 @@ test("a field name or a comment naming a timer is a definition, not a capability
 	const result = await caught(`const limits = { setTimeout: 30, setInterval: 5, clearTimeout: 1 };
 // setTimeout is only a name in this comment.
 return Object.keys(limits).length;`);
+
+	assert.equal(result.outcome, "completed");
+	assert.deepEqual(result.unsupported, []);
+});
+
+test("a dynamically named destructuring of the global object is refused like a computed member", async () => {
+	// The key resolves to nothing statically, so the source object is the only
+	// evidence left - the same reasoning as `globalThis[name]`. Without this rule
+	// the pattern was the destructuring twin of an already-refused member read.
+	const result = await caught(`const name = "set" + "Timeout";
+const { [name]: timer } = globalThis;
+try { timer(() => {}, 1); } catch {}
+return "swallowed";`);
+
+	assert.equal(result.outcome, "unsupported");
+	assert.equal(result.value, "swallowed");
+	assert.deepEqual(
+		result.unsupported.map((capability) => capability.feature),
+		["global.globalThis"],
+	);
+});
+
+test("a destructuring key that does not name a timer stays outside the census", async () => {
+	// The other half of the pattern rule: a pattern is not a capability for being
+	// a pattern. Only a key that spells a timer name is a read of one.
+	const result = await caught(`const limits = { timeout: 30, delay: 5 };
+const { timeout, delay: paused } = limits;
+return timeout + paused;`);
+
+	assert.equal(result.outcome, "completed");
+	assert.deepEqual(result.unsupported, []);
+});
+
+test("a binding named after a timer is a definition, not a read of the global", async () => {
+	// `setTimeout` is a *new local* here; the property actually read is `delay`.
+	// Nothing in this script can obtain a clock, so refusing it would be a false
+	// positive with no safety value. Had the script read the local afterwards,
+	// that read would be caught on its own (it would be a read position).
+	const result = await caught(`const limits = { delay: 5 };
+const { delay: setTimeout } = limits;
+return limits.delay;`);
 
 	assert.equal(result.outcome, "completed");
 	assert.deepEqual(result.unsupported, []);

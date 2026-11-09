@@ -146,6 +146,40 @@ test("the gate bites on capability bytes hidden in a declared import header", ()
 	}
 });
 
+test("the header rule rejects a statement smuggled onto a one-line import", () => {
+	// A header line used to be accepted as soon as it *started* with `import`, so
+	// `import { X } from "./types.ts"; const injectedCapability = "hidden";` still
+	// counted as "an import line". The rule now stops at the import's terminating
+	// semicolon: nothing may follow it (review W-4).
+	const fixture = mkdtempSync("/mnt/tmp/pi-workflow-simulator-provenance-");
+	try {
+		const vendoredPath = "src/vendor/pi-subagents/runs/shared/host-step-status.ts";
+		const upstreamPath = "src/runs/shared/host-step-status.ts";
+		const upstreamBytes = readFileSync(join(UPSTREAM ?? DEFAULT_UPSTREAM, upstreamPath), "utf8");
+		const slice = upstreamBytes.split("\n").slice(19, 20).join("\n");
+		const header = 'import { HOST_STEP_MAX_COUNT } from "./types.ts"; const injectedCapability = "hidden";';
+		const tampered = `${header}\n${slice}\n`;
+		mkdirSync(join(fixture, "src/vendor/manifest"), { recursive: true });
+		mkdirSync(join(fixture, "src/vendor/pi-subagents/runs/shared"), { recursive: true });
+		writeFileSync(join(fixture, vendoredPath), tampered);
+		writeFileSync(
+			join(fixture, "src/vendor/manifest/host-step-status.json"),
+			JSON.stringify({
+				upstreamPath,
+				upstreamSha256: sha256Bytes(upstreamBytes),
+				vendoredPath,
+				transformedRegion: "extract header=1 lines=20-20",
+				vendoredSha256: sha256Bytes(tampered),
+			}),
+		);
+
+		const problems = upstreamProvenanceProblems({ root: fixture, upstreamRoot: UPSTREAM ?? DEFAULT_UPSTREAM });
+		assert.deepEqual(problems, [`${vendoredPath}: header line 1 is neither an import nor blank: ${JSON.stringify(header)}`]);
+	} finally {
+		rmSync(fixture, { recursive: true, force: true });
+	}
+});
+
 test("the gate bites on an upstream digest that no longer describes the checkout", () => {
 	const fixture = mkdtempSync("/mnt/tmp/pi-workflow-simulator-provenance-");
 	try {

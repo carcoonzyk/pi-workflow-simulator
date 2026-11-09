@@ -109,8 +109,13 @@ export function expectedVendoredBytes(upstreamBytes: string, rule: TransformedRe
  * digest nor the slice reconstruction constrains what it contains. Without this
  * rule a lane could park arbitrary capability bytes in the header and the
  * provenance gate would still be green.
+ *
+ * The rule stops at the import's terminating semicolon on purpose: matching
+ * `^import\b.*` accepted `import { X } from "./types.ts"; const injected = 1;`
+ * as a single "import line", which is the same injection one statement later
+ * (review W-4). A multi-statement line is never a valid import header.
  */
-const HEADER_LINE = /^(?:import\b.*|)$/u;
+const HEADER_LINE = /^(?:import\b[^;]*;?|)$/u;
 
 /** Problems with the declared import header; empty when there is no header. */
 export function headerProblems(rule: TransformedRegion, vendoredBytes: string, vendoredPath: string): string[] {
