@@ -5,6 +5,13 @@
   "description": "Replays unmodified pi-subagents workflow scripts against trusted incident scenarios and judges in-scenario invariants.",
   "license": "MIT",
   "type": "module",
+  "keywords": ["pi-package"],
+  "bin": {
+    "pi-workflow-simulator": "bin/pi-workflow-simulator.mjs"
+  },
+  "pi": {
+    "extensions": ["./src/extension/index.ts"]
+  },
   "engines": {
     "node": ">=24.0.0"
   },
@@ -12,7 +19,7 @@
     ".": "./src/contracts/index.ts"
   },
   "scripts": {
-    "test": "node --test --test-timeout=120000 test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/preflight/*.test.ts test/differential/*.test.ts test/scenario/*.test.ts test/vendor/*.test.ts",
+    "test": "node --test --test-timeout=120000 test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/preflight/*.test.ts test/differential/*.test.ts test/scenario/*.test.ts test/report/*.test.ts test/cli/*.test.ts test/extension/*.test.ts test/vendor/*.test.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.strict.json"
   },
   "dependencies": {

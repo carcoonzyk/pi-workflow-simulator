@@ -53,6 +53,34 @@ export interface DispatchFinding {
  */
 const EXCLUDED_TREE = "vendor/pi-subagents";
 
+/**
+ * The one declared site allowed to import a module whose specifier is only known
+ * at runtime (lane B2, pi-workflow-simulator#20 item 2).
+ *
+ * The rule this exemption bends exists for a good reason: an unauditable specifier
+ * could name `pi-subagents` or `node:child_process`. A CLI, however, has exactly one
+ * legitimate runtime specifier - the scenario file the user named. Widening the
+ * domain instead (a loader under `bin/`) is the "scan domain ⊊ production domain"
+ * defect WCN-P3 removed, so the single site is pinned on three coordinates: the
+ * file, the top-level function, and the parameter the specifier must be.
+ *
+ * The exemption is narrow by construction: everything else in the same file keeps
+ * the full rule set, a second dynamic import there is still a finding, and a static
+ * forbidden specifier is still reported even inside the declared function.
+ */
+export interface ScenarioLoaderSite {
+  /** Repository-relative POSIX path of the one file allowed to do it. */
+  readonly file: string;
+  /** Top-level function declaration the import must live in. */
+  readonly declaration: string;
+  /** Parameter whose bare identifier must be the whole specifier expression. */
+  readonly parameter: string;
+}
+
+export const SCENARIO_LOADER_SITES: readonly ScenarioLoaderSite[] = [
+  { file: "src/cli/load-scenario.ts", declaration: "loadScenarioModule", parameter: "path" },
+];
+
 /** Specifiers that would let authored code reach a real process or the upstream extension. */
 const FORBIDDEN_SPECIFIERS: readonly { readonly rule: string; readonly pattern: RegExp }[] = [
   { rule: "child-process", pattern: /^(?:node:)?child_process$/ },
@@ -79,6 +107,72 @@ export function forbiddenSpecifier(specifier: string): { rule: string } | null {
 interface ScanContext {
   readonly bindings: ReadonlyMap<string, AstNode>;
   readonly report: (node: AstNode, rule: string, detail: string) => void;
+  /** `import()` nodes the declared loader sites cover; every other one is a finding. */
+  readonly loaderImports: ReadonlySet<AstNode>;
+}
+
+/**
+ * Top-level `function name() {}` declaration, or null.
+ *
+ * `export function` / `export default function` wrap the declaration, so the export
+ * statement is unwrapped first: the loader site is exported on purpose (the CLI
+ * calls it), and a lookup that only saw bare declarations would silently find
+ * nothing and turn the exemption into a false negative for every real caller.
+ */
+function functionDeclaration(program: AstNode, name: string): AstNode | null {
+  const body = program["body"];
+  if (!Array.isArray(body)) return null;
+  for (const statement of body) {
+    if (!isNode(statement)) continue;
+    const declaration =
+      statement.type === "ExportNamedDeclaration" || statement.type === "ExportDefaultDeclaration" ? statement["declaration"] : statement;
+    if (!isNode(declaration) || declaration.type !== "FunctionDeclaration") continue;
+    const id = declaration["id"];
+    if (isNode(id) && id["name"] === name) return declaration;
+  }
+  return null;
+}
+
+/** Plain identifier parameters (the tree is parsed after type stripping). */
+function parameterNames(declaration: AstNode): ReadonlySet<string> {
+  const parameters = declaration["params"];
+  const names = new Set<string>();
+  if (!Array.isArray(parameters)) return names;
+  for (const parameter of parameters) {
+    if (!isNode(parameter) || parameter.type !== "Identifier") continue;
+    const name = parameter["name"];
+    if (typeof name === "string") names.add(name);
+  }
+  return names;
+}
+
+/**
+ * The `import()` nodes the declared loader sites cover.
+ *
+ * Three conditions must all hold, and each one is a way a caller could otherwise
+ * launder a specifier: the file must be the declared file, the import must be
+ * inside the declared function, and the whole specifier must be the declared
+ * parameter's bare identifier (`import(path)`), never a property, a call result or a
+ * template literal built from it.
+ */
+export function declaredLoaderImports(
+  program: AstNode,
+  file: string,
+  sites: readonly ScenarioLoaderSite[] = SCENARIO_LOADER_SITES,
+): ReadonlySet<AstNode> {
+  const allowed = new Set<AstNode>();
+  for (const site of sites) {
+    if (site.file !== file) continue;
+    const declaration = functionDeclaration(program, site.declaration);
+    if (declaration === null) continue;
+    if (!parameterNames(declaration).has(site.parameter)) continue;
+    walk(declaration, (node) => {
+      if (node.type !== "ImportExpression") return;
+      const source = node["source"];
+      if (isNode(source) && source.type === "Identifier" && source["name"] === site.parameter) allowed.add(node);
+    });
+  }
+  return allowed;
 }
 
 /** Resolves one specifier and reports it when forbidden or unauditable. */
@@ -103,7 +197,13 @@ function inspectModuleDeclaration(node: AstNode, context: ScanContext): void {
     if (node["source"] !== null && node["source"] !== undefined) reportSpecifier(context, "export-module-specifier", node["source"], node);
     return;
   }
-  if (node.type === "ImportExpression") reportSpecifier(context, "dynamic-module-specifier", node["source"], node);
+  if (node.type === "ImportExpression") {
+    // The declared loader site is the only place an unresolved specifier is
+    // allowed. A *static* one is still resolved and checked, there too: the
+    // exemption covers the runtime path the CLI was given, nothing else.
+    if (staticString(node["source"], context.bindings) === null && context.loaderImports.has(node)) return;
+    reportSpecifier(context, "dynamic-module-specifier", node["source"], node);
+  }
 }
 
 /** Call/new whose callee is a bare name: `require(...)`, `fetch(...)`, `new WebSocket(...)`. */
@@ -153,7 +253,12 @@ function inspectMemberReference(node: AstNode, context: ScanContext): void {
   context.report(node, `network-global/${name}`, `network primitive ${objectName}.${name} referenced in authored code`);
 }
 
-export function scanSource(source: string, file: string): DispatchFinding[] {
+export interface SourceScanOptions {
+  /** Declared runtime-import sites; defaults to `SCENARIO_LOADER_SITES`. */
+  readonly loaderSites?: readonly ScenarioLoaderSite[];
+}
+
+export function scanSource(source: string, file: string, options: SourceScanOptions = {}): DispatchFinding[] {
   const program = parseModule(source, file);
   if ("error" in program) {
     return [{ file, line: 1, rule: "unparseable-source", detail: `file cannot be parsed, so it cannot be audited: ${program.error}` }];
@@ -161,6 +266,7 @@ export function scanSource(source: string, file: string): DispatchFinding[] {
   const findings: DispatchFinding[] = [];
   const context: ScanContext = {
     bindings: topLevelConstants(program),
+    loaderImports: declaredLoaderImports(program, file, options.loaderSites ?? SCENARIO_LOADER_SITES),
     report: (node, rule, detail) => {
       findings.push({ file, line: node.loc?.start.line ?? 1, rule, detail });
     },

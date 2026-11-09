@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { listVendoredFiles, loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
-import { scanAuthoredSources, scanSource } from "./dispatch-scanner.ts";
+import { SCENARIO_LOADER_SITES, scanAuthoredSources, scanSource } from "./dispatch-scanner.ts";
 
 /** Temporary fixture roots; the design forbids /tmp, so everything lives under /mnt/tmp. */
 const TMP_BASE = "/mnt/tmp";
@@ -219,6 +219,83 @@ test("the guard ignores mentions that are not module specifiers", () => {
   assert.deepEqual(scanSource(harmless, "harmless.ts"), []);
 });
 
+/**
+ * Lane B2 (pi-workflow-simulator#20 item 2): the CLI has to import the scenario file
+ * the user named, which is the one specifier no static scan can resolve.
+ *
+ * The exemption is pinned on three coordinates and proven load-bearing in both
+ * directions: the real loader is clean *because* the declaration covers it, and it
+ * is red the moment the declaration is removed. A guard that only proved the first
+ * half could be passing because nothing was ever scanned.
+ */
+const SCENARIO_LOADER_FILE = "src/cli/load-scenario.ts";
+
+test("the declared scenario loader is scanned, exempted and load-bearing", () => {
+  // Pinned, not inferred: widening the exemption has to edit this literal, which is
+  // the review this line exists to force.
+  assert.deepEqual(SCENARIO_LOADER_SITES, [{ file: SCENARIO_LOADER_FILE, declaration: "loadScenarioModule", parameter: "path" }]);
+
+  const source = readFileSync(join(ROOT, SCENARIO_LOADER_FILE), "utf8");
+  assert.deepEqual(scanSource(source, SCENARIO_LOADER_FILE), [], "the real loader must be clean under the declaration");
+  // Negative control (iii): delete the exemption and the real loading site is red.
+  assert.deepEqual(
+    scanSource(source, SCENARIO_LOADER_FILE, { loaderSites: [] }).map((finding) => finding.rule),
+    ["dynamic-module-specifier/unresolved"],
+    "the declaration must be what makes the real loader pass",
+  );
+
+  const scan = scanAuthoredSources(ROOT);
+  // The domain did not shrink: the exempted file is still one of the scanned files,
+  // and the authored surface kept at least the size it had before the exemption.
+  assert.ok(scan.files.includes(SCENARIO_LOADER_FILE), "the loader file must stay inside the scanned domain");
+  assert.ok(scan.files.length >= 54, "the scanned domain may only grow, saw " + String(scan.files.length) + " files");
+  assert.deepEqual(scan.findings, []);
+});
+
+test("the loader exemption cannot be laundered through file, function or specifier shape", () => {
+  const loaderFunction = (expression: string): string =>
+    "export async function loadScenarioModule(path) {\n  return " + expression + ";\n}\n";
+
+  // Every control has exactly one finding: the exemption either covers the real
+  // shape or it covers nothing, and no neighbouring shape rides along with it.
+  const cases: readonly { readonly name: string; readonly file: string; readonly source: string }[] = [
+    { name: "the same shape in another file", file: "src/cli/other.ts", source: loaderFunction("await import(path)") },
+    { name: "a template literal built from the parameter", file: SCENARIO_LOADER_FILE, source: loaderFunction("await import(`" + "$" + "{path}`)") },
+    { name: "a call result", file: SCENARIO_LOADER_FILE, source: loaderFunction("await import(resolve(path))") },
+    { name: "a property of the parameter", file: SCENARIO_LOADER_FILE, source: loaderFunction("await import(path.href)") },
+    {
+      name: "a different parameter of the same function",
+      file: SCENARIO_LOADER_FILE,
+      source: "export async function loadScenarioModule(path, other) {\n  return import(other);\n}\n",
+    },
+    {
+      name: "a second import in a different function of the same file",
+      file: SCENARIO_LOADER_FILE,
+      source: loaderFunction("await import(path)") + "async function other(path) {\n  return import(path);\n}\n",
+    },
+    {
+      name: "a static forbidden specifier next to the allowed one",
+      file: SCENARIO_LOADER_FILE,
+      source: 'export async function loadScenarioModule(path) {\n  await import("node:child_process");\n  return import(path);\n}\n',
+    },
+  ];
+
+  for (const { name, file, source } of cases) {
+    const rules = scanSource(source, file).map((finding) => finding.rule);
+    assert.ok(rules.length > 0, name + " must still be a finding");
+    assert.ok(
+      rules.every((rule) => rule === "dynamic-module-specifier/unresolved" || rule === "dynamic-module-specifier/child-process"),
+      name + " reported " + JSON.stringify(rules),
+    );
+  }
+  // The one case that must keep *both* rules: a static forbidden specifier is
+  // reported even inside the declared function, next to the allowed runtime path.
+  assert.deepEqual(
+    scanSource(cases[cases.length - 1]?.source ?? "", SCENARIO_LOADER_FILE).map((finding) => finding.rule),
+    ["dynamic-module-specifier/child-process"],
+    "a forbidden static specifier is never exempted",
+  );
+});
 test("the vendored tree contains exactly the manifest-registered files", () => {
   // Path census only. The digest dimension of the same fact source is gated in
   // `test/guards/vendor-manifest.test.ts` against the repository root.

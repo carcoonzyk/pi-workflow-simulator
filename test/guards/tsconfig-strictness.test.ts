@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isNode, parseModule, staticString, topLevelConstants, walk } from "./ast.ts";
+import { SCENARIO_LOADER_SITES, declaredLoaderImports } from "./dispatch-scanner.ts";
 
 /**
  * Guardrail for the one relaxed TypeScript strictness flag (pi-workflow-simulator#13,
@@ -78,6 +79,12 @@ function moduleSpecifiers(source: string, file: string): string[] {
   const parsed = parseModule(normalised, file);
   if (!isNode(parsed)) throw new Error(`the census cannot parse ${file}: ${parsed.error}`);
   const bindings = topLevelConstants(parsed);
+  // Lane B2 (pi-workflow-simulator#20): the one declared scenario loader imports a
+  // path that is only known at runtime. That specifier is not an import *edge* -
+  // there is nothing to resolve - so the census skips exactly the node the
+  // no-real-dispatch guard already pins by file, function and parameter, and keeps
+  // failing closed on every other unresolved specifier.
+  const loaderImports = declaredLoaderImports(parsed, file, SCENARIO_LOADER_SITES);
   const found: string[] = [];
   walk(parsed, (node) => {
     if (
@@ -91,6 +98,9 @@ function moduleSpecifiers(source: string, file: string): string[] {
     const sourceNode = node["source"];
     if (!isNode(sourceNode)) return;
     const specifier = staticString(sourceNode, bindings);
+    // The declared loader site is skipped because there is no edge to follow, not
+    // because its target is trusted; every other unreadable specifier still throws.
+    if (specifier === null && node.type === "ImportExpression" && loaderImports.has(node)) return;
     // Fail closed: a specifier nobody can read is an audit hole, not a pass.
     if (specifier === null) throw new Error(`${file} imports a module specifier that is not a static string`);
     found.push(specifier);
@@ -158,6 +168,14 @@ const KERNEL_BOUND_AUTHORED = [
   "src/scenario/index.ts",
   "src/scenario/projection.ts",
   "src/scenario/runner.ts",
+  // Lane B2 (pi-workflow-simulator#20): the delivery surfaces reach the kernel
+  // through the runner, so neither can be strictly compiled; the report builders,
+  // the argument parser, the loader and the structural host types are kernel-free
+  // and are listed in the strict include above.
+  "src/cli/index.ts",
+  "src/cli/simulation.ts",
+  "src/extension/index.ts",
+  "src/extension/tool.ts",
 ];
 
 test("the strict project re-enables exactly the one flag the vendored kernel forces off", () => {
@@ -207,12 +225,22 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/agents/frontmatter.ts",
     "src/agents/ordering.ts",
     "src/agents/spawn-budget.ts",
+    "src/cli/args.ts",
+    "src/cli/load-scenario.ts",
     "src/contracts/**/*.ts",
+    "src/extension/types.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
     "src/preflight/compatibility.ts",
     "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",
+    "src/report/build.ts",
+    "src/report/index.ts",
+    "src/report/layout.ts",
+    "src/report/outcome.ts",
+    "src/report/summary.ts",
+    "src/report/trace-file.ts",
+    "src/report/write.ts",
     "src/scenario/checks.ts",
     "src/scenario/control.ts",
     "src/scenario/data.ts",
@@ -262,6 +290,25 @@ test("the census scanner counts type-only edges and ignores prose", () => {
   );
   const proseOnly = '// import type { Kernel } from "../../src/vendor/pi-subagents/index.ts";\nconst note = "import { x } from \\"./vendor.ts\\"";\nexport const x = 1;\n';
   assert.deepEqual(moduleSpecifiers(proseOnly, "probe.ts"), [], "a comment or string that mentions an import is not an edge");
+  // Lane B2 (pi-workflow-simulator#20): the declared scenario loader is the one
+  // specifier the census cannot resolve, and it is skipped only in that exact shape.
+  // The same source elsewhere, or a computed specifier there, stays an audit hole.
+  const loaderShape = 'export async function loadScenarioModule(path: string) {\n  return await import(path);\n}\n';
+  assert.deepEqual(moduleSpecifiers(loaderShape, "src/cli/load-scenario.ts"), [], "the declared loader site has no import edge");
+  assert.throws(
+    () => moduleSpecifiers(loaderShape, "src/cli/other.ts"),
+    /not a static string/u,
+    "the same shape in another file is still an unauditable specifier",
+  );
+  assert.throws(
+    () =>
+      moduleSpecifiers(
+        'export async function loadScenarioModule(path: string) {\n  return await import(`' + "$" + '{path}`);\n}\n',
+        "src/cli/load-scenario.ts",
+      ),
+    /not a static string/u,
+    "a computed specifier is not exempted even at the declared site",
+  );
 });
 
 test("every preflight module is either strictly compiled or named as kernel-bound", () => {
