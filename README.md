@@ -9,6 +9,26 @@ Design source of truth: OneDev map `pi-workflow-simulator#1` and its decisions
 `#3` (scenario contract), `#4` (runtime fidelity), `#6` (invariants),
 `#7` (integration and delivery). Vocabulary lives in [CONTEXT.md](CONTEXT.md).
 
+## Usage
+
+Start here: **[docs/USAGE.md](docs/USAGE.md)** — scenario shape, the two entry
+points, the four verdicts, the exit-code table, the UNSUPPORTED boundary and the
+report directory.
+
+```bash
+pi-workflow-simulator run /absolute/scenario.ts --cwd /absolute/project [--json]
+pi-workflow-simulator sanitize /absolute/.../report.json --out /absolute/shared-copy
+pi-workflow-simulator --help
+```
+
+From Codemode the same pipeline is available on demand as `simulate_workflow`
+(`searchTools` / `describeTool`, `exposure: "codemode"`). `sanitize` is the only
+way to produce a shareable copy: explicit, offline, and its `removed-fields.md`
+lists every removed field.
+
+Real recovery of a live workflow is a separate, human-approved activity:
+[docs/recovery-approval.md](docs/recovery-approval.md).
+
 ## Status
 
 Landed: **A0** (`pi-workflow-simulator#11`) — shared contracts, vendor manifest,

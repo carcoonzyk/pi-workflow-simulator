@@ -38,6 +38,8 @@ export const USAGE_TEXT = [
   "  --json              print the structured outcome instead of a human summary",
   "",
   "exit codes: 0 expectation matched, 1 not matched, 2 preflight refused, 3 UNSUPPORTED, 4 SIMULATION_ERROR or report failure",
+  "",
+  "other command: sanitize <absolute-report.json> --out <absolute-dir>  (shareable export; exit codes 0 written, 2 refused, 4 write failure)",
 ].join("\n");
 
 function usage(message: string): UsageProblem {
