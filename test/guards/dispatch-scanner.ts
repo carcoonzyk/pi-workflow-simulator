@@ -1,14 +1,36 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { extname, join, relative } from "node:path";
+import {
+  SCANNED_EXTENSIONS,
+  isNode,
+  memberName,
+  parseModule,
+  staticString,
+  topLevelConstants,
+  walk,
+  type AstNode,
+} from "./ast.ts";
 
 /**
  * Detector for the no-real-dispatch guard.
  *
- * The rules are evaluated against *module specifiers* and *call sites*, not raw
- * substrings, so a comment or a manifest path that merely mentions
- * "pi-subagents" is not a violation while a real import of it is. The scanner is
- * exported separately from the test so the guard can prove itself non-vacuous
- * with synthetic positive controls.
+ * The rules inspect *module specifiers* and *global references* structurally, so a
+ * comment or a manifest path that merely mentions "pi-subagents" is not a
+ * violation while a real import of it is. The previous version matched them with
+ * hand-written regular expressions, which the layout every formatter emits for a
+ * multi-name import (`import {\n  execSync,\n} from "node:child_process"`) slipped
+ * past entirely, and which only looked at `.ts` files. This version parses the
+ * authored surface instead:
+ *
+ * - the domain is every extension Node loads without a transform, from `ast.ts`;
+ * - specifiers that are not statically resolvable are findings, not passes: an
+ *   `import(m)` the scanner cannot read is an audit hole;
+ * - module references are also detected when laundered through
+ *   `globalThis["fetch"]`, string concatenation, a module-level `const` alias or
+ *   `process.getBuiltinModule(...)`.
+ *
+ * The scanner is exported separately from the test so the guard can prove itself
+ * non-vacuous with synthetic positive controls.
  */
 export interface DispatchFinding {
   readonly file: string;
@@ -17,16 +39,8 @@ export interface DispatchFinding {
   readonly detail: string;
 }
 
-const MODULE_PATTERNS: readonly { readonly rule: string; readonly pattern: RegExp }[] = [
-  // `import x from "m"`, `export * from "m"`
-  { rule: "static-module-specifier", pattern: /(?:^|[\r\n])\s*(?:import|export)\b[^;'"\n]*?\bfrom\s*["']([^"']+)["']/g },
-  // `import "m"`
-  { rule: "side-effect-module-specifier", pattern: /(?:^|[\r\n])\s*import\s*["']([^"']+)["']/g },
-  // `import("m")`
-  { rule: "dynamic-module-specifier", pattern: /\bimport\s*\(\s*["']([^"']+)["']/g },
-  // `require("m")`
-  { rule: "require-module-specifier", pattern: /\brequire\s*\(\s*["']([^"']+)["']/g },
-];
+/** The verbatim upstream tree: copied bytes, not authored code. */
+const EXCLUDED_TREE = "vendor/pi-subagents";
 
 /** Specifiers that would let authored code reach a real process or the upstream extension. */
 const FORBIDDEN_SPECIFIERS: readonly { readonly rule: string; readonly pattern: RegExp }[] = [
@@ -34,10 +48,15 @@ const FORBIDDEN_SPECIFIERS: readonly { readonly rule: string; readonly pattern: 
   { rule: "http-client", pattern: /^(?:node:)?(?:http|https|net|dgram|tls)$/ },
   { rule: "host-extension", pattern: /^@earendil-works\// },
   { rule: "upstream-package", pattern: /^pi-subagents(?:\/|$)/ },
+  // `createRequire()` and `node:vm` are the only ways to turn a runtime string
+  // into one of the specifiers above, so the enablers are banned as well.
+  { rule: "dispatch-enabler", pattern: /^(?:node:)?(?:module|vm)$/ },
 ];
 
-/** Direct network call even without an import. */
-const FORBIDDEN_CALLS: readonly { readonly rule: string; readonly pattern: RegExp }[] = [{ rule: "network-fetch", pattern: /\bfetch\s*\(/g }];
+/** Network primitives reachable through a global object instead of an import. */
+const NETWORK_GLOBALS: ReadonlySet<string> = new Set(["fetch", "WebSocket", "XMLHttpRequest", "EventSource"]);
+/** Global objects that expose the network primitives above. */
+const GLOBAL_OBJECTS: ReadonlySet<string> = new Set(["globalThis", "window", "global", "self"]);
 
 export function forbiddenSpecifier(specifier: string): { rule: string } | null {
   for (const forbidden of FORBIDDEN_SPECIFIERS) {
@@ -46,42 +65,108 @@ export function forbiddenSpecifier(specifier: string): { rule: string } | null {
   return null;
 }
 
-function lineOf(source: string, index: number): number {
-  let line = 1;
-  for (let cursor = 0; cursor < index; cursor += 1) if (source.charCodeAt(cursor) === 10) line += 1;
-  return line;
+interface ScanContext {
+  readonly bindings: ReadonlyMap<string, AstNode>;
+  readonly report: (node: AstNode, rule: string, detail: string) => void;
+}
+
+/** Resolves one specifier and reports it when forbidden or unauditable. */
+function reportSpecifier(context: ScanContext, prefix: string, value: unknown, node: AstNode): void {
+  const specifier = staticString(value, context.bindings);
+  if (specifier === null) {
+    context.report(node, `${prefix}/unresolved`, "module specifier is only known at runtime, so the guard cannot audit it");
+    return;
+  }
+  const forbidden = forbiddenSpecifier(specifier);
+  if (forbidden !== null) context.report(node, `${prefix}/${forbidden.rule}`, `forbidden module specifier "${specifier}"`);
+}
+
+function inspectModuleDeclaration(node: AstNode, context: ScanContext): void {
+  if (node.type === "ImportDeclaration") {
+    const specifiers = node["specifiers"];
+    const hasSpecifiers = Array.isArray(specifiers) && specifiers.length > 0;
+    reportSpecifier(context, hasSpecifiers ? "static-module-specifier" : "side-effect-module-specifier", node["source"], node);
+    return;
+  }
+  if (node.type === "ExportNamedDeclaration" || node.type === "ExportAllDeclaration") {
+    if (node["source"] !== null && node["source"] !== undefined) reportSpecifier(context, "export-module-specifier", node["source"], node);
+    return;
+  }
+  if (node.type === "ImportExpression") reportSpecifier(context, "dynamic-module-specifier", node["source"], node);
+}
+
+/** Call/new whose callee is a bare name: `require(...)`, `fetch(...)`, `new WebSocket(...)`. */
+function inspectNamedCall(node: AstNode, name: string, firstArgument: unknown, context: ScanContext): void {
+  if (name === "eval" || name === "Function") {
+    // Runtime-compiled code is unauditable, so it is refused rather than trusted.
+    context.report(node, "dynamic-code/eval", `dynamic code evaluation through ${name} in authored code`);
+    return;
+  }
+  if (node.type === "CallExpression" && name === "require") {
+    reportSpecifier(context, "require-module-specifier", firstArgument, node);
+    return;
+  }
+  if (node.type === "CallExpression" && name === "fetch") {
+    context.report(node, "network-call/fetch", "direct fetch call in authored code");
+    return;
+  }
+  if (NETWORK_GLOBALS.has(name)) context.report(node, `network-global/${name}`, `network primitive ${name} used in authored code`);
+}
+
+function inspectCall(node: AstNode, context: ScanContext): void {
+  if (node.type !== "CallExpression" && node.type !== "NewExpression") return;
+  const callee = node["callee"];
+  if (!isNode(callee)) return;
+  const args = node["arguments"];
+  const firstArgument = Array.isArray(args) ? args[0] : undefined;
+  if (callee.type === "Identifier") {
+    const name = callee["name"];
+    if (typeof name === "string") inspectNamedCall(node, name, firstArgument, context);
+    return;
+  }
+  if (node.type !== "CallExpression" || callee.type !== "MemberExpression") return;
+  const holder = callee["object"];
+  if (!isNode(holder) || holder.type !== "Identifier" || holder["name"] !== "process") return;
+  if (memberName(callee, context.bindings) === "getBuiltinModule") reportSpecifier(context, "builtin-module-specifier", firstArgument, node);
+}
+
+/** `globalThis["fetch"]` and friends: a network primitive reached without an import. */
+function inspectMemberReference(node: AstNode, context: ScanContext): void {
+  if (node.type !== "MemberExpression") return;
+  const holder = node["object"];
+  if (!isNode(holder) || holder.type !== "Identifier") return;
+  const objectName = holder["name"];
+  if (typeof objectName !== "string" || !GLOBAL_OBJECTS.has(objectName)) return;
+  const name = memberName(node, context.bindings);
+  if (name === null || !NETWORK_GLOBALS.has(name)) return;
+  context.report(node, `network-global/${name}`, `network primitive ${objectName}.${name} referenced in authored code`);
 }
 
 export function scanSource(source: string, file: string): DispatchFinding[] {
+  const program = parseModule(source, file);
+  if ("error" in program) {
+    return [{ file, line: 1, rule: "unparseable-source", detail: `file cannot be parsed, so it cannot be audited: ${program.error}` }];
+  }
   const findings: DispatchFinding[] = [];
-  for (const { rule, pattern } of MODULE_PATTERNS) {
-    pattern.lastIndex = 0;
-    for (let match = pattern.exec(source); match !== null; match = pattern.exec(source)) {
-      const specifier = match[1] ?? "";
-      const forbidden = forbiddenSpecifier(specifier);
-      if (forbidden === null) continue;
-      findings.push({
-        file,
-        line: lineOf(source, match.index),
-        rule: `${rule}/${forbidden.rule}`,
-        detail: `forbidden module specifier "${specifier}"`,
-      });
-    }
-  }
-  for (const { rule, pattern } of FORBIDDEN_CALLS) {
-    pattern.lastIndex = 0;
-    for (let match = pattern.exec(source); match !== null; match = pattern.exec(source)) {
-      findings.push({ file, line: lineOf(source, match.index), rule, detail: "forbidden network call" });
-    }
-  }
+  const context: ScanContext = {
+    bindings: topLevelConstants(program),
+    report: (node, rule, detail) => {
+      findings.push({ file, line: node.loc?.start.line ?? 1, rule, detail });
+    },
+  };
+  walk(program, (node) => {
+    inspectModuleDeclaration(node, context);
+    inspectCall(node, context);
+    inspectMemberReference(node, context);
+  });
   return findings.sort((left, right) => left.line - right.line || left.rule.localeCompare(right.rule));
 }
 
-/** Concrete files compiled by the project (authored `src`, no vendored tree). */
+/** Concrete files Node would load from authored `src`, minus the verbatim upstream tree. */
 function authoredFiles(root: string): string[] {
   const srcDir = join(root, "src");
   const found: string[] = [];
-  const walk = (dir: string): void => {
+  const walkDir = (dir: string): void => {
     let entries;
     try {
       entries = readdirSync(dir, { withFileTypes: true });
@@ -94,14 +179,14 @@ function authoredFiles(root: string): string[] {
         const relativeDir = relative(srcDir, absolute).split("\\").join("/");
         // Authored tooling under src/vendor (e.g. manifest.ts) stays in the domain;
         // only the verbatim upstream tree is exempt.
-        if (relativeDir === "vendor/pi-subagents") continue;
-        walk(absolute);
-      } else if (entry.isFile() && entry.name.endsWith(".ts")) {
+        if (relativeDir === EXCLUDED_TREE) continue;
+        walkDir(absolute);
+      } else if (entry.isFile() && SCANNED_EXTENSIONS.has(extname(entry.name).toLowerCase())) {
         found.push(relative(root, absolute).split("\\").join("/"));
       }
     }
   };
-  walk(srcDir);
+  walkDir(srcDir);
   return found.sort();
 }
 
@@ -111,7 +196,7 @@ export interface AuthoredScan {
   readonly findings: readonly DispatchFinding[];
 }
 
-/** Scans the whole authored surface: every `.ts` under `src/` except `src/vendor/**`. */
+/** Scans the whole authored surface: every Node-loadable file under `src/` except the vendored tree. */
 export function scanAuthoredSources(root: string): AuthoredScan {
   const files = authoredFiles(root);
   const findings = files.flatMap((file) => scanSource(readFileSync(join(root, file), "utf8"), file));

@@ -80,9 +80,16 @@ behind a name the tooling does not recognise. Authored files outside that tree
 (e.g. `src/contracts/`) need no entry — `test/guards/vendor-manifest.test.ts`
 records that boundary explicitly.
 
-`test/guards/no-real-dispatch.test.ts` runs the same reconciliation against the
-repository and additionally refuses any authored import of `pi-subagents`,
-`@earendil-works/*`, `node:child_process`, `node:http(s)` or `fetch(`.
+`test/guards/vendor-manifest.test.ts` runs the same reconciliation against the
+**repository root** (`vendorRoot()`), so `npm test` fails on a stale digest, a
+missing entry or an unregistered file — not only inside fixtures. The bite-proof
+beside it aims the same entry point at a tampered fixture root, so a gate that
+stopped comparing digests would also stop failing its own proof.
+
+`test/guards/no-real-dispatch.test.ts` covers the other half of the fact source
+(which files actually exist under the vendored tree) and additionally refuses any
+authored import of `pi-subagents`, `@earendil-works/*`, `node:child_process`,
+`node:http(s)` or a network primitive.
 
 ## Adding a vendored file (A1 / A2 procedure)
 

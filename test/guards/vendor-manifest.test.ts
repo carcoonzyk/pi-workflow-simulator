@@ -10,7 +10,9 @@ import {
   loadVendorManifest,
   parseVendorManifestEntry,
   sha256Bytes,
+  vendorRoot,
 } from "../../src/vendor/manifest.ts";
+import { provenanceProblems } from "./provenance.ts";
 
 /** Temporary fixture root; the design forbids /tmp, so everything lives under /mnt/tmp. */
 const TMP_BASE = "/mnt/tmp";
@@ -138,6 +140,40 @@ test("authored files outside the vendored tree need no manifest entry", () => {
     const problems = auditVendorManifest(loadVendorManifest(fixture.root), listVendoredFiles(fixture.root));
     assert.deepEqual(problems, []);
     assert.ok(listVendoredFiles(fixture.root).every((file) => file.path.startsWith(`${TREE}/`)));
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("the repository vendored tree reconciles with its manifest, digests included", () => {
+  const root = vendorRoot();
+  const entries = loadVendorManifest(root);
+  const files = listVendoredFiles(root);
+  // A0 stage: the vendored tree is empty by design (A1 lands the first copied
+  // bytes). The gate is already wired to the repository root, so the digest
+  // comparison turns live for every file that arrives; the equality below is the
+  // stage sentinel that keeps "one entry per vendored file" true across that
+  // handover instead of leaving the census as an empty formality.
+  assert.equal(files.length, entries.length, "A0: an empty vendored tree must have an empty manifest");
+  assert.deepEqual(provenanceProblems(root), []);
+  assert.doesNotThrow(() => assertVendorManifestComplete({ root }));
+});
+
+test("the repository provenance gate bites: a stale digest fails at the gate entry point", () => {
+  // Same entry point as the repository-root gate above, aimed at a fixture root:
+  // if the digest comparison ever stopped running, this proof would go green and
+  // the production assertion would be a path census wearing a provenance label.
+  const fixture = makeFixture();
+  try {
+    const file = fixture.addVendored("workflows/stale.ts", "export const a = 1;\n");
+    fixture.addEntry("stale.json", { ...entryFor(file, "src/workflows/stale.ts"), vendoredSha256: sha256Bytes("tampered") });
+
+    const problems = provenanceProblems(fixture.root);
+    assert.ok(
+      problems.some((problem) => problem.includes("digest mismatch") && problem.includes(file.path)),
+      `expected a digest mismatch for ${file.path}, saw ${problems.join("; ")}`,
+    );
+    assert.throws(() => assertVendorManifestComplete({ root: fixture.root }), /digest mismatch/u);
   } finally {
     fixture.dispose();
   }

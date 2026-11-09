@@ -53,9 +53,17 @@ scoped-package metadata.
 
 ## Hard boundaries
 
-- No real dispatch: `test/guards/no-real-dispatch.test.ts` scans every authored
-  file under `src/` (vendored tree excluded) for `node:child_process`,
-  `node:http(s)`, `@earendil-works/*`, `pi-subagents` imports and `fetch(`.
+- No real dispatch: `test/guards/no-real-dispatch.test.ts` runs an AST scan
+  (`acorn` over Node-type-stripped sources) of every Node-loadable file under
+  `src/` — `.ts .mts .cts .js .mjs .cjs`, vendored tree excluded — and rejects
+  `node:child_process`, `node:http(s)/net/tls/dgram`, `@earendil-works/*`,
+  `pi-subagents` specifiers, the `node:module`/`node:vm` and `eval`/`Function`
+  enablers, and network primitives reached by import, `fetch`,
+  `process.getBuiltinModule` or a global object (`globalThis["fetch"]`).
+  Multi-line imports, computed and runtime-only specifiers are covered; an
+  unparseable file or an unauditable specifier is a finding, never a pass.
+- Provenance: `npm test` gates the repository root in both directions *and* on the
+  recorded digests, so copied bytes with a stale digest fail the gate.
 - No silent degradation: an unmodelled runtime capability becomes
   `UNSUPPORTED` with `{ feature, operation, reason }`; it is never a silent
   success or a plain script failure.

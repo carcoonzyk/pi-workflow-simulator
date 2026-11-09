@@ -100,6 +100,12 @@ function validateControls(value: unknown, problems: ContractProblem[]): void {
   });
 }
 
+/**
+ * Shape check only: the three paths must be absolute. Existence is guaranteed by
+ * the writer that lands the files (pi-workflow-simulator#7 section 3), not here —
+ * this validator is pure and performs no IO, so a report can be validated before
+ * its artifacts exist.
+ */
 function validateArtifacts(value: unknown, problems: ContractProblem[]): void {
   if (!isRecord(value)) {
     problems.push({ path: "artifacts", message: "must be an object" });

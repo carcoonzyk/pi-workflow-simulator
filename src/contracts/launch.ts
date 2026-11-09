@@ -3,8 +3,11 @@ import type { UnsupportedCapability } from "./verdict.ts";
 /**
  * Narrow, safe projection of the vendored launch boundary.
  *
- * The authoritative signature lives in the vendored kernel and must stay
- * `RunWorkflowScriptOptions["launch"]` from `src/vendor/pi-subagents/index.ts`:
+ * The authoritative signature is `RunWorkflowScriptOptions["launch"]` from the
+ * upstream kernel's `src/workflows/scripted-workflow.ts:1253` (the package root
+ * `index.ts` only registers the extension and declares nothing of this shape).
+ * Once A1 vendors the kernel it lives at
+ * `src/vendor/pi-subagents/workflows/scripted-workflow.ts`:
  *
  * ```ts
  * launch: (
