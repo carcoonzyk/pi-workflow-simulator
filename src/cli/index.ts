@@ -18,6 +18,7 @@
 import type { SimulationExitCode } from "../report/index.ts";
 import { describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
 import { USAGE_TEXT, parseCliArgs } from "./args.ts";
+import { sanitizeMain } from "./sanitize.ts";
 import { simulate, type SimulationRequest } from "./simulation.ts";
 
 export interface CliIo {
@@ -118,10 +119,15 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
 
 /** Bin entry point: real argv, real stdio, exit code as the only signal. */
 export async function main(argv: readonly string[]): Promise<number> {
+  // `sanitize` exports an existing report instead of simulating one, so it never
+  // reaches `runCli`: the run contract (one outcome, the 0-4 table) stays intact
+  // while the subcommand is still reachable from the same binary.
+  if (argv[0] === "sanitize") return sanitizeMain(argv.slice(1));
   const result = await runCli({ argv });
   return result.exitCode;
 }
 
 export { parseCliArgs, USAGE_TEXT } from "./args.ts";
+export { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE, runSanitizeCli, sanitizeMain } from "./sanitize.ts";
 export { SCENARIO_MODULE_EXTENSIONS, loadScenarioModule, readScenarioContext, type ScenarioContextRead, type ScenarioModuleLoad } from "./load-scenario.ts";
 export { simulate, type SimulationRequest } from "./simulation.ts";

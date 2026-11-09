@@ -1,0 +1,219 @@
+# 使用说明（v0.1）
+
+一句话：**用同一份原样工作流脚本 + 一份场景结果表，换掉真实子代理的外部结果，判断场景内不变量。**
+它不派发真实子代理、模型、工具或 worktree，不改工作流，不上传、不建单。
+
+本文每条都对应仓库源码，不写口号。凡"应该"类要求都以文件为锚点：
+`src/cli/index.ts`（CLI）、`src/extension/tool.ts`（Codemode 工具）、
+`src/report/*`（报告与退出码）、`src/scenario/*`（判定）、`src/kernel/*`（运行时边界）。
+
+## 1. 两个入口，同一条管线
+
+两个入口都是薄适配器，共用 `src/cli/simulation.ts` 的 `simulate()`：一次场景只有一条运行管线，
+所以"同一场景、同一判定"是结构事实，不是约定。
+
+```bash
+# 进程入口（bin/pi-workflow-simulator.mjs → src/cli/index.ts:main）
+pi-workflow-simulator run /abs/scenarios/r1/defect-retry-loses-context.ts --cwd /abs/project
+```
+
+```js
+// Codemode 入口：按需发现，不常驻模型工具面（exposure = "codemode"）
+const [match] = await searchTools({ query: "simulate workflow" });
+await describeTool({ name: match.name });          // simulate_workflow
+const result = await tools.simulate_workflow({ scenario: "/abs/scenarios/r1/defect-retry-loses-context.ts" });
+result.outcomeCategory;   // "expectation-matched" | ... ；不要解析自然语言
+result.artifacts;         // { reportPath, tracePath, summaryPath } 或 null
+```
+
+Codemode 工具**不接受** `validation` 之类的校验转述（`src/extension/tool.ts` 的参数 schema 里没有这个字段）：
+前置校验在管线内部跑，调用方无法把一份"校验通过"的声明塞进来。
+
+## 2. 场景形状
+
+一个场景是一个模块，**默认导出**一份定义（`src/contracts/scenario.ts` 的 `ScenarioDefinition`）：
+
+```ts
+import { defineScenario } from "../src/preflight/index.ts";
+
+export default defineScenario({
+  context: { cwd: "/abs/project" },      // 可选：本次运行的 cwd（不写就必须 CLI --cwd）
+  target: { path: "targets/ok-false.js", sha256: "<64 位小写 hex>" },
+  args: { ticket: 104 },                 // 传给原脚本的原始 args，原样记录
+  results: [                             // 结果表：匹配"实际 Fake Launch"，不匹配源码里的 runs.run 次数
+    { when: { key: "lane-a" }, return: { ok: false, error: "child reported a business failure" } },
+    { when: { key: "lane-b", occurrence: 2 }, throw: { name: "Error", message: "boom" } },
+  ],
+  controls: [                            // 可选：由事件驱动的完成/超时/停止，不等待真实墙钟
+    { afterStarted: ["lane-a"], resolve: "lane-a" },
+    { afterStarted: ["lane-a"], timeout: true },
+  ],
+  checks: {                              // 场景内不变量：抛错即 failed，读证据但不能控制运行时
+    delivered: (context) => {
+      if (context.result.value?.delivered === undefined) throw new Error("worker delivery missing");
+    },
+  },
+  expect: { verdict: "PASS", failedChecks: [] },   // 复现预期，与实际判定分开比较
+});
+```
+
+要点，逐条对应实现：
+
+| 事实 | 依据 |
+| --- | --- |
+| 模块路径必须**绝对**，扩展名 `.ts/.js/.mjs`，且是已存在的普通文件 | `src/cli/load-scenario.ts` `checkScenarioPath` |
+| `target.path` 相对路径按**场景文件所在目录**解析 | `src/preflight/target.ts` `resolveTargetPath` |
+| `target.sha256` 是磁盘字节的摘要；脚本内容一改就是另一个目标 | `src/preflight/target.ts` `readTarget` |
+| `defineScenario` 在模块加载时就校验字段形状，畸形场景是 exit 2，不是一次模拟 | `src/preflight/scenario-module.ts` |
+| `results` 的 `when` 匹配**实际 Fake Launch**；同 key 同参数 fingerprint 的内核复用不消耗新条目 | `src/scenario/table.ts`、`src/kernel/*`；设计 #4 §2 |
+| `return` 与 `throw` 二选一，顺序无意义；`fault.kind` 只是场景索引标签 | `src/contracts/scenario.ts` `ResultEntry` |
+| `checks` 拿到的是只读证据 `{ result, calls }`，不能改运行时 | `src/contracts/scenario.ts` `CheckContext` |
+
+现成范例：`scenarios/e2e/outcomes/*`（三形态执行边界）、`scenarios/e2e/unsupported/*`（能力边界）、
+`scenarios/r1..r6`（事故场景）、`scenarios/fixtures/*`（真实事故脚本冻结副本 + `SOURCE.md`）。
+
+## 3. CLI 与退出码
+
+```bash
+pi-workflow-simulator run <绝对场景路径> [--cwd <绝对目录>] [--json]
+pi-workflow-simulator sanitize <绝对 report.json> --out <绝对目录>     # 见 §7
+pi-workflow-simulator --help
+```
+
+- **`--cwd` 永远不取 shell 当前目录**：不给 `--cwd` 就用场景自己的 `context.cwd`；两者都没有 → exit 2。
+  原因在 `src/cli/index.ts` 文件头：否则 `agentsDigest` 会取决于调用者恰好站在哪个目录。
+- `--json` 打印结构化 outcome（`outcomeCategory`/`exitCode`/`verdict`/路径…），而不是人读摘要。
+- 退出码与 `outcomeCategory` 是同一张表（`src/report/outcome.ts` `CATEGORY_EXIT_CODES`）：
+
+| 退出码 | outcomeCategory | 含义 | 有报告吗 |
+| --- | --- | --- | --- |
+| 0 | `expectation-matched` | 运行完成且**精确**符合 `expect`（缺陷版预期 VIOLATION 复现也是 0） | 有 |
+| 1 | `expectation-unmatched` | 运行完成，但 verdict 或失败断言集不符合 `expect` | 有 |
+| 2 | `usage-error` / `preflight-refused` | 命令行写错，或 场景/agent/args/来源/摘要 前置校验失败，**未启动模拟** | 无 |
+| 3 | `unsupported` | 触达未建模能力 | 有 |
+| 4 | `simulation-error` / `report-failed` | 运行器故障，或报告写/读回失败（**即使判定是 PASS**） | 无（写失败时） |
+
+Codemode 侧拿到的是等价的 `outcomeCategory`，不需要解析退出码；且 `isError` 只在
+退出码 2/4 时为 true——VIOLATION 是**成功完成**的一次模拟，不会被当成工具故障
+（`src/extension/tool.ts` `runTool`）。
+
+## 4. 四态判定 ≠ 执行结果 ≠ 复现预期
+
+三个轴互相独立，报告里是三个字段，不允许互相顶替：
+
+| 轴 | 取值 | 谁决定 |
+| --- | --- | --- |
+| `execution.outcome` | `completed` / `rejected` / `unsupported` / `simulation-error` | 目标脚本这次怎么结束的 |
+| `verdict` | `PASS` / `VIOLATION` / `SIMULATION_ERROR` / `UNSUPPORTED` | 场景 `checks` 的结论（含优先级折叠） |
+| `expectation.matched` | true / false | 实际 verdict + 失败断言集 是否等于 `expect` |
+
+因此：
+
+- 目标返回 `{ ok: false }`、抛错、被 `controls` 超时/停止，**都不自动等于 VIOLATION**；
+  专门验证错误恢复的场景可以在目标 reject 时仍判 PASS（`scenarios/e2e/outcomes/throws.ts`、
+  `timeout.ts`、`ok-false.ts`，断言在 `test/e2e/outcomes.test.ts`）。
+- `SIMULATION_ERROR` 是**场景数据/调度/运行器**的问题（未命中调用、未消费条目、结果形状错误…），
+  不是"工作流有 bug"。优先级由 `src/contracts/verdict.ts` 与报告校验器固定：
+  任一 check error 强制 SIMULATION_ERROR，UNSUPPORTED 执行不可能得到 PASS/VIOLATION。
+- `expectation` 永远不写进 `verdict`：`validateReportV1` 会拒绝把预期塞进判定
+  （`src/contracts/report-validation.ts`）。
+
+## 5. UNSUPPORTED 边界
+
+触达未建模能力 → `UNSUPPORTED`（exit 3），并带 `{ feature, operation, reason }` 三元组；
+脚本自己 `try/catch` 吞掉拒绝、在返回值里写 `PASS` 也洗不白（`test/e2e/unsupported.test.ts`）。
+
+v0.1 未建模（逐条见 `docs/evidence/B/unsupported.md`）：
+
+`runs.lanes` / `runs.host` / `runs.status` / `runs.steer` / `mission state` /
+脚本自带 `timer.setTimeout` / 跨进程真实会话恢复（keyed receipt）/ 真实 Git、工单、文件核验
+（无只读适配器，只能落 `runs.host`，因此只能 UNSUPPORTED）。
+
+**不是** UNSUPPORTED 的边界（别误报）：
+
+- 调用**自身参数**先被内核判非法（`runs.host("ci", { kind: "bogus" })`、`runs.steer("a", "   ")`）：
+  内核在 trace/stub 之前抛自己的校验错，真机同错，属于忠实复现。
+- 模拟器自身的 watchdog 卡死保护：那是 `SIMULATION_ERROR`，不是场景 timeout。
+- 场景 `controls` 触发的 `timeout` / `stop`：正常执行事实（`rejected`），由 checks 决定判定。
+- 结果表/控制数据缺陷：`SIMULATION_ERROR`。
+
+## 6. 报告目录与三个文件
+
+默认根目录是 `<cwd>/artifacts/runs`（项目内可审查，且已被 `.gitignore` 忽略）：
+
+```text
+artifacts/runs/<scenario-id>/<target-sha256>/<run-id>/
+├── report.json     # 机器真源：身份、上下文、调用投影、逐项 check、verdict、expectation、产物路径
+├── trace.jsonl     # 内核事件流原文：call.opened / call.settled / call.reused / emit，seq 单调递增
+└── summary.md      # 人读摘要：判定、逐项 check、launches、control steps、faults、产物路径
+```
+
+- `<scenario-id>` 是场景文件名（净化后的 stem），`<target-sha256>` 是被模拟字节的摘要，
+  `<run-id>` 形如 `20261110T040102345Z-1a2b3c4d`（`src/report/layout.ts`）。
+- **路径必须指向真实文件**：写完后重新读回、重跑 `validateReportV1`、重新数 trace 的 seq、
+  再 `stat` 三个文件；任一步失败是 exit 4，不是"大概写好了"（`src/report/write.ts`）。
+- 拒绝覆盖已存在的产物：一个运行目录只装一次运行的证据。
+- `summary.md` **不复制** `params.task`（渲染器根本不读 `calls[].params`），
+  负控哨兵见 `test/report/summary.test.ts` 与 `test/cli/sanitize.test.ts`。
+- `trace.jsonl` 的 `call.opened` 事件**带** `params`，也就是说原始 trace 可能含 `params.task`。
+
+## 7. 共享与脱敏（必须显式调用）
+
+默认**不做任何自动脱敏**（设计 #7 §5）：`report.json` 保留 args、`params.task`、事件与 completion 事实，
+因为"重试丢上文"这类事故只能靠这些证据复核。要给别人看时，显式导出：
+
+```bash
+pi-workflow-simulator sanitize /abs/artifacts/runs/<scenario>/<digest>/<run>/report.json --out /abs/shared-copy
+```
+
+产出两个文件（`src/cli/sanitize.ts`）：
+
+| 文件 | 内容 |
+| --- | --- |
+| `report.sanitized.json` | 共享版报告：`sanitized: true` + `sanitizedReportVersion: 1` + `sourceReportSchemaVersion` + `sourceReportSha256` + `removedFieldCount`；**没有** `reportSchemaVersion` |
+| `removed-fields.md` | 逐项删减清单（字段路径 / 策略 / 删掉的字符数），并写明哪些字段**故意保留** |
+
+规则：
+
+- 删除策略只有三条：`local-path`（本地绝对路径）、`local-path-basename`（保留文件名）、
+  `free-text-task`（`params.task` 只保留长度）。**不做关键词/正则猜密**。
+- 清单与文件的对应关系是双向对账：写出后重新解析，marker 集合必须与清单逐项相等，
+  多一个或少一个都是 exit 4。
+- 共享版**过不了原始身份检查**：没有 `reportSchemaVersion`，`validateReportV1` 直接拒绝；
+  把共享版再喂回 `sanitize` 也会 exit 2（`is not a ReportV1`）。`test/cli/sanitize.test.ts` 两端都钉住。
+- `preflight.args`、`calls[].result`、`checks[].message` **原样保留**。如果 args 本身含凭证，
+  这份共享版同样不能外发——那正是"不猜"的代价，见 `removed-fields.md` 的 "Kept on purpose"。
+- 若保留区里出现**绝对路径**（例如 args 里带了一个目录），导出会**直接失败**并点名那个字段
+  （exit 4，"the export still carries a local absolute path at …"）。这是有意的 fail-closed：
+  先决定这个字段该不该进共享版，**不要**为了过门禁去删清单行或放宽策略。
+- `trace.jsonl` 不在导出里；要附原始 trace，先自己审一遍它的 `params`。
+- `sanitize` 退出码：0 写好并读回通过 / 2 写前拒绝（用法、读不到、不是 ReportV1、拒绝覆盖）/ 4 写入或读回失败。
+  它不联网、不写工单（`test/guards/no-real-dispatch.test.ts` 对 `src/**` 全域扫描网络与子进程原语）。
+
+## 8. 常见误用
+
+1. **把模拟 PASS 当成真实执行授权。** PASS 只证明这条场景里的不变量成立，不证明真实工作流跑得通，
+   也不能替代独立审查；真实恢复实验另有隔离与人工批准流程，见 `docs/recovery-approval.md`。
+2. **把 exit 0 当成"工作流已修好"。** 缺陷版场景 `expect: VIOLATION` 复现成功也是 exit 0，
+   它说的是"这个缺陷仍然能复现"，要判断修复是否生效请看修复版场景（独立场景、独立报告）。
+3. **把目标脚本的失败当成 VIOLATION。** 见 §4：执行边界与判定是两层。要判违规就写 check。
+4. **用相对路径或依赖 shell 当前目录。** 场景路径必须绝对；`--cwd` 必须显式给
+   或由场景 `context.cwd` 声明，绝不回退到 `process.cwd()`。
+5. **指望它去真实跑一遍。** 它永远不派发真实子代理/模型/工具/worktree/host command；
+   想要的能力没建模就只有 UNSUPPORTED，不会"空跑成功"。
+6. **手改 report.json 让它变绿。** 断言放不放宽要在场景里改；报告是证据，改证据不改变判定。
+7. **默认为共享就会自动脱敏。** 不会。要共享就显式 `sanitize`，并接受 `removed-fields.md` 里写明的保留项。
+8. **把 `summary.md` 当成完整证据。** 它不复制 task 与 call params；完整证据在 `report.json` + `trace.jsonl`。
+
+## 9. 门禁与延伸阅读
+
+```bash
+npm test           # node:test（Node 24 原生类型剥离）
+npm run typecheck  # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
+```
+
+- 术语真源：`CONTEXT.md`；集成与交付裁决：OneDev `pi-workflow-simulator#7`；
+  运行时保真边界：`#4`；判定与不变量：`#6`。
+- 承接来源与许可证：`docs/vendor-manifest.md`、`docs/decisions/ADR-001-vendoring.md`。
+- 端到端证据（真实退出码、报告副本、复现脚本）：`docs/evidence/B/`。
+- 真实恢复场景的隔离与批准：`docs/recovery-approval.md`。
