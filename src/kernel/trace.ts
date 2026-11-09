@@ -23,13 +23,38 @@ export interface TraceCallRecord {
 	result?: LaunchChildResult;
 	error?: LaunchErrorShape;
 	fault?: LaunchFault;
-	/** How many later raw calls the kernel served from this launch. */
-	reuses: number;
+	/** How many later raw calls the kernel served from this launch (projected from the raw ledger). */
+	readonly reuses: number;
 }
+
+/**
+ * One *raw* call the kernel accepted, i.e. one `runs.run` / `runs.all` entry in
+ * the script. Design #4 section 2 keeps three things apart - the raw call, the
+ * actual launch and the kernel's fingerprint reuse - and requires them to stay
+ * linked. This record is that link: a raw call names the launch that answered it
+ * (or nothing when the run ended before the kernel launched), so a report reader
+ * never has to reconstruct the relation from `1 + reuses` and event order.
+ */
+export interface TraceRawCallRecord {
+	/** Sequential identity in kernel trace order: `raw-1`, `raw-2`, ... */
+	readonly callId: string;
+	readonly key: string;
+	/** True when the kernel answered this raw call from an earlier fingerprint-equal launch. */
+	readonly reused: boolean;
+	/** The launch that served this raw call; absent when the kernel never reached one. */
+	readonly launchCallId?: string;
+	/** Occurrence of that launch, repeated here so the two sides agree by construction. */
+	readonly occurrence?: number;
+}
+
+/** Internal bookkeeping: `reuses` is projected from the raw ledger, never stored. */
+type MutableCallRecord = Omit<TraceCallRecord, "reuses">;
 
 /**
  * Event projection. Every event carries its own monotonically increasing `seq`;
  * opening and settling are separate events, so they can never share a number.
+ * `rawCallId` carries the raw-call identity onto the launch events, so the trace
+ * and the raw ledger tell the same story in both directions.
  */
 export type SimulationTraceEvent =
 	| {
@@ -39,6 +64,7 @@ export type SimulationTraceEvent =
 			readonly key: string;
 			readonly occurrence: number;
 			readonly params: Readonly<Record<string, unknown>>;
+			readonly rawCallId?: string;
 	  }
 	| {
 			readonly seq: number;
@@ -49,21 +75,24 @@ export type SimulationTraceEvent =
 			readonly outcome: "fulfilled" | "rejected";
 			readonly fault?: LaunchFault;
 	  }
-	| { readonly seq: number; readonly kind: "call.reused"; readonly callId: string; readonly key: string; readonly occurrence: number }
+	| { readonly seq: number; readonly kind: "call.reused"; readonly callId: string; readonly key: string; readonly occurrence: number; readonly rawCallId: string }
 	| { readonly seq: number; readonly kind: "emit"; readonly index: number; readonly value: unknown };
 
 export type TraceSubscriber = (events: readonly SimulationTraceEvent[]) => void;
 
 /**
  * Single source of truth for the trace: it assigns sequence numbers, owns the
- * per-call records and is the only thing that appends events. Consumers read
- * snapshots, so a later event can never mutate a projection they already hold.
+ * per-call records and the raw-call ledger, and is the only thing that appends
+ * events. Consumers read snapshots, so a later event can never mutate a
+ * projection they already hold.
  */
 export class TraceProjector {
 	private readonly events: SimulationTraceEvent[] = [];
-	private readonly records = new Map<string, TraceCallRecord>();
+	private readonly records = new Map<string, MutableCallRecord>();
 	private readonly order: string[] = [];
-	private readonly reuseByKey = new Map<string, number>();
+	private readonly rawRecords: TraceRawCallRecord[] = [];
+	private readonly unboundRawCalls = new Map<string, string[]>();
+	private rawSequence = 0;
 	private sequence = 0;
 	private readonly subscriber: TraceSubscriber | undefined;
 
@@ -90,25 +119,50 @@ export class TraceProjector {
 		return this.order.map((callId) => {
 			const record = this.records.get(callId);
 			if (!record) throw new Error(`trace projector lost the record for ${callId}`);
-			return { ...record };
+			return { ...record, reuses: this.reusesFor(callId) };
 		});
+	}
+
+	/** Every raw call the kernel traced, in kernel order. */
+	rawCalls(): readonly TraceRawCallRecord[] {
+		return this.rawRecords.map((record) => ({ ...record }));
+	}
+
+	/**
+	 * A raw call the kernel traced and will answer with a launch. The launch is
+	 * bound in `open`, because the kernel traces `runs.run` before it starts it.
+	 */
+	rawLaunch(key: string): void {
+		this.rawSequence += 1;
+		const callId = `raw-${this.rawSequence}`;
+		this.rawRecords.push({ callId, key, reused: false });
+		this.unboundRawCalls.set(key, [...(this.unboundRawCalls.get(key) ?? []), callId]);
 	}
 
 	open(input: { callId: string; key: string; occurrence: number; params: Readonly<Record<string, unknown>> }): void {
 		if (this.records.has(input.callId)) throw new Error(`duplicate callId ${input.callId} in the trace projector`);
 		const seq = this.nextSeq();
-		const record: TraceCallRecord = {
+		const rawCallId = this.takeUnboundRawCall(input.key);
+		if (rawCallId !== undefined) this.bindRawCall(rawCallId, input.callId, input.occurrence);
+		const record: MutableCallRecord = {
 			callId: input.callId,
 			key: input.key,
 			occurrence: input.occurrence,
 			params: input.params,
 			openedAt: seq,
 			outcome: "pending",
-			reuses: 0,
 		};
 		this.records.set(input.callId, record);
 		this.order.push(input.callId);
-		this.events.push({ seq, kind: "call.opened", callId: input.callId, key: input.key, occurrence: input.occurrence, params: input.params });
+		this.events.push({
+			seq,
+			kind: "call.opened",
+			callId: input.callId,
+			key: input.key,
+			occurrence: input.occurrence,
+			params: input.params,
+			...(rawCallId === undefined ? {} : { rawCallId }),
+		});
 		this.publish();
 	}
 
@@ -140,26 +194,51 @@ export class TraceProjector {
 
 	/**
 	 * A later raw call was served from an earlier fingerprint-equal launch: no
-	 * new launch happened, and the recorded occurrence must not advance.
+	 * new launch happened, and the recorded occurrence must not advance. The raw
+	 * call is a first-class record, so `reuses` is a projection of this ledger
+	 * rather than a counter that has to be kept in step.
 	 */
 	reuse(key: string): void {
 		const callId = this.lastCallIdFor(key);
 		const record = this.requireRecord(callId);
 		const seq = this.nextSeq();
-		record.reuses += 1;
-		this.reuseByKey.set(key, (this.reuseByKey.get(key) ?? 0) + 1);
-		this.events.push({ seq, kind: "call.reused", callId, key: record.key, occurrence: record.occurrence });
+		this.rawSequence += 1;
+		const rawCallId = `raw-${this.rawSequence}`;
+		this.rawRecords.push({ callId: rawCallId, key, reused: true });
+		this.bindRawCall(rawCallId, callId, record.occurrence);
+		this.events.push({ seq, kind: "call.reused", callId, key: record.key, occurrence: record.occurrence, rawCallId });
 		this.publish();
 	}
 
+	/** Raw calls the kernel served from the launch with this key. */
 	reuses(key: string): number {
-		return this.reuseByKey.get(key) ?? 0;
+		return this.rawRecords.filter((record) => record.reused && record.key === key).length;
 	}
 
 	emit(index: number, value: unknown): void {
 		const seq = this.nextSeq();
 		this.events.push({ seq, kind: "emit", index, value });
 		this.publish();
+	}
+
+	/** Launch-side reuse count: the raw ledger is the fact, this is a projection of it. */
+	private reusesFor(launchCallId: string): number {
+		return this.rawRecords.filter((record) => record.reused && record.launchCallId === launchCallId).length;
+	}
+
+	private takeUnboundRawCall(key: string): string | undefined {
+		const pending = this.unboundRawCalls.get(key);
+		if (pending === undefined || pending.length === 0) return undefined;
+		const [callId, ...rest] = pending;
+		this.unboundRawCalls.set(key, rest);
+		return callId;
+	}
+
+	private bindRawCall(rawCallId: string, launchCallId: string, occurrence: number): void {
+		const index = this.rawRecords.findIndex((record) => record.callId === rawCallId);
+		const existing = this.rawRecords[index];
+		if (index < 0 || existing === undefined) throw new Error(`unknown raw call ${rawCallId} in the trace projector`);
+		this.rawRecords[index] = { ...existing, launchCallId, occurrence };
 	}
 
 	private lastCallIdFor(key: string): string {
@@ -171,7 +250,7 @@ export class TraceProjector {
 		throw new Error(`cannot reuse key ${key}: no launch was recorded for it`);
 	}
 
-	private requireRecord(callId: string): TraceCallRecord {
+	private requireRecord(callId: string): MutableCallRecord {
 		const record = this.records.get(callId);
 		if (!record) throw new Error(`unknown callId ${callId} in the trace projector`);
 		return record;

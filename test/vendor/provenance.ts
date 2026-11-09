@@ -101,6 +101,29 @@ export function expectedVendoredBytes(upstreamBytes: string, rule: TransformedRe
 	return header + body + projection;
 }
 
+/**
+ * A declared import header may hold imports and blank lines and nothing else.
+ *
+ * Why this is a separate check: the header is copied from the *vendored* file
+ * itself (it is the one region allowed to differ from upstream), so neither the
+ * digest nor the slice reconstruction constrains what it contains. Without this
+ * rule a lane could park arbitrary capability bytes in the header and the
+ * provenance gate would still be green.
+ */
+const HEADER_LINE = /^(?:import\b.*|)$/u;
+
+/** Problems with the declared import header; empty when there is no header. */
+export function headerProblems(rule: TransformedRegion, vendoredBytes: string, vendoredPath: string): string[] {
+	if (rule.kind !== "extract" || rule.headerLines === 0) return [];
+	const problems: string[] = [];
+	lines(vendoredBytes)
+		.slice(0, rule.headerLines)
+		.forEach((line, index) => {
+			if (!HEADER_LINE.test(line)) problems.push(`${vendoredPath}: header line ${index + 1} is neither an import nor blank: ${JSON.stringify(line)}`);
+		});
+	return problems;
+}
+
 /** The declared type projection block, from its marker to the end of the file. */
 export function projectSection(vendoredBytes: string): string {
 	const index = vendoredBytes.indexOf(PROJECTION_MARKER);
@@ -176,6 +199,7 @@ function entryProblems(root: string, upstreamRoot: string | undefined, entry: Ve
 	if (expected !== vendoredBytes) {
 		problems.push(`${entry.vendoredPath}: vendored bytes are not the declared transformation of ${entry.upstreamPath} (transformedRegion: ${entry.transformedRegion})`);
 	}
+	problems.push(...headerProblems(rule, vendoredBytes, entry.vendoredPath));
 	if (rule.kind === "extract" && rule.projection !== undefined) problems.push(...projectionProblems(upstreamBytes, rule.projection, vendoredBytes, entry.vendoredPath));
 	return problems;
 }

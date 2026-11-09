@@ -48,6 +48,61 @@ return [first.output, second.output, third.output];`,
 	assert.deepEqual(emitted?.kind === "emit" ? emitted.value : undefined, { done: 3 });
 });
 
+test("the report keeps a raw-call ledger that maps every raw call onto the launch that served it", async () => {
+	const launch = programmableLaunch(() => ({ status: "fulfilled", result: childResult(true, "ok") }));
+	const result = await createSimulationKernel({
+		script: `const first = await runs.run("a", { agent: "worker", task: "one" });
+const second = await runs.run("a", { agent: "worker", task: "one" });
+const third = await runs.run("b", { agent: "worker", task: "two" });
+return [first.output, second.output, third.output];`,
+		launch: launch.launch,
+	}).run();
+
+	assert.ok(result.rawCalls, "the report must expose the raw calls, not only the launches");
+	assert.deepEqual(
+		result.rawCalls.map((raw) => [raw.callId, raw.key, raw.reused, raw.launchCallId, raw.occurrence]),
+		[
+			["raw-1", "a", false, "call-1", 1],
+			["raw-2", "a", true, "call-1", 1],
+			["raw-3", "b", false, "call-2", 1],
+		],
+		"every raw call names the launch that answered it instead of being counted as 1 + reuses",
+	);
+
+	// Both directions are readable from the report: launch -> raw calls and raw -> launch.
+	const rawByLaunch = new Map<string, string[]>();
+	for (const raw of result.rawCalls) {
+		const launchCallId = raw.launchCallId ?? "unlaunched";
+		rawByLaunch.set(launchCallId, [...(rawByLaunch.get(launchCallId) ?? []), raw.callId]);
+	}
+	assert.deepEqual(
+		[...rawByLaunch],
+		[
+			["call-1", ["raw-1", "raw-2"]],
+			["call-2", ["raw-3"]],
+		],
+	);
+	assert.deepEqual(
+		result.calls.map((call) => [call.callId, call.reuses]),
+		[
+			["call-1", 1],
+			["call-2", 0],
+		],
+	);
+
+	// The trace carries the same identity, so the events tell the same story.
+	const identity: (readonly [string, string, string | undefined])[] = [];
+	for (const event of result.trace) {
+		if (event.kind === "call.opened") identity.push(["opened", event.callId, event.rawCallId]);
+		else if (event.kind === "call.reused") identity.push(["reused", event.callId, event.rawCallId]);
+	}
+	assert.deepEqual(identity, [
+		["opened", "call-1", "raw-1"],
+		["reused", "call-1", "raw-2"],
+		["opened", "call-2", "raw-3"],
+	]);
+});
+
 test("the projector refuses to settle twice and to reuse a key that never launched", () => {
 	const projector = new TraceProjector();
 	projector.open({ callId: "call-1", key: "a", occurrence: 1, params: {} });

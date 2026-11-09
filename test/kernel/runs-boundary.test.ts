@@ -117,6 +117,67 @@ return "unreachable";`,
 	assert.equal(launch.count, 1, "the refused duplicate must not reach the adapter");
 });
 
+test("a retained run id resume reaches the launch verbatim (design #4 section 5)", async () => {
+	// A retained run id is a *string* resume: the kernel forwards it to the launch
+	// untouched. Resolving it is not a capability the simulator lacks, so it must
+	// not be refused - only the keyed receipt lookup is unmodelled.
+	const launch = programmableLaunch((request) => ({
+		status: "fulfilled",
+		result: { ok: true, output: `resumed:${String(request.params.resume)}`, runId: "run-456" },
+	}));
+	const result = await createSimulationKernel({
+		script: `const first = await runs.run("a", { agent: "worker", task: "start" });
+const resumed = await runs.run("b", { resume: "run-123", task: "continue" });
+return [first.output, resumed.output];`,
+		launch: launch.launch,
+	}).run();
+
+	assert.equal(result.outcome, "completed");
+	assert.deepEqual(result.value, ["resumed:undefined", "resumed:run-123"]);
+	assert.deepEqual(
+		launch.requests.map((request) => [request.key, request.occurrence, request.params.resume]),
+		[
+			["a", 1, undefined],
+			["b", 1, "run-123"],
+		],
+		"the resume id is handed to the launch exactly as the script wrote it",
+	);
+	assert.deepEqual(result.unsupported, []);
+	assert.deepEqual(
+		result.children.map((child) => [child.key, child.ok, child.output]),
+		[
+			["a", true, "resumed:undefined"],
+			["b", true, "resumed:run-123"],
+		],
+	);
+	assert.deepEqual(
+		result.calls.map((call) => [call.key, call.occurrence, call.params.resume]),
+		[
+			["a", 1, undefined],
+			["b", 1, "run-123"],
+		],
+	);
+});
+
+test("a keyed workflow receipt resume stays fail-closed instead of silently completing", async () => {
+	const launch = programmableLaunch(() => ({ status: "fulfilled", result: childResult(true, "done") }));
+	const result = await createSimulationKernel({
+		script: `try {
+	await runs.run("a", { resume: { workflowRunId: "wf-1", key: "a", latest: true }, task: "continue" });
+} catch {}
+return "swallowed";`,
+		launch: launch.launch,
+	}).run();
+
+	assert.equal(result.outcome, "unsupported");
+	assert.equal(result.value, "swallowed", "the script caught the refusal");
+	assert.deepEqual(
+		result.unsupported.map((capability) => [capability.feature, capability.operation]),
+		[["runs.run.resume", "resolveResume"]],
+	);
+	assert.equal(launch.count, 0, "a keyed receipt needs a real run store, so no launch may happen");
+});
+
 test("return and emit follow the kernel's serialization boundary", async () => {
 	const launch = programmableLaunch(() => ({ status: "fulfilled", result: childResult(true, "unused") }));
 
@@ -192,11 +253,29 @@ return results.map((result) => result.output);`,
 	assert.deepEqual(result.emits, ["started"]);
 	assert.deepEqual(emitted, [["started"]]);
 	assert.equal(result.trace.filter((event) => event.kind === "emit").length, 1);
+	assert.deepEqual(
+		result.rawCalls.map((raw) => [raw.key, raw.reused, raw.launchCallId]),
+		[
+			["fast", false, "call-1"],
+			["slow", false, "call-2"],
+		],
+		"a pending launch still has its raw call bound to it",
+	);
 });
 
-test("a kernel without an injected launch is refused at construction and performs no call", () => {
+test("a kernel without an injected launch is refused at construction and performs no call", async () => {
 	const launch = programmableLaunch(() => ({ status: "fulfilled", result: childResult(true, "never") }));
 	const noLaunch = { script: "return 1;", args: {} } as unknown as Parameters<typeof createSimulationKernel>[0];
 	assert.throws(() => createSimulationKernel(noLaunch), /requires an injected launch adapter/u);
 	assert.equal(launch.count, 0);
+
+	// "performs no call" only means something if the same fixture can report a call:
+	// the control below proves the counter is live, so the zero above is a result
+	// and not an artefact of a fixture nothing ever wired in.
+	const control = await createSimulationKernel({
+		script: `await runs.run("a", ${AGENT});`,
+		launch: launch.launch,
+	}).run();
+	assert.equal(control.outcome, "completed");
+	assert.equal(launch.count, 1, "the fixture counts launches when a kernel really reaches it");
 });

@@ -12,9 +12,16 @@ import type {
 	WorkflowSteerOptions,
 	WorkflowSteerResult,
 } from "../vendor/pi-subagents/index.ts";
-import { CapabilityLedger, scanUnmodelledAsyncCapabilities, unsupportedCapability } from "./capabilities.ts";
+import {
+	CapabilityLedger,
+	UNMODELLED_SURFACE_REASONS,
+	UnsupportedCapabilityError,
+	scanUnmodelledAsyncCapabilities,
+	tracedHostSurfaceCapability,
+	unsupportedCapability,
+} from "./capabilities.ts";
 import { createLaunchBridge, toErrorShape, type KernelLaunch } from "./launch-bridge.ts";
-import { TraceProjector, type SimulationTraceEvent, type TraceCallRecord } from "./trace.ts";
+import { TraceProjector, type SimulationTraceEvent, type TraceCallRecord, type TraceRawCallRecord } from "./trace.ts";
 
 /** Console entry shape is the kernel's own; the simulator does not re-declare it. */
 export type SimulationConsoleEntry = WorkflowScriptResult["console"][number];
@@ -60,6 +67,12 @@ export interface SimulationRunResult {
 	readonly trace: readonly SimulationTraceEvent[];
 	/** Every actual launch, in open order, with its settlement state. */
 	readonly calls: readonly TraceCallRecord[];
+	/**
+	 * Every raw `runs.run` / `runs.all` call the kernel accepted, in kernel order,
+	 * each naming the launch that answered it (design #4 section 2). A raw call
+	 * whose run ended before the kernel launched has no `launchCallId`.
+	 */
+	readonly rawCalls: readonly TraceRawCallRecord[];
 	/** Children that settled before the run ended (a pending launch is not a child). */
 	readonly children: readonly WorkflowScriptChildResult[];
 	readonly unsupported: readonly UnsupportedCapability[];
@@ -68,15 +81,6 @@ export interface SimulationRunResult {
 export interface SimulationKernel {
 	run(): Promise<SimulationRunResult>;
 }
-
-const REFUSAL_REASONS = {
-	host: "The simulator never runs host commands: a host step is external infrastructure the scenario cannot observe or control.",
-	status: "Child status lookups need a real run registry; the simulator has no such registry and will not guess a child state.",
-	steer: "Steering delivers a message into a running child; the simulator has no live child to deliver into.",
-	state: "Mission state is durable cross-run storage; the simulator models a single run and has no mission ledger.",
-	resume: "Keyed workflow receipts and cross-process session recovery need the real run store; the simulator can only prove which resume id the workflow asked for.",
-	lanes: "`runs.lanes` expands into a lane topology the first release does not model; its child launches stay visible as ordinary calls.",
-} as const;
 
 /**
  * Creates a simulation kernel: the vendored `runWorkflowScript` plus exactly one
@@ -98,6 +102,15 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 	const ledger = new CapabilityLedger();
 	const { launch, script } = options;
 
+	/**
+	 * A refusal that does *not* record: the touch is already in the kernel trace.
+	 * Recording both here and in `onTrace` would give the same fact two sources
+	 * that can drift apart, and the trace is the one that also sees the attempts
+	 * the kernel rejects before any stub runs.
+	 */
+	const refuse = (feature: string, operation: string, reason: string): UnsupportedCapabilityError =>
+		new UnsupportedCapabilityError(unsupportedCapability(feature, operation, reason));
+
 	return {
 		async run(): Promise<SimulationRunResult> {
 			for (const capability of scanUnmodelledAsyncCapabilities(script)) ledger.record(capability);
@@ -109,9 +122,22 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 			const onTrace = (entries: WorkflowScriptTraceEntry[]): void => {
 				for (let index = seenTrace; index < entries.length; index += 1) {
 					const entry = entries[index];
-					// The kernel served this raw call from an earlier fingerprint-equal
-					// launch: no new launch, no new occurrence (design #4 section 2).
-					if (entry !== undefined && entry.operation === "run" && entry.state === "reused") projector.reuse(entry.key);
+					if (entry === undefined) continue;
+					if (entry.operation === "run") {
+						// Every accepted raw call is a ledger entry; the first one for a key is
+						// answered by the launch the kernel is about to start, the rest are
+						// served from that launch (design #4 section 2).
+						if (entry.state === "reused") projector.reuse(entry.key);
+						else if (entry.state === "started" && entry.phase !== "auto-resume") projector.rawLaunch(entry.key);
+						continue;
+					}
+					// host/steer/status are traced before the kernel validates or calls the
+					// stub, so the trace is what proves the touch (review W-1: a steer before
+					// any launch is refused by the kernel and never reaches the stub).
+					if (entry.state === "started") {
+						const capability = tracedHostSurfaceCapability(entry.operation, entry.key);
+						if (capability !== undefined) ledger.record(capability);
+					}
 				}
 				seenTrace = entries.length;
 			};
@@ -125,21 +151,30 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 
 			const onLanePlan = (lanes: WorkflowLanePlan[]): void => {
 				if (lanes.length === 0) return;
-				ledger.record(unsupportedCapability("runs.lanes", "runs.lanes", REFUSAL_REASONS.lanes));
+				ledger.record(unsupportedCapability("runs.lanes", "runs.lanes", UNMODELLED_SURFACE_REASONS.lanes));
 			};
 
 			const refuseHost = (key: string, _params: WorkflowHostCommandParams): Promise<WorkflowHostCommandResult> =>
-				Promise.reject(ledger.refuse(unsupportedCapability("runs.host", `runs.host('${key}')`, REFUSAL_REASONS.host)));
+				Promise.reject(refuse("runs.host", `runs.host('${key}')`, UNMODELLED_SURFACE_REASONS.host));
 			const refuseSteer = (key: string, _message: string, _steerOptions: WorkflowSteerOptions): Promise<WorkflowSteerResult> =>
-				Promise.reject(ledger.refuse(unsupportedCapability("runs.steer", `runs.steer('${key}')`, REFUSAL_REASONS.steer)));
+				Promise.reject(refuse("runs.steer", `runs.steer('${key}')`, UNMODELLED_SURFACE_REASONS.steer));
 			const refuseStatus: KernelStatus = (keyOrRunId) =>
-				Promise.reject(ledger.refuse(unsupportedCapability("runs.status", `runs.status('${keyOrRunId}')`, REFUSAL_REASONS.status)));
-			const refuseResume = (): never => {
-				throw ledger.refuse(unsupportedCapability("runs.run.resume", "resolveResume", REFUSAL_REASONS.resume));
+				Promise.reject(refuse("runs.status", `runs.status('${keyOrRunId}')`, UNMODELLED_SURFACE_REASONS.status));
+			/**
+			 * Retained run ids stay supported: design #4 section 5 asks the simulator to
+			 * pass `params.resume` through and observe what the launch received. A string
+			 * resume is exactly that - the kernel forwards it verbatim when a resolver
+			 * echoes it, and no run store is consulted. Only the keyed receipt object
+			 * (a lookup in the real run store) is unmodelled, so only that is refused.
+			 */
+			type ResumeReference = Parameters<NonNullable<RunWorkflowScriptOptions["resolveResume"]>>[0];
+			const resolveResume = (reference: ResumeReference): string => {
+				if (typeof reference === "string") return reference;
+				throw ledger.refuse(unsupportedCapability("runs.run.resume", "resolveResume", UNMODELLED_SURFACE_REASONS.resume));
 			};
 			const refusingState: NonNullable<RunWorkflowScriptOptions["state"]> = {
-				get: (key) => Promise.reject(ledger.refuse(unsupportedCapability("mission.state", `state.get('${key}')`, REFUSAL_REASONS.state))),
-				set: (key) => Promise.reject(ledger.refuse(unsupportedCapability("mission.state", `state.set('${key}')`, REFUSAL_REASONS.state))),
+				get: (key) => Promise.reject(ledger.refuse(unsupportedCapability("mission.state", `state.get('${key}')`, UNMODELLED_SURFACE_REASONS.state))),
+				set: (key) => Promise.reject(ledger.refuse(unsupportedCapability("mission.state", `state.set('${key}')`, UNMODELLED_SURFACE_REASONS.state))),
 			};
 
 			const kernelOptions: RunWorkflowScriptOptions = {
@@ -149,7 +184,7 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 				host: refuseHost,
 				steer: refuseSteer,
 				state: refusingState,
-				resolveResume: refuseResume,
+				resolveResume,
 				onTrace,
 				onEmit,
 				onLanePlan,
@@ -171,6 +206,7 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 					console: [...body.console],
 					trace: projector.snapshot(),
 					calls: projector.calls(),
+					rawCalls: projector.rawCalls(),
 					children: [...body.children],
 					unsupported,
 				};

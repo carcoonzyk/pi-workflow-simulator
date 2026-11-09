@@ -57,6 +57,21 @@ return "swallowed";`);
 	);
 });
 
+test("runs.steer without a prior launch is still UNSUPPORTED, not a silent completion", async () => {
+	// The kernel refuses the steer itself ("requires a prior launch") before the
+	// steer option runs, so a refusal stub alone never sees this call. The touch
+	// comes from the kernel's own trace of the attempt, which it records first.
+	const result = await caught(`try { await runs.steer("a", "please change direction"); } catch {}
+return "swallowed";`);
+
+	assert.equal(result.outcome, "unsupported");
+	assert.equal(result.value, "swallowed");
+	assert.deepEqual(
+		result.unsupported.map((capability) => capability.feature),
+		["runs.steer"],
+	);
+});
+
 test("runs.steer after a launch is UNSUPPORTED", async () => {
 	const launch = programmableLaunch(() => ({ status: "fulfilled", result: childResult(true, "done") }));
 	const result = await createSimulationKernel({
@@ -86,6 +101,64 @@ return "swallowed";`,
 		result.unsupported.map((capability) => capability.feature),
 		["runs.lanes"],
 	);
+	// "stay visible" is the claim in the test name, so it needs its own assertion:
+	// the stage launch is reported even though runs.lanes itself is refused.
+	assert.deepEqual(
+		result.calls.map((call) => [call.key, call.occurrence, call.outcome]),
+		[["lane-a.s1", 1, "fulfilled"]],
+	);
+});
+
+/**
+ * Every way a workflow script can *read* one of the timer names. The scan cannot
+ * resolve object identity ("const g = globalThis" and "globalThis" are the same
+ * thing to a syntax tree), so the domain is "any read of a timer name", not
+ * "a call that looks like a global call". Each row must be refused on its own:
+ * a form that silently completed here would be a green run on a clock the
+ * scenario never observes (design #4 section 1).
+ */
+const TIMER_READ_FORMS: readonly (readonly [label: string, feature: string, script: string])[] = [
+	["member read on the global object", "timer.setTimeout", `try { globalThis.setTimeout(() => {}, 1); } catch {} return "swallowed";`],
+	[
+		"member read through an alias of the global object",
+		"timer.setTimeout",
+		`const g = globalThis;
+try { g.setTimeout(() => {}, 1); } catch {}
+return "swallowed";`,
+	],
+	["member read of the interval timer", "timer.setInterval", `try { globalThis.setInterval(() => {}, 1); } catch {} return "swallowed";`],
+	["optional member read", "timer.setTimeout", `try { globalThis?.setTimeout(() => {}, 1); } catch {} return "swallowed";`],
+	[
+		"timer destructured out of the global object",
+		"timer.setTimeout",
+		`const { setTimeout } = globalThis;
+try { setTimeout(() => {}, 1); } catch {}
+return "swallowed";`,
+	],
+];
+
+test("every read of a timer name is refused, whatever expression the name arrives through", async () => {
+	for (const [label, feature, script] of TIMER_READ_FORMS) {
+		const result = await caught(script);
+		assert.equal(result.outcome, "unsupported", label);
+		assert.equal(result.value, "swallowed", `${label}: the script caught the refusal and kept running`);
+		assert.deepEqual(
+			result.unsupported.map((capability) => capability.feature),
+			[feature],
+			label,
+		);
+	}
+});
+
+test("a field name or a comment naming a timer is a definition, not a capability", async () => {
+	// The other half of the scan's domain: a property key defines a field, it does
+	// not read a global. Flagging this would refuse a deterministic script.
+	const result = await caught(`const limits = { setTimeout: 30, setInterval: 5, clearTimeout: 1 };
+// setTimeout is only a name in this comment.
+return Object.keys(limits).length;`);
+
+	assert.equal(result.outcome, "completed");
+	assert.deepEqual(result.unsupported, []);
 });
 
 test("a script-owned timer is refused before the run instead of passing on an unobserved clock", async () => {

@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true
+  },
+  "include": ["src/contracts/**/*.ts", "src/preflight/**/*.ts", "test/contracts/**/*.ts"]
+}

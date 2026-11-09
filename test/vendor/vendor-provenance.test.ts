@@ -113,6 +113,39 @@ test("the gate bites: a mutated vendored byte is named by the byte comparison", 
 	}
 });
 
+test("the gate bites on capability bytes hidden in a declared import header", () => {
+	// The header is taken from the vendored file, so the digest and the slice
+	// reconstruction both accept any header at all. Only the header rule can see
+	// an injected statement, which is why the mutation lives exactly there.
+	const fixture = mkdtempSync("/mnt/tmp/pi-workflow-simulator-provenance-");
+	try {
+		const vendoredPath = "src/vendor/pi-subagents/runs/shared/host-step-status.ts";
+		const upstreamPath = "src/runs/shared/host-step-status.ts";
+		const upstreamBytes = readFileSync(join(UPSTREAM ?? DEFAULT_UPSTREAM, upstreamPath), "utf8");
+		const slice = upstreamBytes.split("\n").slice(19, 20).join("\n");
+		const header = ['import { HOST_STEP_MAX_COUNT } from "./types.ts";', 'const injectedCapability = "hidden";'].join("\n");
+		const tampered = `${header}\n${slice}\n`;
+		mkdirSync(join(fixture, "src/vendor/manifest"), { recursive: true });
+		mkdirSync(join(fixture, "src/vendor/pi-subagents/runs/shared"), { recursive: true });
+		writeFileSync(join(fixture, vendoredPath), tampered);
+		writeFileSync(
+			join(fixture, "src/vendor/manifest/host-step-status.json"),
+			JSON.stringify({
+				upstreamPath,
+				upstreamSha256: sha256Bytes(upstreamBytes),
+				vendoredPath,
+				transformedRegion: "extract header=2 lines=20-20",
+				vendoredSha256: sha256Bytes(tampered),
+			}),
+		);
+
+		const problems = upstreamProvenanceProblems({ root: fixture, upstreamRoot: UPSTREAM ?? DEFAULT_UPSTREAM });
+		assert.deepEqual(problems, [`${vendoredPath}: header line 2 is neither an import nor blank: "const injectedCapability = \\"hidden\\";"`]);
+	} finally {
+		rmSync(fixture, { recursive: true, force: true });
+	}
+});
+
 test("the gate bites on an upstream digest that no longer describes the checkout", () => {
 	const fixture = mkdtempSync("/mnt/tmp/pi-workflow-simulator-provenance-");
 	try {

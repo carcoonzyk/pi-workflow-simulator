@@ -37,6 +37,12 @@ change:
 - no dependency substitution beyond that header (runtime third-party code stays
   `acorn@8.18.0`, the same version upstream locks).
 
+The header is also machine-checked, because it is the one region the digests
+cannot constrain: every declared header line must be an `import` statement or
+blank (`test/vendor/provenance.ts:headerProblems`). Without that rule a lane
+could park arbitrary capability bytes above the first upstream line and the
+provenance gate would still be green.
+
 Keeping the body byte-identical is what makes an upstream upgrade a readable
 diff instead of a review of a hand-rewritten kernel.
 
@@ -108,8 +114,18 @@ digests, so provenance degrades to manifest anchoring — never to a silent pass
 The vendored kernel is compiled by the same `tsconfig.json` as authored code, and
 three upstream call sites are incompatible with `exactOptionalPropertyTypes`
 (they pass `undefined` for optional message/step fields). The kernel may not be
-edited, so the flag is `false`; every other strictness flag stays on. Re-enabling
-it would require editing vendored bytes, which ADR-001 forbids.
+edited, so the flag is `false` in the baseline project; every other strictness
+flag stays on. Re-enabling it there would require editing vendored bytes, which
+ADR-001 forbids.
+
+The relaxation is scoped instead of global: `tsconfig.strict.json` extends the
+baseline, sets `exactOptionalPropertyTypes: true` again and compiles every
+program whose import graph contains no vendored byte (`src/contracts`,
+`src/preflight`, `test/contracts`). `npm run typecheck` runs both projects, so
+the contract surface downstream lanes bind to keeps the strict dimension while
+the verbatim kernel keeps its exception. `test/guards/tsconfig-strictness.test.ts`
+pins the difference between the two projects to that single flag and fails if the
+strict project drops out of the gate.
 
 ## Completeness gate
 
