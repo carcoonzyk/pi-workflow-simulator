@@ -1,0 +1,7 @@
+{
+  "upstreamPath": "src/runs/shared/acceptance.ts",
+  "upstreamSha256": "3650640f091be101d0fa3b95462f1ac5142ec44673317a9d87f1b3a89511f702",
+  "vendoredPath": "src/vendor/pi-subagents/runs/shared/acceptance.ts",
+  "transformedRegion": "extract header=2 lines=171-204,226-237",
+  "vendoredSha256": "d0170a7d9a9a931e9d789121126f70e7c398c892e46398e8887554ab0511b28f"
+}

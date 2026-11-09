@@ -60,7 +60,56 @@ Rules enforced by `src/vendor/manifest.ts`:
 - `vendoredPath` must start with `src/vendor/pi-subagents/` and be a normalized
   POSIX path — an entry cannot claim an authored file;
 - one entry per vendored path (duplicates are rejected);
-- `transformedRegion` is required even when the file is copied verbatim.
+- `transformedRegion` is required even when the file is copied verbatim;
+- `role` is `vendored` (default) or `authored`; an authored entry may not carry
+  `upstreamPath`/`upstreamSha256` at all, and a vendored entry must carry both.
+
+## `transformedRegion` grammar (A1, machine-checked)
+
+`transformedRegion` is a canonical DSL, not prose: `test/vendor/provenance.ts`
+parses it and **rebuilds the vendored bytes from the upstream file**, so an entry
+that describes something the gate cannot apply fails the gate.
+
+| Form | Meaning |
+| --- | --- |
+| `verbatim` | the vendored file is the upstream file, byte for byte |
+| `extract lines=159-193` | the vendored file is the concatenation of those upstream line ranges (1-based, inclusive) |
+| `extract header=2 lines=12-16,91-136` | as above, with a two-line import header added at the top; the header is the only authored bytes |
+| `…;projection SingleResult@1279-1396` | the slices are followed by a type-only projection whose every member must appear verbatim inside that upstream range |
+| `authored` | no upstream body exists (only the barrel); the entry must also be `"role": "authored"` |
+
+Why extractions exist: the kernel imports six sibling modules, and copying whole
+files would drag in the extension runtime (agent discovery, launch preflight, host
+command execution) that this repository must never carry. An extraction carries
+only the named symbols, so "we did not take the executor" is a byte fact rather
+than a promise.
+
+While the read-only checkout is present, `test/vendor/vendor-provenance.test.ts`
+compares every vendored byte against upstream and requires the checkout to be at
+the baseline commit. When the checkout is absent it falls back to the recorded
+digests, so provenance degrades to manifest anchoring — never to a silent pass.
+
+### Current entries (A1)
+
+| Vendored file | Rule | Why |
+| --- | --- | --- |
+| `workflows/scripted-workflow.ts` | `verbatim` | the kernel itself (2742 lines) |
+| `runs/shared/parallel-utils.ts` | `extract lines=159-193` | `Semaphore`, `DEFAULT_GLOBAL_CONCURRENCY_LIMIT` |
+| `runs/shared/host-step-status.ts` | `extract lines=20-20` | `HOST_STEP_MAX_COUNT` |
+| `runs/shared/acceptance.ts` | `extract header=2 lines=171-204,226-237` | `parseGateInput`, `describeGateAcceptanceConflict` |
+| `workflows/host-command.ts` | `extract header=2 lines=10-14,16-36,41-43,52-87` | params/result types and `normalizeWorkflowHostCommandParams` — **not** `executeWorkflowHostCommand` |
+| `workflows/structured-workflow-scripts.ts` | `extract lines=34-38` | `isPlainRecord` |
+| `workflows/workflow-resources.ts` | `extract header=2 lines=12-16,91-136` | `normalizeWorkflowArgs` and `MAX_ARGS_*` |
+| `shared/types.ts` | `extract lines=34,38,51-81,138,142-145,168-182,1196-1206,1791-1795,1797-1805,1829-1831,1833-1842,1844-1860;projection SingleResult@1279-1396` | the type surface the kernel names |
+| `index.ts` | `authored` | compatibility barrel; re-exports only |
+
+### One TypeScript setting follows upstream, not this repository
+
+The vendored kernel is compiled by the same `tsconfig.json` as authored code, and
+three upstream call sites are incompatible with `exactOptionalPropertyTypes`
+(they pass `undefined` for optional message/step fields). The kernel may not be
+edited, so the flag is `false`; every other strictness flag stays on. Re-enabling
+it would require editing vendored bytes, which ADR-001 forbids.
 
 ## Completeness gate
 
