@@ -16,8 +16,8 @@
  * directory the caller happened to be in (design #7 section 2).
  */
 import type { SimulationExitCode } from "../report/index.ts";
-import { describeOutcome, type SimulationOutcome } from "../report/index.ts";
-import { USAGE_TEXT, parseCliArgs, type ParsedCli } from "./args.ts";
+import { describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
+import { USAGE_TEXT, parseCliArgs } from "./args.ts";
 import { simulate, type SimulationRequest } from "./simulation.ts";
 
 export interface CliIo {
@@ -32,7 +32,11 @@ export interface RunCliInput extends Omit<SimulationRequest, "scenarioPath"> {
 
 export interface CliResult {
   readonly exitCode: SimulationExitCode;
-  /** Null for `--help` and for usage errors: no run was attempted. */
+  /**
+   * Null only for `--help`, which is not an outcome. A usage error is exit 2 with a
+   * structured `usage-error` outcome, so every exit code a caller can see has a
+   * machine-readable category beside it.
+   */
   readonly outcome: SimulationOutcome | null;
 }
 
@@ -62,24 +66,33 @@ export function renderCliOutcome(outcome: SimulationOutcome): string {
   return `${lines.join("\n")}\n`;
 }
 
-function immediate(parsed: ParsedCli, io: CliIo): CliResult | null {
-  if (parsed.kind === "help") {
-    io.write(`${USAGE_TEXT}\n`);
-    return { exitCode: 0, outcome: null };
-  }
-  if (parsed.kind === "usage-error") {
-    io.writeError(`${parsed.message}\n\n${USAGE_TEXT}\n`);
-    return { exitCode: 2, outcome: null };
-  }
-  return null;
+/**
+ * A usage error is exit 2 with a *structured* outcome (design #7 section 4), not a
+ * prose-only refusal: `usage-error` is a category a caller can receive from
+ * `runCli` and from `--json`, instead of an enum member nothing ever produced.
+ *
+ * `--json` is read literally from argv because the parse is exactly what failed:
+ * the flag cannot be trusted from a partially parsed command, and a caller that
+ * asked for machine output must not have to parse the usage text to learn the
+ * category.
+ */
+function usageResult(problem: { readonly message: string }, json: boolean, io: CliIo): CliResult {
+  const outcome = usageOutcome(problem.message);
+  if (json) io.write(`${JSON.stringify(outcome, null, 2)}\n`);
+  // The reason reaches stderr in both modes: machine output on stdout is not an
+  // excuse for leaving a human without the one line that says what was wrong.
+  io.writeError(json ? `${problem.message}\n` : `${problem.message}\n\n${USAGE_TEXT}\n`);
+  return { exitCode: outcome.exitCode, outcome };
 }
 
 export async function runCli(input: RunCliInput): Promise<CliResult> {
   const io = input.io ?? STDIO;
   const parsed = parseCliArgs(input.argv);
-  const short = immediate(parsed, io);
-  if (short !== null) return short;
-  if (parsed.kind !== "run") return { exitCode: 2, outcome: null };
+  if (parsed.kind === "help") {
+    io.write(`${USAGE_TEXT}\n`);
+    return { exitCode: 0, outcome: null };
+  }
+  if (parsed.kind === "usage-error") return usageResult(parsed, input.argv.includes("--json"), io);
 
   const outcome = await simulate({
     scenarioPath: parsed.scenarioPath,

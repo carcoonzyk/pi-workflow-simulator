@@ -19,10 +19,15 @@
  * There is no `validation` argument and none is accepted: the preflight runs inside
  * the pipeline, so a caller cannot hand the simulator a validation transcript
  * (design #7 section 2, "不接 validation 转述").
+ *
+ * A malformed call is a `usage-error` outcome (exit 2) with `isError: true`, not an
+ * exception: the same category the CLI reports for bad arguments, produced by a
+ * value instead of an error, so the schema below never advertises a category this
+ * surface cannot return.
  */
 import { isAbsolute } from "node:path";
 import { isNonEmptyString, isRecord } from "../contracts/primitives.ts";
-import { describeOutcome, type SimulationOutcome } from "../report/index.ts";
+import { SIMULATION_OUTCOME_CATEGORIES, describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
 import { simulate } from "../cli/simulation.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
@@ -62,8 +67,33 @@ export function readToolRequest(params: unknown): ToolRequest {
   return { ok: true, scenarioPath: scenario, cwd };
 }
 
-/** The structured payload a Codemode script receives (matches `outputSchema`). */
-export function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<string, unknown>> {
+/**
+ * The structured payload's fields, in one place.
+ *
+ * The payload and its outputSchema are both derived from this list, so the two can
+ * no longer be hand-written copies of the same key set: a field added to one side
+ * without the other is a type error here instead of a host-side rejection of
+ * structuredContent in production.
+ */
+export const STRUCTURED_OUTCOME_FIELDS = [
+  "outcomeCategory",
+  "exitCode",
+  "verdict",
+  "expectationMatched",
+  "scenarioPath",
+  "targetPath",
+  "failedChecks",
+  "faultCodes",
+  "checks",
+  "calls",
+  "artifacts",
+  "message",
+] as const;
+
+type StructuredOutcomeField = (typeof STRUCTURED_OUTCOME_FIELDS)[number];
+
+/** The structured payload a Codemode script receives (matches the outputSchema). */
+export function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<StructuredOutcomeField, unknown>> {
   return {
     outcomeCategory: outcome.outcomeCategory,
     exitCode: outcome.exitCode,
@@ -123,40 +153,34 @@ const PARAMETERS = {
   },
 } as const;
 
+/** One schema per field, keyed by the same list the payload is built from. */
+const FIELD_SCHEMAS: Readonly<Record<StructuredOutcomeField, unknown>> = {
+  // The enum is the shared category list itself, never a copy: report/outcome.ts is
+  // the only place the category vocabulary is written down.
+  outcomeCategory: { type: "string", enum: [...SIMULATION_OUTCOME_CATEGORIES] },
+  exitCode: { type: "number" },
+  verdict: NULLABLE_STRING,
+  expectationMatched: { anyOf: [{ type: "boolean" }, { type: "null" }] },
+  scenarioPath: NULLABLE_STRING,
+  targetPath: NULLABLE_STRING,
+  failedChecks: { type: "array", items: { type: "string" } },
+  faultCodes: { type: "array", items: { type: "string" } },
+  checks: {
+    type: "object",
+    additionalProperties: false,
+    required: ["passed", "failed", "error"],
+    properties: { passed: { type: "number" }, failed: { type: "number" }, error: { type: "number" } },
+  },
+  calls: { type: "number" },
+  artifacts: ARTIFACTS_SCHEMA,
+  message: { type: "string" },
+};
+
 const OUTPUT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["outcomeCategory", "exitCode", "verdict", "expectationMatched", "failedChecks", "faultCodes", "checks", "calls", "artifacts", "message"],
-  properties: {
-    outcomeCategory: {
-      type: "string",
-      enum: [
-        "expectation-matched",
-        "expectation-unmatched",
-        "usage-error",
-        "preflight-refused",
-        "unsupported",
-        "simulation-error",
-        "report-failed",
-      ],
-    },
-    exitCode: { type: "number" },
-    verdict: NULLABLE_STRING,
-    expectationMatched: { anyOf: [{ type: "boolean" }, { type: "null" }] },
-    scenarioPath: NULLABLE_STRING,
-    targetPath: NULLABLE_STRING,
-    failedChecks: { type: "array", items: { type: "string" } },
-    faultCodes: { type: "array", items: { type: "string" } },
-    checks: {
-      type: "object",
-      additionalProperties: false,
-      required: ["passed", "failed", "error"],
-      properties: { passed: { type: "number" }, failed: { type: "number" }, error: { type: "number" } },
-    },
-    calls: { type: "number" },
-    artifacts: ARTIFACTS_SCHEMA,
-    message: { type: "string" },
-  },
+  required: [...STRUCTURED_OUTCOME_FIELDS],
+  properties: FIELD_SCHEMAS,
 } as const;
 
 const DESCRIPTION = [
@@ -192,9 +216,24 @@ const METADATA: ToolMetadata = {
   },
 };
 
+/**
+ * A call the tool could not even read is exit 2 with usage-error - the same category
+ * the CLI uses for a bad command line. Nothing ran, so there is no verdict, no
+ * artifact and no path to invent: only the reason.
+ */
+function usageResult(message: string): ToolResult {
+  const outcome = usageOutcome(message);
+  return {
+    content: [{ type: "text", text: describeOutcome(outcome) }],
+    details: { outcomeCategory: outcome.outcomeCategory, exitCode: outcome.exitCode, verdict: null, reportPath: null },
+    structuredContent: structuredOutcome(outcome),
+    isError: true,
+  };
+}
+
 async function runTool(options: SimulateWorkflowToolOptions, params: unknown): Promise<ToolResult> {
   const request = readToolRequest(params);
-  if (!request.ok) throw new Error(request.message);
+  if (!request.ok) return usageResult(request.message);
   const outcome = await simulate({
     scenarioPath: request.scenarioPath,
     ...(request.cwd === null ? {} : { cwd: request.cwd }),

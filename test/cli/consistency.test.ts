@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
-import { relative } from "node:path";
+import { basename, extname, relative } from "node:path";
 import { runCli } from "../../src/cli/index.ts";
-import { createSimulateWorkflowTool } from "../../src/extension/index.ts";
+import { STRUCTURED_OUTCOME_FIELDS, createSimulateWorkflowTool } from "../../src/extension/index.ts";
 import type { SimulationOutcome } from "../../src/report/index.ts";
 import { DEMO_PASS_SCENARIO, DEMO_VIOLATION_SCENARIO, makeDeliveryFixture, type DeliveryFixture } from "./fixtures/index.ts";
 
@@ -68,12 +68,51 @@ function normalizeSummary(summary: string, artifacts: NonNullable<SimulationOutc
   );
 }
 
-function relativeArtifacts(fixture: DeliveryFixture, artifacts: NonNullable<SimulationOutcome["artifacts"]>): string[] {
+/** One artifact path split into the four segments design #7 section 3 prescribes. */
+interface ArtifactStructure {
+  readonly scenarioId: string;
+  readonly targetDigest: string;
+  readonly runId: string;
+  readonly files: readonly string[];
+}
+
+/**
+ * The artifact layout as data: `<scenario-id>/<target-digest>/<run-id>/<file>`.
+ *
+ * Comparing the segments is the point. Comparing only the file names - the shape
+ * this test used to have - accepts two surfaces that disagree on the scenario id or
+ * the target digest, as long as they disagree *identically*; the run directories
+ * would then be the only thing the assertion still measured.
+ */
+function structureOf(fixture: DeliveryFixture, artifacts: NonNullable<SimulationOutcome["artifacts"]>): ArtifactStructure {
   const root = `${fixture.cwd}/artifacts/runs`;
-  return [artifacts.reportPath, artifacts.tracePath, artifacts.summaryPath].map((path) => {
-    assert.ok(path.startsWith(root), `${path} must live under ${root}`);
-    return relative(root, path).split("/").slice(3).join("/");
+  const rows = [artifacts.reportPath, artifacts.tracePath, artifacts.summaryPath].map((path) => {
+    assert.ok(path.startsWith(`${root}/`), `${path} must live under ${root}`);
+    const parts = relative(root, path).split("/");
+    assert.equal(parts.length, 4, `${path} must be <scenario-id>/<target-digest>/<run-id>/<file>`);
+    const [scenarioId = "", targetDigest = "", runId = "", file = ""] = parts;
+    return { scenarioId, targetDigest, runId, file };
   });
+  const [first, ...rest] = rows;
+  assert.ok(first !== undefined);
+  for (const row of rest) {
+    assert.deepEqual(
+      [row.scenarioId, row.targetDigest, row.runId],
+      [first.scenarioId, first.targetDigest, first.runId],
+      "the three files of one run share one directory",
+    );
+  }
+  return {
+    scenarioId: first.scenarioId,
+    targetDigest: first.targetDigest,
+    runId: first.runId,
+    files: rows.map((row) => row.file).sort(),
+  };
+}
+
+/** The scenario id design #7 section 3 asks for: the scenario file's stem, derived here independently. */
+function expectedScenarioId(scenarioPath: string): string {
+  return basename(scenarioPath, extname(scenarioPath));
 }
 
 async function compare(scenario: string): Promise<void> {
@@ -95,12 +134,25 @@ async function compare(scenario: string): Promise<void> {
       assert.equal(statSync(path).isFile(), true, `${path} must exist`);
     }
 
-    // Same structure: <scenario-id>/<target-digest>/<run-id>/<file>, with only the
-    // run id differing between the two runs.
-    assert.deepEqual(relativeArtifacts(fixture, toolArtifacts), relativeArtifacts(fixture, cliArtifacts));
-
     const cliReport = JSON.parse(readFileSync(cliArtifacts.reportPath, "utf8")) as Record<string, unknown>;
     const toolReport = JSON.parse(readFileSync(toolArtifacts.reportPath, "utf8")) as Record<string, unknown>;
+
+    // Same structure: <scenario-id>/<target-digest>/<run-id>/<file>. Each directory
+    // is checked against its own source of truth, so two identically wrong layouts
+    // cannot pass, and only <run-id> is allowed to differ between the two runs.
+    const cliStructure = structureOf(fixture, cliArtifacts);
+    const toolStructure = structureOf(fixture, toolArtifacts);
+    assert.equal(cliStructure.scenarioId, expectedScenarioId(scenario), "the scenario id directory is the scenario file's stem");
+    assert.equal(
+      cliStructure.targetDigest,
+      (cliReport["target"] as { readonly sha256?: unknown }).sha256,
+      "the digest directory names the exact bytes that were simulated",
+    );
+    assert.match(cliStructure.targetDigest, /^[0-9a-f]{64}$/u, "a target digest is a lowercase sha256");
+    assert.equal(toolStructure.scenarioId, cliStructure.scenarioId, "the tool lands under the same scenario id");
+    assert.equal(toolStructure.targetDigest, cliStructure.targetDigest, "the tool lands under the same target digest");
+    assert.deepEqual(toolStructure.files, cliStructure.files, "the run directory holds the same three files");
+    assert.notEqual(toolStructure.runId, cliStructure.runId, "two runs, two run id directories");
     assert.deepEqual(stripArtifacts(toolReport), stripArtifacts(cliReport), "the reports differ only in their own artifact paths");
     assert.equal(readFileSync(toolArtifacts.tracePath, "utf8"), readFileSync(cliArtifacts.tracePath, "utf8"), "the traces are byte-identical");
     assert.equal(
@@ -132,10 +184,16 @@ test("the tool result carries the judgement, not the trajectory", async () => {
       undefined,
     );
     const structured = result.structuredContent as Record<string, unknown>;
+    const schema = toolFor(fixture).outputSchema as { readonly required?: readonly string[] };
     assert.deepEqual(
       Object.keys(structured).sort(),
-      ["artifacts", "calls", "checks", "exitCode", "expectationMatched", "failedChecks", "faultCodes", "message", "outcomeCategory", "scenarioPath", "targetPath", "verdict"].sort(),
+      [...STRUCTURED_OUTCOME_FIELDS].sort(),
       "the structured payload is the outcome summary; a new field is a contract change",
+    );
+    assert.deepEqual(
+      Object.keys(structured).sort(),
+      [...(schema.required ?? [])].sort(),
+      "and it carries exactly the fields its own outputSchema requires",
     );
     assert.equal(typeof structured["calls"], "number", "a count, never the call list");
     assert.equal(structured["trace"], undefined);

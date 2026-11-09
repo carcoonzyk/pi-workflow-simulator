@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import piWorkflowSimulatorExtension, {
   EXTENSION_NAME,
   SIMULATE_WORKFLOW_TOOL_NAME,
+  STRUCTURED_OUTCOME_FIELDS,
   createSimulateWorkflowTool,
   type SimulatorToolDefinition,
 } from "../../src/extension/index.ts";
+import { SIMULATION_OUTCOME_CATEGORIES } from "../../src/report/index.ts";
 import { DEMO_PASS_SCENARIO, DEMO_UNSUPPORTED_SCENARIO, makeDeliveryFixture } from "../cli/fixtures/index.ts";
 
 /**
@@ -55,6 +58,33 @@ test("the factory registers exactly simulate_workflow with exposure codemode", (
   }
 });
 
+test("the output schema is derived from the shared category and payload lists", () => {
+  const [tool] = fakeHost().tools;
+  assert.ok(tool);
+  const output = tool.outputSchema as {
+    readonly required?: readonly string[];
+    readonly properties?: Readonly<Record<string, { readonly enum?: readonly string[] }>>;
+  };
+  // P1-2: the enum used to be a hand-written copy of the category list, which meant
+  // a drift between the two was invisible until a host validated structuredContent.
+  assert.deepEqual(
+    [...(output.properties?.["outcomeCategory"]?.enum ?? [])],
+    [...SIMULATION_OUTCOME_CATEGORIES],
+    "the enum is the category list itself, in order and without extra members",
+  );
+  assert.deepEqual([...(output.required ?? [])], [...STRUCTURED_OUTCOME_FIELDS], "required is the payload field list");
+  assert.deepEqual(
+    Object.keys(output.properties ?? {}).sort(),
+    [...STRUCTURED_OUTCOME_FIELDS].sort(),
+    "every payload field has a schema and every schema belongs to a payload field",
+  );
+  assert.equal(
+    [...(output.properties?.["outcomeCategory"]?.enum ?? [])].includes("usage-error"),
+    true,
+    "usage-error is advertised because both surfaces produce it (P2-1)",
+  );
+});
+
 /**
  * The handler is executed through the same factory the extension registers, with
  * this fixture's own discovery environment injected: a probe that read the real
@@ -94,11 +124,28 @@ test("a malformed call is refused before anything runs", async () => {
   const fixture = makeDeliveryFixture();
   try {
     const tool = executableTool(fixture);
-    // Structural problems are thrown: the host turns a throw into a failed call.
+    // Structural problems are a structured `usage-error` outcome (P2-1): the tool
+    // advertises that category, so it must be able to return it, and `isError: true`
+    // keeps the call a failure for the host. Nothing ran, so nothing was written.
     const structural: readonly unknown[] = [undefined, {}, { scenario: "" }, { scenario: "/abs/a.ts", context: "x" }, { scenario: "/abs/a.ts", context: { cwd: "rel" } }];
     for (const params of structural) {
-      await assert.rejects(tool.execute("call-2", params, undefined, undefined, undefined), /scenario|context/u, JSON.stringify(params));
+      const result = await tool.execute("call-2", params, undefined, undefined, undefined);
+      const body = result.structuredContent as {
+        readonly outcomeCategory: string;
+        readonly exitCode: number;
+        readonly verdict: unknown;
+        readonly scenarioPath: unknown;
+        readonly artifacts: unknown;
+      };
+      assert.equal(body.outcomeCategory, "usage-error", JSON.stringify(params));
+      assert.equal(body.exitCode, 2, JSON.stringify(params));
+      assert.equal(body.verdict, null, JSON.stringify(params));
+      assert.equal(body.scenarioPath, null, JSON.stringify(params));
+      assert.equal(body.artifacts, null, JSON.stringify(params));
+      assert.equal(result.isError, true, JSON.stringify(params));
+      assert.match(result.content[0]?.text ?? "", /usage error \(exit 2\)/u, JSON.stringify(params));
     }
+    assert.equal(existsSync(join(fixture.cwd, "artifacts")), false, "a usage error writes no evidence directory");
     // Path problems are the loader's, and they are a preflight refusal (exit 2):
     // no simulation started, so there is no verdict to throw about.
     for (const scenario of ["relative/scenario.ts", "pi-subagents", `${fixture.root}/missing.ts`]) {

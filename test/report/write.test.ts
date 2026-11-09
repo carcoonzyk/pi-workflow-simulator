@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ReportWriteError, buildReportV1, renderSummary, reportLayout, writeReportArtifacts } from "../../src/report/index.ts";
+import {
+  ReportWriteError,
+  buildReportV1,
+  renderSummary,
+  reportLayout,
+  verifyWrittenArtifacts,
+  writeReportArtifacts,
+  type WriteReportInput,
+} from "../../src/report/index.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
 import type { SimulationTraceEvent } from "../../src/kernel/trace.ts";
 import { TARGET_DIGEST, artifactsUnder, callProjection, rawCall, reportInput } from "./fixtures.ts";
@@ -32,10 +40,10 @@ function makeCase(runId = "run-1"): Case {
   return { root, layout, dispose: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-function writeInto(
+function inputFor(
   fixture: Case,
   overrides: { readonly artifacts?: ReturnType<typeof artifactsUnder>; readonly events?: readonly SimulationTraceEvent[] } = {},
-): ReturnType<typeof writeReportArtifacts> {
+): WriteReportInput {
   const artifacts = overrides.artifacts ?? artifactsUnder(fixture.layout.dir);
   const report = buildReportV1(
     reportInput({
@@ -45,12 +53,19 @@ function writeInto(
       checks: [{ name: "public-result", status: "passed" }],
     }),
   );
-  return writeReportArtifacts({
+  return {
     layout: fixture.layout,
     report,
     events: overrides.events ?? EVENTS,
     summary: renderSummary({ layout: fixture.layout, report, faults: [] }),
-  });
+  };
+}
+
+function writeInto(
+  fixture: Case,
+  overrides: { readonly artifacts?: ReturnType<typeof artifactsUnder>; readonly events?: readonly SimulationTraceEvent[] } = {},
+): ReturnType<typeof writeReportArtifacts> {
+  return writeReportArtifacts(inputFor(fixture, overrides));
 }
 
 test("the three artifacts are written, read back and stat-verified", () => {
@@ -120,6 +135,90 @@ test("a run directory that cannot be created is a named mkdir failure", () => {
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+/**
+ * The read-back must *re-validate*, not merely re-read.
+ *
+ * The writer lands a valid set, then the file on disk is damaged and the exported
+ * verifier - the function `writeReportArtifacts` calls - is handed the same input.
+ * The damage is deliberately valid JSON with one wrong field, so only
+ * `validateReportV1` can notice: a verifier that kept the parse but dropped the
+ * validation, or that trusted the in-memory report, stays green here.
+ */
+function damagedReport(fixture: Case, mutate: (report: Record<string, unknown>) => void): void {
+  const report = JSON.parse(readFileSync(fixture.layout.reportPath, "utf8")) as Record<string, unknown>;
+  mutate(report);
+  writeFileSync(fixture.layout.reportPath, `${JSON.stringify(report, null, 2)}\n`);
+}
+
+test("a report damaged on disk after the write is refused by the read-back", () => {
+  const fixture = makeCase();
+  try {
+    const input = inputFor(fixture);
+    writeReportArtifacts(input);
+    damagedReport(fixture, (report) => {
+      report["reportSchemaVersion"] = 2;
+    });
+    assert.throws(
+      () => verifyWrittenArtifacts(fixture.layout, input),
+      (error: unknown) => {
+        assert.ok(error instanceof ReportWriteError);
+        assert.equal(error.stage, "readback");
+        assert.ok(
+          error.problems.some((problem) => problem.includes("reportSchemaVersion")),
+          `the schema version must be named, saw: ${error.problems.join("; ")}`,
+        );
+        return true;
+      },
+    );
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("a judgement that no longer agrees with itself on disk is refused by the read-back", () => {
+  const fixture = makeCase();
+  try {
+    const input = inputFor(fixture);
+    writeReportArtifacts(input);
+    // PASS with a failed check is a self-contradictory report: valid JSON, invalid
+    // ReportV1. The paths, verdict and trace still match, so only the validator
+    // can stop this from being returned as evidence.
+    damagedReport(fixture, (report) => {
+      report["verdict"] = "VIOLATION";
+    });
+    assert.throws(
+      () => verifyWrittenArtifacts(fixture.layout, input),
+      (error: unknown) => {
+        assert.ok(error instanceof ReportWriteError);
+        assert.equal(error.stage, "readback");
+        return true;
+      },
+    );
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("an unparsable report on disk is a named read-back failure", () => {
+  const fixture = makeCase();
+  try {
+    const input = inputFor(fixture);
+    writeReportArtifacts(input);
+    writeFileSync(fixture.layout.reportPath, "{ this is not a report");
+    assert.throws(
+      () => verifyWrittenArtifacts(fixture.layout, input),
+      (error: unknown) => {
+        assert.ok(error instanceof ReportWriteError);
+        assert.equal(error.stage, "readback");
+        assert.ok(error.problems.some((problem) => problem.includes("could not be read back")));
+        return true;
+      },
+    );
+  } finally {
+    fixture.dispose();
   }
 });
 

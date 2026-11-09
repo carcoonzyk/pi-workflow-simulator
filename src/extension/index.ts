@@ -29,6 +29,7 @@ export default function piWorkflowSimulatorExtension(pi: ExtensionApi): void {
 export {
   SIMULATE_WORKFLOW_TOOL,
   SIMULATE_WORKFLOW_TOOL_NAME,
+  STRUCTURED_OUTCOME_FIELDS,
   createSimulateWorkflowTool,
   readToolRequest,
   structuredOutcome,

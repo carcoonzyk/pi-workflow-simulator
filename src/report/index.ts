@@ -13,6 +13,7 @@ export {
   describeOutcome,
   exitCodeFor,
   tallyChecks,
+  usageOutcome,
   type CheckTally,
   type SimulationExitCode,
   type SimulationOutcome,
@@ -21,4 +22,4 @@ export {
 export { RUNTIME_IDENTITY, ReportContractError, buildReportV1, reportRuntime, type ReportInput } from "./build.ts";
 export { renderSummary, type SummaryInput } from "./summary.ts";
 export { TraceFileError, readTraceSequences, renderTraceLines } from "./trace-file.ts";
-export { ReportWriteError, writeReportArtifacts, type ReportWriteStage, type WriteReportInput } from "./write.ts";
+export { ReportWriteError, verifyWrittenArtifacts, writeReportArtifacts, type ReportWriteStage, type WriteReportInput } from "./write.ts";

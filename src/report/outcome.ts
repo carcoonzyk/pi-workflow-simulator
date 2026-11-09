@@ -4,7 +4,9 @@
  *
  * The exit code is the CLI's contract and the category is the same fact for a
  * programmatic caller, so a Codemode script never has to parse an exit code or a
- * sentence. The mapping is one table, pinned by a test.
+ * sentence. The mapping is one table and it is pinned by a test: every category's
+ * code, every verdict x expectation combination, and the rejection of a value
+ * outside the contract (test/report/outcome.test.ts).
  *
  * Precedence comes from design #6 section 2 and is *not* re-derived here: the
  * verdict already folded SIMULATION_ERROR > UNSUPPORTED > VIOLATION > PASS, so
@@ -19,7 +21,7 @@
  *   the report failure in the same bucket as SIMULATION_ERROR on purpose.
  */
 import type { ReportArtifacts } from "../contracts/report.ts";
-import type { SimulationVerdict } from "../contracts/verdict.ts";
+import { SIMULATION_VERDICTS, type SimulationVerdict } from "../contracts/verdict.ts";
 
 export const SIMULATION_OUTCOME_CATEGORIES = [
   "expectation-matched",
@@ -44,8 +46,17 @@ const CATEGORY_EXIT_CODES: Readonly<Record<SimulationOutcomeCategory, Simulation
   "report-failed": 4,
 };
 
+/**
+ * The exit code of one category. A value outside the table is refused rather than
+ * silently returned as `undefined`: a caller that reached here with a category the
+ * contract does not have would otherwise get an exit code of `undefined` from the CLI.
+ */
 export function exitCodeFor(category: SimulationOutcomeCategory): SimulationExitCode {
-  return CATEGORY_EXIT_CODES[category];
+  const code: SimulationExitCode | undefined = CATEGORY_EXIT_CODES[category];
+  if (code === undefined) {
+    throw new TypeError(`unknown outcome category ${JSON.stringify(category)}: the contract has ${SIMULATION_OUTCOME_CATEGORIES.join(", ")}`);
+  }
+  return code;
 }
 
 /** Check tallies, counted once so both surfaces report the same numbers. */
@@ -76,11 +87,58 @@ export interface SimulationOutcome {
   readonly message: string;
 }
 
-/** `SIMULATION_ERROR` / `UNSUPPORTED` are verdict-level codes, not expectation matches. */
+/**
+ * The verdict half of the table.
+ *
+ * `SIMULATION_ERROR` / `UNSUPPORTED` are verdict-level codes, not expectation
+ * matches: a run that produced no behavioural judgement stays in its own bucket even
+ * when the scenario predicted it. `PASS` and `VIOLATION` are judged by the
+ * expectation alone, which is why a *precise reproduction* of a known defect - the
+ * scenario expects the VIOLATION and gets it - is an `expectation-matched` exit 0,
+ * not an exit 1.
+ */
 export function categoryForVerdict(verdict: SimulationVerdict, expectationMatched: boolean): SimulationOutcomeCategory {
-  if (verdict === "SIMULATION_ERROR") return "simulation-error";
-  if (verdict === "UNSUPPORTED") return "unsupported";
-  return expectationMatched ? "expectation-matched" : "expectation-unmatched";
+  switch (verdict) {
+    case "SIMULATION_ERROR":
+      return "simulation-error";
+    case "UNSUPPORTED":
+      return "unsupported";
+    case "VIOLATION":
+    case "PASS":
+      return expectationMatched ? "expectation-matched" : "expectation-unmatched";
+    default:
+      return rejectVerdict(verdict);
+  }
+}
+
+/** Fail closed: a verdict outside the contract has no category, and inventing one would be a silent pass. */
+function rejectVerdict(verdict: never): never {
+  throw new TypeError(`unknown simulation verdict ${JSON.stringify(verdict)}: the contract has ${SIMULATION_VERDICTS.join(", ")}`);
+}
+
+/**
+ * The outcome of a call that never became a simulation.
+ *
+ * Design #7 section 4 puts a usage error on exit 2 beside a refused preflight, and
+ * this value is how a caller *receives* that: `usage-error` exists in
+ * {@link SIMULATION_OUTCOME_CATEGORIES} and is produced here, instead of the
+ * category being an enum member no code path could ever return.
+ */
+export function usageOutcome(message: string): SimulationOutcome {
+  return {
+    outcomeCategory: "usage-error",
+    exitCode: exitCodeFor("usage-error"),
+    verdict: null,
+    expectationMatched: null,
+    scenarioPath: null,
+    targetPath: null,
+    artifacts: null,
+    failedChecks: [],
+    faultCodes: [],
+    checks: { passed: 0, failed: 0, error: 0 },
+    calls: 0,
+    message,
+  };
 }
 
 export function tallyChecks(checks: readonly { readonly status: string }[]): CheckTally {

@@ -8,6 +8,7 @@ import {
   FIXTURES_DIR,
   DEMO_FAULT_SCENARIO,
   DEMO_PASS_SCENARIO,
+  DEMO_PRECISE_REPRO_SCENARIO,
   DEMO_UNSUPPORTED_SCENARIO,
   DEMO_VIOLATION_SCENARIO,
   TASK_SENTINEL,
@@ -144,6 +145,38 @@ test("a completed run that does not match its expectation exits 1", async () => 
   }
 });
 
+test("a precise reproduction of a known defect exits 0 with a matched expectation", async () => {
+  const fixture = makeDeliveryFixture();
+  try {
+    // #20 item 2 / #7 section 2: the defect version reproduced exactly is a *pass*
+    // for the scenario that predicts it. This row is the one the four demo
+    // fixtures never exercised, so a mapping that demoted VIOLATION to a failure
+    // stayed invisible.
+    const { result, captured } = await run(fixture, argvFor(DEMO_PRECISE_REPRO_SCENARIO, fixture));
+    assert.equal(result.exitCode, 0);
+    const outcome = result.outcome;
+    assert.ok(outcome);
+    assert.equal(outcome.outcomeCategory, "expectation-matched");
+    assert.equal(outcome.verdict, "VIOLATION", "the verdict is still VIOLATION: the expectation matched, the defect is real");
+    assert.equal(outcome.expectationMatched, true);
+    assert.deepEqual(outcome.failedChecks, ["retry-carries-current-worker-output"]);
+    assert.ok(outcome.artifacts !== null, "a reproduced defect is evidence, so its report must exist");
+    assert.match(captured.out, /outcome: expectation-matched \(exit 0\)/u);
+    assert.equal(captured.err, "");
+
+    // The report records what the scenario predicted, so the exit code is auditable.
+    const report = JSON.parse(readFileSync(outcome.artifacts.reportPath, "utf8"));
+    assert.equal(report.verdict, "VIOLATION");
+    assert.deepEqual(report.expectation, {
+      matched: true,
+      expectedVerdict: "VIOLATION",
+      failedChecks: ["retry-carries-current-worker-output"],
+    });
+  } finally {
+    fixture.dispose();
+  }
+});
+
 test("a missing or relative cwd refuses before the simulation starts (exit 2)", async () => {
   const fixture = makeDeliveryFixture();
   try {
@@ -223,15 +256,41 @@ test("--json prints the structured outcome instead of prose", async () => {
   }
 });
 
-test("a usage error is exit 2 with the usage text on stderr", async () => {
+test("a usage error is exit 2 with a structured usage-error outcome", async () => {
   const fixture = makeDeliveryFixture();
   try {
     const { result, captured } = await run(fixture, ["simulate", DEMO_PASS_SCENARIO]);
     assert.equal(result.exitCode, 2);
-    assert.equal(result.outcome, null, "no outcome is invented for a command that never ran");
-    assert.equal(captured.out, "");
+    // #20 item 2 / P2-1: `usage-error` is in the category list, so it must be a
+    // value a caller can receive - not an enum member nothing ever produces.
+    const outcome = result.outcome;
+    assert.ok(outcome, "a usage error is an outcome, not a null");
+    assert.equal(outcome.outcomeCategory, "usage-error");
+    assert.equal(outcome.exitCode, 2);
+    assert.equal(outcome.verdict, null, "nothing ran");
+    assert.equal(outcome.expectationMatched, null);
+    assert.equal(outcome.artifacts, null);
+    assert.equal(outcome.scenarioPath, null);
+    assert.match(outcome.message, /unknown command/u);
+    assert.equal(captured.out, "", "the human channel is stderr; stdout stays empty without --json");
     assert.match(captured.err, /unknown command/u);
     assert.match(captured.err, /usage: pi-workflow-simulator run/u);
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("a usage error with --json still answers in the machine channel", async () => {
+  const fixture = makeDeliveryFixture();
+  try {
+    const { result, captured } = await run(fixture, ["run", "--json"]);
+    assert.equal(result.exitCode, 2);
+    const parsed = JSON.parse(captured.out) as { readonly outcomeCategory?: unknown; readonly exitCode?: unknown; readonly artifacts?: unknown };
+    assert.equal(parsed.outcomeCategory, "usage-error", "the caller asked for machine output and got the category");
+    assert.equal(parsed.exitCode, 2);
+    assert.equal(parsed.artifacts, null);
+    assert.equal(result.outcome?.outcomeCategory, "usage-error");
+    assert.match(captured.err, /missing scenario path/u, "the human reason is still on stderr");
   } finally {
     fixture.dispose();
   }

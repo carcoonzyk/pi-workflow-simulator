@@ -65,7 +65,13 @@ function requireFile(path: string, role: keyof typeof ARTIFACT_FILE_NAMES, requi
   if (requireContent && stats.size === 0) throw new ReportWriteError("stat", [`${ARTIFACT_FILE_NAMES[role]} is empty: ${path}`]);
 }
 
-function readBack(layout: ReportLayout, expected: WriteReportInput): void {
+/**
+ * The read-back half, exported so a negative control can corrupt an artifact on disk
+ * and hand the *same* verifier the file the writer produced (test/report/write.test.ts).
+ * `writeReportArtifacts` is its only production caller; the integrated path is pinned
+ * by the cases that make the writer itself refuse a report naming other paths.
+ */
+export function verifyWrittenArtifacts(layout: ReportLayout, expected: WriteReportInput): void {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(layout.reportPath, "utf8"));
@@ -136,7 +142,7 @@ export function writeReportArtifacts(input: WriteReportInput): ReportV1["artifac
     throw new ReportWriteError("write", [`one of the artifacts could not be written: ${error instanceof Error ? error.message : String(error)}`]);
   }
 
-  readBack(layout, input);
+  verifyWrittenArtifacts(layout, input);
 
   requireFile(layout.reportPath, "report", true);
   requireFile(layout.summaryPath, "summary", true);

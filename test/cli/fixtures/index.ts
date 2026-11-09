@@ -26,6 +26,8 @@ export const TASK_SENTINEL = "SENTINEL_TASK_TEXT_9f2c1b";
 
 export const DEMO_PASS_SCENARIO = join(FIXTURES_DIR, "demo-scenario.ts");
 export const DEMO_VIOLATION_SCENARIO = join(FIXTURES_DIR, "demo-violation-scenario.ts");
+/** The same defect, but the scenario expects it: a precise reproduction (exit 0). */
+export const DEMO_PRECISE_REPRO_SCENARIO = join(FIXTURES_DIR, "demo-precise-repro-scenario.ts");
 export const DEMO_UNSUPPORTED_SCENARIO = join(FIXTURES_DIR, "demo-unsupported-scenario.ts");
 export const DEMO_FAULT_SCENARIO = join(FIXTURES_DIR, "demo-fault-scenario.ts");
 
