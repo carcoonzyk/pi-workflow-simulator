@@ -212,17 +212,29 @@ of claiming the relaxation is gone: `tsconfig.json` has
 authored modules that merely import the kernel.
 
 `tsconfig.strict.json` extends the baseline, sets `exactOptionalPropertyTypes: true`
-again and compiles the **entire kernel-free authored surface**: `src/contracts`,
-`src/preflight`, `test/contracts`, `src/vendor/manifest.ts`, `test/guards` and
-`test/vendor/projection.ts`, `test/vendor/provenance.ts` and
-`test/vendor/upstream.ts` (the manifest and
-provenance helpers do not import a vendored byte). `npm run typecheck` runs both
-projects, so that surface keeps the strict dimension while the verbatim kernel
-keeps its exception.
+again and compiles every authored `src` module whose import graph is free of
+vendored bytes - value *and* type-only edges alike, because a type-only import
+still pulls the vendored file into the program. That is `src/contracts/**`, the
+kernel-free half of `src/agents` (`digest.ts`, `frontmatter.ts`, `ordering.ts`,
+`spawn-budget.ts`), `src/kernel/capabilities.ts` and `src/kernel/trace.ts`, the
+kernel-free half of `src/preflight` (`compatibility.ts`, `scenario-module.ts`,
+`target.ts`) and `src/vendor/manifest.ts`. On the test side it pins
+`test/contracts/**`, `test/guards/**` and
+`test/vendor/{projection,provenance,upstream}.ts`; the remaining `test/**`
+modules stay in the baseline project next to the kernel they exercise, and this
+document does not claim otherwise (review W-1: the earlier "entire kernel-free
+authored surface" sentence was broader than the include list, which left
+`src/agents/frontmatter.ts` - and five more modules - outside the program).
+`npm run typecheck` runs both projects, so that surface keeps the strict
+dimension while the verbatim kernel keeps its exception.
 
-The residue is every module whose import graph reaches a vendored byte -
-`src/kernel/**`, `test/kernel/**`, `test/support`, `test/vendor/vendor-provenance.test.ts`.
-Those stay in the baseline project for two reasons that cannot be worked around
+The residue is exactly the ten authored `src` modules whose import graph reaches a
+vendored byte - `src/agents/{catalog,directories,index,name-error}.ts`,
+`src/kernel/{index,launch-bridge,simulation-kernel}.ts`,
+`src/preflight/{build-preflight,index,static-validation}.ts` - plus `test/kernel/**`,
+`test/support`, `test/vendor/vendor-provenance.test.ts` and every other test
+module that imports them. Those stay in the baseline project for two reasons that
+cannot be worked around
 without editing vendored bytes (ADR-001 forbids it): a program containing the
 verbatim kernel fails the flag at three upstream call sites, and project
 references would require declaration emit for the 2742-line verbatim module,
@@ -231,8 +243,11 @@ not a preference.
 
 `test/guards/tsconfig-strictness.test.ts` pins the difference between the two
 projects to that single flag, pins the exact include list (so it can neither
-shrink silently nor absorb the kernel), and fails if the strict project drops out
-of the gate.
+shrink silently nor absorb the kernel), fails if the strict project drops out of
+the gate, and derives the strict/residue split from the real import graph in both
+directions: a kernel-free `src` module outside the program fails, a kernel-bound
+module inside it fails, and the residue must equal the pinned list. The scope
+stated above is therefore a measurement rather than a claim.
 
 ## Completeness gate
 

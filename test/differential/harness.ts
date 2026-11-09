@@ -32,6 +32,12 @@ export interface DifferentialCase {
   readonly drive?: (leg: Leg) => Promise<void>;
   /** Abort once a launch for this key settles (an observable event, not a wall clock). */
   readonly abortAfterSettle?: string;
+  /**
+   * The kernel watchdog budget, identical for both legs. Only the timeout case
+   * sets it: a budget is part of the run's configuration, so a leg that ran under
+   * a different one would no longer be "the same kernel, only another source".
+   */
+  readonly timeoutMs?: number;
 }
 
 /** One macrotask: enough for the kernel to record a settlement before the next action. */
@@ -98,6 +104,7 @@ export async function runLeg(testCase: DifferentialCase, leg: Leg): Promise<Simu
     script: testCase.script,
     launch: leg.launch,
     signal: controller.signal,
+    ...(testCase.timeoutMs === undefined ? {} : { timeoutMs: testCase.timeoutMs }),
     ...(key === undefined
       ? {}
       : {

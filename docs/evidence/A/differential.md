@@ -14,7 +14,7 @@
 - **完成顺序由用例决定**：驱动（drive）对两条腿执行完全相同的动作序列（settle b → flush → settle a），
   所以完成顺序本身是被比较的事实，不是微任务运气。
 
-## 五个用例
+## 六个用例
 
 | # | design #4 §6 用例 | 脚本 | 驱动 | 逐项断言（两条腿各自成立） |
 | --- | --- | --- | --- | --- |
@@ -23,11 +23,14 @@
 | 3 | 同 key 同 fingerprint 复用（以及不同 fingerprint 仍拒绝） | 同一 `runs.run` 两次相同 params；冲突版换 task | 无 | 复用：1 次实际 launch、`reuses == 1`、`occurrence == 1`、rawCalls = `[a,false,call-1]` + `[a,true,call-1]`；冲突：outcome `rejected`、`error.kind == script`、消息 `Duplicate workflow key 'a' used with incompatible launch params`、仍 1 次 launch |
 | 4 | 一个已完成、一个 pending 时 abort | `emit` + 两 item `runs.all` | fast 的 settle 事件触发 `AbortController`（可观察事件驱动，不是墙钟） | outcome `rejected`、消息含 `aborted`；`children == [[fast,true,fast done]]`；pending = `[[slow,1]]` 且 `settledAt` 缺失、无 slow 的 settle 事件；`emits == [started]`；`settleOrder == [fast:fulfilled]`；表两条 entry 都被消费 |
 | 5 | 返回值与 undefined 序列化 | 四条脚本：`return undefined` / `emit(undefined)` / `return () => 1` / `return new Date(0)` | 无（空表，断言零 launch） | `undefined → null`；`emit(undefined) → [null]`；函数返回值 `rejected` 且 `error.kind == return-serialization`；非 plain object 同样拒绝；四条两腿投影逐字段相同 |
+| 6 | timeout 腿（评审 W-3：design #4 §6 的 "timeout/abort" 另一半） | 单调用 + `return result.output`，没人会结算它 | 无（两腿同一 `timeoutMs=600`，table 侧 `completion:"pending"`） | 两腿都 `simulation-error`、`error.kind == timeout`、消息含 `Workflow script timed out after 600ms`、`value == undefined`；calls 仍是 `[[a,1,pending,null]]`（watchdog 不得把 pending 改写成完成或失败）、无 settle 事件、`children == []`；表只被问一次且那条 entry 被消费 |
 
 ## 结论
 
-- 5/5 用例在两条腿之间逐字段相同（`compareLegs` 的 `deepEqual`），并且各自成立上面列出的独立断言；
+- 6/6 用例在两条腿之间逐字段相同（`compareLegs` 的 `deepEqual`），并且各自成立上面列出的独立断言；
   没有一条用例只比较 ok 字段或整段轨迹快照（design #3 明确拒绝的做法）。
+- 第 6 例单独成文（`test/differential/timeout-case.test.ts`）而不是塞进 `five-cases.test.ts`：
+  后者是 design #4 §6 钉住的那五个用例的集合，把第六例装进去会让文件名变成一个假声明（评审 W-3）。
 - 差分不调用模型、不启动真实子代理、不运行 host command、不触网：两条腿的 launch 都是纯函数夹具。
 - 失败能力（UNSUPPORTED）不在差分里被抹平：`compareLegs` 要求两腿 unsupported 皆为空，
   UNSUPPORTED 的端到端证明另见 `unsupported.md`。

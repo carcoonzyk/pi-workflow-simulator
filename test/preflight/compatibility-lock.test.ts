@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { COMPATIBILITY_SOURCE, lockCompatibilitySource } from "../../src/preflight/compatibility.ts";
 import { VENDOR_SOURCE_IDENTITY, listVendoredFiles, loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
 import { BASELINE_COMMIT } from "../vendor/upstream.ts";
@@ -25,7 +25,8 @@ import { BASELINE_COMMIT } from "../vendor/upstream.ts";
  */
 const COMMIT = "d85cc77024c745df19a84ed5b676ae2327331091";
 const ROOT = vendorRoot();
-const VENDOR_TREE = "vendor/pi-subagents";
+/** Segments from `src` down to the verbatim tree, compared segment by segment. */
+const VENDOR_SEGMENTS = ["vendor", "pi-subagents"] as const;
 
 /**
  * Every authored `src` location allowed to spell the commit, with why. Anything
@@ -37,6 +38,15 @@ const ALLOWED_COMMIT_MENTIONS: readonly { readonly path: string; readonly why: s
   { path: "src/vendor/manifest.ts", why: "the fact source: VENDOR_SOURCE_IDENTITY.commit" },
 ];
 
+/**
+ * The exclusion is a path-prefix test, not a substring test: `src/xvendor/pi-subagents-notes/`
+ * is authored code that merely looks like the vendored tree, and skipping it by
+ * substring would silently move a real fact out of the census domain (review W-4).
+ */
+function inVendoredTree(segments: readonly string[]): boolean {
+  return VENDOR_SEGMENTS.every((segment, index) => segments[index] === segment);
+}
+
 /** Authored `src` only: the verbatim vendored tree carries upstream bytes, not our facts. */
 function commitMentions(srcDir: string): string[] {
   const found: string[] = [];
@@ -44,10 +54,12 @@ function commitMentions(srcDir: string): string[] {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const absolute = join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (`${relative(srcDir, absolute)}`.includes(VENDOR_TREE)) continue;
+        if (inVendoredTree(relative(srcDir, absolute).split(sep))) continue;
         walk(absolute);
       } else if (entry.isFile() && absolute.endsWith(".ts")) {
-        if (readFileSync(absolute, "utf8").includes(COMMIT)) found.push(`src/${relative(srcDir, absolute).split("\\").join("/")}`);
+        if (readFileSync(absolute, "utf8").includes(COMMIT)) {
+          found.push(`src/${relative(srcDir, absolute).split(sep).join("/")}`);
+        }
       }
     }
   };
@@ -86,11 +98,21 @@ test("the census domain is authored src, proven with a synthetic tree", () => {
     };
     write("src/contracts/leak.ts", `export const COMMIT = "${COMMIT}";\n`);
     write("src/vendor/pi-subagents/workflows/kernel.ts", COMMIT);
+    write("src/xvendor/pi-subagents-notes/leak.ts", COMMIT);
     write("test/leak.test.ts", `const commit = "${COMMIT}";\n`);
     write("docs/evidence/raw.md", COMMIT);
     write("src/contracts/clean.ts", "export const COMMIT_FREE = 1;\n");
 
-    assert.deepEqual(commitMentions(join(root, "src")), ["src/contracts/leak.ts"], "in-domain copies are caught, the vendored tree is not");
+    assert.deepEqual(
+      commitMentions(join(root, "src")),
+      ["src/contracts/leak.ts", "src/xvendor/pi-subagents-notes/leak.ts"],
+      "in-domain copies are caught - including a directory that only looks vendored - while the real vendored tree is not",
+    );
+    assert.deepEqual(
+      commitMentions(join(root, "src")).filter((path) => path.startsWith(`src/${VENDOR_SEGMENTS.join("/")}/`)),
+      [],
+      "the domain-out control: the verbatim tree's copy is the only one excluded",
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

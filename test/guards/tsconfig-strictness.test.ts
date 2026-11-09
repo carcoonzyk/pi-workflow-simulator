@@ -1,27 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isNode, parseModule, staticString, topLevelConstants, walk } from "./ast.ts";
 
 /**
  * Guardrail for the one relaxed TypeScript strictness flag (pi-workflow-simulator#13,
- * review W-6). The verbatim vendored kernel passes `undefined` to optional fields,
- * so the baseline project must relax `exactOptionalPropertyTypes`; the strict
- * project turns it back on for the whole kernel-free authored surface. Three things
- * can quietly go wrong, and all are checked here:
+ * review W-6) and for the scope the strict project claims (review W-1).
+ *
+ * The verbatim vendored kernel passes `undefined` to optional fields, so the
+ * baseline project must relax `exactOptionalPropertyTypes`; the strict project
+ * turns it back on for every authored module that no vendored byte reaches. Four
+ * things can quietly go wrong:
  *
  * 1. a second strictness flag gets relaxed because "the vendored file needed it";
  * 2. the strict project stops being part of the gate, so its assertions only run
  *    when somebody remembers them;
- * 3. the strict include list shrinks (or absorbs the verbatim kernel, which would
- *    fail the gate for a reason nobody declared).
+ * 3. the strict include list shrinks (or absorbs a kernel-bound module, which
+ *    would fail the gate for a reason nobody declared);
+ * 4. the *prose* says "the entire kernel-free surface" while a kernel-free module
+ *    sits outside the program, so the claim silently becomes bigger than the
+ *    measurement (review W-1: `src/agents/frontmatter.ts` was exactly that).
  *
- * The scope claim in `docs/vendor-manifest.md` is deliberately *not* "the
- * relaxation is gone": `tsconfig.json` relaxes the flag for the whole tree, and
- * every module that imports a vendored byte stays in that baseline project.
+ * (4) is why the split below is not a hand-written list: it is derived from each
+ * module's real import graph, in both directions, so the sentence in
+ * `docs/vendor-manifest.md` is either true or this gate is red.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const VENDOR_TREE = "src/vendor/pi-subagents";
 
 interface TsConfig {
   readonly compilerOptions?: Record<string, unknown>;
@@ -31,6 +38,121 @@ interface TsConfig {
 function readJson<T>(relativePath: string): T {
   return JSON.parse(readFileSync(join(ROOT, relativePath), "utf8")) as T;
 }
+
+/** Repo-relative POSIX path, so the guard behaves the same on every platform. */
+function repoPath(absolute: string): string {
+  return relative(ROOT, absolute).split(sep).join("/");
+}
+
+/** Every authored `.ts` under `src`, with the verbatim vendored tree excluded. */
+function authoredSources(): string[] {
+  const found: string[] = [];
+  const visit = (directory: string): void => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const absolute = join(directory, entry.name);
+      if (entry.isDirectory()) {
+        if (repoPath(absolute) !== VENDOR_TREE) visit(absolute);
+      } else if (entry.isFile() && absolute.endsWith(".ts")) {
+        found.push(repoPath(absolute));
+      }
+    }
+  };
+  visit(join(ROOT, "src"));
+  return found.sort();
+}
+
+/**
+ * `import type` / `export type { ... } from` are erased by Node's type stripper,
+ * but the census counts them: a type-only edge still pulls the vendored file into
+ * the TypeScript program, which is the whole reason the strict project cannot
+ * cover that module. Rewriting the modifier turns the edge into an ordinary
+ * import for the AST scan; text inside a comment or a string stays text, so this
+ * cannot invent an edge (proven by the scanner controls below).
+ */
+const TYPE_ONLY_MODIFIER = /(^|\n)(\s*import\s+)type(?=\s)|(^|\n)(\s*export\s+)type(?=\s*[{*])/gu;
+
+function moduleSpecifiers(source: string, file: string): string[] {
+  const normalised = source.replace(TYPE_ONLY_MODIFIER, (...groups: string[]) =>
+    groups[1] === undefined ? `${groups[3]}${groups[4]}` : `${groups[1]}${groups[2]}`,
+  );
+  const parsed = parseModule(normalised, file);
+  if (!isNode(parsed)) throw new Error(`the census cannot parse ${file}: ${parsed.error}`);
+  const bindings = topLevelConstants(parsed);
+  const found: string[] = [];
+  walk(parsed, (node) => {
+    if (
+      node.type !== "ImportDeclaration" &&
+      node.type !== "ExportNamedDeclaration" &&
+      node.type !== "ExportAllDeclaration" &&
+      node.type !== "ImportExpression"
+    ) {
+      return;
+    }
+    const sourceNode = node["source"];
+    if (!isNode(sourceNode)) return;
+    const specifier = staticString(sourceNode, bindings);
+    // Fail closed: a specifier nobody can read is an audit hole, not a pass.
+    if (specifier === null) throw new Error(`${file} imports a module specifier that is not a static string`);
+    found.push(specifier);
+  });
+  return found;
+}
+
+function isVendored(path: string): boolean {
+  return path === VENDOR_TREE || path.startsWith(`${VENDOR_TREE}/`);
+}
+
+/** Does this module's import graph reach a vendored byte? Cycles contribute no new evidence. */
+function reachesVendoredBytes(module: string, visiting: Set<string> = new Set()): boolean {
+  if (visiting.has(module)) return false;
+  visiting.add(module);
+  try {
+    for (const specifier of moduleSpecifiers(readFileSync(join(ROOT, module), "utf8"), module)) {
+      if (!specifier.startsWith(".")) continue;
+      const target = repoPath(resolve(dirname(join(ROOT, module)), specifier));
+      if (isVendored(target)) return true;
+      if (!existsSync(join(ROOT, target))) throw new Error(`${module} imports '${specifier}', which does not resolve to a file`);
+      if (reachesVendoredBytes(target, visiting)) return true;
+    }
+    return false;
+  } finally {
+    visiting.delete(module);
+  }
+}
+
+/** The authored `src` files the strict project actually compiles. */
+function strictSources(include: readonly string[]): string[] {
+  const files = new Set<string>();
+  for (const entry of include) {
+    if (!entry.startsWith("src/")) continue;
+    if (entry.endsWith("/**/*.ts")) {
+      const prefix = entry.slice(0, -"/**/*.ts".length);
+      for (const file of authoredSources()) if (file.startsWith(`${prefix}/`)) files.add(file);
+    } else {
+      files.add(entry);
+    }
+  }
+  return [...files].sort();
+}
+
+/**
+ * The authored modules the strict project cannot cover, each because its import
+ * graph (value *or* type-only) reaches a vendored byte. Pinned rather than
+ * inferred: a module that gains or loses such an edge is a claim change, and the
+ * `docs/vendor-manifest.md` residue paragraph has to move with it.
+ */
+const KERNEL_BOUND_AUTHORED = [
+  "src/agents/catalog.ts",
+  "src/agents/directories.ts",
+  "src/agents/index.ts",
+  "src/agents/name-error.ts",
+  "src/kernel/index.ts",
+  "src/kernel/launch-bridge.ts",
+  "src/kernel/simulation-kernel.ts",
+  "src/preflight/build-preflight.ts",
+  "src/preflight/index.ts",
+  "src/preflight/static-validation.ts",
+];
 
 test("the strict project re-enables exactly the one flag the vendored kernel forces off", () => {
   const base = readJson<TsConfig>("tsconfig.json");
@@ -75,28 +197,57 @@ test("the strict project covers the whole kernel-free authored surface", () => {
   // listed file by file because it is the one authored directory that splits
   // across the kernel boundary; a glob would silently pull the kernel in.
   assert.deepEqual(strict.include, [
+    "src/agents/digest.ts",
+    "src/agents/frontmatter.ts",
+    "src/agents/ordering.ts",
+    "src/agents/spawn-budget.ts",
     "src/contracts/**/*.ts",
+    "src/kernel/capabilities.ts",
+    "src/kernel/trace.ts",
     "src/preflight/compatibility.ts",
     "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",
-    "test/contracts/**/*.ts",
     "src/vendor/manifest.ts",
+    "test/contracts/**/*.ts",
     "test/guards/**/*.ts",
     "test/vendor/projection.ts",
     "test/vendor/provenance.ts",
     "test/vendor/upstream.ts",
   ]);
-  // The claim is "kernel-free", so the list must not name the kernel or a module
-  // that imports it: a program containing the verbatim kernel cannot compile with
-  // the flag on (three upstream call sites), and letting one in would make the
-  // gate fail for a reason this file does not declare.
-  for (const pattern of strict.include) {
-    assert.equal(
-      /(?:^|\/)src\/kernel\/|pi-subagents|test\/kernel|test\/support/u.test(pattern),
-      false,
-      `${pattern} is on the kernel side of the boundary and cannot be strict`,
-    );
-  }
+
+  // The census that makes the sentence true in both directions. Coverage: no
+  // authored module without a vendored import may sit outside the strict program.
+  // Soundness: no module inside it may reach a vendored byte. Residue: the bound
+  // set is exactly the pinned list, so neither a new kernel-free module nor a
+  // quietly vanished edge can leave the docs describing a different tree.
+  const authored = authoredSources();
+  const bound = authored.filter((module) => reachesVendoredBytes(module));
+  const included = strictSources(strict.include ?? []);
+  assert.deepEqual(bound, [...KERNEL_BOUND_AUTHORED].sort(), "the residue is declared, not inferred");
+  assert.deepEqual(
+    authored.filter((module) => !bound.includes(module) && !included.includes(module)),
+    [],
+    "a kernel-free authored module outside tsconfig.strict.json is the 'entire surface' claim becoming false",
+  );
+  assert.deepEqual(
+    included.filter((module) => bound.includes(module)),
+    [],
+    "a module whose import graph reaches a vendored byte cannot be strictly compiled",
+  );
+});
+
+test("the census scanner counts type-only edges and ignores prose", () => {
+  // Controls that keep the census from becoming a substring search: the exact miss
+  // that let `src/agents/frontmatter.ts` sit outside the program in review W-1,
+  // and the false positive a regex-based version would have accepted.
+  const typeOnly = 'import type { Kernel } from "../../src/vendor/pi-subagents/index.ts";\nexport const x = 1;\n';
+  assert.deepEqual(
+    moduleSpecifiers(typeOnly, "probe.ts"),
+    ["../../src/vendor/pi-subagents/index.ts"],
+    "a type-only import is still an edge: it pulls the vendored file into the program",
+  );
+  const proseOnly = '// import type { Kernel } from "../../src/vendor/pi-subagents/index.ts";\nconst note = "import { x } from \\"./vendor.ts\\"";\nexport const x = 1;\n';
+  assert.deepEqual(moduleSpecifiers(proseOnly, "probe.ts"), [], "a comment or string that mentions an import is not an edge");
 });
 
 test("every preflight module is either strictly compiled or named as kernel-bound", () => {
@@ -136,4 +287,11 @@ test("the relaxation is documented as a vendored constraint, not a preference", 
   const doc = readFileSync(join(ROOT, "docs/vendor-manifest.md"), "utf8");
   assert.match(doc, /exactOptionalPropertyTypes/u);
   assert.match(doc, /tsconfig\.strict\.json/u, "the doc must name where the strictness is restored");
+  // Review W-1: the scope is the authored `src` surface computed from the import
+  // graph, and the doc has to say so instead of promising a bigger one.
+  assert.match(
+    doc,
+    /every authored `src` module whose import graph is free of\s+vendored bytes/u,
+    "the doc must state the scope this census enforces",
+  );
 });
