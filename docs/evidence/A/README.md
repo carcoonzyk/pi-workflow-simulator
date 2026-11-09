@@ -1,8 +1,9 @@
 # 开工 A / A3 保真验收证据（pi-workflow-simulator#14）
 
 本目录记录 A3（前置编排、双路差分、保真验收）的真实命令、原始输出、逐项差分对照与遗留边界。
-基线提交：`a843d5d`（`main`）；本 Lane 的实现提交见 `git log`（提交信息引用 `pi-workflow-simulator#14`），
-说明文档另有一次 `docs(evidence)` 提交把该 SHA 固化在本文件。
+基线提交：`a843d5d`（`main`）。本 Lane 的实现提交：`5b72f39`
+（`feat(A3): real preflight, both-legs differential and fidelity evidence`，
+引用 `pi-workflow-simulator#14`）。本文件所在的 `docs(evidence)` 提交只固化该 SHA。
 
 ## 1. 门禁（原始输出见 `raw/`）
 
