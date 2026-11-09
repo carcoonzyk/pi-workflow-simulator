@@ -43,7 +43,7 @@ blank (`test/vendor/provenance.ts:headerProblems`). The line ends at the import'
 terminating semicolon, so `import { X } from "./types.ts"; const injected = 1;`
 is rejected rather than accepted as "a line that starts with import" (review
 W-4). Without that rule a lane could park arbitrary capability bytes above the
-first upstream line and the provenance gate would still be green.
+first upstream line, and neither the digest nor the reconstruction would notice.
 
 Each header specifier is resolved in the provenance layer, not left to module
 resolution or `tsc` (pi-workflow-simulator#17 item 3):
@@ -51,14 +51,41 @@ resolution or `tsc` (pi-workflow-simulator#17 item 3):
 - `./x` / `../x` must resolve to a path that a manifest entry registers with
   role `vendored`; a specifier that resolves anywhere else (including a file that
   exists but has no entry) fails with the resolved path in the message;
-- `node:*` must be a real Node builtin (`module.isBuiltin`);
+- `node:<name>` must be listed verbatim in `HEADER_BUILTINS`, a closed
+  whitelist (today: `node:path`, the only builtin any committed header uses).
+  `test/vendor/header-capability.test.ts` pins the list to the header census in
+  both directions, so a dormant entry and an unlisted new import both fail;
+- the bare spelling of a builtin (`child_process`, `fs`, `net`, `module`) is
+  refused: Node resolves it too, and accepting it would let a header sidestep the
+  whitelist by spelling the same module two ways;
 - any other specifier must be the locked runtime dependency listed in
   `LOCKED_DEPENDENCIES`, which `test/vendor/projection-guard.test.ts` pins to
   `package.json`'s `dependencies` (`acorn@8.18.0`).
 
+"Node resolves it" is deliberately **not** the predicate. It is true for
+`node:child_process`, `node:http`, `node:net` and `node:module` as well, so
+the first version of this rule handed the author of a header the whole host while
+reporting green (review B1). Capability builtins are named in
+`CAPABILITY_BUILTINS` and refused by name, so the failure says *host capability*
+instead of only "not on the whitelist".
+
 So a header cannot point at an unrecorded implementation even if the file is
 present, and the failure is a provenance failure rather than a late typecheck
 error.
+
+### The same region is scanned twice, on purpose
+
+The header is the only authored region of a vendored file, so it is also the only
+place in that tree where capability bytes could hide from the AST guard
+(`test/guards/dispatch-scanner.ts`), whose domain used to skip
+`src/vendor/pi-subagents/**` wholesale. That exclusion is right about the
+upstream *body* and wrong about the header, so the scanner now derives its domain
+from the same manifest rule: `header=` lines are scanned as the header region,
+and a `role: "authored"` entry is scanned as a whole file
+(`test/guards/no-real-dispatch.test.ts` pins both the region census and the
+finding). The two guards are independent — the provenance whitelist needs no
+parser, the AST scan needs no upstream checkout — and each one alone turns a
+`node:child_process` import in a real header red.
 
 Keeping the body byte-identical is what makes an upstream upgrade a readable
 diff instead of a review of a hand-rewritten kernel.
@@ -72,7 +99,7 @@ Every upstream file gets one JSON file in `src/vendor/manifest/`:
   "upstreamPath": "src/workflows/scripted-workflow.ts",
   "upstreamSha256": "<sha256 of the untouched upstream bytes>",
   "vendoredPath": "src/vendor/pi-subagents/workflows/scripted-workflow.ts",
-  "transformedRegion": "import header only: relative specifiers rewritten to src/vendor/pi-subagents/...",
+  "transformedRegion": "verbatim",
   "vendoredSha256": "<sha256 of the bytes committed here>"
 }
 ```
@@ -253,6 +280,54 @@ declaration and member named; update the `keep=` list only if the narrowed
 surface genuinely changes, then re-record `vendoredSha256`. A projection that no
 longer matches its declared span is a re-vendor decision, not a formatting fix.
 
+## The one authored adapter: alias canonicalization (A2, pi-workflow-simulator#16)
+
+Exactly one behaviour in this repository is copied from upstream instead of carried
+byte-for-byte: `canonicalAgentAliases` in `src/agents/frontmatter.ts`, the
+normalization upstream applies to a parsed `aliases` list before name resolution.
+Route B (decision: `pi-workflow-simulator#12` comment 8851) keeps it authored for a
+mechanical reason, not a convenient one: the upstream declaration is module-private,
+so carrying it would need an `export { normalizeAgentAliases };` statement inside
+the vendored file, and this grammar has no channel for authored non-type bytes — the
+header accepts imports and blank lines, the projection accepts members that exist
+verbatim upstream. Extending the grammar for five lines was rejected, so the copy is
+allowed **only** with the pinned identity and the differential below.
+
+The identity has one source in code, `test/agents/upstream-alias-oracle.ts:ALIAS_ADAPTER`:
+
+| Field | Value |
+| --- | --- |
+| Project | `pi-subagents` |
+| Version | `v0.82.0` |
+| Commit | `d85cc77024c745df19a84ed5b676ae2327331091` |
+| File | `src/agents/agents.ts` |
+| SHA-256 of that file | `98455d46a56551fad67982c6e02957321f05416bea211594347900aafef9090e` |
+| Declaration | module-private `normalizeAgentAliases` (raw alias list, agent name), lines **725-729** inclusive |
+| License | MIT (text below) — the adapter is a derived work of that declaration |
+
+Because the rule is authored, its compatibility claim is behavioural, and the
+behaviour is measured against upstream source rather than restated:
+
+- `test/agents/alias-diff.test.ts` reads lines 725-729 out of the baseline checkout,
+  compiles them and **executes** them. The expected value is upstream's own output;
+  the rule is never re-implemented as an expectation. Cases cover undefined and empty
+  input, trimming, blank removal, stable dedupe, the agent's own name, empty result →
+  `undefined`, case sensitivity, and an `agentName` whose surrounding whitespace is
+  *not* trimmed.
+- `test/agents/alias-diff-negative.test.ts` proves the failing side: a missing
+  checkout, a checkout on another commit, drifted bytes, and a reshaped declaration
+  each make the differential fail with the reason named. None of them skips, so a
+  machine without the read-only checkout fails exactly the upstream-dependent tests
+  on purpose while the rest of the suite keeps running.
+- The same file pins the consumer: `src/agents/catalog.ts` routes parsed aliases
+  through this adapter and nothing else, so canonicalization has one implementation.
+
+Upgrading the baseline means replaying the differential by hand: update
+`ALIAS_ADAPTER`, re-run both files, and record the new commit/version and the replay
+in `pi-workflow-simulator#16`. The simulator never follows upstream commits
+automatically, and this exception does not license any other authored copy of
+vendored logic.
+
 ## MIT license (upstream, verbatim)
 
 ```text
@@ -280,4 +355,6 @@ SOFTWARE.
 ```
 
 The vendored code is a compatibility baseline, not a claim of upstream
-endorsement: reports describe it as "compatible with this baseline".
+endorsement: reports describe it as "compatible with this baseline". The authored
+adapter described above is a derived work of the same upstream declaration and
+carries the same MIT terms; it is never described as vendored bytes.

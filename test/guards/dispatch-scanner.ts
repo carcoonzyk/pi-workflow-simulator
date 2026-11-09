@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
+import { loadVendorManifest } from "../../src/vendor/manifest.ts";
+import { declaredHeader, parseTransformedRegion } from "../vendor/provenance.ts";
 import {
   SCANNED_EXTENSIONS,
   isNode,
@@ -22,7 +24,10 @@ import {
  * past entirely, and which only looked at `.ts` files. This version parses the
  * authored surface instead:
  *
- * - the domain is every extension Node loads without a transform, from `ast.ts`;
+ * - the domain is every extension Node loads without a transform, from `ast.ts`,
+ *   plus the authored regions *inside* the vendored tree (a declared import header
+ *   and a `role: "authored"` entry), whose boundaries come from the manifest rule
+ *   rather than from a line number guessed here (review B1 / WCN-P3);
  * - specifiers that are not statically resolvable are findings, not passes: an
  *   `import(m)` the scanner cannot read is an audit hole;
  * - module references are also detected when laundered through
@@ -39,7 +44,13 @@ export interface DispatchFinding {
   readonly detail: string;
 }
 
-/** The verbatim upstream tree: copied bytes, not authored code. */
+/**
+ * The verbatim upstream tree: its *body* is copied bytes, not authored code, so it
+ * is out of the whole-file domain. Its declared import headers and its
+ * `role: "authored"` entries are authored bytes and are scanned as regions
+ * (`authoredRegions`), which is the difference between "the tree is exempt" and
+ * "the tree's upstream body is exempt".
+ */
 const EXCLUDED_TREE = "vendor/pi-subagents";
 
 /** Specifiers that would let authored code reach a real process or the upstream extension. */
@@ -190,15 +201,85 @@ function authoredFiles(root: string): string[] {
   return found.sort();
 }
 
+/** An authored slice of a file registered in the vendor manifest. */
+export interface AuthoredRegion {
+  /** Repository-relative POSIX path. */
+  readonly path: string;
+  /**
+   * `header`: the declared import header at the top of a vendored file.
+   * `file`: a manifest entry with `role: "authored"`, which has no upstream body.
+   */
+  readonly kind: "header" | "file";
+  /** Authored lines counted from the top of the file (the whole file for `file`). */
+  readonly lines: number;
+}
+
 export interface AuthoredScan {
   /** Every authored file that was actually scanned (proves the guard is not vacuous). */
   readonly files: readonly string[];
+  /** Every authored region inside the vendored tree that was scanned. */
+  readonly regions: readonly AuthoredRegion[];
   readonly findings: readonly DispatchFinding[];
 }
 
-/** Scans the whole authored surface: every Node-loadable file under `src/` except the vendored tree. */
+/**
+ * The authored regions the manifest declares inside the vendored tree.
+ *
+ * A missing manifest entry is not a smaller domain: an entry whose file is gone,
+ * or whose rule cannot be parsed, is reported as a finding so that deleting the
+ * declaration cannot narrow the guard silently.
+ */
+function authoredRegions(root: string): { readonly regions: readonly AuthoredRegion[]; readonly findings: readonly DispatchFinding[] } {
+  const regions: AuthoredRegion[] = [];
+  const findings: DispatchFinding[] = [];
+  for (const entry of loadVendorManifest(root)) {
+    let bytes: string;
+    try {
+      bytes = readFileSync(join(root, entry.vendoredPath), "utf8");
+    } catch {
+      findings.push({
+        file: entry.vendoredPath,
+        line: 1,
+        rule: "authored-region/missing-file",
+        detail: "the manifest names this file but it cannot be read, so its authored bytes cannot be audited",
+      });
+      continue;
+    }
+    if (entry.role === "authored") {
+      regions.push({ path: entry.vendoredPath, kind: "file", lines: bytes.split("\n").length });
+      findings.push(...scanSource(bytes, entry.vendoredPath));
+      continue;
+    }
+    let rule;
+    try {
+      rule = parseTransformedRegion(entry.transformedRegion);
+    } catch (error) {
+      findings.push({
+        file: entry.vendoredPath,
+        line: 1,
+        rule: "authored-region/unparseable-rule",
+        detail: `transformedRegion cannot be parsed, so the authored lines cannot be located: ${error instanceof Error ? error.message : String(error)}`,
+      });
+      continue;
+    }
+    if (rule.kind !== "extract" || rule.headerLines === 0) continue;
+    const header = declaredHeader(rule, bytes);
+    if (header.length === 0) continue;
+    regions.push({ path: entry.vendoredPath, kind: "header", lines: header.length });
+    // The header is the top of the file, so a finding's line number is the file's.
+    findings.push(...scanSource(header.join("\n"), entry.vendoredPath));
+  }
+  return { regions, findings };
+}
+
+/**
+ * Scans the whole authored surface: every Node-loadable file under `src/` except
+ * the vendored tree, plus every authored region the manifest declares inside that
+ * tree.
+ */
 export function scanAuthoredSources(root: string): AuthoredScan {
   const files = authoredFiles(root);
   const findings = files.flatMap((file) => scanSource(readFileSync(join(root, file), "utf8"), file));
-  return { files, findings };
+  const vendored = authoredRegions(root);
+  return { files, regions: vendored.regions, findings: [...findings, ...vendored.findings] };
 }

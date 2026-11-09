@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { loadVendorManifest, sha256Bytes, vendorRoot } from "../../src/vendor/manifest.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
+import { newFixture } from "./fixture.ts";
 import { availableUpstream, LOCKED_DEPENDENCIES, parseTransformedRegion, upstreamProvenanceProblems } from "./provenance.ts";
 
 /**
@@ -17,56 +18,14 @@ import { availableUpstream, LOCKED_DEPENDENCIES, parseTransformedRegion, upstrea
  */
 const ROOT = vendorRoot();
 const UPSTREAM = availableUpstream(ROOT);
-const MANIFEST = "src/vendor/manifest";
 const AGENT_NAMES = "src/vendor/pi-subagents/agent-names.ts";
 const EDIT_DISTANCE = "src/vendor/pi-subagents/shared/edit-distance.ts";
 const AGENT_NAMES_ENTRIES = ["agent-names", "edit-distance"];
 const AGENT_NAMES_FILES = [AGENT_NAMES, EDIT_DISTANCE];
 
-interface Fixture {
-  readonly root: string;
-  /** Rewrites vendored bytes and re-records their digest, blinding the digest check. */
-  write(vendoredPath: string, bytes: string): void;
-  /** Rewrites one entry's transformedRegion in the copied manifest. */
-  setRule(name: string, rule: string): void;
-  dispose(): void;
-}
-
-function newFixture(entries: readonly string[], vendoredPaths: readonly string[]): Fixture {
-  const root = mkdtempSync("/mnt/tmp/pi-workflow-simulator-projection-");
-  mkdirSync(join(root, MANIFEST), { recursive: true });
-  for (const name of entries) {
-    writeFileSync(join(root, MANIFEST, `${name}.json`), readFileSync(join(ROOT, MANIFEST, `${name}.json`)));
-  }
-  for (const vendoredPath of vendoredPaths) {
-    mkdirSync(dirname(join(root, vendoredPath)), { recursive: true });
-    writeFileSync(join(root, vendoredPath), readFileSync(join(ROOT, vendoredPath)));
-  }
-  const write = (vendoredPath: string, bytes: string): void => {
-    writeFileSync(join(root, vendoredPath), bytes);
-    const owner = entries.find((name) => {
-      const raw = JSON.parse(readFileSync(join(root, MANIFEST, `${name}.json`), "utf8")) as { vendoredPath?: string };
-      return raw.vendoredPath === vendoredPath;
-    });
-    assert.ok(owner, `no fixture manifest entry owns ${vendoredPath}`);
-    const manifestPath = join(root, MANIFEST, `${owner}.json`);
-    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
-    raw["vendoredSha256"] = sha256Bytes(bytes);
-    writeFileSync(manifestPath, JSON.stringify(raw));
-  };
-  const setRule = (name: string, rule: string): void => {
-    const manifestPath = join(root, MANIFEST, `${name}.json`);
-    const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
-    assert.notEqual(raw["transformedRegion"], rule, "the rule mutation must change the declaration");
-    raw["transformedRegion"] = rule;
-    writeFileSync(manifestPath, JSON.stringify(raw));
-  };
-  return { root, write, setRule, dispose: () => rmSync(root, { recursive: true, force: true }) };
-}
-
 /** Problems for a mutated agent-names rule; the vendored bytes stay exactly as committed. */
 function agentNamesRuleProblems(transform: (rule: string) => string): string[] {
-  const fixture = newFixture(AGENT_NAMES_ENTRIES, AGENT_NAMES_FILES);
+  const fixture = newFixture(ROOT, AGENT_NAMES_ENTRIES, AGENT_NAMES_FILES);
   try {
     const entry = loadVendorManifest(ROOT).find((candidate) => candidate.vendoredPath === AGENT_NAMES);
     assert.ok(entry, "the agent-names entry must exist");
@@ -79,7 +38,7 @@ function agentNamesRuleProblems(transform: (rule: string) => string): string[] {
 
 /** Problems for exact agent-names bytes; the two entries are the file's whole import surface. */
 function agentNamesWith(bytes: string): string[] {
-  const fixture = newFixture(AGENT_NAMES_ENTRIES, AGENT_NAMES_FILES);
+  const fixture = newFixture(ROOT, AGENT_NAMES_ENTRIES, AGENT_NAMES_FILES);
   try {
     fixture.write(AGENT_NAMES, bytes);
     return upstreamProvenanceProblems({ root: fixture.root, upstreamRoot: UPSTREAM });
@@ -220,7 +179,7 @@ test("a projection block that disappears is named, not silently accepted", () =>
 test("a projection block with no declaration behind it is refused", () => {
   // The reverse direction of the census: bytes that claim a projection the rule
   // never declared must fail, otherwise the block itself becomes a free channel.
-  const fixture = newFixture(["edit-distance"], [EDIT_DISTANCE]);
+  const fixture = newFixture(ROOT, ["edit-distance"], [EDIT_DISTANCE]);
   try {
     const source = readFileSync(join(ROOT, EDIT_DISTANCE), "utf8");
     fixture.write(EDIT_DISTANCE, `${source}// --- type projection: EditDistance@1-1\n`);
@@ -283,7 +242,7 @@ test("a header import that names no registered vendored file fails in provenance
 test("an unregistered header target fails even when the upstream checkout is absent", () => {
   // The header check needs only the manifest registry; an absent checkout must not
   // be able to switch it off (it degrades to manifest anchoring, not to a pass).
-  const fixture = newFixture(AGENT_NAMES_ENTRIES, AGENT_NAMES_FILES);
+  const fixture = newFixture(ROOT, AGENT_NAMES_ENTRIES, AGENT_NAMES_FILES);
   try {
     const source = readFileSync(join(ROOT, AGENT_NAMES), "utf8");
     fixture.write(AGENT_NAMES, source.replace('from "./shared/edit-distance.ts"', 'from "./not-registered.ts"'));

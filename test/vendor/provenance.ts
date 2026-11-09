@@ -23,7 +23,8 @@ import { availableUpstream } from "./upstream.ts";
  * projection. Neither is trusted here. The projection is rebuilt from upstream plus the rule
  * (`renderProjection`) and compared member line by member line; the header must
  * be import/blank lines only, and every import must resolve to a registered
- * vendored file or a locked dependency (pi-workflow-simulator#17).
+ * vendored file, a locked dependency or a listed builtin - never to an arbitrary
+ * capability (pi-workflow-simulator#17, review B1).
  */
 export { availableUpstream, BASELINE_COMMIT, DEFAULT_UPSTREAM, readUpstreamCommit, UPSTREAM_ENV } from "./upstream.ts";
 export type { ProjectionDeclaration } from "./projection.ts";
@@ -149,11 +150,69 @@ const IMPORT_SIDE_EFFECT = /^import\s*["']([^"']+)["']/u;
  */
 export const LOCKED_DEPENDENCIES: readonly string[] = ["acorn"];
 
+/**
+ * The closed set of Node builtins a declared header may name, spelled verbatim.
+ *
+ * The first version of this guard accepted every builtin Node resolves, which is
+ * not a permission but a fact about Node: `node:child_process` resolves too, and
+ * the header is the one authored region no other guard reaches (review B1). A
+ * builtin is therefore allowed only when it is listed here **and** some committed
+ * header really uses it - `test/vendor/header-capability.test.ts` pins the list to
+ * the header census in both directions, so widening it is a reviewed manifest
+ * change rather than a quiet pass.
+ */
+export const HEADER_BUILTINS: readonly string[] = ["node:path"];
+
+/**
+ * Node builtins that hand authored bytes a host capability: process execution,
+ * the network, runtime module loading and runtime code compilation.
+ *
+ * The whitelist above already refuses them; naming them buys a failure message
+ * that says *why* instead of "not on the whitelist", and it is what the bite
+ * proofs assert against (review B1).
+ */
+export const CAPABILITY_BUILTINS: readonly string[] = [
+	"node:child_process",
+	"node:cluster",
+	"node:dgram",
+	"node:fs",
+	"node:fs/promises",
+	"node:http",
+	"node:http2",
+	"node:https",
+	"node:module",
+	"node:net",
+	"node:process",
+	"node:tls",
+	"node:vm",
+	"node:worker_threads",
+];
+
 export interface HeaderRegistry {
 	/** Repository root the relative import is resolved against. */
 	readonly root: string;
 	/** Every `vendoredPath` the manifest registers with role `vendored`. */
 	readonly registered: ReadonlySet<string>;
+}
+
+/** The module specifier one header line names, or `undefined` when it names none. */
+function headerLineSpecifier(line: string): string | undefined {
+	return IMPORT_FROM.exec(line)?.[1] ?? IMPORT_SIDE_EFFECT.exec(line)?.[1];
+}
+
+/**
+ * Every specifier the declared header names, in file order.
+ *
+ * Exported so the capability census (`test/vendor/header-capability.test.ts`) reads
+ * the header through the same extractor as the gate instead of restating it.
+ */
+export function headerSpecifiers(rule: TransformedRegion, vendoredBytes: string): string[] {
+	const specifiers: string[] = [];
+	for (const line of declaredHeader(rule, vendoredBytes)) {
+		const specifier = headerLineSpecifier(line);
+		if (specifier !== undefined) specifiers.push(specifier);
+	}
+	return specifiers;
 }
 
 /** Problems with the declared import header; empty when there is no header. */
@@ -167,7 +226,7 @@ export function headerProblems(rule: TransformedRegion, vendoredBytes: string, v
 			return;
 		}
 		if (line.trim() === "") return;
-		const specifier = IMPORT_FROM.exec(line)?.[1] ?? IMPORT_SIDE_EFFECT.exec(line)?.[1];
+		const specifier = headerLineSpecifier(line);
 		if (specifier === undefined) {
 			problems.push(`${where} names no module specifier: ${JSON.stringify(line)}`);
 			return;
@@ -179,12 +238,28 @@ export function headerProblems(rule: TransformedRegion, vendoredBytes: string, v
 
 /**
  * An import in an authored header must land on bytes this repository has recorded:
- * a manifest-registered vendored file, or a locked dependency. A specifier that
- * points at anything else fails here instead of being caught later by module
- * resolution or typecheck (pi-workflow-simulator#17 item 3).
+ * a manifest-registered vendored file, a locked dependency, or a builtin from the
+ * closed `HEADER_BUILTINS` whitelist. A specifier that points at anything else
+ * fails here instead of being caught later by module resolution or typecheck
+ * (pi-workflow-simulator#17 item 3).
+ *
+ * "Node resolves it" is deliberately not a case: that predicate is true for
+ * `node:child_process` and `node:net` as well, so trusting it hands the author of
+ * the header the entire host (review B1).
  */
 function specifierProblems(specifier: string, vendoredPath: string, where: string, registry: HeaderRegistry): string[] {
-	if (isBuiltin(specifier)) return [];
+	if (specifier.startsWith("node:")) {
+		if (CAPABILITY_BUILTINS.includes(specifier)) {
+			return [`${where} imports ${specifier}, a host capability that no declared header may reach`];
+		}
+		if (HEADER_BUILTINS.includes(specifier)) return [];
+		return [`${where} imports ${specifier}, which is not on the closed builtin whitelist (${HEADER_BUILTINS.join(", ")})`];
+	}
+	// Node also resolves the unprefixed builtin names. Accepting them would let the
+	// whitelist be sidestepped by spelling the same module two ways (review P2-1).
+	if (isBuiltin(specifier)) {
+		return [`${where} imports the bare builtin ${JSON.stringify(specifier)}; a builtin must be spelled "node:<name>" and be on the closed whitelist (${HEADER_BUILTINS.join(", ")})`];
+	}
 	if (specifier.startsWith("./") || specifier.startsWith("../")) {
 		const target = relative(registry.root, resolve(dirname(join(registry.root, vendoredPath)), specifier)).split("\\").join("/");
 		if (registry.registered.has(target)) return [];

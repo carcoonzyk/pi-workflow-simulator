@@ -9,6 +9,22 @@ import { scanAuthoredSources, scanSource } from "./dispatch-scanner.ts";
 const TMP_BASE = "/mnt/tmp";
 const ROOT = vendorRoot();
 
+/** A manifest entry as the scanner sees it: the rule decides which lines are authored. */
+function manifestEntry(entry: {
+  readonly vendoredPath: string;
+  readonly transformedRegion: string;
+  readonly role?: string;
+}): string {
+  return JSON.stringify({
+    ...(entry.role === undefined ? {} : { role: entry.role }),
+    upstreamPath: "src/upstream-placeholder.ts",
+    upstreamSha256: "0".repeat(64),
+    vendoredPath: entry.vendoredPath,
+    transformedRegion: entry.transformedRegion,
+    vendoredSha256: "0".repeat(64),
+  });
+}
+
 interface SourceTree {
   readonly root: string;
   dispose(): void;
@@ -36,9 +52,23 @@ test("authored sources never import a real dispatch, host extension or network c
   assert.ok(scan.files.includes("src/contracts/verdict.ts"));
   assert.ok(scan.files.includes("src/vendor/manifest.ts"));
   assert.deepEqual(scan.findings, []);
+  // The whole-file half of the domain stops at the vendored tree, whose *body* is
+  // copied bytes. Its authored regions are the separate dimension below, which is
+  // the part review WCN-P3 found missing.
   assert.ok(
     scan.files.every((file) => !file.startsWith("src/vendor/pi-subagents/")),
-    "the verbatim upstream tree is out of the authored domain",
+    "the verbatim upstream body is out of the whole-file domain",
+  );
+  assert.deepEqual(
+    scan.regions.map((region) => `${region.kind} ${region.path}${region.kind === "header" ? `:${region.lines}` : ""}`),
+    [
+      "header src/vendor/pi-subagents/runs/shared/acceptance.ts:2",
+      "header src/vendor/pi-subagents/agent-names.ts:1",
+      "header src/vendor/pi-subagents/workflows/host-command.ts:2",
+      "file src/vendor/pi-subagents/index.ts",
+      "header src/vendor/pi-subagents/workflows/workflow-resources.ts:2",
+    ],
+    "every authored region the manifest declares inside the vendored tree must be scanned",
   );
 });
 
@@ -114,7 +144,12 @@ test("the scanned domain is exactly what Node can load from authored src", () =>
     // `import type` is erased before parse: a type-only edge cannot dispatch.
     "src/typed.mts": 'import type { Leaked } from "node:child_process";\nexport const value: Leaked | null = null;\n',
     "src/vendor/manifest.ts": "export const VENDOR_TREE_DIR = 'src/vendor/pi-subagents';\n",
-    // Same shape inside the excluded subtree: copied bytes, not authored code.
+    // Same shape inside the excluded subtree: copied bytes, not authored code. The
+    // entry records it verbatim, so no line of it is an authored region.
+    "src/vendor/manifest/kernel.json": manifestEntry({
+      vendoredPath: "src/vendor/pi-subagents/workflows/kernel.ts",
+      transformedRegion: "verbatim",
+    }),
     "src/vendor/pi-subagents/workflows/kernel.ts": 'const response = await fetch("https://example.test");\n',
     // Not a loadable module: outside the domain by construction.
     "src/notes.md": 'fetch("https://example.test");\n',
@@ -136,6 +171,39 @@ test("the scanned domain is exactly what Node can load from authored src", () =>
         "src/escape.mjs:network-call/fetch",
         "src/legacy.cjs:require-module-specifier/child-process",
       ],
+    );
+    // A verbatim entry has no authored region: the upstream body stays out.
+    assert.deepEqual(scan.regions, []);
+  } finally {
+    tree.dispose();
+  }
+});
+
+test("a declared import header is inside the guard's domain", () => {
+  // Review B1 / WCN-P3: the header is the only authored region of a vendored file,
+  // so a guard that skips the whole vendored tree skips exactly the bytes a lane
+  // can still write. The boundary comes from the manifest rule, never from a line
+  // number guessed here.
+  const tree = makeSourceTree({
+    "src/contracts/clean.ts": "export const VERDICTS = 4;\n",
+    "src/vendor/manifest/leaked.json": manifestEntry({
+      vendoredPath: "src/vendor/pi-subagents/leaked.ts",
+      // header=1: line 1 is authored, everything below it is upstream bytes.
+      transformedRegion: "extract header=1 lines=3-3",
+    }),
+    "src/vendor/pi-subagents/leaked.ts": [
+      'import { execSync } from "node:child_process";',
+      'const upstream = await fetch("https://example.test");',
+      "",
+    ].join("\n"),
+  });
+  try {
+    const scan = scanAuthoredSources(tree.root);
+    assert.deepEqual(scan.regions, [{ path: "src/vendor/pi-subagents/leaked.ts", kind: "header", lines: 1 }]);
+    assert.deepEqual(
+      scan.findings.map((finding) => `${finding.file}:${finding.line}:${finding.rule}`),
+      ["src/vendor/pi-subagents/leaked.ts:1:static-module-specifier/child-process"],
+      "the authored header must be scanned; the upstream line below it must not be",
     );
   } finally {
     tree.dispose();
