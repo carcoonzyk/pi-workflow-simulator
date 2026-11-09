@@ -1,0 +1,217 @@
+/**
+ * Evidence regeneration (C1, pi-workflow-simulator#24).
+ *
+ * The one place that turns a ledger entry into a real `report.json` and back:
+ * `tools/regenerate-evidence.mjs` (the manual/CLI entry) and
+ * `test/docs/incident-ledger.test.ts` (the machine gate) both call these functions,
+ * so "the path the test checks" and "the path the script writes" cannot diverge.
+ *
+ * Hermetic on purpose: the run cwd is a project fixture under (gitignored)
+ * `artifacts/evidence/` with its own agent catalog, and the environment is empty.
+ * A leg therefore cannot pass because the developer's `~/.pi` happened to be
+ * readable, and regeneration works the same way on a clean machine.
+ *
+ * A missing report is regenerated; a report that disagrees with the ledger is an
+ * error. Nothing here rewrites a declaration to match a report - that would turn
+ * the evidence chain into a rubber stamp.
+ */
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { simulate } from "../../src/cli/simulation.ts";
+import type { SimulationVerdict } from "../../src/contracts/verdict.ts";
+import { categoryForVerdict, exitCodeFor, type SimulationOutcome } from "../../src/report/index.ts";
+import { ALL_LEGS, INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, reportPathOf } from "./ledger.ts";
+import type { LedgerLeg } from "./types.ts";
+import { INDEX_FILE_NAME, incidentFileName, renderIncidentDoc, renderIndex } from "./render.ts";
+
+/** How a caller rebuilds missing evidence by hand. */
+export const REGENERATE_HINT = "node tools/regenerate-evidence.mjs";
+
+/** Where the rendered pages live. */
+export const DOCS_DIR = join(REPO_ROOT, "docs", "incidents");
+
+/**
+ * Hermetic evidence root: agent catalog, empty home, transcripts.
+ *
+ * Under `/mnt/tmp` per the project rule (never `/tmp`), not under the repository:
+ * only the reports themselves belong in `artifacts/runs/` (gitignored), and a
+ * fixture project has no business being committable.
+ */
+export const EVIDENCE_ROOT = "/mnt/tmp/pi-workflow-simulator-evidence";
+
+/** The project fixture whose `.pi/agents` satisfies every static agent name. */
+export const EVIDENCE_PROJECT = join(EVIDENCE_ROOT, "project");
+
+/** The user-config home of the fixture: empty on purpose. */
+export const EVIDENCE_HOME = join(EVIDENCE_ROOT, "home");
+
+const AGENT_NAMES = ["worker", "reviewer", "oracle", "delegate"] as const;
+
+/** One minimal agent definition, in the frontmatter shape the preflight parses. */
+function agentDefinition(name: string): string {
+  return "---\nname: " + name + "\ndescription: " + name + " role for the incident evidence run.\n---\n";
+}
+
+/** Creates the fixture project + empty home if absent; returns the run cwd. */
+export function ensureEvidenceProject(): string {
+  const agents = join(EVIDENCE_PROJECT, ".pi", "agents");
+  mkdirSync(agents, { recursive: true });
+  mkdirSync(EVIDENCE_HOME, { recursive: true });
+  for (const name of AGENT_NAMES) {
+    const file = join(agents, name + ".md");
+    if (!existsSync(file)) writeFileSync(file, agentDefinition(name));
+  }
+  return EVIDENCE_PROJECT;
+}
+
+/** Field-for-field list equality (order included: the pipeline reds in declaration order). */
+function sameList(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function problemsOf(leg: LedgerLeg, problems: readonly string[]): never {
+  throw new Error(
+    leg.id + ": the evidence does not match the ledger: " + problems.join("; ") +
+      ". If the change is intended, update docs/incidents/entries/ and re-run " + REGENERATE_HINT + ".",
+  );
+}
+
+/** The parts of `report.json` the ledger makes claims about. */
+export interface DiskReport {
+  readonly verdict: SimulationVerdict;
+  readonly scenario: { readonly path: string };
+  readonly target: { readonly path: string; readonly sha256: string };
+  readonly controls: readonly { readonly index: number; readonly kind: string; readonly targets: readonly string[] }[];
+  readonly checks: readonly { readonly name: string; readonly status: string }[];
+  readonly expectation: { readonly matched: boolean; readonly expectedVerdict: string; readonly failedChecks: readonly string[] };
+  readonly artifacts: { readonly reportPath: string; readonly tracePath: string; readonly summaryPath: string };
+}
+
+/** Runs one leg with the pinned run id; refuses nothing, so a caller must check for an existing report first. */
+export async function runLeg(leg: LedgerLeg): Promise<SimulationOutcome> {
+  return simulate({
+    scenarioPath: join(REPO_ROOT, leg.scenarioPath),
+    cwd: ensureEvidenceProject(),
+    homeDir: EVIDENCE_HOME,
+    env: {},
+    artifactsRoot: artifactsRoot(),
+    runId: evidenceRunId(leg),
+    watchdogMs: 30_000,
+  });
+}
+
+/** Verifies the outcome a fresh run returned against the declaration. */
+export function verifyOutcome(leg: LedgerLeg, outcome: SimulationOutcome): void {
+  const problems: string[] = [];
+  if (outcome.outcomeCategory !== "expectation-matched") {
+    problems.push("outcome " + outcome.outcomeCategory + " (" + outcome.message + ")");
+  }
+  if (outcome.verdict !== leg.verdict) problems.push("verdict " + String(outcome.verdict) + ", declared " + leg.verdict);
+  if (outcome.exitCode !== leg.exitCode) problems.push("exit " + String(outcome.exitCode) + ", declared " + String(leg.exitCode));
+  if (outcome.artifacts === null) problems.push("the run wrote no artifacts");
+  else if (outcome.artifacts.reportPath !== reportPathOf(leg)) {
+    problems.push("report landed at " + outcome.artifacts.reportPath + ", declared " + reportPathOf(leg));
+  }
+  if (!sameList(outcome.failedChecks, leg.failedChecks)) {
+    problems.push("failed checks " + JSON.stringify(outcome.failedChecks) + ", declared " + JSON.stringify(leg.failedChecks));
+  }
+  if (problems.length > 0) problemsOf(leg, problems);
+}
+
+/** The report on disk, or null when this machine has not regenerated it yet. */
+export function reportOnDisk(leg: LedgerLeg): DiskReport | null {
+  const path = reportPathOf(leg);
+  if (!existsSync(path)) return null;
+  return JSON.parse(readFileSync(path, "utf8")) as DiskReport;
+}
+
+/** Verifies a landed report against the declaration (verdict, red checks, digest, exit, path). */
+export function verifyReport(leg: LedgerLeg, report: DiskReport): void {
+  const problems: string[] = [];
+  if (report.verdict !== leg.verdict) problems.push("report verdict " + report.verdict + ", declared " + leg.verdict);
+  if (report.scenario.path !== join(REPO_ROOT, leg.scenarioPath)) {
+    problems.push("report scenario " + report.scenario.path + ", declared " + join(REPO_ROOT, leg.scenarioPath));
+  }
+  if (report.target.sha256 !== leg.targetSha256) problems.push("report target digest " + report.target.sha256 + ", declared " + leg.targetSha256);
+  if (report.artifacts.reportPath !== reportPathOf(leg)) {
+    problems.push("report records itself at " + report.artifacts.reportPath + ", ledger addresses " + reportPathOf(leg));
+  }
+  if (!report.expectation.matched) problems.push("the report's expectation is unmatched, so the run did not reproduce the scenario");
+  if (!sameList(report.expectation.failedChecks, leg.failedChecks)) {
+    problems.push("report failed checks " + JSON.stringify(report.expectation.failedChecks) + ", declared " + JSON.stringify(leg.failedChecks));
+  }
+  const declaredExit = exitCodeFor(categoryForVerdict(report.verdict, report.expectation.matched));
+  if (declaredExit !== leg.exitCode) problems.push("report maps to exit " + String(declaredExit) + ", declared " + String(leg.exitCode));
+
+  const red = report.checks.filter((check) => check.status !== "passed");
+  if (!sameList(red.map((check) => check.name), leg.failedChecks)) {
+    problems.push("report red checks " + JSON.stringify(red.map((check) => check.name)) + ", declared " + JSON.stringify(leg.failedChecks));
+  }
+  const notFailed = red.filter((check) => check.status !== "failed");
+  if (notFailed.length > 0) {
+    problems.push("red checks that are not precise failures: " + JSON.stringify(notFailed.map((check) => check.name + ":" + check.status)));
+  }
+  const emptyControls = report.controls.filter((control) => control.targets.length === 0);
+  if (emptyControls.length > 0) {
+    problems.push("control steps with no key@occurrence target: " + JSON.stringify(emptyControls.map((control) => control.index)));
+  }
+  if (problems.length > 0) problemsOf(leg, problems);
+}
+
+/**
+ * Replaces a report that exists but no longer describes the current simulator.
+ *
+ * Only for the explicit `--force` path of the script: the ledger never rewrites
+ * evidence on its own, and the test never deletes anything. A *target* change
+ * already lands in a different digest directory, so this is only about a
+ * simulator change (new verdict or a new check) that the declaration follows.
+ */
+export function discardEvidence(leg: LedgerLeg): void {
+  rmSync(join(reportPathOf(leg), ".."), { recursive: true, force: true });
+}
+
+/** Regenerates a missing report, then verifies whatever is on disk. */
+export async function ensureEvidence(leg: LedgerLeg): Promise<{ readonly report: DiskReport; readonly regenerated: boolean }> {
+  let report = reportOnDisk(leg);
+  let regenerated = false;
+  if (report === null) {
+    const outcome = await runLeg(leg);
+    verifyOutcome(leg, outcome);
+    regenerated = true;
+    report = reportOnDisk(leg);
+    if (report === null) {
+      throw new Error(
+        leg.id + ": the run reported artifacts at " + reportPathOf(leg) + " but nothing is on disk; re-run " + REGENERATE_HINT + " --force if the directory is stale",
+      );
+    }
+  }
+  verifyReport(leg, report);
+  return { report, regenerated };
+}
+
+/** One rendered page. */
+export interface DocFile {
+  readonly path: string;
+  readonly content: string;
+}
+
+/** The pages the ledger renders, in commit order (incidents first, index last). */
+export function renderDocs(): readonly DocFile[] {
+  return [
+    ...INCIDENTS.map((incident) => ({ path: join(DOCS_DIR, incidentFileName(incident)), content: renderIncidentDoc(incident) })),
+    { path: join(DOCS_DIR, INDEX_FILE_NAME), content: renderIndex(INCIDENTS) },
+  ];
+}
+
+/** Writes every rendered page; returns the paths written. */
+export function writeDocs(): readonly string[] {
+  const written: string[] = [];
+  for (const doc of renderDocs()) {
+    writeFileSync(doc.path, doc.content);
+    written.push(doc.path);
+  }
+  return written;
+}
+
+/** Every leg, re-exported so the script and the test iterate one list. */
+export { ALL_LEGS };
