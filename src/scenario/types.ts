@@ -40,7 +40,13 @@ export interface ScenarioFault {
 export interface ScenarioControlRecord {
   readonly index: number;
   readonly kind: "resolve" | "timeout" | "stop";
-  /** `key@occurrence` selectors the step acted on; empty for run-level steps. */
+  /**
+   * `key@occurrence` selectors the step acted on. A `resolve` step names the one
+   * launch it settled; a run-level `timeout`/`stop` step names every launch that
+   * was still unsettled when it fired (the pending work it abandons). Never empty:
+   * a run-level step that fires with nothing pending is a contradiction and ends as
+   * the `control-target-missing` runner fault instead of producing a record.
+   */
   readonly targets: readonly string[];
   readonly at: number;
 }

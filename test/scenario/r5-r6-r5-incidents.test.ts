@@ -130,7 +130,7 @@ for (const leg of LEDGER_LEGS) {
     if (leg.name === "timeout") assert.equal(result.kernel?.error?.kind, "timeout");
     assert.deepEqual(
       result.controls.map((control) => [control.kind, control.targets]),
-      [["resolve", [`${R5_COMPLETED_LANE}@1`]], [leg.name, []]],
+      [["resolve", [`${R5_COMPLETED_LANE}@1`]], [leg.name, [`${R5_INTERRUPTED_LANE}@1`]]],
     );
 
     // The completed lane kept its real result; the interrupted lane is still pending.

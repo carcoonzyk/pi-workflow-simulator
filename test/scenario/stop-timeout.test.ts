@@ -63,7 +63,9 @@ test("a stop keeps the settled result and the pending launch, and the checks jud
       result.controls.map((control) => [control.kind, control.targets]),
       [
         ["resolve", ["a@1"]],
-        ["stop", []],
+        // The step ended the run while the second launch was still in flight: that
+        // launch is what it acted on (an empty target list cannot be published).
+        ["stop", ["b@1"]],
       ],
     );
     assert.deepEqual(result.faults, [], "a scenario-ended run has no pending-work fault");

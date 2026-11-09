@@ -42,7 +42,14 @@ export interface ReportCall {
 export interface ReportControl {
   readonly index: number;
   readonly kind: "resolve" | "timeout" | "stop";
-  /** `key@occurrence` selectors the step was applied to. */
+  /**
+   * `key@occurrence` selectors the step was applied to, and never empty.
+   *
+   * `resolve`: the one launch the step settled. `timeout`/`stop`: the launches that
+   * were still unsettled when the step fired (the pending work it abandoned), per
+   * `launch-engine.ts`; a run-level step with nothing pending is refused as a
+   * runner fault rather than published as an empty-target control record.
+   */
   readonly targets: readonly string[];
   readonly at: number;
 }

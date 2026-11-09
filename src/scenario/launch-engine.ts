@@ -98,18 +98,44 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
     settle(settleOutcome(record));
   };
 
+  /**
+   * The launches a run-level `stop`/`timeout` step acts on: the ones still
+   * unsettled when it fires, i.e. the pending work it abandons. `held` holds
+   * exactly those (a launch no control step holds settles inside `launch`, so it
+   * is never left open), in launch order.
+   *
+   * The list is never empty. A run-level step that fires with nothing pending
+   * claims to end work that already finished - a contradiction in the table, not a
+   * step with no target - so it is a runner fault. ReportV1 (report.ts) requires
+   * every applied control step to name a `key@occurrence` target, which is the
+   * second reason an empty list cannot be published: a report built from it is
+   * refused outright before a single byte reaches disk.
+   */
+  const pendingTargets = (step: ParsedControlStep): string[] => {
+    const pending = [...held.keys()];
+    if (pending.length === 0) {
+      return fail(
+        "control-target-missing",
+        `controls[${step.index}] is a run-level ${step.kind} step but no launch was still unsettled when it fired: an end step must end pending work, so this table contradicts itself`,
+      );
+    }
+    return pending;
+  };
+
   const fireEnd = (step: ParsedControlStep): void => {
+    // Resolved before `fired` is marked: a refused step applies no record at all.
+    const targets = pendingTargets(step);
     fired.add(step.index);
     if (step.kind === "timeout") {
       timeoutFired = true;
       ended = true;
-      controlRecords.push({ index: step.index, kind: "timeout", targets: [], at: eventNumber() });
+      controlRecords.push({ index: step.index, kind: "timeout", targets, at: eventNumber() });
       endRun(scenarioTimeoutError(step.index));
       return;
     }
     stopFired = true;
     ended = true;
-    controlRecords.push({ index: step.index, kind: "stop", targets: [], at: eventNumber() });
+    controlRecords.push({ index: step.index, kind: "stop", targets, at: eventNumber() });
     endRun(new Error(step.reason ?? `stopped by controls[${step.index}]`));
   };
 
