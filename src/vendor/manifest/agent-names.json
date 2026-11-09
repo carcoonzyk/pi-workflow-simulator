@@ -1,0 +1,7 @@
+{
+  "upstreamPath": "src/agents/agents.ts",
+  "upstreamSha256": "98455d46a56551fad67982c6e02957321f05416bea211594347900aafef9090e",
+  "vendoredPath": "src/vendor/pi-subagents/agent-names.ts",
+  "transformedRegion": "no upstream body edits: every carried line below is byte-identical (tabs included) and verified by test/agents/vendor-regions.test.ts; authored, not upstream: file header, region markers, and two narrowed structural interfaces (AgentConfig, AgentDiscoveryDiagnostic) standing in for upstream's full launch types; upstream import header replaced: the external `closestMatch` import becomes a verbatim inline copy of src/shared/edit-distance.ts (sha256 b4af673398d66820e65d9de0227dc41bd2fec79fe11fe4ee55b919b7196095bf): edit-distance.ts 1-15, edit-distance.ts 17-24, edit-distance.ts 26-33; one authored statement `export { normalizeAgentAliases };` re-exports an upstream module-private helper the catalog reuses; carried from src/agents/agents.ts (sha256 98455d46a56551fad67982c6e02957321f05416bea211594347900aafef9090e): agents.ts 37-37, agents.ts 272-278, agents.ts 280-283, agents.ts 285-300, agents.ts 349-362, agents.ts 364-367, agents.ts 725-729, agents.ts 731-739, agents.ts 741-767",
+  "vendoredSha256": "185cd9c4d7ce30daa8a3a7ba4a2ebdebd6eed0c74f3cdaf386e280b4f56ec796"
+}

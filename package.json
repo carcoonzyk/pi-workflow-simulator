@@ -12,7 +12,7 @@
     ".": "./src/contracts/index.ts"
   },
   "scripts": {
-    "test": "node --test test/contracts/*.test.ts test/guards/*.test.ts",
+    "test": "node --test test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
