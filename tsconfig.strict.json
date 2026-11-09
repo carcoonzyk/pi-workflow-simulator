@@ -8,6 +8,7 @@
     "src/agents/frontmatter.ts",
     "src/agents/ordering.ts",
     "src/agents/spawn-budget.ts",
+    "src/checks/predicates.ts",
     "src/cli/args.ts",
     "src/cli/load-scenario.ts",
     "src/contracts/**/*.ts",

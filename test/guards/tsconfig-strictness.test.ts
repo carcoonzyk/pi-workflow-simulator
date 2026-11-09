@@ -225,6 +225,9 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/agents/frontmatter.ts",
     "src/agents/ordering.ts",
     "src/agents/spawn-budget.ts",
+    // Lane B5 (pi-workflow-simulator#22): the shared predicates are kernel-free
+    // (they only read CallProjection), so they join the strictly compiled surface.
+    "src/checks/predicates.ts",
     "src/cli/args.ts",
     "src/cli/load-scenario.ts",
     "src/contracts/**/*.ts",
