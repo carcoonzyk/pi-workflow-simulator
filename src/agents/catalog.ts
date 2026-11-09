@@ -30,7 +30,6 @@ import type {
   AgentDiscoveryDiagnostic,
   AgentSource,
 } from "../vendor/pi-subagents/agent-names.ts";
-import { normalizeAgentAliases } from "../vendor/pi-subagents/agent-names.ts";
 import {
   defaultAgentPathEnvironment,
   resolveAgentDirectoryScans,
@@ -38,7 +37,7 @@ import {
   type AgentPathEnvironment,
 } from "./directories.ts";
 import { agentsDigest } from "./digest.ts";
-import { AgentDefinitionFileError, frontmatterList, parseAgentFrontmatter } from "./frontmatter.ts";
+import { AgentDefinitionFileError, canonicalAgentAliases, frontmatterList, parseAgentFrontmatter } from "./frontmatter.ts";
 import { compareText } from "./ordering.ts";
 import { resolveMaxSubagentSpawnsPerRun } from "./spawn-budget.ts";
 
@@ -220,7 +219,7 @@ function readAgentDefinitionFile(
     definition: {
       name: localName,
       localName,
-      aliases: normalizeAgentAliases(frontmatterList(fields["aliases"] ?? fields["alias"]), localName) ?? [],
+      aliases: canonicalAgentAliases(frontmatterList(fields["aliases"] ?? fields["alias"]), localName) ?? [],
       description,
       source,
       scope,

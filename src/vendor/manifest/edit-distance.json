@@ -1,0 +1,8 @@
+{
+  "role": "vendored",
+  "upstreamPath": "src/shared/edit-distance.ts",
+  "upstreamSha256": "b4af673398d66820e65d9de0227dc41bd2fec79fe11fe4ee55b919b7196095bf",
+  "vendoredPath": "src/vendor/pi-subagents/shared/edit-distance.ts",
+  "transformedRegion": "extract lines=1-15,17-24,26-33",
+  "vendoredSha256": "639f89eaf33fbdcf5a2cc90046aeb7d6bf360fe888962e0796277edec1a92f63"
+}

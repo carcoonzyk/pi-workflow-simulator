@@ -94,6 +94,28 @@ export function frontmatterList(raw: string | undefined): string[] | undefined {
     .filter(Boolean);
 }
 
+/**
+ * Canonicalizes a parsed alias list exactly the way upstream does at parse time
+ * (pi-subagents v0.82.0 `src/agents/agents.ts:725-729`): trim each entry, drop
+ * blanks, dedupe, drop the agent's own name; an empty result becomes `undefined`.
+ *
+ * Why this is authored here instead of carried: the upstream helper is
+ * module-private, so exposing it needs an `export { … }` statement inside the
+ * vendored file, and the manifest grammar has no channel for authored non-type
+ * bytes (the header accepts imports/blank lines only and the type projection
+ * accepts lines that exist verbatim upstream — see docs/vendor-manifest.md).
+ * The rule is pinned at the catalog boundary by test/agents/aliases.test.ts.
+ */
+export function canonicalAgentAliases(
+  rawAliases: readonly string[] | undefined,
+  agentName: string,
+): string[] | undefined {
+  const aliases = [...new Set((rawAliases ?? []).map((alias) => alias.trim()).filter(Boolean))].filter(
+    (alias) => alias !== agentName,
+  );
+  return aliases.length > 0 ? aliases : undefined;
+}
+
 function unquote(value: string): string {
   if (value.length >= 2) {
     const first = value[0];
