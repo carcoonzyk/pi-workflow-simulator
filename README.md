@@ -1,0 +1,65 @@
+# pi-workflow-simulator
+
+Replays **unmodified** pi-subagents workflow scripts against trusted incident
+scenarios, injects external child results through a Fake Launch, and judges named
+in-scenario invariants from event evidence. It never dispatches a real
+sub-agent, model, tool or worktree.
+
+Design source of truth: OneDev map `pi-workflow-simulator#1` and its decisions
+`#3` (scenario contract), `#4` (runtime fidelity), `#6` (invariants),
+`#7` (integration and delivery). Vocabulary lives in [CONTEXT.md](CONTEXT.md).
+
+## Status
+
+Landed: **A0** (`pi-workflow-simulator#11`) — shared contracts, vendor manifest,
+project baseline and guard tests.
+
+Not implemented yet, by design:
+
+| Lane | Scope | State |
+| --- | --- | --- |
+| A1 `#13` | vendored kernel (`runWorkflowScript`, Fake Launch injection) | not started |
+| A2 `#12` | read-only agent discovery, name resolution, spawn budget | not started |
+| A3 `#14` | preflight, two-leg differential verification | not started; `buildPreflight()` throws `NotImplementedError` |
+| B `#8` | scenario loading, result table, controls, trace, checks, report, CLI | not started |
+
+`src/vendor/pi-subagents/**` is still empty: nothing is vendored until A1, and the
+manifest/completeness guard reconciles whatever A1 lands.
+
+## Layout
+
+```text
+src/contracts/      public types + pure validators (the only contract source)
+src/vendor/         vendor manifest tooling and, later, the verbatim upstream tree
+src/preflight/      preflight boundary; A0 ships a refusing stub only
+test/contracts/     contract validators: preflight shape, report schema
+test/guards/        no-real-dispatch scan, vendor-manifest completeness
+docs/               vendor provenance and ADRs
+```
+
+## Commands
+
+```bash
+npm install          # runtime dep: acorn@8.18.0; dev: typescript, @types/node
+npm test             # node:test, native TypeScript type stripping
+npm run typecheck    # tsc --noEmit, strict
+```
+
+Toolchain facts measured in this repository, not remembered: Node **v24.18.0**
+runs `.ts` files directly, `acorn` is pinned to **8.18.0** (the version
+pi-subagents locks), and `package-lock.json` pins resolved tarball URLs so
+`npm install` is reproducible even when a local registry mirror cannot serve
+scoped-package metadata.
+
+## Hard boundaries
+
+- No real dispatch: `test/guards/no-real-dispatch.test.ts` scans every authored
+  file under `src/` (vendored tree excluded) for `node:child_process`,
+  `node:http(s)`, `@earendil-works/*`, `pi-subagents` imports and `fetch(`.
+- No silent degradation: an unmodelled runtime capability becomes
+  `UNSUPPORTED` with `{ feature, operation, reason }`; it is never a silent
+  success or a plain script failure.
+- PASS only proves the scenario's invariants. It never authorises real
+  execution, and it never substitutes for review or acceptance.
+- Upstream bytes are never edited: see [docs/vendor-manifest.md](docs/vendor-manifest.md)
+  and [ADR-001](docs/decisions/ADR-001-vendoring.md).

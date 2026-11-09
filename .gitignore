@@ -1,0 +1,6 @@
+node_modules/
+
+# Simulation run artifacts (design: artifacts/runs/<scenario-id>/<target-digest>/<run-id>/)
+artifacts/runs/
+
+*.log

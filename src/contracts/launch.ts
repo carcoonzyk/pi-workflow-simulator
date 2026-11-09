@@ -1,0 +1,85 @@
+import type { UnsupportedCapability } from "./verdict.ts";
+
+/**
+ * Narrow, safe projection of the vendored launch boundary.
+ *
+ * The authoritative signature lives in the vendored kernel and must stay
+ * `RunWorkflowScriptOptions["launch"]` from `src/vendor/pi-subagents/index.ts`:
+ *
+ * ```ts
+ * launch: (
+ *   key: string,
+ *   params: Record<string, unknown>,
+ *   signal: AbortSignal,
+ *   admission: { admitted: boolean; batch: boolean },
+ * ) => Promise<WorkflowScriptChildResult>
+ * ```
+ *
+ * The projection keeps the kernel's positional contract but adds simulator-only
+ * identity (callId / occurrence / reused) and removes everything that could
+ * reach a real child: no admission control, no host command, no steer/status,
+ * no model or worktree handles. A launch adapter therefore cannot express
+ * "start a real subagent" even by accident.
+ */
+export interface LaunchRequest {
+  /** Kernel-side call identity; correlates raw calls, launches and reuse. */
+  readonly callId: string;
+  /** Workflow script key passed to `runs.run` / `runs.all`. */
+  readonly key: string;
+  /** Raw params exactly as handed to the kernel (task included, never rewritten). */
+  readonly params: Readonly<Record<string, unknown>>;
+  /** 1-based occurrence of this *actual* launch for `key` (pi-workflow-simulator#4 section 2). */
+  readonly occurrence: number;
+  /**
+   * True only when the kernel served this call from an earlier fingerprint-equal
+   * launch. A reused request must be answered from the recorded outcome and must
+   * not consume a new result-table entry.
+   */
+  readonly reused: boolean;
+}
+
+/** Scenario fault label carried alongside a result; never an error classifier. */
+export interface LaunchFault {
+  readonly kind: string;
+}
+
+/** Projection of `WorkflowScriptChildResult` that a scenario may observe. */
+export interface LaunchChildResult {
+  readonly ok: boolean;
+  readonly output: string;
+  readonly error?: string;
+  /** Set when the kernel reports an explicit async launch (`state: "running"`). */
+  readonly state?: "running";
+  readonly runId?: string;
+  readonly reused?: boolean;
+}
+
+/** Normal `return`/rejection shape promised by the first release (`{ name, message }`). */
+export interface LaunchErrorShape {
+  readonly name: string;
+  readonly message: string;
+}
+
+/**
+ * Launch result. `fulfilled` and `rejected` are real settlements; `pending` means
+ * the scenario has not scheduled a completion yet and must never be coerced into
+ * success or failure (pi-workflow-simulator#4 section 3).
+ */
+export type LaunchOutcome =
+  | { readonly status: "fulfilled"; readonly result: LaunchChildResult; readonly fault?: LaunchFault }
+  | { readonly status: "rejected"; readonly error: LaunchErrorShape; readonly fault?: LaunchFault }
+  | { readonly status: "pending"; readonly fault?: LaunchFault };
+
+/** Result of a refused, unmodelled capability at the launch boundary. */
+export interface LaunchRefusal {
+  readonly unsupported: UnsupportedCapability;
+}
+
+/**
+ * The only executable capability the simulator injects into the kernel.
+ * Implementations answer from the scenario result table plus control steps;
+ * there is no fallback branch that reaches a real child.
+ */
+export interface LaunchAdapter {
+  readonly launch: (request: LaunchRequest, signal: AbortSignal) => Promise<LaunchOutcome>;
+}

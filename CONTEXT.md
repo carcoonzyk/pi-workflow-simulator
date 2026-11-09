@@ -1,0 +1,77 @@
+# pi-workflow-simulator
+
+工作流风险模拟器使用同一份原样工作流脚本重放可信事故场景，以事件证据判断场景内的行为不变量。
+
+## Language
+
+**Scenario**:
+一次具有确定目标脚本、原始 args、外部结果控制和场景断言的模拟运行；一个事故可以对应多个 Scenario。
+_Avoid_: 模板、拓扑、lane 配置
+
+**Target Script**:
+未经模拟器改写的工作流 JavaScript 原文；其路径与内容摘要共同标识被模拟的对象。
+_Avoid_: 改写脚本、内嵌变异逻辑
+
+**Result Table**:
+Scenario 中按实际 Fake Launch 的 key 与出现序号精确指定外部子运行结果的数据表，不规定这些结果的完成顺序；内核复用不消耗新的结果。
+_Avoid_: 调用序列快照、task 匹配规则、源码调用次数
+
+**Control Step**:
+Scenario 中根据已观察事件，使一个受控 Fake Launch 完成、触发超时或停止的步骤；它不是工作流的屏障或拓扑节点。
+_Avoid_: Barrier、Merge、Gate、真实墙钟等待
+
+**Pending Call**:
+已经启动、但 Scenario 尚未安排完成的外部调用。
+_Avoid_: 已完成、自动跳过
+
+**Simulation Verdict**:
+对一次 Scenario 的判定：PASS、VIOLATION、SIMULATION_ERROR 或 UNSUPPORTED；它不是对真实执行的授权。
+_Avoid_: 测试通过率、生产验收、Review 结论
+
+**Reproduction Expectation**:
+对某一目标版本所预期的 Simulation Verdict；它独立于实际判定，用于区分缺陷版复现与修复版转绿。
+_Avoid_: 只看任意失败、将 VIOLATION 当成模拟器故障
+
+**UNSUPPORTED**:
+目标脚本或场景要求了尚未建模的运行时能力，因而不能形成场景内行为判定的结果。
+_Avoid_: 空结果、跳过、默认成功
+
+**Simulation Report**:
+一次 Scenario 的可复核记录，包括输入身份、兼容基线、调用证据、逐项断言和判定；默认完整保留行为证据，不自动公开或投稿。
+_Avoid_: 子代理验收报告、真实运行回执、自动脱敏摘要
+
+**Compatibility Source**:
+模拟器所承接的工作流校验与运行能力的固定上游版本、提交和许可证来源；它不是上游对模拟器的持续背书。
+_Avoid_: 官方持续认证、上游实时同步、本地 local 分支
+
+**Fake Launch**:
+模拟器向工作流运行内核提供的子运行能力：按 Scenario 的结果表和完成步骤返回结果，不启动真实子代理。
+_Avoid_: 真实派发、模拟子代理施工、真实 host 命令
+
+**Execution Outcome**:
+目标脚本在执行边界上的 completed、rejected、unsupported 或 simulation-error 结果；它与场景不变量的 Simulation Verdict 分开。
+_Avoid_: 只看 ok 字段、把目标 rejection 当模拟器故障
+
+**Fault**:
+Scenario 对外部子运行失败或中止的具名事件及其真实返回/抛出形状；故障标签不替目标脚本进行错误分类。
+_Avoid_: 全局错误分类器、由 fault.kind 决定重试
+
+**Trace**:
+一次 Scenario 内按单调事件序号记录的原始调用、实际 Fake Launch、控制、完成、故障和输出事实；pending 是明确状态，不是推定的成功或失败。
+_Avoid_: 全轨迹金标、墙钟等价、仅文本摘要
+
+**Invariant Check**:
+Scenario 内一个具名的行为断言；普通不成立是 failed，断言自身异常是 error，二者不得混同。
+_Avoid_: 全局默认规则、拓扑模板、仅检查 ok 字段
+
+**Shared Predicate**:
+供 Invariant Check 显式调用的纯查询或比较函数；它不决定写者身份、拓扑约束或场景判定。
+_Avoid_: 全局规则注册表、按 agent 名推断只读、自动执行所有检查
+
+**Evidence Declaration**:
+Scenario 输入中提供的文本或结构化声明，例如 ticket_delivered:false；它可验证工作流如何处理声明，但不证明相应 Git、文件或工单事实真实存在。
+_Avoid_: 真实外部证据、实际提交证明、真实工单核验
+
+**Incident Submission**:
+真实编排事故在对应项目工单中的原始记录；是否转化为 Scenario 由模拟器项目另行评估，二者不自动同步状态。
+_Avoid_: 自动投稿、自动修复、由失败工具调用直接生成场景

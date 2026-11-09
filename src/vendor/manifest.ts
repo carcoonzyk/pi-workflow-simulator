@@ -1,0 +1,167 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/**
+ * Vendor manifest: the single source of truth for what was copied from
+ * pi-subagents v0.82.0 / d85cc77024c745df19a84ed5b676ae2327331091, which
+ * regions were transformed, and what each vendored byte now hashes to.
+ *
+ * Every upstream file gets exactly one JSON entry in `src/vendor/manifest/`.
+ * The entries are reconciled in both directions against the vendored tree:
+ * an unregistered vendored file and an entry without a file are both failures
+ * (docs/vendor-manifest.md, ADR-001).
+ */
+export const VENDOR_MANIFEST_DIR = "src/vendor/manifest";
+export const VENDOR_TREE_DIR = "src/vendor/pi-subagents";
+const VENDOR_TREE_PREFIX = `${VENDOR_TREE_DIR}/`;
+
+const SHA256_HEX = /^[0-9a-f]{64}$/;
+const ENTRY_FIELDS = ["upstreamPath", "upstreamSha256", "vendoredPath", "transformedRegion", "vendoredSha256"] as const;
+
+export interface VendorManifestEntry {
+  /** Path relative to the upstream pi-subagents repository root. */
+  readonly upstreamPath: string;
+  /** SHA-256 of the untouched upstream bytes. */
+  readonly upstreamSha256: string;
+  /** Repository-relative POSIX path; must live under the vendored tree. */
+  readonly vendoredPath: string;
+  /** The only permitted transformation (import-header rewrite), described in words. */
+  readonly transformedRegion: string;
+  /** SHA-256 of the vendored bytes as committed. */
+  readonly vendoredSha256: string;
+}
+
+export interface VendoredFile {
+  readonly path: string;
+  readonly sha256: string;
+}
+
+/** Repository root derived from this module location (`src/vendor/manifest.ts`). */
+export function vendorRoot(startDir: string = dirname(fileURLToPath(import.meta.url))): string {
+  return resolve(startDir, "..", "..");
+}
+
+export function sha256Bytes(bytes: Uint8Array | string): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** Throwing parse of one manifest entry; the message names file and field. */
+export function parseVendorManifestEntry(value: unknown, origin: string): VendorManifestEntry {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`vendor manifest ${origin}: entry must be a JSON object`);
+  }
+  const record: Record<string, unknown> = {};
+  for (const [key, fieldValue] of Object.entries(value)) record[key] = fieldValue;
+  const readField = (field: string): string => {
+    const raw = record[field];
+    if (typeof raw !== "string" || raw.trim().length === 0) {
+      throw new Error(`vendor manifest ${origin}: field "${field}" must be a non-empty string`);
+    }
+    return raw;
+  };
+  const upstreamPath = readField("upstreamPath");
+  const upstreamSha256 = readField("upstreamSha256");
+  const vendoredPath = readField("vendoredPath");
+  const transformedRegion = readField("transformedRegion");
+  const vendoredSha256 = readField("vendoredSha256");
+  if (!SHA256_HEX.test(upstreamSha256)) {
+    throw new Error(`vendor manifest ${origin}: upstreamSha256 must be a lowercase sha256 hex digest`);
+  }
+  if (!SHA256_HEX.test(vendoredSha256)) {
+    throw new Error(`vendor manifest ${origin}: vendoredSha256 must be a lowercase sha256 hex digest`);
+  }
+  if (!vendoredPath.startsWith(VENDOR_TREE_PREFIX)) {
+    throw new Error(`vendor manifest ${origin}: vendoredPath must live under ${VENDOR_TREE_PREFIX} (got "${vendoredPath}")`);
+  }
+  if (vendoredPath.includes("\\") || vendoredPath.includes("..")) {
+    throw new Error(`vendor manifest ${origin}: vendoredPath must be a normalized POSIX path`);
+  }
+  return { upstreamPath, upstreamSha256, vendoredPath, transformedRegion, vendoredSha256 };
+}
+
+/** Reads every `src/vendor/manifest/*.json` entry; throws on the first malformed file. */
+export function loadVendorManifest(root: string = vendorRoot()): VendorManifestEntry[] {
+  const dir = join(root, VENDOR_MANIFEST_DIR);
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    throw new Error(`vendor manifest directory is missing: ${VENDOR_MANIFEST_DIR}`);
+  }
+  return names
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .map((name) => {
+      const origin = `${VENDOR_MANIFEST_DIR}/${name}`;
+      return parseVendorManifestEntry(JSON.parse(readFileSync(join(dir, name), "utf8")), origin);
+    });
+}
+
+/** Total census of the vendored tree: every file, no filtering, no early exit. */
+export function listVendoredFiles(root: string = vendorRoot()): VendoredFile[] {
+  const tree = join(root, VENDOR_TREE_DIR);
+  const found: VendoredFile[] = [];
+  const walk = (dir: string): void => {
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const absolute = join(dir, entry.name);
+      if (entry.isDirectory()) walk(absolute);
+      else if (entry.isFile()) {
+        found.push({ path: relative(root, absolute).split("\\").join("/"), sha256: sha256Bytes(readFileSync(absolute)) });
+      }
+    }
+  };
+  walk(tree);
+  return found.sort((left, right) => left.path.localeCompare(right.path));
+}
+
+/**
+ * Pure two-way reconciliation. Returns human-readable problems; empty means the
+ * manifest and the vendored tree describe exactly the same bytes.
+ */
+export function auditVendorManifest(entries: readonly VendorManifestEntry[], files: readonly VendoredFile[]): string[] {
+  const problems: string[] = [];
+  const byPath = new Map<string, VendorManifestEntry>();
+  for (const entry of entries) {
+    const existing = byPath.get(entry.vendoredPath);
+    if (existing) {
+      problems.push(`duplicate manifest entry for ${entry.vendoredPath}`);
+      continue;
+    }
+    byPath.set(entry.vendoredPath, entry);
+  }
+  const filePaths = new Set<string>();
+  for (const file of files) {
+    filePaths.add(file.path);
+    const entry = byPath.get(file.path);
+    if (!entry) {
+      problems.push(`vendored file has no manifest entry: ${file.path}`);
+      continue;
+    }
+    if (entry.vendoredSha256 !== file.sha256) {
+      problems.push(`vendored digest mismatch for ${file.path}: manifest ${entry.vendoredSha256}, actual ${file.sha256}`);
+    }
+  }
+  for (const entry of entries) {
+    if (!filePaths.has(entry.vendoredPath)) {
+      problems.push(`manifest entry points at a missing vendored file: ${entry.vendoredPath}`);
+    }
+  }
+  return problems;
+}
+
+/** True when `entries`/`files` describe the same vendored tree; throws with the full problem list otherwise. */
+export function assertVendorManifestComplete(options: { root?: string } = {}): void {
+  const root = options.root ?? vendorRoot();
+  const problems = auditVendorManifest(loadVendorManifest(root), listVendoredFiles(root));
+  if (problems.length > 0) {
+    throw new Error(`vendor manifest is incomplete:\n- ${problems.join("\n- ")}`);
+  }
+}
