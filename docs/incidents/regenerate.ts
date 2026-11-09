@@ -19,6 +19,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { simulate } from "../../src/cli/simulation.ts";
 import type { SimulationVerdict } from "../../src/contracts/verdict.ts";
+import { validateReportV1 } from "../../src/contracts/report.ts";
 import { categoryForVerdict, exitCodeFor, type SimulationOutcome } from "../../src/report/index.ts";
 import { ALL_LEGS, INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, reportPathOf } from "./ledger.ts";
 import type { LedgerLeg } from "./types.ts";
@@ -63,6 +64,9 @@ export function ensureEvidenceProject(): string {
   }
   return EVIDENCE_PROJECT;
 }
+
+/** Separator for the multiple problems of one artifact. */
+const PROBLEM_SEPARATOR = "; ";
 
 /** Field-for-field list equality (order included: the pipeline reds in declaration order). */
 function sameList(left: readonly string[], right: readonly string[]): boolean {
@@ -118,11 +122,29 @@ export function verifyOutcome(leg: LedgerLeg, outcome: SimulationOutcome): void 
   if (problems.length > 0) problemsOf(leg, problems);
 }
 
-/** The report on disk, or null when this machine has not regenerated it yet. */
+/**
+ * The report on disk, or null when this machine has not regenerated it yet.
+ *
+ * A half-written or hand-edited artifact is a *named* failure, not a thrown
+ * `SyntaxError`: the production ReportV1 validator decides whether the bytes are
+ * a report at all, and the message says how to replace them.
+ */
 export function reportOnDisk(leg: LedgerLeg): DiskReport | null {
   const path = reportPathOf(leg);
   if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, "utf8")) as DiskReport;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(leg.id + ": the report at " + path + " is not readable JSON (" + reason + "); re-run " + REGENERATE_HINT + " --force to replace it");
+  }
+  const validation = validateReportV1(parsed);
+  if (!validation.valid) {
+    const problems = validation.problems.map((problem) => problem.path + ': ' + problem.message).join(PROBLEM_SEPARATOR);
+    throw new Error(leg.id + ": the report at " + path + " does not satisfy ReportV1 (" + problems + "); re-run " + REGENERATE_HINT + " --force to replace it");
+  }
+  return parsed as DiskReport;
 }
 
 /** Verifies a landed report against the declaration (verdict, red checks, digest, exit, path). */
