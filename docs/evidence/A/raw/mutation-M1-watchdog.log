@@ -1,0 +1,24 @@
+$ node --test test/differential/deadlock.test.ts
+✖ a pending launch the scenario never settles is ended by the watchdog, not by the fixture (508.890725ms)
+✔ a child rejection is still an ordinary rejected run, not a runner fault (26.902954ms)
+✔ a scenario-settled run under the same watchdog completes (31.199043ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 699.400452
+
+✖ failing tests:
+
+test at test/differential/deadlock.test.ts:21:1
+✖ a pending launch the scenario never settles is ended by the watchdog, not by the fixture (508.890725ms)
+  AssertionError [ERR_ASSERTION]: a watchdog trigger is the runner's own fault
+  + actual - expected
+  
+  + 'rejected'
+  - 'simulation-error'
+  
+exit=1

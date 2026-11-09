@@ -21,6 +21,30 @@ const SHA256_HEX = /^[0-9a-f]{64}$/;
 const ENTRY_FIELDS = ["role", "upstreamPath", "upstreamSha256", "vendoredPath", "transformedRegion", "vendoredSha256"] as const;
 
 /**
+ * Source identity of the whole vendored tree (design #7 sections 1 and 3).
+ *
+ * The per-file entries this module loads record *bytes* - upstream path and
+ * digest - and carry no version or commit field, so the baseline those bytes
+ * were copied from has exactly one home in code: this record. A simulated run
+ * copies it into `PreflightResult.compatibilitySource` after comparing it with
+ * the caller's claim, so a report can never name a baseline the vendored tree
+ * was not copied from (pi-workflow-simulator#14).
+ *
+ * `commit` is the full 40-character id, never an abbreviation. Contact with the
+ * read-only upstream checkout is a test-side concern (`test/vendor/upstream.ts`
+ * reads `.git` without spawning git); production code never touches a sibling
+ * checkout (ADR-001, alternative "deep import from the local pi-subagents
+ * checkout").
+ */
+export const VENDOR_SOURCE_IDENTITY = {
+  project: "pi-subagents",
+  version: "0.82.0",
+  commit: "d85cc77024c745df19a84ed5b676ae2327331091",
+  license: "MIT",
+  copyright: "Copyright (c) 2026 Nico Bailon",
+} as const;
+
+/**
  * Where a file under the vendored tree came from.
  *
  * - `vendored`: copied (or sliced) out of an upstream file. It must name the

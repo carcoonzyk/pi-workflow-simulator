@@ -260,10 +260,18 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
  * and an unmodelled capability outranks a rejection the script caused while using
  * it. A rejected target is never automatically a violation - that is the
  * scenario's decision, not this boundary's.
+ *
+ * The watchdog is the one *runner* fault the kernel can report as a failure: it
+ * fires when the simulator waits on its own deadlock, which design #4 section 3
+ * assigns to simulation-error ("真实 watchdog 只防模拟器自身卡死；触发是
+ * SIMULATION_ERROR，不能冒充场景 timeout"). `errorKind: "timeout"` is produced only
+ * by `options.timeoutMs` (vendored scripted-workflow.ts:2346-2350), never by a
+ * child, so no scenario-visible failure is reclassified here.
  */
 function resolveOutcome(error: unknown, touchedUnsupported: boolean): ExecutionOutcome {
 	if (error === undefined) return touchedUnsupported ? "unsupported" : "completed";
 	if (!(error instanceof WorkflowScriptError)) return "simulation-error";
+	if (error.errorKind === "timeout") return "simulation-error";
 	return touchedUnsupported ? "unsupported" : "rejected";
 }
 

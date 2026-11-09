@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validatePreflightResult } from "../../src/contracts/preflight.ts";
-import { buildPreflight, NotImplementedError } from "../../src/preflight/build-preflight.ts";
+import { PREFLIGHT_ERROR_KINDS, validatePreflightResult } from "../../src/contracts/preflight.ts";
 import { validPreflight } from "./fixtures.ts";
 
 test("accepts a complete ok preflight", () => {
@@ -66,7 +65,24 @@ test("rejects duplicate resolved agent names", () => {
   assert.ok(result.problems.some((problem) => problem.message === "duplicate resolved agent name"));
 });
 
-test("buildPreflight refuses until A3 implements it", () => {
-  assert.throws(() => buildPreflight(), NotImplementedError);
-  assert.throws(() => buildPreflight(), /pi-workflow-simulator#14/);
+test("accepts every error kind the preflight can name, including the cwd failure", () => {
+  // `cwd` is its own kind (pi-workflow-simulator#14): a missing run context is a
+  // caller input defect, not a broken scenario or target. The contract, not the
+  // preflight implementation, owns the closed kind set, so it is pinned here.
+  assert.deepEqual([...PREFLIGHT_ERROR_KINDS], ["cwd", "scenario", "target", "args", "agent", "validation", "source"]);
+  for (const kind of PREFLIGHT_ERROR_KINDS) {
+    const result = validatePreflightResult({
+      ...validPreflight(),
+      status: "failed",
+      errors: [{ kind, message: `preflight refused: ${kind}` }],
+    });
+    assert.deepEqual(result.problems, [], kind);
+  }
+  const unknown = validatePreflightResult({
+    ...validPreflight(),
+    status: "failed",
+    errors: [{ kind: "verdict", message: "not a preflight failure" }],
+  });
+  assert.equal(unknown.valid, false);
+  assert.ok(unknown.problems.some((problem) => problem.path === "errors[0].kind"));
 });

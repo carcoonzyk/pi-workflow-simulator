@@ -1,0 +1,5 @@
+
+> pi-workflow-simulator@0.1.0 typecheck
+> tsc -p tsconfig.json && tsc -p tsconfig.strict.json
+
+WALL=0.28s

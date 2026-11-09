@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,13 +50,35 @@ test("the strict project re-enables exactly the one flag the vendored kernel for
   assert.deepEqual(differing, ["exactOptionalPropertyTypes"], "a second relaxed strictness flag is how this setting rots");
 });
 
+/**
+ * The authored preflight modules that bind the vendored validator
+ * (pi-workflow-simulator#14).
+ *
+ * `validateWorkflowScript` lives inside the verbatim kernel file, so any module
+ * that calls it pulls the whole kernel into its TypeScript program - and the
+ * kernel cannot compile with `exactOptionalPropertyTypes` on (three upstream call
+ * sites, see the baseline relaxation above). The preflight therefore splits: the
+ * kernel-free half stays strictly compiled, and this list names the bound half so
+ * nobody has to infer it from a compiler error. `preflight/index.ts` is the barrel
+ * that re-exports `buildPreflight`, so it is bound as well.
+ */
+const KERNEL_BOUND_PREFLIGHT = [
+  "src/preflight/build-preflight.ts",
+  "src/preflight/index.ts",
+  "src/preflight/static-validation.ts",
+];
+
 test("the strict project covers the whole kernel-free authored surface", () => {
   const strict = readJson<TsConfig>("tsconfig.strict.json");
   // Pinned exactly: an addition is a claim change (and must be measured), a
-  // removal is the surface quietly losing its strict dimension.
+  // removal is the surface quietly losing its strict dimension. The preflight is
+  // listed file by file because it is the one authored directory that splits
+  // across the kernel boundary; a glob would silently pull the kernel in.
   assert.deepEqual(strict.include, [
     "src/contracts/**/*.ts",
-    "src/preflight/**/*.ts",
+    "src/preflight/compatibility.ts",
+    "src/preflight/scenario-module.ts",
+    "src/preflight/target.ts",
     "test/contracts/**/*.ts",
     "src/vendor/manifest.ts",
     "test/guards/**/*.ts",
@@ -73,6 +95,33 @@ test("the strict project covers the whole kernel-free authored surface", () => {
       /(?:^|\/)src\/kernel\/|pi-subagents|test\/kernel|test\/support/u.test(pattern),
       false,
       `${pattern} is on the kernel side of the boundary and cannot be strict`,
+    );
+  }
+});
+
+test("every preflight module is either strictly compiled or named as kernel-bound", () => {
+  // The census that keeps the split honest in both directions: a new preflight
+  // module is either in the strict include list or in the kernel-bound list, and
+  // neither list may name a file that no longer exists. Without this, "the
+  // preflight is strict" and "the preflight silently left the strict program" look
+  // identical from the outside.
+  const strict = readJson<TsConfig>("tsconfig.strict.json");
+  const included = (strict.include ?? []).filter((pattern) => pattern.startsWith("src/preflight/"));
+  const present = readdirSync(join(ROOT, "src/preflight"))
+    .filter((name) => name.endsWith(".ts"))
+    .map((name) => `src/preflight/${name}`)
+    .sort();
+  assert.deepEqual(present, [...included, ...KERNEL_BOUND_PREFLIGHT].sort(), "the strict/bound split must cover src/preflight exactly");
+  for (const path of [...included, ...KERNEL_BOUND_PREFLIGHT]) {
+    assert.ok(present.includes(path), `${path} is pinned but does not exist`);
+  }
+  // The exclusion list is not a parking space: each bound module must really bind
+  // the vendored validator, otherwise it belongs in the strict program.
+  for (const path of KERNEL_BOUND_PREFLIGHT) {
+    assert.match(
+      readFileSync(join(ROOT, path), "utf8"),
+      /from "\.\/(?:static-validation|build-preflight)\.ts"|vendor\/pi-subagents/u,
+      `${path} no longer binds the vendored validator; it can be strictly compiled again`,
     );
   }
 });

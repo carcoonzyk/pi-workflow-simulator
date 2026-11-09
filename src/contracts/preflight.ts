@@ -46,8 +46,15 @@ export interface SpawnBudget {
   readonly required: number;
 }
 
-/** Why preflight refused to start the simulation (CLI exit code 2). */
-export const PREFLIGHT_ERROR_KINDS = ["scenario", "target", "args", "agent", "validation", "source"] as const;
+/**
+ * Why preflight refused to start the simulation (CLI exit code 2).
+ *
+ * `cwd` is its own kind and not a `scenario` defect (pi-workflow-simulator#14):
+ * the run context is a caller-supplied input, so omitting it is neither a broken
+ * scenario nor a broken target, and folding it into either would name the wrong
+ * thing in the report. Design #7 section 2 forbids falling back to the shell cwd.
+ */
+export const PREFLIGHT_ERROR_KINDS = ["cwd", "scenario", "target", "args", "agent", "validation", "source"] as const;
 export type PreflightErrorKind = (typeof PREFLIGHT_ERROR_KINDS)[number];
 
 export interface PreflightError {

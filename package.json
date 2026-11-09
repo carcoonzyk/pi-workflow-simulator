@@ -12,7 +12,7 @@
     ".": "./src/contracts/index.ts"
   },
   "scripts": {
-    "test": "node --test test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/vendor/*.test.ts",
+    "test": "node --test --test-timeout=120000 test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/preflight/*.test.ts test/differential/*.test.ts test/vendor/*.test.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.strict.json"
   },
   "dependencies": {

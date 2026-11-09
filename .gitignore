@@ -4,3 +4,5 @@ node_modules/
 artifacts/runs/
 
 *.log
+# Raw gate/evidence logs are committed on purpose: docs/evidence/** quotes them verbatim.
+!docs/evidence/**/*.log
