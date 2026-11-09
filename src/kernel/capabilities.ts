@@ -107,6 +107,11 @@ export const UNMODELLED_TIMER_GLOBALS: readonly string[] = [
 /** Objects whose computed member access can build an unmodelled global name. */
 const GLOBAL_OBJECTS: readonly string[] = ["globalThis", "global", "window", "self"];
 
+const GLOBAL_OBJECT_NAMES: ReadonlySet<string> = new Set(GLOBAL_OBJECTS);
+const UNMODELLED_TIMER_NAMES: ReadonlySet<string> = new Set(UNMODELLED_TIMER_GLOBALS);
+
+const COMPUTED_GLOBAL_REASON = "A dynamically named global cannot be resolved to a modelled capability, so the simulator refuses instead of guessing.";
+
 interface AstNode {
 	type: string;
 	[name: string]: unknown;
@@ -130,6 +135,46 @@ function walk(node: unknown, ancestors: Ancestors, visit: (node: AstNode, ancest
 	// every child of an ExpressionStatement (`await new Promise(...)` included).
 	const next = [...ancestors, node];
 	for (const value of Object.values(node)) walk(value, next, visit);
+}
+
+/**
+ * Folds a computed property expression back to a literal string when it is one.
+ *
+ * `globalThis["set" + "Timeout"]` and `limits["set" + "Timeout"]` spell a timer
+ * name without ever writing it as a single identifier, so the census would miss
+ * them. Only constant expressions fold; anything dynamic stays unresolved and is
+ * left to the base-object rule below.
+ */
+function staticPropertyName(node: AstNode): string | undefined {
+	if (node.type === "Literal" && typeof node.value === "string") return node.value;
+	if (node.type === "TemplateLiteral" && Array.isArray(node.expressions) && node.expressions.length === 0) {
+		const [element] = Array.isArray(node.quasis) ? node.quasis : [];
+		if (!isAstNode(element) || typeof element.value !== "object" || element.value === null) return undefined;
+		const cooked = (element.value as { cooked?: unknown }).cooked;
+		return typeof cooked === "string" ? cooked : undefined;
+	}
+	if (node.type === "BinaryExpression" && node.operator === "+") {
+		const left = isAstNode(node.left) ? staticPropertyName(node.left) : undefined;
+		const right = isAstNode(node.right) ? staticPropertyName(node.right) : undefined;
+		return left === undefined || right === undefined ? undefined : left + right;
+	}
+	return undefined;
+}
+
+/**
+ * Extends the global-object name set with `const g = globalThis` style aliases.
+ *
+ * Why: the first review found that `const g = globalThis; g.setTimeout(...)` was
+ * refused only because the *member name* was still written out. Once the name is
+ * computed (`g["set" + "Timeout"]`) nothing but the base object is left, and an
+ * alias defeated the base check as surely as renaming a local defeated a syntax
+ * match. Aliases are tracked in program order, so a chained alias (`const h = g`)
+ * resolves too.
+ */
+function recordGlobalAlias(target: unknown, source: unknown, aliases: Set<string>): void {
+	if (!isAstNode(target) || target.type !== "Identifier" || typeof target.name !== "string") return;
+	if (!isAstNode(source) || source.type !== "Identifier" || typeof source.name !== "string") return;
+	if (aliases.has(source.name)) aliases.add(target.name);
 }
 
 /** Positions where the identifier *names* something instead of reading a value. */
@@ -174,14 +219,20 @@ function isDefinitionName(node: AstNode, parent: AstNode): boolean {
  * global call". This is deliberate: a syntax tree cannot tell `globalThis`,
  * `const g = globalThis` and some local object apart, and the sandbox contains no
  * timer object at all, so the only way to obtain one is to read one of the names.
- * Reading it through a computed member (`globalThis["set" + "Timeout"]`) hides the
- * name from the census, so any computed access on a global object is refused too.
  *
- * Over-approximation, stated rather than hidden: `local.setTimeout(...)` on a
- * script-local object whose field happens to be named after a timer is refused as
- * well, because the base expression is not resolved. A script that does not parse
- * is left to the kernel's own syntax error - this scan never turns a parse failure
- * into a capability verdict.
+ * Three rules cover the ways a name can be hidden:
+ * 1. an identifier in a read position is a read of that name;
+ * 2. a computed member whose property folds to a timer name is that same read - the
+ *    name is spelled, only the identifier is gone (`["set" + "Timeout"]`);
+ * 3. a computed member on the global object *or any alias of it* keeps the name
+ *    dynamic, so the capability is refused as a dynamic global read.
+ *
+ * Over-approximation, stated rather than hidden: `local.setTimeout(...)` and
+ * `local["setTimeout"]` on a script-local object whose field happens to be named
+ * after a timer are refused as well, because the base expression is never resolved
+ * (rule 2 is base-independent by design: a visible UNSUPPORTED beats a missed
+ * clock). A script that does not parse is left to the kernel's own syntax error -
+ * this scan never turns a parse failure into a capability verdict.
  */
 export function scanUnmodelledAsyncCapabilities(script: string): readonly UnsupportedCapability[] {
 	let ast: unknown;
@@ -191,13 +242,35 @@ export function scanUnmodelledAsyncCapabilities(script: string): readonly Unsupp
 		return [];
 	}
 	const hits = new Map<string, UnsupportedCapability>();
+	const globalAliases = new Set<string>(GLOBAL_OBJECTS);
 	walk(ast, [], (node, ancestors) => {
-		if (node.type === "MemberExpression" && node.computed === true && isAstNode(node.object) && node.object.type === "Identifier" && typeof node.object.name === "string" && GLOBAL_OBJECTS.includes(node.object.name)) {
-			const surface = `global.${node.object.name}`;
-			hits.set(surface, unsupportedCapability(surface, "computed-member-access", "A dynamically named global cannot be resolved to a modelled capability, so the simulator refuses instead of guessing."));
+		if (node.type === "VariableDeclarator") {
+			recordGlobalAlias(node.id, node.init, globalAliases);
 			return;
 		}
-		if (node.type !== "Identifier" || typeof node.name !== "string" || !UNMODELLED_TIMER_GLOBALS.includes(node.name)) return;
+		if (node.type === "AssignmentExpression") {
+			recordGlobalAlias(node.left, node.right, globalAliases);
+			return;
+		}
+		if (node.type === "MemberExpression" && node.computed === true && isAstNode(node.object) && node.object.type === "Identifier" && typeof node.object.name === "string") {
+			const base = node.object.name;
+			// A literal global object keeps its own surface name, so a report reader sees
+			// "globalThis" rather than a guess about what the computed name would be.
+			if (GLOBAL_OBJECT_NAMES.has(base)) {
+				hits.set(`global.${base}`, unsupportedCapability(`global.${base}`, "computed-member-access", COMPUTED_GLOBAL_REASON));
+				return;
+			}
+			const property = isAstNode(node.property) ? staticPropertyName(node.property) : undefined;
+			if (property !== undefined && UNMODELLED_TIMER_NAMES.has(property)) {
+				hits.set(`timer.${property}`, unsupportedCapability(`timer.${property}`, "read", UNMODELLED_SURFACE_REASONS.timer));
+				return;
+			}
+			if (globalAliases.has(base)) {
+				hits.set(`global.${base}`, unsupportedCapability(`global.${base}`, "computed-member-access", COMPUTED_GLOBAL_REASON));
+				return;
+			}
+		}
+		if (node.type !== "Identifier" || typeof node.name !== "string" || !UNMODELLED_TIMER_NAMES.has(node.name)) return;
 		const parent = ancestors.at(-1);
 		if (parent !== undefined && isDefinitionName(node, parent)) return;
 		hits.set(node.name, unsupportedCapability(`timer.${node.name}`, "read", UNMODELLED_SURFACE_REASONS.timer));

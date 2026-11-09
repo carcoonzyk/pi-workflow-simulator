@@ -135,6 +135,21 @@ return "swallowed";`,
 try { setTimeout(() => {}, 1); } catch {}
 return "swallowed";`,
 	],
+	[
+		"computed timer name read through a global alias",
+		"timer.setTimeout",
+		`const clock = globalThis;
+try { clock["set" + "Timeout"](() => {}, 1); } catch {}
+return "swallowed";`,
+	],
+	[
+		"computed timer name read through a chained alias",
+		"timer.setInterval",
+		`const root = globalThis;
+const clock = root;
+try { clock["set" + "Interval"](() => {}, 1); } catch {}
+return "swallowed";`,
+	],
 ];
 
 test("every read of a timer name is refused, whatever expression the name arrives through", async () => {
@@ -183,6 +198,35 @@ return "swallowed";`);
 	assert.deepEqual(
 		result.unsupported.map((capability) => capability.feature),
 		["global.globalThis"],
+	);
+});
+
+test("a dynamically named read through a global alias is refused, not only a literal global", async () => {
+	// The name is not resolvable at all here (it lives in a variable), so the base
+	// object is the only evidence left: an alias of the global object has to be
+	// refused exactly like `globalThis` itself.
+	const result = await caught(`const clock = globalThis;
+const name = "set" + "Timeout";
+try { clock[name](() => {}, 1); } catch {}
+return "swallowed";`);
+	assert.equal(result.outcome, "unsupported");
+	assert.deepEqual(
+		result.unsupported.map((capability) => capability.feature),
+		["global.clock"],
+	);
+});
+
+test("a computed member whose name statically spells a timer is a timer read, whatever the base", async () => {
+	// Deliberate over-approximation: the base is a script-local object, but the
+	// property expression still spells a timer name, and a read of that name is
+	// the scan's domain. A visible UNSUPPORTED beats a missed clock.
+	const result = await caught(`const limits = { setTimeout: 1 };
+try { limits["set" + "Timeout"]; } catch {}
+return "swallowed";`);
+	assert.equal(result.outcome, "unsupported");
+	assert.deepEqual(
+		result.unsupported.map((capability) => capability.feature),
+		["timer.setTimeout"],
 	);
 });
 

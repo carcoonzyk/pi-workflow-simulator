@@ -69,6 +69,14 @@ return [first.output, second.output, third.output];`,
 		"every raw call names the launch that answered it instead of being counted as 1 + reuses",
 	);
 
+	// The raw call names what it asked for: the kernel's own admission params, untransformed.
+	assert.deepEqual(
+		result.rawCalls.map((raw) => raw.params),
+		[{ agent: "worker", task: "one" }, undefined, { agent: "worker", task: "two" }],
+		"an admitted raw call carries its params; a reused call is answered without them and points at its launch",
+	);
+	assert.deepEqual(result.rawCalls.map((raw) => raw.refused === true), [false, false, false]);
+
 	// Both directions are readable from the report: launch -> raw calls and raw -> launch.
 	const rawByLaunch = new Map<string, string[]>();
 	for (const raw of result.rawCalls) {

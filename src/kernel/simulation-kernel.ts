@@ -68,9 +68,10 @@ export interface SimulationRunResult {
 	/** Every actual launch, in open order, with its settlement state. */
 	readonly calls: readonly TraceCallRecord[];
 	/**
-	 * Every raw `runs.run` / `runs.all` call the kernel accepted, in kernel order,
-	 * each naming the launch that answered it (design #4 section 2). A raw call
-	 * whose run ended before the kernel launched has no `launchCallId`.
+	 * Every raw `runs.run` / `runs.all` call the kernel admitted or the simulator
+	 * refused, in kernel order, each naming the launch that answered it (design #4
+	 * section 2). A call that never reached a launch carries no `launchCallId`; the
+	 * ones the simulator refused before launching are marked `refused`.
 	 */
 	readonly rawCalls: readonly TraceRawCallRecord[];
 	/** Children that settled before the run ended (a pending launch is not a child). */
@@ -80,6 +81,12 @@ export interface SimulationRunResult {
 
 export interface SimulationKernel {
 	run(): Promise<SimulationRunResult>;
+}
+
+/** The one call shape the kernel hands to `admit`: a fresh raw call and its params. */
+interface AdmittedRawCall {
+	readonly key: string;
+	readonly params: Record<string, unknown>;
 }
 
 /**
@@ -124,11 +131,9 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 					const entry = entries[index];
 					if (entry === undefined) continue;
 					if (entry.operation === "run") {
-						// Every accepted raw call is a ledger entry; the first one for a key is
-						// answered by the launch the kernel is about to start, the rest are
-						// served from that launch (design #4 section 2).
+						// Only reuse is traced: a fresh raw call is recorded in `admit`, which is
+						// the one place that also carries its params (design #4 section 2).
 						if (entry.state === "reused") projector.reuse(entry.key);
-						else if (entry.state === "started" && entry.phase !== "auto-resume") projector.rawLaunch(entry.key);
 						continue;
 					}
 					// host/steer/status are traced before the kernel validates or calls the
@@ -161,16 +166,31 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 			const refuseStatus: KernelStatus = (keyOrRunId) =>
 				Promise.reject(refuse("runs.status", `runs.status('${keyOrRunId}')`, UNMODELLED_SURFACE_REASONS.status));
 			/**
-			 * Retained run ids stay supported: design #4 section 5 asks the simulator to
-			 * pass `params.resume` through and observe what the launch received. A string
-			 * resume is exactly that - the kernel forwards it verbatim when a resolver
-			 * echoes it, and no run store is consulted. Only the keyed receipt object
-			 * (a lookup in the real run store) is unmodelled, so only that is refused.
+			 * Admission hook: the kernel calls it once per batch of fresh raw calls,
+			 * before any launch. It has two jobs.
+			 *
+			 * 1. The raw-call ledger's fact. This is the only callback that carries the
+			 *    params the kernel admitted, so `rawCalls` can name what each call asked
+			 *    for instead of reconstructing it (review P2-2).
+			 * 2. Fail-closed refusal of the keyed workflow receipt, which needs the real
+			 *    run store. #13 section 3 forbids passing `resolveResume`: with a resolver
+			 *    present the kernel rewrites `params.resume` through `.trim()`, so the
+			 *    "verbatim" promise of #4 section 5 would be false for a retained run id.
+			 *    Refusing here keeps both promises and still stops the launch.
 			 */
-			type ResumeReference = Parameters<NonNullable<RunWorkflowScriptOptions["resolveResume"]>>[0];
-			const resolveResume = (reference: ResumeReference): string => {
-				if (typeof reference === "string") return reference;
-				throw ledger.refuse(unsupportedCapability("runs.run.resume", "resolveResume", UNMODELLED_SURFACE_REASONS.resume));
+			const admit = (calls: readonly AdmittedRawCall[]): void => {
+				let refusal: UnsupportedCapabilityError | undefined;
+				for (const call of calls) {
+					if (call.params.resume === undefined || typeof call.params.resume === "string") continue;
+					const capability = unsupportedCapability("runs.run.resume", `runs.run('${call.key}').resume`, UNMODELLED_SURFACE_REASONS.resume);
+					projector.rawRefused(call.key, call.params);
+					ledger.record(capability);
+					refusal ??= new UnsupportedCapabilityError(capability);
+				}
+				// Nothing in a refused batch is recorded as a fresh launch: the kernel never
+				// reached one, and the ledger must not claim otherwise.
+				if (refusal !== undefined) throw refusal;
+				for (const call of calls) projector.rawLaunch(call.key, call.params);
 			};
 			const refusingState: NonNullable<RunWorkflowScriptOptions["state"]> = {
 				get: (key) => Promise.reject(ledger.refuse(unsupportedCapability("mission.state", `state.get('${key}')`, UNMODELLED_SURFACE_REASONS.state))),
@@ -184,7 +204,7 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 				host: refuseHost,
 				steer: refuseSteer,
 				state: refusingState,
-				resolveResume,
+				admit,
 				onTrace,
 				onEmit,
 				onLanePlan,

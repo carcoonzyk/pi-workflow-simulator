@@ -45,6 +45,15 @@ export interface TraceRawCallRecord {
 	readonly launchCallId?: string;
 	/** Occurrence of that launch, repeated here so the two sides agree by construction. */
 	readonly occurrence?: number;
+	/**
+	 * The params the kernel handed over at admission, untouched. A fresh call carries
+	 * them from `admit`, a refused call from the same point; a *reused* call has none,
+	 * because the kernel answers it without handing the params to the simulator - its
+	 * params are the fingerprint-equal ones on the launch it names in `launchCallId`.
+	 */
+	readonly params?: Readonly<Record<string, unknown>>;
+	/** True when the simulator refused the call before any launch could happen. */
+	readonly refused?: boolean;
 }
 
 /** Internal bookkeeping: `reuses` is projected from the raw ledger, never stored. */
@@ -129,14 +138,26 @@ export class TraceProjector {
 	}
 
 	/**
-	 * A raw call the kernel traced and will answer with a launch. The launch is
-	 * bound in `open`, because the kernel traces `runs.run` before it starts it.
+	 * A raw call the kernel admitted and will answer with a launch. The launch is
+	 * bound in `open`, because admission always precedes the launch. The params are
+	 * the ones the kernel handed over, so the ledger answers "what did the script ask
+	 * for" without going through the launch record.
 	 */
-	rawLaunch(key: string): void {
+	rawLaunch(key: string, params: Readonly<Record<string, unknown>>): void {
 		this.rawSequence += 1;
 		const callId = `raw-${this.rawSequence}`;
-		this.rawRecords.push({ callId, key, reused: false });
+		this.rawRecords.push({ callId, key, reused: false, params });
 		this.unboundRawCalls.set(key, [...(this.unboundRawCalls.get(key) ?? []), callId]);
+	}
+
+	/**
+	 * A raw call the simulator refused before any launch could happen (a keyed
+	 * workflow receipt resume today). It is still a call the script made, so the
+	 * report keeps it - marked `refused` and bound to no launch.
+	 */
+	rawRefused(key: string, params: Readonly<Record<string, unknown>>): void {
+		this.rawSequence += 1;
+		this.rawRecords.push({ callId: `raw-${this.rawSequence}`, key, reused: false, refused: true, params });
 	}
 
 	open(input: { callId: string; key: string; occurrence: number; params: Readonly<Record<string, unknown>> }): void {

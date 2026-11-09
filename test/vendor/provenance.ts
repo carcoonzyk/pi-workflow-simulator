@@ -137,8 +137,13 @@ function sha256(bytes: string): string {
 
 export interface ProvenanceOptions {
 	readonly root?: string;
-	/** `undefined` means "upstream absent": only manifest anchors are verified. */
-	readonly upstreamRoot?: string;
+	/**
+	 * `undefined` means "upstream absent": only manifest anchors are verified. The
+	 * `| undefined` is explicit so the option also accepts a computed
+	 * `string | undefined` under `exactOptionalPropertyTypes` - passing it must stay
+	 * allowed, because "absent" is a real value here and not a missing argument.
+	 */
+	readonly upstreamRoot?: string | undefined;
 }
 
 /**

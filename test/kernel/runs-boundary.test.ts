@@ -128,19 +128,23 @@ test("a retained run id resume reaches the launch verbatim (design #4 section 5)
 	const result = await createSimulationKernel({
 		script: `const first = await runs.run("a", { agent: "worker", task: "start" });
 const resumed = await runs.run("b", { resume: "run-123", task: "continue" });
-return [first.output, resumed.output];`,
+const padded = await runs.run("c", { resume: "  run-123  ", task: "continue" });
+return [first.output, resumed.output, padded.output];`,
 		launch: launch.launch,
 	}).run();
 
 	assert.equal(result.outcome, "completed");
-	assert.deepEqual(result.value, ["resumed:undefined", "resumed:run-123"]);
+	assert.deepEqual(result.value, ["resumed:undefined", "resumed:run-123", "resumed:  run-123  "]);
+	// "Verbatim" is only proven by a value that a normalizer would change: the
+	// padded id below would come back trimmed if anything resolved it on the way.
 	assert.deepEqual(
 		launch.requests.map((request) => [request.key, request.occurrence, request.params.resume]),
 		[
 			["a", 1, undefined],
 			["b", 1, "run-123"],
+			["c", 1, "  run-123  "],
 		],
-		"the resume id is handed to the launch exactly as the script wrote it",
+		"the resume id is handed to the launch exactly as the script wrote it, padding included",
 	);
 	assert.deepEqual(result.unsupported, []);
 	assert.deepEqual(
@@ -148,6 +152,7 @@ return [first.output, resumed.output];`,
 		[
 			["a", true, "resumed:undefined"],
 			["b", true, "resumed:run-123"],
+			["c", true, "resumed:  run-123  "],
 		],
 	);
 	assert.deepEqual(
@@ -155,6 +160,7 @@ return [first.output, resumed.output];`,
 		[
 			["a", 1, undefined],
 			["b", 1, "run-123"],
+			["c", 1, "  run-123  "],
 		],
 	);
 });
@@ -173,9 +179,19 @@ return "swallowed";`,
 	assert.equal(result.value, "swallowed", "the script caught the refusal");
 	assert.deepEqual(
 		result.unsupported.map((capability) => [capability.feature, capability.operation]),
-		[["runs.run.resume", "resolveResume"]],
+		[["runs.run.resume", "runs.run('a').resume"]],
 	);
 	assert.equal(launch.count, 0, "a keyed receipt needs a real run store, so no launch may happen");
+	// The refusal happens before the launch, so it is the raw ledger's job to keep
+	// the attempt visible - otherwise the report would show a run that simply
+	// forgot a call it made.
+	assert.deepEqual(
+		result.rawCalls.map((raw) => [raw.callId, raw.key, raw.reused, raw.refused === true, raw.launchCallId]),
+		[["raw-1", "a", false, true, undefined]],
+		"the refused raw call is in the ledger, marked as refused and bound to no launch",
+	);
+	assert.deepEqual(result.rawCalls[0]?.params, { resume: { workflowRunId: "wf-1", key: "a", latest: true }, task: "continue" });
+	assert.deepEqual(result.calls, [], "no actual launch exists for the refused call");
 });
 
 test("return and emit follow the kernel's serialization boundary", async () => {

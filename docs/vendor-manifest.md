@@ -118,14 +118,31 @@ edited, so the flag is `false` in the baseline project; every other strictness
 flag stays on. Re-enabling it there would require editing vendored bytes, which
 ADR-001 forbids.
 
-The relaxation is scoped instead of global: `tsconfig.strict.json` extends the
-baseline, sets `exactOptionalPropertyTypes: true` again and compiles every
-program whose import graph contains no vendored byte (`src/contracts`,
-`src/preflight`, `test/contracts`). `npm run typecheck` runs both projects, so
-the contract surface downstream lanes bind to keeps the strict dimension while
-the verbatim kernel keeps its exception. `test/guards/tsconfig-strictness.test.ts`
-pins the difference between the two projects to that single flag and fails if the
-strict project drops out of the gate.
+The baseline flag is tree-wide, so this section states the scope exactly instead
+of claiming the relaxation is gone: `tsconfig.json` has
+`exactOptionalPropertyTypes: false` for `src/**` and `test/**`, and that includes
+authored modules that merely import the kernel.
+
+`tsconfig.strict.json` extends the baseline, sets `exactOptionalPropertyTypes: true`
+again and compiles the **entire kernel-free authored surface**: `src/contracts`,
+`src/preflight`, `test/contracts`, `src/vendor/manifest.ts`, `test/guards` and
+`test/vendor/provenance.ts` (the manifest and provenance helpers do not import a
+vendored byte). `npm run typecheck` runs both projects, so that surface keeps the
+strict dimension while the verbatim kernel keeps its exception.
+
+The residue is every module whose import graph reaches a vendored byte -
+`src/kernel/**`, `test/kernel/**`, `test/support`, `test/vendor/vendor-provenance.test.ts`.
+Those stay in the baseline project for two reasons that cannot be worked around
+without editing vendored bytes (ADR-001 forbids it): a program containing the
+verbatim kernel fails the flag at three upstream call sites, and project
+references would require declaration emit for the 2742-line verbatim module,
+which `noEmit` + `allowImportingTsExtensions` rule out. This is a known constraint,
+not a preference.
+
+`test/guards/tsconfig-strictness.test.ts` pins the difference between the two
+projects to that single flag, pins the exact include list (so it can neither
+shrink silently nor absorb the kernel), and fails if the strict project drops out
+of the gate.
 
 ## Completeness gate
 

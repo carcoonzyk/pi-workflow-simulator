@@ -3,5 +3,12 @@
   "compilerOptions": {
     "exactOptionalPropertyTypes": true
   },
-  "include": ["src/contracts/**/*.ts", "src/preflight/**/*.ts", "test/contracts/**/*.ts"]
+  "include": [
+    "src/contracts/**/*.ts",
+    "src/preflight/**/*.ts",
+    "test/contracts/**/*.ts",
+    "src/vendor/manifest.ts",
+    "test/guards/**/*.ts",
+    "test/vendor/provenance.ts"
+  ]
 }
