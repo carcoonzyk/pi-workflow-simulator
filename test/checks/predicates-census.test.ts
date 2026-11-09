@@ -60,6 +60,11 @@ const CONSUMERS: readonly ConsumerSite[] = [
   { predicate: "sameCwd", file: "scenarios/r6/definition.ts" },
   { predicate: "sharedWrites", file: "scenarios/r6/definition.ts" },
 
+  // B6 end-to-end legs (pi-workflow-simulator#23): the outcome and table legs read
+  // one actual launch by key through the shared predicate instead of a local find.
+  { predicate: "launch", file: "scenarios/e2e/errors/definition.ts" },
+  { predicate: "launch", file: "scenarios/e2e/outcomes/definition.ts" },
+
   // The registry reads the module namespace (`Object.keys`) to prove the export
   // list, and the fixture table imports every predicate by name plus the namespace.
   { predicate: "*", file: "test/checks/predicates-census.test.ts" },
