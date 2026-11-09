@@ -2,6 +2,7 @@ import type { LaunchChildResult, LaunchOutcome, LaunchRequest } from "../contrac
 import type { ExecutionOutcome } from "../contracts/verdict.ts";
 import type { ParsedControlStep } from "./control.ts";
 import type { ResultTable, TableRecord } from "./table.ts";
+import { selectorOf } from "./table.ts";
 import type { ScenarioControlRecord, ScenarioFault, ScenarioFaultCode } from "./types.ts";
 
 /** The structurally identical projection of the kernel's injected launch. */
@@ -146,7 +147,10 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
   };
 
   const launch: EngineLaunch = async (request) => {
-    const selector = `${request.key}@${request.occurrence}`;
+    // The identity has one producer (table.ts): a table entry, a control step and
+    // an actual launch must spell `key@occurrence` through the same normalizer,
+    // or the router can answer the wrong entry while every other seam looks right.
+    const selector = selectorOf(request);
     const record = table.find(selector);
     if (record === undefined) {
       const repeat = seenKeys.has(request.key);
