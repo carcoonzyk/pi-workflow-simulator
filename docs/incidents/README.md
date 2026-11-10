@@ -14,7 +14,7 @@
 | R7 | [合流误判：reviewer 正文引用他处的字面 VERDICT: FAIL 被当成双裁决](quoted-verdict-fails-a-pass.md) | `subagent-workflows#42` | `scenarios/r7` | `verdict-line-outranks-quoted-mentions` | `artifacts/runs/defect-verdict-quoted-fail/5fdf83ea258f8e7ae8567da137bf2145178c05ed7405c7a47062ddb04d7a7f46/evidence-defect-verdict-quoted-fail/report.json` |
 | R8 | [复核环没有可执行的终止：reviewer 可无限展开，票面第一项没判](unbounded-review-burns-rounds.md) | `subagent-workflows#19` | `scenarios/r8` | `review-prompt-carries-executable-budget` | `artifacts/runs/defect-prompt-budget-missing/e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3/evidence-defect-prompt-budget-missing/report.json` |
 
-合计 8 个事故 / 26 条腿：缺陷腿 VIOLATION 且只红在点名的那一条 check，修复腿与控制腿 PASS。
+合计 8 个事故 / 27 条腿：缺陷腿 VIOLATION 且只红在点名的那一条 check，修复腿与控制腿 PASS。
 
 ## 怎么读这张表
 

@@ -35,7 +35,7 @@ export interface LedgerLeg {
 
 /** One incident: its source ticket, its boundary, and every leg that reproduces it. */
 export interface LedgerIncident {
-  /** Directory under `scenarios/`: `r1`..`r6`. */
+  /** Directory under `scenarios/`: `r1`..`r8` (the batch keeps growing; never pin the count here). */
   readonly id: string;
   /** File stem of `docs/incidents/<slug>.md`. */
   readonly slug: string;

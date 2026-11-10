@@ -54,8 +54,22 @@ export const R7_ARGS: Readonly<Record<string, unknown>> = {
 };
 
 /**
- * The four review texts. They differ only in **where** `VERDICT:` appears, which
- * is the whole incident: line vs mention vs conflict vs absent.
+ * The review texts. They differ only in **where** `VERDICT:` appears, which is the
+ * whole incident: line vs mention vs conflict vs absent - plus one decorated line,
+ * because "the verdict is the first standalone `VERDICT:` line" must be a contract
+ * with a case, not a comment.
+ *
+ * The contract (and the counterfactual's regex) allow Markdown decoration in two
+ * places, and only two:
+ *
+ * - **line head** - `## VERDICT: PASS`, `> VERDICT: PASS`, `- VERDICT: PASS`
+ *   (the carrier's own leniency came from scanning, not from an anchor);
+ * - **after the colon** - `VERDICT: **PASS**`, `VERDICT: \`PASS\``, `VERDICT: __PASS__`.
+ *
+ * A `VERDICT:` mention in the middle of a sentence is *not* a verdict line, which is
+ * the incident (#42). `control-decorated-verdict-line` keeps this contract
+ * observable: removing either decoration class from the counterfactual must red it
+ * (see `test/scenario/r7-verdict-line.test.ts`).
  */
 export const R7_REVIEW_TEXTS = {
   /** The real shape: PASS on its own line, a FAIL mention inside a recommendation. */
@@ -88,6 +102,14 @@ export const R7_REVIEW_TEXTS = {
     "",
     "VERDICT: FAIL",
     "阻断项：门禁未跑。",
+  ].join("\n"),
+  /** A decorated but real verdict line: PASS must survive the decoration. */
+  decoratedPass: [
+    "## VERDICT: **PASS**",
+    "blockers_count: 0",
+    "",
+    "## 复核",
+    "交付成立；正文提到别人的 `VERDICT: FAIL` 只是引用。",
   ].join("\n"),
   /** No verdict line at all - only prose that mentions the words. */
   missing: [

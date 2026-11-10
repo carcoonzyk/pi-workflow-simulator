@@ -1,5 +1,5 @@
 /**
- * Shared literals for the six incident entries (C1, pi-workflow-simulator#24).
+ * Shared literals for every incident entry (C1, pi-workflow-simulator#24; R7/R8 by #28).
  *
  * Every frozen target byte-set is declared once here: R1/R2/R3 share one
  * `parallel-chains` baseline, and two legs that quoted the digest twice could

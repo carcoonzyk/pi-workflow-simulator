@@ -29,6 +29,7 @@ import dR6Overlap from "../../scenarios/r6/same-cwd-overlap.ts";
 import dR6ReadOnly from "../../scenarios/r6/read-only-overlap.ts";
 import dR6Serial from "../../scenarios/r6/serial-same-cwd.ts";
 import dR7ControlConflict from "../../scenarios/r7/control-conflicting-lines.ts";
+import dR7ControlDecorated from "../../scenarios/r7/control-decorated-verdict-line.ts";
 import dR7ControlMissing from "../../scenarios/r7/control-missing-verdict.ts";
 import dR7ControlQuotedPass from "../../scenarios/r7/control-quoted-pass.ts";
 import dR7Defect from "../../scenarios/r7/defect-verdict-quoted-fail.ts";
@@ -61,6 +62,7 @@ export const SCENARIO_MODULES: ReadonlyMap<string, ScenarioDefinition> = new Map
   ["scenarios/r7/fix-verdict-line-only.ts", dR7Fix],
   ["scenarios/r7/control-quoted-pass.ts", dR7ControlQuotedPass],
   ["scenarios/r7/control-conflicting-lines.ts", dR7ControlConflict],
+  ["scenarios/r7/control-decorated-verdict-line.ts", dR7ControlDecorated],
   ["scenarios/r7/control-missing-verdict.ts", dR7ControlMissing],
   ["scenarios/r8/defect-prompt-budget-missing.ts", dR8Defect],
   ["scenarios/r8/fix-bounded-rounds-exhausted.ts", dR8Fix],

@@ -24,6 +24,7 @@ export const R7: LedgerIncident = {
 		leg("fix-verdict-line-only", "fix", "scenarios/r7/fix-verdict-line-only.ts", PIPELINE_LANES_FIX, "PASS"),
 		leg("control-quoted-pass", "control", "scenarios/r7/control-quoted-pass.ts", PIPELINE_LANES_FIX, "PASS"),
 		leg("control-conflicting-lines", "control", "scenarios/r7/control-conflicting-lines.ts", PIPELINE_LANES_FIX, "PASS"),
+		leg("control-decorated-verdict-line", "control", "scenarios/r7/control-decorated-verdict-line.ts", PIPELINE_LANES_FIX, "PASS"),
 		leg("control-missing-verdict", "control", "scenarios/r7/control-missing-verdict.ts", PIPELINE_LANES_FIX, "PASS"),
 	],
 };

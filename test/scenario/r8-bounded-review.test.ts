@@ -27,13 +27,15 @@ import * as r8Defect from "../../scenarios/r8/defect-prompt-budget-missing.ts";
 import * as r8Fix from "../../scenarios/r8/fix-bounded-rounds-exhausted.ts";
 import * as r8Pass from "../../scenarios/r8/control-pass-first-round.ts";
 import { R8_BOUNDED_ARGS, R8_CHECK_NAMES, R8_PROMPT_ELEMENTS, R8_REVIEWS, promptCheck } from "../../scenarios/r8/definition.ts";
+import { R8_UNBOUNDED_TARGET } from "../../docs/incidents/entries/shared.ts";
 import { SCENARIO_ROOT, fixtureDigest, notPassedCheckNames, runIncident } from "./r3-r4-harness.ts";
 import { faultCodes, scenarioHarness } from "./fixtures.ts";
 
 const BOUNDED_PATH = "r8/targets/bounded-review.js";
 const UNBOUNDED_PATH = "r8/targets/unbounded-review.js";
 const BOUNDED_SHA = "848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0";
-const UNBOUNDED_SHA = "f16346158b656a243dc4f55c49539e30cc06bd01626809ecc869f398f9e02161";
+/** The digest has one declaration (the ledger's shared constants); this file only consumes it. */
+const UNBOUNDED_SHA = R8_UNBOUNDED_TARGET.targetSha256;
 
 test("R8 legs: the frozen carrier reds only on the prompt budget; bounded fix and control pass", async () => {
   const cases = [

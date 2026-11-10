@@ -17,7 +17,7 @@
 
 断言对象是载体自己返回的 `report.lanes[]` 与它交给 reviewer 的 `task` 文本。缺陷腿跑上游冻结字节；修复/对照腿跑本仓作者写的反事实补丁（#42 未修），故只证明「按裁决行判定能区分这四种形态」，不证明上游已修。
 
-## 腿（5）
+## 腿（6）
 
 | 腿 | 角色 | 场景 | 目标（SHA-256） | verdict / exit | 精准失败 check | 报告 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,7 @@
 | `fix-verdict-line-only` | 修复腿 | `scenarios/r7/fix-verdict-line-only.ts` | `scenarios/fixtures/pipeline-lanes/fix/pipeline-lanes.js`<br>`2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80` | PASS / 0 | — | `artifacts/runs/fix-verdict-line-only/2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80/evidence-fix-verdict-line-only/report.json` |
 | `control-quoted-pass` | 控制腿 | `scenarios/r7/control-quoted-pass.ts` | `scenarios/fixtures/pipeline-lanes/fix/pipeline-lanes.js`<br>`2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80` | PASS / 0 | — | `artifacts/runs/control-quoted-pass/2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80/evidence-control-quoted-pass/report.json` |
 | `control-conflicting-lines` | 控制腿 | `scenarios/r7/control-conflicting-lines.ts` | `scenarios/fixtures/pipeline-lanes/fix/pipeline-lanes.js`<br>`2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80` | PASS / 0 | — | `artifacts/runs/control-conflicting-lines/2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80/evidence-control-conflicting-lines/report.json` |
+| `control-decorated-verdict-line` | 控制腿 | `scenarios/r7/control-decorated-verdict-line.ts` | `scenarios/fixtures/pipeline-lanes/fix/pipeline-lanes.js`<br>`2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80` | PASS / 0 | — | `artifacts/runs/control-decorated-verdict-line/2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80/evidence-control-decorated-verdict-line/report.json` |
 | `control-missing-verdict` | 控制腿 | `scenarios/r7/control-missing-verdict.ts` | `scenarios/fixtures/pipeline-lanes/fix/pipeline-lanes.js`<br>`2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80` | PASS / 0 | — | `artifacts/runs/control-missing-verdict/2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80/evidence-control-missing-verdict/report.json` |
 
 ## 复现

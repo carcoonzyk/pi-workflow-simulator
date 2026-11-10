@@ -7,7 +7,7 @@
  * script has no cap to freeze, so a verbatim replay is impossible by definition.
  * The unbounded form is not a ledger leg: it ends as SIMULATION_ERROR
  * (`unknown-call` runner fault) and therefore carries no behavioural verdict; it
- * is asserted in `test/scenario/r7-r8-*.test.ts` instead.
+ * is asserted in `test/scenario/r8-bounded-review.test.ts` instead.
  */
 import type { LedgerIncident } from "../types.ts";
 import { PARALLEL_CHAINS_DEFECT, R8_BOUNDED_TARGET, leg } from "./shared.ts";

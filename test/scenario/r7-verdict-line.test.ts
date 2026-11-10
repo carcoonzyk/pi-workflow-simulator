@@ -24,6 +24,7 @@ import * as r7Defect from "../../scenarios/r7/defect-verdict-quoted-fail.ts";
 import * as r7Fix from "../../scenarios/r7/fix-verdict-line-only.ts";
 import * as r7ControlQuotedPass from "../../scenarios/r7/control-quoted-pass.ts";
 import * as r7ControlConflict from "../../scenarios/r7/control-conflicting-lines.ts";
+import * as r7ControlDecorated from "../../scenarios/r7/control-decorated-verdict-line.ts";
 import * as r7ControlMissing from "../../scenarios/r7/control-missing-verdict.ts";
 import { R7_CHECK_NAMES } from "../../scenarios/r7/definition.ts";
 import { SCENARIO_ROOT, fixtureDigest, fixtureText, notPassedCheckNames, runIncident } from "./r3-r4-harness.ts";
@@ -42,6 +43,7 @@ test("R7 legs: the frozen defect reds only on the verdict line; fix and controls
     { file: "r7/fix-verdict-line-only.ts", module: r7Fix, verdict: "PASS", lane: "PASS", failed: [] },
     { file: "r7/control-quoted-pass.ts", module: r7ControlQuotedPass, verdict: "PASS", lane: "FAIL_OR_MISSING", failed: [] },
     { file: "r7/control-conflicting-lines.ts", module: r7ControlConflict, verdict: "PASS", lane: "FAIL_OR_MISSING", failed: [] },
+    { file: "r7/control-decorated-verdict-line.ts", module: r7ControlDecorated, verdict: "PASS", lane: "PASS", failed: [] },
     { file: "r7/control-missing-verdict.ts", module: r7ControlMissing, verdict: "PASS", lane: "FAIL_OR_MISSING", failed: [] },
   ];
   for (const item of cases) {
@@ -77,7 +79,9 @@ async function runMutated(input: { readonly find: string; readonly replace: stri
   const harness = scenarioHarness();
   try {
     return await harness.run({
-      script: fix.replace(input.find, input.replace),
+      // replaceAll: a literal can also appear in a comment, and a single `replace`
+      // would operate on the comment instead of the rule (same trap as r8).
+      script: fix.split(input.find).join(input.replace),
       args: { ...definition.args },
       results: definition.results,
       checks: definition.checks,
@@ -116,6 +120,23 @@ test("R7 teeth: falling back to the full text resurrects the incident", async ()
   assert.deepEqual(notPassedCheckNames(result), [R7_CHECK_NAMES.verdictLine], "a missing verdict line must not be inferred from prose");
 });
 
+test("R7 teeth: the line-head decoration tolerance is part of the contract", async () => {
+  const result = await runMutated({
+    find: "^[\\s#>*_`-]*VERDICT",
+    replace: "^VERDICT",
+    leg: r7ControlDecorated,
+  });
+  assert.deepEqual(notPassedCheckNames(result), [R7_CHECK_NAMES.verdictLine], "a '## VERDICT: PASS' line must stay the verdict");
+});
+
+test("R7 teeth: the post-colon decoration tolerance is part of the contract", async () => {
+  const result = await runMutated({
+    find: "\\s*(?:\\*\\*|__|`)?\\s*(PASS|FAIL)",
+    replace: "\\s*(PASS|FAIL)",
+    leg: r7ControlDecorated,
+  });
+  assert.deepEqual(notPassedCheckNames(result), [R7_CHECK_NAMES.verdictLine], "a 'VERDICT: **PASS**' line must stay the verdict");
+});
 test("R7: the committed fixtures are untouched by the mutation runs", () => {
   assert.equal(fixtureDigest(DEFECT_PATH), "5fdf83ea258f8e7ae8567da137bf2145178c05ed7405c7a47062ddb04d7a7f46");
   assert.equal(fixtureDigest(FIX_PATH), "2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80");

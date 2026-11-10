@@ -4,7 +4,7 @@
  * Five things are machine-checked, because five things can be true in prose while
  * being false in the repository:
  *
- * 1. **coverage** - every authored scenario module under `scenarios/r1..r6` is
+ * 1. **coverage** - every authored scenario module under `scenarios/r1..r8` is
  *    registered exactly once (and no entry points at a module that no longer
  *    exists). Both directions, over the directory tree, with the shared helper
  *    modules declared as data;
@@ -48,7 +48,7 @@ import { SCENARIO_MODULES } from "./scenario-modules.ts";
 const BATCH_DIRS = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"] as const;
 
 /**
- * Files under `scenarios/r1..r6/` that are deliberately **not** legs: the shared
+ * Files under `scenarios/r1..r8/` that are deliberately **not** legs: the shared
  * `definition.ts` of an incident (args/table/checks), the R2 control definition,
  * and R5's ledger parser. Registering one of these as a leg would break the
  * one-module-one-leg rule, so the census names them instead of ignoring them.
@@ -66,14 +66,22 @@ const HELPER_MODULES: readonly string[] = [
   "scenarios/r8/definition.ts",
 ];
 
-/** Every `.ts` file directly under `scenarios/r1..r6/`, repo-relative and sorted. */
+/**
+ * Every `.ts` file under one batch directory, at **any depth**, repo-relative and
+ * sorted. Recursive on purpose: `scenarios/rN/sub/leg.ts` would otherwise escape the
+ * census while `SCENARIO_MODULES` could still register it (review W5 of #28). `.js`
+ * targets stay out of the census by extension - they are targets, not legs, exactly
+ * as in `r5/targets` and `r6/targets`.
+ */
 function authoredModules(): string[] {
   const files: string[] = [];
-  for (const dir of BATCH_DIRS) {
-    for (const entry of readdirSync(join(REPO_ROOT, "scenarios", dir), { withFileTypes: true })) {
-      if (entry.isFile() && entry.name.endsWith(".ts")) files.push("scenarios/" + dir + "/" + entry.name);
+  const walk = (rel: string): void => {
+    for (const entry of readdirSync(join(REPO_ROOT, rel), { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(rel + "/" + entry.name);
+      else if (entry.isFile() && entry.name.endsWith(".ts")) files.push(rel + "/" + entry.name);
     }
-  }
+  };
+  for (const dir of BATCH_DIRS) walk("scenarios/" + dir);
   return files.sort();
 }
 
@@ -89,7 +97,7 @@ function fixtureSourceDoc(targetPath: string): string | null {
 /** `projectPath#number`, the OneDev reference format the corpus uses. */
 const TICKET_REF = /^[a-z][a-z0-9-]*#[1-9][0-9]*$/u;
 
-test("the ledger registers every authored scenario module under scenarios/r1..r6, and nothing else", () => {
+test("the ledger registers every authored scenario module under scenarios/r1..r8, and nothing else", () => {
   const files = authoredModules();
   const ledger = ALL_LEGS.map((leg) => leg.scenarioPath);
 
