@@ -233,6 +233,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     // Lane C2 (pi-workflow-simulator#25): the offline `sanitize` export imports no
     // vendored byte (contracts + node:fs/path/crypto only), so it is kernel-free.
     "src/cli/sanitize.ts",
+    // Lane C3 (pi-workflow-simulator#27): the barrel is only a re-export list now,
+    // and the four modules behind it import the same kernel-free set, so the whole
+    // sanitize directory is strict-compiled instead of a single pinned file.
+    "src/cli/sanitize/**/*.ts",
     "src/contracts/**/*.ts",
     "src/extension/types.ts",
     "src/kernel/capabilities.ts",

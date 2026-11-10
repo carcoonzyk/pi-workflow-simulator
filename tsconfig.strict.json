@@ -12,6 +12,7 @@
     "src/cli/args.ts",
     "src/cli/load-scenario.ts",
     "src/cli/sanitize.ts",
+    "src/cli/sanitize/**/*.ts",
     "src/contracts/**/*.ts",
     "src/extension/types.ts",
     "src/kernel/capabilities.ts",
