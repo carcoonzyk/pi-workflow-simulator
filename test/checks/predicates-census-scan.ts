@@ -44,7 +44,7 @@ export interface ModuleFacts {
   readonly references: ReadonlySet<string>;
   readonly memberAccess: ReadonlySet<string>;
   readonly unresolved: readonly string[];
-  readonly computed: number;
+  readonly computedSpecifiers: readonly string[];
 }
 
 export interface CensusScan {
@@ -203,7 +203,7 @@ export function scanConsumers(input: { readonly root: string; readonly predicate
       references: module.references,
       memberAccess: module.memberAccess,
       unresolved: module.unresolved,
-      computed: module.computed,
+      computedSpecifiers: module.computedSpecifiers,
     });
     const row = new Set([...obtained, ...reexported, ...reexportedPartial]);
     if (wholeModule) row.add(WHOLE_MODULE);

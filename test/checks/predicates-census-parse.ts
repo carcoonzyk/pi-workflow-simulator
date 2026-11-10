@@ -55,8 +55,8 @@ interface ParsedModule {
   readonly memberAccess: ReadonlySet<string>;
   /** Relative specifiers that do not resolve: always a finding. */
   readonly unresolved: readonly string[];
-  /** Specifiers that are not static strings; counted so no site can be silent. */
-  readonly computed: number;
+  /** Exact source of every non-literal dynamic-import specifier. */
+  readonly computedSpecifiers: readonly string[];
   readonly error?: string;
 }
 
@@ -186,7 +186,7 @@ function collectReferences(
 
 export function parseSource(root: string, file: string): ParsedModule {
   const source = readFileSync(join(root, file), "utf8");
-  const empty = { file, imports: [], reexports: [], localExports: [], references: new Set<string>(), memberAccess: new Set<string>(), unresolved: [], computed: 0 };
+  const empty = { file, imports: [], reexports: [], localExports: [], references: new Set<string>(), memberAccess: new Set<string>(), unresolved: [], computedSpecifiers: [] };
   let text = source;
   try {
     if (TYPESCRIPT_EXTENSIONS.has(extname(file).toLowerCase())) text = stripTypeScriptTypes(source, { mode: "strip" });
@@ -205,14 +205,8 @@ export function parseSource(root: string, file: string): ParsedModule {
   const reexports: ReexportEdge[] = [];
   const localExports: { local: string; exported: string }[] = [];
   const unresolved: string[] = [];
-  let computed = 0;
   const resolveSpecifier = (specifier: string | null): string | null => {
-    if (specifier === null) {
-      // A computed specifier is not static evidence: the census counts the site
-      // instead of assuming it cannot reach the predicates.
-      computed += 1;
-      return null;
-    }
+    if (specifier === null) return null;
     const target = resolveTarget(root, file, specifier);
     if (target === null && specifier.startsWith(".")) unresolved.push(specifier);
     return target;
@@ -256,14 +250,24 @@ export function parseSource(root: string, file: string): ParsedModule {
   const memberAccess = new Set<string>();
   collectReferences(program, null, references, memberAccess);
   const dynamicSpecifiers: (string | null)[] = [];
+  const computedSpecifiers: string[] = [];
+  const dynamicSource = (node: AstNode): void => {
+    const specifier = literal(node["source"]);
+    dynamicSpecifiers.push(specifier);
+    if (specifier === null && isNode(node["source"])) {
+      // Type stripping preserves byte offsets, so this is the authored expression.
+      computedSpecifiers.push(source.slice(node["source"].start, node["source"].end));
+    }
+  };
   walk(program, (node) => {
-    if (node.type === "ImportExpression") dynamicSpecifiers.push(literal(node["source"]));
+    if (node.type === "ImportExpression") dynamicSource(node);
     else if (node.type === "CallExpression" && isNode(node["callee"]) && node["callee"].type === "Import") {
-      dynamicSpecifiers.push(literal(nodes(node["arguments"])[0]));
+      const argument = nodes(node["arguments"])[0];
+      if (argument !== undefined) dynamicSource({ type: "ImportExpression", start: node.start, end: node.end, source: argument });
     }
   });
   for (const specifier of dynamicSpecifiers) {
     imports.push({ specifier: specifier ?? "<computed>", target: resolveSpecifier(specifier), bindings: [], namespaceLocal: null, dynamic: true });
   }
-  return { file, imports, reexports, localExports, references, memberAccess, unresolved, computed };
+  return { file, imports, reexports, localExports, references, memberAccess, unresolved, computedSpecifiers };
 }

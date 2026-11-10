@@ -39,12 +39,16 @@ test("package.json wires the bin and the extension entry to real files", () => {
   assert.equal(existsSync(join(ROOT, "bin/pi-workflow-simulator.mjs")), true);
 
   const extensions = pkg.pi?.extensions ?? [];
-  assert.deepEqual(extensions, ["./src/extension/index.ts"]);
-  for (const entry of extensions) assert.equal(existsSync(join(ROOT, entry)), true, `${entry} must exist`);
+  assert.deepEqual(extensions, ["./dist"]);
+  for (const entry of extensions) {
+    assert.equal(existsSync(join(ROOT, entry, "index.js")), true, `${entry}/index.js must exist after the build gate`);
+  }
   assert.ok((pkg.keywords ?? []).includes("pi-package"), "the package declares itself as a pi package");
 
-  const testScript = pkg.scripts?.test ?? "";
+  const testScript = pkg.scripts?.["test:unit"] ?? "";
   for (const lane of ["test/report/*.test.ts", "test/cli/*.test.ts", "test/extension/*.test.ts"]) {
     assert.ok(testScript.includes(lane), `${lane} must be in the gate, not only runnable by hand`);
   }
+  assert.equal(pkg.scripts?.test, "npm run test:unit && npm run test:toolkit");
+  assert.equal(pkg.scripts?.gate, "npm run build && npm run check && npm run test && npm run check:deep");
 });

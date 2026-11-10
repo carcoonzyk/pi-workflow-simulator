@@ -1,0 +1,32 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "trailingCommas": "all",
+      "semicolons": "always"
+    }
+  },
+  "files": {
+    "ignore": [
+      "dist",
+      "node_modules",
+      ".pi-ts-toolkit-manifest.json",
+      ".ruff_cache",
+      "artifacts",
+      "src/vendor",
+      "test/fixtures"
+    ]
+  }
+}

@@ -176,6 +176,7 @@ const KERNEL_BOUND_AUTHORED = [
   "src/cli/simulation.ts",
   "src/extension/index.ts",
   "src/extension/tool.ts",
+  "src/index.ts",
 ];
 
 test("the strict project re-enables exactly the one flag the vendored kernel forces off", () => {

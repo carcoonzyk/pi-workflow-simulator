@@ -40,12 +40,33 @@ const EXPORTED = Object.keys(predicates).sort();
 const LOADED = new Set([".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"]);
 
 /**
- * Dynamic specifiers inside the census domain that are not static strings. One
- * site, and only because it loads a generated probe by URL:
- * `test/agents/upstream-alias-oracle.ts` imports `pathToFileURL(file).href` to
- * execute the pinned upstream lines. A new computed specifier is a finding.
+ * Non-literal import expressions allowed by exact source text, not by filename.
+ * A second, changed or missing expression in any of these files is a finding.
  */
-const COMPUTED_IMPORT_SITES = ["test/agents/upstream-alias-oracle.ts"] as const;
+const COMPUTED_IMPORT_SITES: Readonly<Record<string, readonly string[]>> = {
+  "test/agents/upstream-alias-oracle.ts": ["pathToFileURL(file).href"],
+  // These two package-entry guards load a computed URL; the absent-dist negative
+  // adds a cache-defeating query to guarantee it cannot hit a previous import.
+  "test/extension/package-entry.test.ts": ['builtEntry.href + "?missing-build"'],
+  // The immutable guard loads the built entry in assertions ① and ④.
+  "test/toolkit-guard.test.ts": ["entryUrl.href", "entryUrl.href"],
+};
+
+/** Exact expression census: a filename alone must never whitelist another import. */
+function computedImportFindings(scan: CensusScan): string[] {
+  const problems: string[] = [];
+  for (const file of Object.keys(COMPUTED_IMPORT_SITES)) {
+    if (!scan.files.includes(file)) problems.push(`${file}: registered computed-import file is absent`);
+  }
+  for (const fact of scan.facts) {
+    if (!fact.file.startsWith("scenarios/") && !fact.file.startsWith("test/")) continue;
+    const expected = COMPUTED_IMPORT_SITES[fact.file] ?? [];
+    if (JSON.stringify(fact.computedSpecifiers) !== JSON.stringify(expected)) {
+      problems.push(`${fact.file}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(fact.computedSpecifiers)}`);
+    }
+  }
+  return problems;
+}
 
 /** The census. One row per (predicate, consumer file); `*` is the whole module. */
 const CONSUMERS: readonly ConsumerSite[] = [
@@ -145,16 +166,42 @@ test("the census domain is the production scenario domain, and it is not empty",
     "the shared predicates stay a scenario/checks concern: no src/ or bin/ consumer may hide outside the declared domain",
   );
   assert.deepEqual(
-    scan.facts
-      .filter((fact) => fact.computed > 0 && !COMPUTED_IMPORT_SITES.some((site) => site === fact.file))
-      .filter((fact) => fact.file.startsWith("scenarios/") || fact.file.startsWith("test/"))
-      .map((fact) => fact.file),
+    computedImportFindings(scan),
     [],
-    "a computed specifier inside the domain is an audit hole; only the pinned probe loader may have one",
+    "only the exact registered expression may be computed; extra, replaced or deleted imports are findings",
   );
   assert.deepEqual(scan.facts.flatMap((fact) => fact.unresolved.map((specifier) => `${fact.file}: ${specifier}`)), [], "a relative specifier that does not resolve is a finding, not a skip");
   assert.ok(scan.files.filter((file) => file.startsWith("scenarios/")).length >= 8, "the domain must include the leg modules too");
   assert.ok(CONSUMERS.length >= EXPORTED.length, "a census with fewer rows than predicates would pass vacuously");
+});
+
+test("computed import registration is an exact expression census, not a filename exemption", () => {
+  const file = "test/extension/package-entry.test.ts";
+  withFixture({}, (scan) => {
+    const missing = computedImportFindings(scan).filter((problem) => problem.startsWith(file + ":"));
+    assert.deepEqual(missing, [file + ": registered computed-import file is absent"]);
+  });
+  const valid = 'const builtEntry = new URL("../dist/index.js", import.meta.url);\nawait import(builtEntry.href + "?missing-build");\n';
+  const cases = [
+    { name: "one exact computed import", source: valid, count: 0 },
+    { name: "an extra computed import in an allowed file", source: valid + 'await import(p);\n', count: 1 },
+    { name: "a replaced expression in an allowed file", source: valid.replace('builtEntry.href + "?missing-build"', "other"), count: 1 },
+    { name: "a deleted computed import", source: "", count: 1 },
+  ];
+  for (const item of cases) {
+    // Keep every unrelated registered file present and valid: only the target
+    // expression varies, so a green control cannot come from deleting a guard.
+    const otherValidFiles = Object.fromEntries(
+      Object.entries(COMPUTED_IMPORT_SITES)
+        .filter(([name]) => name !== file)
+        .map(([name, expressions]) => [name, expressions.map((expression) => `void import(${expression});`).join("\n") + "\n"]),
+    );
+    withFixture({ ...otherValidFiles, [file]: item.source }, (scan) => {
+      const problems = computedImportFindings(scan);
+      assert.equal(problems.length, item.count, item.name + ": " + JSON.stringify(problems));
+      if (item.count > 0) assert.match(problems[0] ?? "", new RegExp("^" + file.replaceAll(".", "\\.") + ": expected"));
+    });
+  }
 });
 
 test("forward: every predicate a production file imports is registered", () => {
