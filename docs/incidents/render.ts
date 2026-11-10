@@ -107,7 +107,7 @@ export function renderIncidentDoc(incident: LedgerIncident): string {
   return lines.join("\n");
 }
 
-/** The index page: six incidents on one screen. */
+/** The index page: every incident on one screen (the range is derived, never hand-written). */
 export function renderIndex(incidents: readonly LedgerIncident[]): string {
   const rows = incidents.map((incident) => {
     const defect = incident.legs.find((leg) => leg.kind === "defect" || leg.kind === "negative-control");
@@ -130,11 +130,14 @@ export function renderIndex(incidents: readonly LedgerIncident[]): string {
     ].join("");
   });
   const legCount = incidents.reduce((total, incident) => total + incident.legs.length, 0);
+  const first = incidents[0]?.id.toUpperCase() ?? "R1";
+  const last = incidents[incidents.length - 1]?.id.toUpperCase() ?? first;
+  const range = first + "–" + last;
   return [
-    "# 事故证据台账（R1–R6）",
+    `# 事故证据台账（${range}）`,
     "",
-    "> 本页与六个事故页由 `node tools/regenerate-evidence.mjs` 从 `docs/incidents/ledger.ts` 渲染，请勿手改。",
-    "> 台账数据源：`docs/incidents/entries/r{1..6}.ts`；机器校验：`test/docs/incident-ledger.test.ts`。",
+    `> 本页与 ${String(incidents.length)} 个事故页由 \`node tools/regenerate-evidence.mjs\` 从 \`docs/incidents/ledger.ts\` 渲染，请勿手改。`,
+    `> 台账数据源：\`docs/incidents/entries/r{1..${String(incidents.length)}}.ts\`；机器校验：\`test/docs/incident-ledger.test.ts\`。`,
     "",
     "| # | 事故 | 源事故工单 | 场景 | 缺陷腿精准失败 check | 缺陷腿报告（可重生成） |",
     "| --- | --- | --- | --- | --- | --- |",

@@ -76,6 +76,30 @@ export const R6_SERIAL_TARGET: TargetBytes = {
   targetSha256: "d336cd03689f945c781e5b57e216e3b87cc04e593fb8240a8ae98b2c9ec415a9",
 };
 
+/** `subagent-workflows` `d2ad4a0` `dist/pipeline-lanes.js` - the still-unfixed #42 baseline. */
+export const PIPELINE_LANES_DEFECT: TargetBytes = {
+  targetPath: "scenarios/fixtures/pipeline-lanes/defect/pipeline-lanes.js",
+  targetSha256: "5fdf83ea258f8e7ae8567da137bf2145178c05ed7405c7a47062ddb04d7a7f46",
+};
+
+/** The authored R7 counterfactual (`fixtures/pipeline-lanes/patches.ts`): verdict line only. */
+export const PIPELINE_LANES_FIX: TargetBytes = {
+  targetPath: "scenarios/fixtures/pipeline-lanes/fix/pipeline-lanes.js",
+  targetSha256: "2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80",
+};
+
+/** R8's authored bounded counterpart (`scenarios/r8/targets/bounded-review.js`). */
+export const R8_BOUNDED_TARGET: TargetBytes = {
+  targetPath: "scenarios/r8/targets/bounded-review.js",
+  targetSha256: "848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0",
+};
+
+/** R8's authored unbounded form; used by the test that proves the virtual watchdog. */
+export const R8_UNBOUNDED_TARGET: TargetBytes = {
+  targetPath: "scenarios/r8/targets/unbounded-review.js",
+  targetSha256: "f16346158b656a243dc4f55c49539e30cc06bd01626809ecc869f398f9e02161",
+};
+
 /** One leg; `id` is the scenario stem, which is also the report's scenario id. */
 export function leg(
   id: string,

@@ -44,8 +44,8 @@ import {
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
 import { SCENARIO_MODULES } from "./scenario-modules.ts";
 
-/** The six batch directories, in corpus order. */
-const BATCH_DIRS = ["r1", "r2", "r3", "r4", "r5", "r6"] as const;
+/** Every batch directory, in corpus order (R7/R8 are the v0.2 additions). */
+const BATCH_DIRS = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"] as const;
 
 /**
  * Files under `scenarios/r1..r6/` that are deliberately **not** legs: the shared
@@ -62,6 +62,8 @@ const HELPER_MODULES: readonly string[] = [
   "scenarios/r5/definition.ts",
   "scenarios/r5/ledger.ts",
   "scenarios/r6/definition.ts",
+  "scenarios/r7/definition.ts",
+  "scenarios/r8/definition.ts",
 ];
 
 /** Every `.ts` file directly under `scenarios/r1..r6/`, repo-relative and sorted. */
@@ -103,7 +105,7 @@ test("the ledger registers every authored scenario module under scenarios/r1..r6
   assert.deepEqual(stale, [], "ledger entries whose scenario module is gone: " + stale.join(", "));
   assert.deepEqual([...files].sort(), [...ledger, ...HELPER_MODULES].sort(), "the census must be an identity, not a subset");
 
-  assert.deepEqual(INCIDENTS.map((incident) => incident.id), [...BATCH_DIRS], "the six batch incidents, in corpus order");
+  assert.deepEqual(INCIDENTS.map((incident) => incident.id), [...BATCH_DIRS], "every batch incident, in corpus order");
   for (const incident of INCIDENTS) {
     for (const leg of incident.legs) {
       assert.equal(leg.scenarioPath, "scenarios/" + incident.id + "/" + leg.id + ".ts", "a leg id is its scenario stem inside its incident's own directory");
@@ -140,8 +142,13 @@ test("every declared digest equals the bytes on disk, the scenario module and th
   }
   assert.deepEqual(
     [...sourceDocs].sort(),
-    ["scenarios/fixtures/parallel-chains/SOURCE.md", "scenarios/fixtures/truncation/SOURCE.md", "scenarios/fixtures/wave-gate/SOURCE.md"],
-    "the SOURCE.md cross-check must cover all three frozen fixtures, not a single one",
+    [
+      "scenarios/fixtures/parallel-chains/SOURCE.md",
+      "scenarios/fixtures/pipeline-lanes/SOURCE.md",
+      "scenarios/fixtures/truncation/SOURCE.md",
+      "scenarios/fixtures/wave-gate/SOURCE.md",
+    ],
+    "the SOURCE.md cross-check must cover all frozen fixtures, not a single one",
   );
 });
 

@@ -1,7 +1,7 @@
-# 事故证据台账（R1–R6）
+# 事故证据台账（R1–R8）
 
-> 本页与六个事故页由 `node tools/regenerate-evidence.mjs` 从 `docs/incidents/ledger.ts` 渲染，请勿手改。
-> 台账数据源：`docs/incidents/entries/r{1..6}.ts`；机器校验：`test/docs/incident-ledger.test.ts`。
+> 本页与 8 个事故页由 `node tools/regenerate-evidence.mjs` 从 `docs/incidents/ledger.ts` 渲染，请勿手改。
+> 台账数据源：`docs/incidents/entries/r{1..8}.ts`；机器校验：`test/docs/incident-ledger.test.ts`。
 
 | # | 事故 | 源事故工单 | 场景 | 缺陷腿精准失败 check | 缺陷腿报告（可重生成） |
 | --- | --- | --- | --- | --- | --- |
@@ -11,8 +11,10 @@
 | R4 | [多波收口分母错误：被跳过的 lane 让后续波全不跑](wrong-denominator.md) | `subagent-workflows#14` | `scenarios/r4` | `wrong-denominator-does-not-block-later-waves` | `artifacts/runs/defect-wrong-denominator/25e6f119cd5aeeb5fc875fb26dca3729e4bf595508f529d8a76f62ac360363b8/evidence-defect-wrong-denominator/report.json` |
 | R5 | [中断后已完成子项没有结构化账本，续跑无从下手](interrupted-ledger.md) | `subagent-workflows#33` | `scenarios/r5` | `continuation-carries-completed-ledger` | `artifacts/runs/stop-no-ledger/28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b/evidence-stop-no-ledger/report.json` |
 | R6 | [同一 worktree 的并发写者只是文档约定；只读 lane 进写者槽](same-cwd-write-overlap.md) | `subagent-workflows#25` | `scenarios/r6` | `same-cwd-write-intervals-must-not-overlap` | `artifacts/runs/same-cwd-overlap/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-same-cwd-overlap/report.json` |
+| R7 | [合流误判：reviewer 正文引用他处的字面 VERDICT: FAIL 被当成双裁决](quoted-verdict-fails-a-pass.md) | `subagent-workflows#42` | `scenarios/r7` | `verdict-line-outranks-quoted-mentions` | `artifacts/runs/defect-verdict-quoted-fail/5fdf83ea258f8e7ae8567da137bf2145178c05ed7405c7a47062ddb04d7a7f46/evidence-defect-verdict-quoted-fail/report.json` |
+| R8 | [复核环没有可执行的终止：reviewer 可无限展开，票面第一项没判](unbounded-review-burns-rounds.md) | `subagent-workflows#19` | `scenarios/r8` | `review-prompt-carries-executable-budget` | `artifacts/runs/defect-prompt-budget-missing/e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3/evidence-defect-prompt-budget-missing/report.json` |
 
-合计 6 个事故 / 18 条腿：缺陷腿 VIOLATION 且只红在点名的那一条 check，修复腿与控制腿 PASS。
+合计 8 个事故 / 26 条腿：缺陷腿 VIOLATION 且只红在点名的那一条 check，修复腿与控制腿 PASS。
 
 ## 怎么读这张表
 
