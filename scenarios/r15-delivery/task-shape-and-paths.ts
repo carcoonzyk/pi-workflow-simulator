@@ -36,6 +36,11 @@ export default defineScenario(
         if (bindings[1] !== reportPath("review", 0)) assert.fail("review binding mismatch: " + bindings[1]);
         for (const b of bindings) if (!b.startsWith("/")) assert.fail("binding must be absolute: " + b);
       },
+      "the-gate-list-renders-commands-not-objects": (context: CheckContext) => {
+        const task = taskOfCall(context, workKey(0));
+        if (task.includes("[object Object]")) assert.fail("a structured gate entry must render its cmd, not [object Object]");
+        if (!task.includes("bash scripts/test.sh")) assert.fail("the gate commands must reach the writer");
+      },
       "the-reviewer-is-told-not-to-rerun-the-gates": (context: CheckContext) => {
         const task = taskOfCall(context, reviewKey(0));
         if (!task.includes("不重跑")) assert.fail("the reviewer contract must say it does not rerun the full gates");

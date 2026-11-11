@@ -18,7 +18,7 @@ import { callOf, callSequence, reportOf, taskOf } from "../shared/evidence.ts";
 export const REPO = "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory";
 export const TARGET = REPO + "/.pi/workflows/lm-delivery-loop.js";
 /** 载体在作者时刻的摘要；脚本一改就是另一个目标，不许静默改锚。 */
-export const TARGET_SHA256 = "000068c752c11d3cd5577d2823c3cd1dda5a4ea686477f5c5b163b51953fa65b";
+export const TARGET_SHA256 = "e45a0329cde576af6cde5786b844c87eeab682002845af242a1025500b380960";
 
 export const LANE = "/mnt/tmp/lanes/lm166";
 export const RUN_TAG = "d1-v1";
