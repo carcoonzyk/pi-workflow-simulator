@@ -257,6 +257,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/cli/source-kind.ts",
     "src/cli/validate.ts",
     "src/contracts/**/*.ts",
+    // Lane B3 (pi-workflow-simulator#62): the read-only duplicate analysis reads the
+    // A1 loader and the A3 compile layer only - no vendored byte - so it is
+    // strictly compiled instead of drifting out of the program.
+    "src/dedupe/**/*.ts",
     // Lane B1 (pi-workflow-simulator#60): the author-side draft writer reads the
     // filesystem and nothing else - no vendored byte, no simulator module - so it is
     // strictly compiled instead of drifting out of the program.
