@@ -180,6 +180,51 @@ export interface ParticipantsParams {
   readonly participants: readonly Participant[];
 }
 
+/** `exists`/`absent` over a *presence* fact (own property), never over a path inside a value. */
+export const PRESENCE_VALUES = ["exists", "absent"] as const;
+export type PresenceParam = (typeof PRESENCE_VALUES)[number];
+
+/** The three lifecycle outcomes one actual launch may report (#39 comment 9661 section 2.1). */
+export const LAUNCH_OUTCOMES = ["fulfilled", "pending", "rejected"] as const;
+export type LaunchOutcomeParam = (typeof LAUNCH_OUTCOMES)[number];
+
+/** The two execution outcomes the target's own result view may report (section 2.3). */
+export const RUN_OUTCOMES = ["completed", "rejected"] as const;
+export type RunOutcomeParam = (typeof RUN_OUTCOMES)[number];
+
+/**
+ * `launch.lifecycle@1`: the child call's own lifecycle, read from three
+ * independent facts.
+ *
+ * `outcome` compares `call.outcome` verbatim, `settled` compares
+ * `call.settledAt !== null` (never inferred from the outcome), and `result`
+ * compares `Object.hasOwn(call, "result")` (never truthiness). A pending launch is
+ * therefore spelled `{ outcome: "pending", settled: false, result: "absent" }` and
+ * no two of the three can be derived from each other.
+ */
+export interface LaunchLifecycleParams {
+  readonly selector: LaunchSelectorParam;
+  readonly outcome: LaunchOutcomeParam;
+  readonly settled: boolean;
+  readonly result: PresenceParam;
+}
+
+/** `launch.result@1`: a FieldAssertion whose root is the complete child `call.result`. */
+export type LaunchResultParams = { readonly selector: LaunchSelectorParam } & FieldAssertion;
+
+/**
+ * `run.execution@1`: the target's execution boundary and both presence facts.
+ *
+ * This is deliberately *not* a verdict: `outcome` is `ScenarioResultView.outcome`,
+ * `error` and `value` are own-property facts on the same view, and none of the
+ * three is inferred from the other two or from PASS/VIOLATION.
+ */
+export interface RunExecutionParams {
+  readonly outcome: RunOutcomeParam;
+  readonly error: PresenceParam;
+  readonly value: PresenceParam;
+}
+
 /**
  * The compile-time params contract, keyed by full `ID@version`.
  *
@@ -198,6 +243,9 @@ export interface PredicateParamMap {
   "output.bindings@1": OutputBindingsParams;
   "launch.before@1": LaunchBeforeParams;
   "launch.declarations@1": ParticipantsParams;
+  "launch.lifecycle@1": LaunchLifecycleParams;
+  "launch.result@1": LaunchResultParams;
+  "run.execution@1": RunExecutionParams;
   "writes.no_overlap@1": ParticipantsParams;
 }
 

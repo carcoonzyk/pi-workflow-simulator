@@ -1,0 +1,18 @@
+{
+  "reference": "interrupted-run-ledger/witness-broken-premise",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/interrupted-run-ledger/witnesses/witness-broken-premise.scenario.json",
+  "witnessSha256": "6a86e231131c522d8b9ef3f4e775e50b83c7e62a90216eb4bcb4b47f8418e826",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "interrupted-lane-stays-pending",
+    "interrupted-run-does-not-report-success",
+    "settled-and-pending-work-coexist"
+  ],
+  "declaredFailedChecks": [
+    "interrupted-lane-stays-pending",
+    "interrupted-run-does-not-report-success",
+    "settled-and-pending-work-coexist"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

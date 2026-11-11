@@ -3,8 +3,9 @@
  * sections 1 and 5; ticket #50).
  *
  * The census is two-way: the published set is compared as a whole against the
- * eleven predicates #39 decided on, so neither an extra alias nor a silently
- * dropped predicate can pass. The digest tests are the registry's teeth: it must
+ * fourteen predicates #39 decided on (eleven published + three admitted by the
+ * W9/oracle2 ruling), so neither an extra alias nor a silently dropped predicate
+ * can pass. The digest tests are the registry's teeth: it must
  * ignore registration order and indentation, and move for any schema or
  * implementation change.
  */
@@ -20,27 +21,51 @@ import {
 } from "../../src/predicates/index.ts";
 import { sharedImplementationSources } from "../../src/predicates/implementation-sources.ts";
 
+/**
+ * The closed set after the W9/oracle2 admission (#39 comment 9661; map #37
+ * supersede). Still a hard-coded, two-way census: the count is written out, the
+ * sorted identity list is compared as a whole and the spec-rendered set must be
+ * the same array, so a dropped predicate, an extra alias or a second version each
+ * fail here rather than being absorbed by "at least".
+ */
 const EXPECTED_IDS = [
   "dispatch.shape@1",
   "launch.before@1",
   "launch.count@1",
   "launch.declarations@1",
+  "launch.lifecycle@1",
   "launch.param@1",
+  "launch.result@1",
   "launch.sequence@1",
   "launch.task.json@1",
   "launch.text@1",
   "output.bindings@1",
   "result.field@1",
+  "run.execution@1",
   "writes.no_overlap@1",
 ];
 
-test("the published registry is exactly the eleven versioned predicates of #39", () => {
+/** The three identities the admission added; everything else must predate it. */
+const ADMITTED_IDS = ["launch.lifecycle@1", "launch.result@1", "run.execution@1"] as const;
+
+/** The exact pre-admission digest recorded in #39 comment 9661 section 4. */
+const PRE_ADMISSION_DIGEST = "9d190d64a54e0b3835faddc17e9bfa725aaf10b5bff36ba86e7e36bf53ce51e7";
+
+test("the published registry is exactly the fourteen versioned predicates of #39", () => {
   assert.deepEqual(PREDICATE_REGISTRY.ids(), EXPECTED_IDS);
-  assert.equal(PREDICATE_REGISTRY.size, 11);
-  assert.equal(PREDICATE_SPECS.length, 11);
-  for (const spec of PREDICATE_SPECS) {
-    assert.equal(EXPECTED_IDS.includes(`${spec.name}@${spec.version}`), true, `${spec.name}@${spec.version} is not a published identity`);
-  }
+  assert.equal(PREDICATE_REGISTRY.size, 14);
+  assert.equal(PREDICATE_SPECS.length, 14);
+  assert.deepEqual(
+    PREDICATE_SPECS.map((spec) => `${spec.name}@${spec.version}`).sort(),
+    EXPECTED_IDS,
+  );
+});
+
+test("the pre-admission eleven-predicate identity is pinned and the published digest has moved", () => {
+  const legacy = PREDICATE_SPECS.filter((spec) => !(ADMITTED_IDS as readonly string[]).includes(`${spec.name}@${spec.version}`));
+  assert.equal(legacy.length, 11, "the admission adds exactly three identities and changes none of the existing ones");
+  assert.equal(createRegistry(legacy).digest(), PRE_ADMISSION_DIGEST, "the eleven published predicates keep the digest #39 recorded");
+  assert.notEqual(PREDICATE_REGISTRY.digest(), PRE_ADMISSION_DIGEST, "the fourteen-predicate registry is a different assertion implementation");
 });
 
 test("every identity resolves to a spec with a closed params schema and a summary", () => {

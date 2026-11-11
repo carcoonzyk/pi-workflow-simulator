@@ -6,7 +6,7 @@
     "title": "Mutation witness: Mutation witness for task-shape-and-paths"
   },
   "target": {
-    "path": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-delivery-loop.js",
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
     "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
   },
   "args": {
@@ -193,7 +193,7 @@
       {
         "kind": "mutation",
         "scenario": "workflow-verdict-routing/delivery-mut-task-shape-and-paths",
-        "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--task-shape-and-paths.json",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--task-shape-and-paths.json",
         "failedChecks": [
           "the-reviewer-is-told-not-to-rerun-the-gates"
         ]

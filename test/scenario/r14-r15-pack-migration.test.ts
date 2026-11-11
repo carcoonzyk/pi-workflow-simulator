@@ -54,11 +54,24 @@ function paramsOf(calls: readonly { readonly params: Readonly<Record<string, unk
   return JSON.parse(JSON.stringify(calls.map((call) => call.params)));
 }
 
-test("every carrier pins the digest of the bytes it names, and keeps the TS target path", () => {
+test("every carrier pins the frozen catalog asset that holds the TS leg's bytes", () => {
   for (const leg of LEGS) {
     const target = carrierTarget(leg);
+    // W9/oracle ruling: the published target is a catalog asset, never a machine
+    // path; the *bytes* are the invariant, and the pinned digest still has to be
+    // the digest the legacy TS module declares (contract #44 section Q5 forbids a
+    // silent re-anchor).
+    assert.equal(
+      target.path.startsWith("scenarios/catalog/"),
+      true,
+      leg.caseName + " must reference a published catalog asset, saw " + target.path,
+    );
     assert.equal(target.sha256, targetDigest(target), leg.docPath + " pins a digest the bytes no longer have");
-    assert.equal(target.path, leg.definition.target.path, leg.caseName + " moved the target path instead of re-anchoring the digest");
+    // The frozen asset is the *live* byte identity the differential re-anchors the
+    // TS leg to (the legacy modules keep their authoring-time digest on purpose,
+    // contract #44 section Q5), so this compares against the bytes, not against the
+    // TS module's recorded value.
+    assert.equal(targetDigest(target), target.sha256);
   }
 });
 

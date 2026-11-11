@@ -21,7 +21,7 @@
     }
   },
   "target": {
-    "path": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-delivery-loop.js",
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
     "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
   },
   "args": {
@@ -200,7 +200,7 @@
           {
             "kind": "defect-reproduction",
             "scenario": "workflow-verdict-routing/delivery-mut-capped",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--capped.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--capped.json",
             "failedChecks": [
               "distinct-mechanisms-never-stall-but-the-cap-still-binds",
               "the-cap-is-not-a-stall"
@@ -332,7 +332,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-clean-pass",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--clean-pass.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--clean-pass.json",
             "failedChecks": [
               "every-dispatch-is-well-shaped"
             ]
@@ -541,7 +541,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-fail-then-repair-pass",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--fail-then-repair-pass.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--fail-then-repair-pass.json",
             "failedChecks": [
               "lane-ends-pass"
             ]
@@ -611,7 +611,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-harness-trailer",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--harness-trailer.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--harness-trailer.json",
             "failedChecks": [
               "verdict-survives-the-host-trailer"
             ]
@@ -746,7 +746,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-negated-contradiction",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--negated-contradiction.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--negated-contradiction.json",
             "failedChecks": [
               "the-real-fail-declaration-still-drives-a-repair"
             ]
@@ -901,7 +901,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-oracle-ruling-carried",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--oracle-ruling-carried.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--oracle-ruling-carried.json",
             "failedChecks": [
               "lane-ends-pass-and-records-oracle-usage"
             ]
@@ -995,7 +995,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-oracle-stop",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--oracle-stop.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--oracle-stop.json",
             "failedChecks": [
               "stop-is-a-named-status-not-a-bare-failure"
             ]
@@ -1083,7 +1083,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-p2-item-is-not-a-finding",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--p2-item-is-not-a-finding.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--p2-item-is-not-a-finding.json",
             "failedChecks": [
               "exactly-work-then-review"
             ]
@@ -1234,7 +1234,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-slug-change-continues",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--slug-change-continues.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--slug-change-continues.json",
             "failedChecks": [
               "the-second-repair-still-resumes-the-same-writer"
             ]
@@ -1361,7 +1361,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-stall-identity",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--stall-identity.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--stall-identity.json",
             "failedChecks": [
               "stall-is-rejected-with-a-named-reason"
             ]
@@ -1506,7 +1506,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-task-shape-and-paths",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--task-shape-and-paths.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--task-shape-and-paths.json",
             "failedChecks": [
               "the-reviewer-is-told-not-to-rerun-the-gates"
             ]
@@ -1576,7 +1576,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-worker-false-shape",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-false-shape.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-false-shape.json",
             "failedChecks": [
               "the-failure-reason-is-recorded-not-swallowed"
             ]
@@ -1654,7 +1654,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/delivery-mut-worker-throws",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-throws.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-throws.json",
             "failedChecks": [
               "the-run-returns-a-report-instead-of-throwing-out"
             ]

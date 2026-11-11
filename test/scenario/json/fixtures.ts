@@ -72,17 +72,23 @@ export function draftDocument(overrides: Readonly<Record<string, unknown>> = {})
   };
 }
 
-/** Minimal valid catalog envelope: draft plus the three evidence fields. */
+/**
+ * Minimal valid catalog envelope: draft plus the three evidence fields.
+ *
+ * The target is spelled package-root-relative because a candidate or catalog
+ * document may only reference an asset inside `scenarios/catalog` (W9/oracle
+ * ruling); the file itself is written by whoever compiles the document.
+ */
 export function catalogDocument(overrides: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
   return {
-    ...draftDocument(),
+    ...draftDocument({ target: { path: "scenarios/catalog/workflow-closeout/targets/target.mjs", sha256: "0".repeat(64) } }),
     source: { kind: "incident", issues: ["pi-workflow-simulator#51"] },
     teeth: {
       controls: [
         {
           kind: "mutation",
           scenario: "workflow-closeout/lost-verdict",
-          report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W1/A1/report.json",
+          report: "scenarios/catalog/workflow-closeout/teeth/report.json",
           failedChecks: ["verdict-line-present"],
         },
       ],

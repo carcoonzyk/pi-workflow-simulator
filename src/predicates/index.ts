@@ -18,8 +18,11 @@ export type {
   FieldOp,
   LaunchBeforeParams,
   LaunchCountParams,
+  LaunchLifecycleParams,
+  LaunchOutcomeParam,
   LaunchParamParams,
   LaunchSelectorParam,
+  LaunchResultParams,
   LaunchSequenceParams,
   LaunchTaskJsonParams,
   LaunchTextParams,
@@ -27,6 +30,7 @@ export type {
   Participant,
   ParticipantRole,
   ParticipantsParams,
+  PresenceParam,
   PredicateCheckRecord,
   PredicateEvidence,
   PredicateId,
@@ -37,8 +41,10 @@ export type {
   PredicateVerdict,
   ResultFieldParams,
   ReusedRawCall,
+  RunExecutionParams,
+  RunOutcomeParam,
 } from "./types.ts";
-export { FIELD_OPS, EXPECTED_OPS, PARTICIPANT_ROLES } from "./types.ts";
+export { FIELD_OPS, EXPECTED_OPS, LAUNCH_OUTCOMES, PARTICIPANT_ROLES, PRESENCE_VALUES, RUN_OUTCOMES } from "./types.ts";
 export {
   PREDICATE_REGISTRY,
   PREDICATE_SPECS,

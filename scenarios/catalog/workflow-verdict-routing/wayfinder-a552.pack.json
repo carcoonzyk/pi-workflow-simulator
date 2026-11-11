@@ -21,7 +21,7 @@
     }
   },
   "target": {
-    "path": "/absolute/project/Workspace/gitea/github/AI/API/Aether/.pi/workflows/wayfinder-loop.js",
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
     "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
   },
   "args": {
@@ -186,7 +186,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-clean-pass",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--clean-pass.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--clean-pass.json",
             "failedChecks": [
               "every-dispatch-is-well-shaped"
             ]
@@ -395,7 +395,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-fail-then-repair-pass",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--fail-then-repair-pass.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--fail-then-repair-pass.json",
             "failedChecks": [
               "lane-ends-pass-after-one-repair"
             ]
@@ -465,7 +465,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-harness-trailer",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--harness-trailer.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--harness-trailer.json",
             "failedChecks": [
               "verdict-survives-the-host-trailer"
             ]
@@ -582,7 +582,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-negated-contradiction",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--negated-contradiction.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--negated-contradiction.json",
             "failedChecks": [
               "the-real-fail-declaration-still-drives-a-repair"
             ]
@@ -737,7 +737,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-oracle-ruling-carried",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-ruling-carried.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-ruling-carried.json",
             "failedChecks": [
               "lane-ends-pass-and-records-oracle-usage"
             ]
@@ -822,7 +822,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-oracle-stop",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-stop.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-stop.json",
             "failedChecks": [
               "stop-is-a-named-status-not-a-bare-failure"
             ]
@@ -961,7 +961,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-slug-change-continues",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--slug-change-continues.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--slug-change-continues.json",
             "failedChecks": [
               "two-repairs-are-spent-before-pass"
             ]
@@ -1088,7 +1088,7 @@
           {
             "kind": "defect-reproduction",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-stall-identity",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--stall-identity.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--stall-identity.json",
             "failedChecks": [
               "same-mechanism-twice-is-stalled-not-capped",
               "stall-is-rejected-with-a-named-reason",
@@ -1201,7 +1201,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-task-shape-and-paths",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--task-shape-and-paths.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--task-shape-and-paths.json",
             "failedChecks": [
               "report-bindings-are-absolute-and-distinct/work"
             ]
@@ -1262,7 +1262,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-false-shape.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-false-shape.json",
             "failedChecks": [
               "no-downstream-launch-on-a-dead-worker"
             ]
@@ -1340,7 +1340,7 @@
           {
             "kind": "mutation",
             "scenario": "workflow-verdict-routing/wayfinder-a552-mut-worker-throws",
-            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-throws.json",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-throws.json",
             "failedChecks": [
               "the-run-returns-a-report-instead-of-throwing-out"
             ]

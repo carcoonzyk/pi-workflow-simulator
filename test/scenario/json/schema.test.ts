@@ -100,8 +100,13 @@ test("a result entry takes exactly one of return and throw", () => {
   assertIssue(neither, "missing-required", "/results/0/throw");
 });
 
-test("target path is absolute and its digest is lowercase sha256", () => {
-  assertIssue(draftIssues({ target: { path: "target.mjs", sha256: "0".repeat(64) } }), "invalid-value", "/target/path");
+test("target path is absolute or canonical package-relative, and its digest is lowercase sha256", () => {
+  // W9/oracle ruling: a draft may spell its target package-relative, but only in
+  // the canonical POSIX shape - an empty segment, a dot segment or a backslash is
+  // still refused at the same pointer.
+  assertIssue(draftIssues({ target: { path: "a//b.mjs", sha256: "0".repeat(64) } }), "invalid-value", "/target/path");
+  assertIssue(draftIssues({ target: { path: "../target.mjs", sha256: "0".repeat(64) } }), "invalid-value", "/target/path");
+  assertIssue(draftIssues({ target: { path: "a\\\\b.mjs", sha256: "0".repeat(64) } }), "invalid-value", "/target/path");
   assertIssue(draftIssues({ target: { path: "/mnt/tmp/t.mjs", sha256: "A".repeat(64) } }), "invalid-value", "/target/sha256");
   assertIssue(draftIssues({ target: { path: "/mnt/tmp/t.mjs", sha256: "abc" } }), "invalid-value", "/target/sha256");
 });

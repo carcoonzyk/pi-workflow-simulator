@@ -145,7 +145,7 @@ export function catalogEvidence(overrides: Record<string, unknown> = {}): Record
         {
           kind: "defect-reproduction",
           scenario: "workflow-closeout/single-case",
-          report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W3/A4/report.json",
+          report: "scenarios/catalog/workflow-closeout/teeth/report.json",
           failedChecks: ["verdict-is-pass"],
         },
       ],

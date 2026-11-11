@@ -47,7 +47,7 @@ function issuesOf(result: CatalogIndexVerification): readonly { readonly code: s
 }
 
 function teeth(reference: string): Record<string, unknown> {
-  return { controls: [{ kind: "mutation", scenario: reference, report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W6/B4/mutation.json", failedChecks: ["verdict-is-pass"] }] };
+  return { controls: [{ kind: "mutation", scenario: reference, report: "scenarios/catalog/workflow-closeout/teeth/mutation.json", failedChecks: ["verdict-is-pass"] }] };
 }
 
 /** One single scenario and one two-case pack: the two row shapes the index carries. */

@@ -64,7 +64,9 @@ export function caseTeeth(scenario: string): Record<string, unknown> {
       {
         kind: "mutation",
         scenario,
-        report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W2/A3/reports/mutation.json",
+        // A shipped document may only name an asset inside scenarios/catalog
+        // (W9/oracle ruling); the receipt pointer is data, never stat'ed here.
+        report: "scenarios/catalog/workflow-closeout/teeth/mutation.json",
         failedChecks: ["verdict-is-pass"],
       },
     ],
@@ -80,7 +82,10 @@ export interface CompileFixture {
   readonly cwd: string;
   readonly homeDir: string;
   readonly env: Readonly<Record<string, string | undefined>>;
+  /** Absolute path of the fixture target; drafts may still name it. */
   readonly targetPath: string;
+  /** Package-root-relative spelling of the same target; both profiles accept it. */
+  readonly targetRelative: string;
   digest(): string;
   write(relativePath: string, value: unknown): string;
   writeRaw(relativePath: string, content: string): string;
@@ -118,9 +123,14 @@ export function makeCompileFixture(): CompileFixture {
     ]),
   );
 
-  const targetPath = join(root, "targets", "target.js");
+  // Inside the catalog on purpose: a candidate or catalog document may only
+  // reference assets under scenarios/catalog (W9/oracle ruling), and a draft
+  // accepts any package-relative path, so one relative spelling serves both
+  // profiles and the fixture has a single target identity.
+  const targetPath = join(root, "scenarios", "catalog", "targets", "target.js");
   mkdirSync(dirname(targetPath), { recursive: true });
   writeFileSync(targetPath, SCRIPT);
+  const targetRelative = "scenarios/catalog/targets/target.js";
 
   const digest = (): string => sha256Of(targetPath);
   const pathOf = (relativePath: string): string => join(root, relativePath);
@@ -137,6 +147,7 @@ export function makeCompileFixture(): CompileFixture {
     homeDir,
     env: {},
     targetPath,
+    targetRelative,
     digest,
     write,
     writeRaw(relativePath, content) {
@@ -150,7 +161,7 @@ export function makeCompileFixture(): CompileFixture {
       return {
         contractVersion: 2,
         meta: { family: "workflow-closeout", name: "single-case", title: "Single draft scenario" },
-        target: { path: targetPath, sha256: digest() },
+        target: { path: targetRelative, sha256: digest() },
         args: { wave: "W1" },
         results: [{ when: { key: "a" }, return: { ok: true, output: "PASS" } }],
         checks: [passCheck()],
@@ -162,7 +173,7 @@ export function makeCompileFixture(): CompileFixture {
       return {
         contractVersion: 2,
         meta: { family: "workflow-closeout", carrier: "carrier-pack", title: "Two-case pack" },
-        target: { path: targetPath, sha256: digest() },
+        target: { path: targetRelative, sha256: digest() },
         args: { wave: "W1" },
         cases,
         ...overrides,

@@ -31,7 +31,7 @@ function locatorFor(fixture: PromotionFixture, reference = WITNESS_REFERENCE): S
 
 function teethDeclaring(failedChecks: readonly string[] = [FAILING_CHECK]): { controls: { kind: string; scenario: string; report: string; failedChecks: string[] }[] } {
   return {
-    controls: [{ kind: "mutation", scenario: WITNESS_REFERENCE, report: "/mnt/tmp/witness.json", failedChecks: [...failedChecks] }],
+    controls: [{ kind: "mutation", scenario: WITNESS_REFERENCE, report: "scenarios/catalog/workflow-closeout/teeth/witness.json", failedChecks: [...failedChecks] }],
   };
 }
 

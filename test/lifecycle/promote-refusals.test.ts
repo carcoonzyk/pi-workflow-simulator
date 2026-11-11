@@ -194,7 +194,14 @@ test("bytes changed after the review must be reviewed again, not promoted", asyn
     assert.equal(refused.code, "review-sha-mismatch");
     assert.match(refused.message, new RegExp(reviewedSha, "u"), "the pre-revision sha is named");
     assert.match(refused.message, new RegExp(finalSha, "u"), "the final sha is named");
-    assert.deepEqual(fixture.snapshot().files, ["workflow-closeout/witness-case.scenario.json"], "the refused revision published nothing");
+    // targets/target.js is the fixture's own frozen asset (W9/oracle ruling: a
+    // published target is a catalog asset), so it is part of the tree before and
+    // after; what the refusal must leave untouched is everything else.
+    assert.deepEqual(
+      fixture.snapshot().files,
+      ["targets/target.js", "workflow-closeout/witness-case.scenario.json"],
+      "the refused revision published nothing",
+    );
 
     // Re-review round 2 on the final bytes is what unblocks it.
     const promoted = await promoteCandidate(request(fixture, candidatePath, { reviewSource: reviewFor(finalSha, { round: 2 }) }));

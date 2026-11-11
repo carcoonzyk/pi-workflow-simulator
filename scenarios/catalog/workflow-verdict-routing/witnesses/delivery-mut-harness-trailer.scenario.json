@@ -6,7 +6,7 @@
     "title": "Mutation witness: Mutation witness for harness-trailer"
   },
   "target": {
-    "path": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-delivery-loop.js",
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
     "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
   },
   "args": {
@@ -121,7 +121,7 @@
       {
         "kind": "mutation",
         "scenario": "workflow-verdict-routing/delivery-mut-harness-trailer",
-        "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--harness-trailer.json",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--harness-trailer.json",
         "failedChecks": [
           "verdict-survives-the-host-trailer"
         ]

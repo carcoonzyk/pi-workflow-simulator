@@ -62,7 +62,16 @@ export function witnessDocument(base: V2Fixture): Record<string, unknown> {
     }),
     ...catalogEvidence({
       source: { kind: "synthetic", rationale: "the child output was flipped to FAIL so the pass check fails" },
-      teeth: { controls: [{ kind: "mutation", scenario: WITNESS_REFERENCE, report: "/mnt/tmp/witness.json", failedChecks: [FAILING_CHECK] }] },
+      teeth: {
+        controls: [
+          {
+            kind: "mutation",
+            scenario: WITNESS_REFERENCE,
+            report: "scenarios/catalog/workflow-closeout/teeth/witness.json",
+            failedChecks: [FAILING_CHECK],
+          },
+        ],
+      },
       reviewRef: { issue: REVIEW_ISSUE, comment: 99 },
     }),
   };
@@ -87,7 +96,7 @@ export function makePromotionFixture(): PromotionFixture {
       {
         kind: "mutation",
         scenario: reference,
-        report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W6/B2/witness.json",
+        report: "scenarios/catalog/workflow-closeout/teeth/witness.json",
         failedChecks: [...failedChecks],
       },
     ],

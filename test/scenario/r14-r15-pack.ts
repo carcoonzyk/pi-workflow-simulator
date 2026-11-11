@@ -38,7 +38,7 @@
  */
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderAgentFile } from "../agents/fixtures.ts";
 import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
@@ -137,9 +137,20 @@ export function carrierTarget(leg: MigrationLeg): { path: string; sha256: string
   return carrierDocument(leg)["target"] as { path: string; sha256: string };
 }
 
+/**
+ * A package-root-relative path resolved against this checkout.
+ *
+ * Catalog documents spell their target and receipt pointers package-relative
+ * (W9/oracle ruling), so a reader must resolve them the way the product does
+ * instead of handing the bare string to `readFileSync`.
+ */
+export function packagePath(pathOrRelative: string): string {
+  return isAbsolute(pathOrRelative) ? pathOrRelative : join(ROOT, pathOrRelative);
+}
+
 /** Digest of the bytes a target names, read now. */
 export function targetDigest(target: { path: string }): string {
-  return sha256Bytes(readFileSync(target.path));
+  return sha256Bytes(readFileSync(packagePath(target.path)));
 }
 
 /**
@@ -235,7 +246,15 @@ export async function runTsLeg(
     cwd: options.cwd,
     homeDir: options.homeDir,
     env: {},
-    scenarioModule: { default: { ...(options.definition ?? leg.definition), target: carrierTarget(leg) } },
+    // The legacy module's own target path is doc-dir relative and predates the
+    // published-asset rule; the differential deliberately runs it against the exact
+    // bytes the catalog case pins, resolved the way the product resolves them.
+    scenarioModule: {
+      default: {
+        ...(options.definition ?? leg.definition),
+        target: { ...carrierTarget(leg), path: packagePath(carrierTarget(leg).path) },
+      },
+    },
   });
 }
 

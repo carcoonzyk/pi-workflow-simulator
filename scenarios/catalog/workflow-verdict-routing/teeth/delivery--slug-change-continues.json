@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-slug-change-continues",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-slug-change-continues.scenario.json",
-  "witnessSha256": "f76b788aaf60755eefc19803842a7e40f80305452ceed24086101c49cf5ec977",
+  "witnessSha256": "21194be5f2fa797e9bb877bcd47f40f3b1627072585f9869d0ca8346f1be41b5",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-second-repair-still-resumes-the-same-writer"

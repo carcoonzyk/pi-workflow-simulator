@@ -14,6 +14,18 @@
       "minLength": 1,
       "pattern": "^/"
     },
+    "packageRelativePath": {
+      "description": "Canonical package-root-relative POSIX path (W9/oracle ruling, #38 comment 9655, superseding Resolution section 4): no leading '/', no backslash, no drive letter, no empty, '.' or '..' segment and no trailing '/'. Draft scenarios may use this shape or an absolute path; a candidate or catalog document may only use catalogAssetPath.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!.*(?:^|/)\\.\\.?(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$"
+    },
+    "catalogAssetPath": {
+      "description": "A package-relative POSIX path whose first two segments are scenarios/catalog: the only shape a candidate or catalog document may use for target.path and teeth.controls[].report, so the published reference closure stays inside the packaged catalog.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!.*(?:^|/)\\.\\.?(?:/|$))scenarios/catalog/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$"
+    },
     "sha256Hex": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
@@ -62,7 +74,15 @@
       ],
       "properties": {
         "path": {
-          "$ref": "#/$defs/absolutePath"
+          "description": "An absolute machine path (drafts only) or a canonical package-relative POSIX path; the shipped catalog profile narrows this to scenarios/catalog assets.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/absolutePath"
+            },
+            {
+              "$ref": "#/$defs/packageRelativePath"
+            }
+          ]
         },
         "sha256": {
           "$ref": "#/$defs/sha256Hex"
@@ -281,7 +301,15 @@
           "$ref": "#/$defs/scenarioReference"
         },
         "report": {
-          "$ref": "#/$defs/absolutePath"
+          "description": "Evidence pointer for this run, spelled with the same profile rule as target.path: absolute (draft) or package-relative, and scenarios/catalog-only in the shipped catalog profile.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/absolutePath"
+            },
+            {
+              "$ref": "#/$defs/packageRelativePath"
+            }
+          ]
         },
         "failedChecks": {
           "type": "array",

@@ -28,7 +28,7 @@ function teethFor(reference: string): Record<string, unknown> {
       {
         kind: "mutation",
         scenario: reference,
-        report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W3/A4/mutation.json",
+        report: "scenarios/catalog/workflow-closeout/teeth/mutation.json",
         failedChecks: ["verdict-is-pass"],
       },
     ],
