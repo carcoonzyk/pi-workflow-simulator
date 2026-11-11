@@ -17,6 +17,7 @@
     "src/extension/types.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
+    "src/predicates/**/*.ts",
     "src/preflight/compatibility.ts",
     "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",

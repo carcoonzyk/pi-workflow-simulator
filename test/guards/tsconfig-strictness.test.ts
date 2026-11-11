@@ -242,6 +242,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/extension/types.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
+    // Lane A2 (pi-workflow-simulator#50): the versioned predicate registry reads
+    // only contracts + the shared CallProjection helpers, so it stays kernel-free
+    // and joins the strictly compiled surface instead of drifting out of it.
+    "src/predicates/**/*.ts",
     "src/preflight/compatibility.ts",
     "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",
