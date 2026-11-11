@@ -130,6 +130,18 @@ _Avoid_: JS RegExp、lookaround、backreference、以 includes 代替声明判�
 由 family/name 组成的稳定逻辑场景引用，不因 drafts/catalog 移动或文件改名而改变。
 _Avoid_: 以本地路径充当规则身份、裸文件名
 
+**Scenario Pack**:
+同一 carrier 和相同 target/args/context 下两个以上 Carrier Case 的纯数据集合；共享包级字段但不允许运行时 include 或 case 覆盖目标绑定。
+_Avoid_: 固定工作流模板、拓扑 DSL、隐式 run-all
+
+**Carrier Case**:
+Scenario Pack 中一个可独立选择、模拟和出具报告的 Scenario；其 reference 为 family/<carrier>--<case.name>，并与其他 case 共享 pack scenarioSha。
+_Avoid_: 将整包当成一次模拟、按事故名复制模板
+
+**Exact Case Digest**:
+对应用默认值后的 target/args/results/controls/checks/expect 做规范 JSON 摘要，用于发现完全行为重复；path/meta/source/reviewRef/teeth 不参与，且摘要冲突只提示人工，不自动合并。
+_Avoid_: 文本相似度判重、自动删除、自动修改判据
+
 **Scenario Snapshot**:
 一次模拟唯一消费的不可变 JSON 字节及其派生解析与编译结果；磁盘文件的后续变化只属于下一次 Scenario Snapshot。
 _Avoid_: 按路径复用旧解析、运行中混用两份字节、写报告时重读补摘要
