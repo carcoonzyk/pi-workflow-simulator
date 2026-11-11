@@ -1,0 +1,18 @@
+{
+  "reference": "verdict-line-authority/witness-quoted-mention-wins",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/verdict-line-authority/witnesses/witness-quoted-mention-wins.scenario.json",
+  "witnessSha256": "1eec9dc166159908abc6cc0eee799a79eacd7e4735b058ed28854fd220f88520",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "verdict-line-outranks-quoted-mentions",
+    "verdict-line-outranks-quoted-mentions/error",
+    "verdict-line-outranks-quoted-mentions/ok"
+  ],
+  "declaredFailedChecks": [
+    "verdict-line-outranks-quoted-mentions",
+    "verdict-line-outranks-quoted-mentions/error",
+    "verdict-line-outranks-quoted-mentions/ok"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

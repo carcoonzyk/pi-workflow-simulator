@@ -217,7 +217,7 @@
           {
             "kind": "mutation",
             "scenario": "interrupted-run-ledger/witness-stop-missing-ledger",
-            "report": "scenarios/catalog/interrupted-run-ledger/teeth/stop-ledger.json",
+            "report": "scenarios/catalog/interrupted-run-ledger/teeth/stop-missing-ledger.json",
             "failedChecks": [
               "continuation-carries-completed-ledger",
               "continuation-carries-completed-ledger/ok",
@@ -428,7 +428,7 @@
           {
             "kind": "mutation",
             "scenario": "interrupted-run-ledger/witness-timeout-missing-ledger",
-            "report": "scenarios/catalog/interrupted-run-ledger/teeth/timeout-ledger.json",
+            "report": "scenarios/catalog/interrupted-run-ledger/teeth/timeout-missing-ledger.json",
             "failedChecks": [
               "continuation-carries-completed-ledger",
               "continuation-carries-completed-ledger/ok",

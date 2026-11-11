@@ -3,27 +3,111 @@
   "contractVersion": 2,
   "scenarios": [
     {
+      "reference": "concurrent-write-discipline/concurrent-writers-different-cwd",
+      "path": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-different-cwd.scenario.json",
+      "sha256": "c289eb001f22d85c67f785550d6030215dedd66a10623585576aa259c007dca8",
+      "case": "concurrent-writers-different-cwd"
+    },
+    {
+      "reference": "concurrent-write-discipline/concurrent-writers-reader",
+      "path": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-reader.scenario.json",
+      "sha256": "2514492a429ebe8b06d58b9213c5304524109da4825fbabab134ab8475f5cd7b",
+      "case": "concurrent-writers-reader"
+    },
+    {
+      "reference": "concurrent-write-discipline/concurrent-writers-same-cwd",
+      "path": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-same-cwd.scenario.json",
+      "sha256": "2790283926d0b3f6a0122891f724bd453350f53954e9f08511d0f5192a074921",
+      "case": "concurrent-writers-same-cwd"
+    },
+    {
+      "reference": "concurrent-write-discipline/serial-writers",
+      "path": "scenarios/catalog/concurrent-write-discipline/serial-writers.scenario.json",
+      "sha256": "e23ffa25614b2034f171c99bfd14839d6dfa1588e54f9797e905502f22753bc2",
+      "case": "serial-writers"
+    },
+    {
+      "reference": "concurrent-write-discipline/witness-overlapping-writers",
+      "path": "scenarios/catalog/concurrent-write-discipline/witnesses/witness-overlapping-writers.scenario.json",
+      "sha256": "f2295c9849ad5a688adce365585e45191959211c5387544dbff712327ca395aa",
+      "case": "witness-overlapping-writers"
+    },
+    {
+      "reference": "delivery-declaration-gate/parallel-chains-r2-defect",
+      "path": "scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-defect.scenario.json",
+      "sha256": "56f6b2f610e9d48beddfcc97911d69d6bae5ee8846b67bc981523cc33c4e10a1",
+      "case": "parallel-chains-r2-defect"
+    },
+    {
+      "reference": "delivery-declaration-gate/parallel-chains-r2-fix",
+      "path": "scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-fix.pack.json",
+      "sha256": "0e9f37642108065c7fe155f11a31a057fc7c41da2d4a63aee111289a1b961afb",
+      "case": "control-delivered-still-passes"
+    },
+    {
+      "reference": "delivery-declaration-gate/parallel-chains-r2-fix",
+      "path": "scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-fix.pack.json",
+      "sha256": "0e9f37642108065c7fe155f11a31a057fc7c41da2d4a63aee111289a1b961afb",
+      "case": "fix-undelivered-not-counted"
+    },
+    {
+      "reference": "delivery-declaration-gate/witness-delivered-gate-broken",
+      "path": "scenarios/catalog/delivery-declaration-gate/witnesses/witness-delivered-gate-broken.scenario.json",
+      "sha256": "bc5cbd0a4a4bf25e90a9ac5138b4a3ae148a4df701542f01a025eb46d2ce5352",
+      "case": "witness-delivered-gate-broken"
+    },
+    {
+      "reference": "delivery-declaration-gate/witness-undelivered-counted",
+      "path": "scenarios/catalog/delivery-declaration-gate/witnesses/witness-undelivered-counted.scenario.json",
+      "sha256": "83ca760a3b4853a10a7a952ddbb21017e0d4794b0b196dd7dd460a19c4cea1b9",
+      "case": "witness-undelivered-counted"
+    },
+    {
+      "reference": "infra-fault-budget/parallel-chains-r3-defect",
+      "path": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-defect.pack.json",
+      "sha256": "69906847d263b5297ccbb87960d86d61a29b284896ba0574b5523c22efabd947",
+      "case": "control-timeout-already-infra"
+    },
+    {
+      "reference": "infra-fault-budget/parallel-chains-r3-defect",
+      "path": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-defect.pack.json",
+      "sha256": "69906847d263b5297ccbb87960d86d61a29b284896ba0574b5523c22efabd947",
+      "case": "defect-truncation-burns-round"
+    },
+    {
+      "reference": "infra-fault-budget/parallel-chains-r3-fix",
+      "path": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-fix.scenario.json",
+      "sha256": "7065f4810aad1fbe8a03c58bef29ca9fb8f2360d2ef90ebf187567d320997512",
+      "case": "parallel-chains-r3-fix"
+    },
+    {
+      "reference": "infra-fault-budget/witness-truncation-burns-round",
+      "path": "scenarios/catalog/infra-fault-budget/witnesses/witness-truncation-burns-round.scenario.json",
+      "sha256": "e1765cb975d6f5440ab918990a5c2bb9b311af7af4146c7fc5c049c834240fa2",
+      "case": "witness-truncation-burns-round"
+    },
+    {
       "reference": "interrupted-run-ledger/interrupt-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
-      "sha256": "e08ecc484973229e3c39d32f18c7f71233fc82ff95f02adeed245a46c83e1c0e",
+      "sha256": "05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15",
       "case": "stop-ledger"
     },
     {
       "reference": "interrupted-run-ledger/interrupt-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
-      "sha256": "e08ecc484973229e3c39d32f18c7f71233fc82ff95f02adeed245a46c83e1c0e",
+      "sha256": "05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15",
       "case": "timeout-ledger"
     },
     {
       "reference": "interrupted-run-ledger/interrupt-no-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-no-ledger.pack.json",
-      "sha256": "8121f68601b6130ab5f78c13fbb84a7b29ae43a7d7577cee05f4c4ae263cd14d",
+      "sha256": "cf4b052348dbb9f79791769424673ff6a3e6ff26ebe220c3e8c98da1cb5d6b00",
       "case": "stop-no-ledger"
     },
     {
       "reference": "interrupted-run-ledger/interrupt-no-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-no-ledger.pack.json",
-      "sha256": "8121f68601b6130ab5f78c13fbb84a7b29ae43a7d7577cee05f4c4ae263cd14d",
+      "sha256": "cf4b052348dbb9f79791769424673ff6a3e6ff26ebe220c3e8c98da1cb5d6b00",
       "case": "timeout-no-ledger"
     },
     {
@@ -43,6 +127,114 @@
       "path": "scenarios/catalog/interrupted-run-ledger/witnesses/witness-timeout-missing-ledger.scenario.json",
       "sha256": "83fc0fb4525ec168ad3128278ec6be58900a8f86bc25ab4d63953b994ad7c6ef",
       "case": "witness-timeout-missing-ledger"
+    },
+    {
+      "reference": "retry-context-continuity/parallel-chains-r1-defect",
+      "path": "scenarios/catalog/retry-context-continuity/parallel-chains-r1-defect.scenario.json",
+      "sha256": "d2f08fc360302e26a8819c11925a28904ac15198f735294784ed6e3e51775c71",
+      "case": "parallel-chains-r1-defect"
+    },
+    {
+      "reference": "retry-context-continuity/parallel-chains-r1-fix",
+      "path": "scenarios/catalog/retry-context-continuity/parallel-chains-r1-fix.scenario.json",
+      "sha256": "a665a8829d55d41183b1abfbc2efaf7fe537af2b21db1884936cff6d4d67c639",
+      "case": "parallel-chains-r1-fix"
+    },
+    {
+      "reference": "retry-context-continuity/witness-reviewer-context-missing",
+      "path": "scenarios/catalog/retry-context-continuity/witnesses/witness-reviewer-context-missing.scenario.json",
+      "sha256": "f94e552612fab0f2eb449c1cdab58a4e6320dc1240280b7356c9666a248fe3a5",
+      "case": "witness-reviewer-context-missing"
+    },
+    {
+      "reference": "review-loop-budget/bounded-review",
+      "path": "scenarios/catalog/review-loop-budget/bounded-review.pack.json",
+      "sha256": "8bc66bb1954bb601b515a8582343187207041f76c8582ac739b6789a9ecf8ba6",
+      "case": "control-pass-first-round"
+    },
+    {
+      "reference": "review-loop-budget/bounded-review",
+      "path": "scenarios/catalog/review-loop-budget/bounded-review.pack.json",
+      "sha256": "8bc66bb1954bb601b515a8582343187207041f76c8582ac739b6789a9ecf8ba6",
+      "case": "fix-bounded-rounds-exhausted"
+    },
+    {
+      "reference": "review-loop-budget/parallel-chains-r8-defect",
+      "path": "scenarios/catalog/review-loop-budget/parallel-chains-r8-defect.scenario.json",
+      "sha256": "701c3d20f2b4bf57df02338b93915997b6f45474875f77f213142b22dd567a53",
+      "case": "parallel-chains-r8-defect"
+    },
+    {
+      "reference": "review-loop-budget/witness-prompt-budget-missing",
+      "path": "scenarios/catalog/review-loop-budget/witnesses/witness-prompt-budget-missing.scenario.json",
+      "sha256": "d4ad678c29ac9e67f7f425a67f08721daed6d5613a6b5a6f36bbaffd97a93b06",
+      "case": "witness-prompt-budget-missing"
+    },
+    {
+      "reference": "verdict-line-authority/pipeline-lanes-defect",
+      "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-defect.scenario.json",
+      "sha256": "149550b1605f422e05d30149d042592d3b779d749453a5280efb707d0852769f",
+      "case": "pipeline-lanes-defect"
+    },
+    {
+      "reference": "verdict-line-authority/pipeline-lanes-fix",
+      "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "sha256": "738c40df50714f709f6e08aca6b395871e09133e1443c12f1e0588f3c9296d69",
+      "case": "control-conflicting-lines"
+    },
+    {
+      "reference": "verdict-line-authority/pipeline-lanes-fix",
+      "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "sha256": "738c40df50714f709f6e08aca6b395871e09133e1443c12f1e0588f3c9296d69",
+      "case": "control-decorated-verdict-line"
+    },
+    {
+      "reference": "verdict-line-authority/pipeline-lanes-fix",
+      "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "sha256": "738c40df50714f709f6e08aca6b395871e09133e1443c12f1e0588f3c9296d69",
+      "case": "control-missing-verdict"
+    },
+    {
+      "reference": "verdict-line-authority/pipeline-lanes-fix",
+      "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "sha256": "738c40df50714f709f6e08aca6b395871e09133e1443c12f1e0588f3c9296d69",
+      "case": "control-quoted-pass"
+    },
+    {
+      "reference": "verdict-line-authority/pipeline-lanes-fix",
+      "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "sha256": "738c40df50714f709f6e08aca6b395871e09133e1443c12f1e0588f3c9296d69",
+      "case": "fix-verdict-line-only"
+    },
+    {
+      "reference": "verdict-line-authority/witness-quoted-mention-wins",
+      "path": "scenarios/catalog/verdict-line-authority/witnesses/witness-quoted-mention-wins.scenario.json",
+      "sha256": "1eec9dc166159908abc6cc0eee799a79eacd7e4735b058ed28854fd220f88520",
+      "case": "witness-quoted-mention-wins"
+    },
+    {
+      "reference": "verdict-line-authority/witness-review-text-not-the-table-entry",
+      "path": "scenarios/catalog/verdict-line-authority/witnesses/witness-review-text-not-the-table-entry.scenario.json",
+      "sha256": "06e40c8fcbb7b02f51e491681752937262e26871396e38480955f522eb247af5",
+      "case": "witness-review-text-not-the-table-entry"
+    },
+    {
+      "reference": "wave-closing-denominator/wave-gate-defect",
+      "path": "scenarios/catalog/wave-closing-denominator/wave-gate-defect.scenario.json",
+      "sha256": "c5637ad086112b4eed30def742a07be9dcd76d034de5d44fb7caf4fe15c7d8f8",
+      "case": "wave-gate-defect"
+    },
+    {
+      "reference": "wave-closing-denominator/wave-gate-fix",
+      "path": "scenarios/catalog/wave-closing-denominator/wave-gate-fix.scenario.json",
+      "sha256": "f9d814498af5cef571c2d1b36b4d8dd2c6a7f762daa06cbc98d3fd2bc2325f67",
+      "case": "wave-gate-fix"
+    },
+    {
+      "reference": "wave-closing-denominator/witness-wrong-denominator",
+      "path": "scenarios/catalog/wave-closing-denominator/witnesses/witness-wrong-denominator.scenario.json",
+      "sha256": "3b8edfe7d7f767fbf5d01874e539833d675d3c4f38fc20ecbeec427cd8beb61b",
+      "case": "witness-wrong-denominator"
     },
     {
       "reference": "workflow-verdict-routing/wayfinder-a552",

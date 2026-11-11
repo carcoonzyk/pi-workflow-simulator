@@ -1,0 +1,158 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "review-loop-budget",
+    "name": "witness-prompt-budget-missing",
+    "title": "Defect reproduction: the reviewer prompt carries none of the four executable elements"
+  },
+  "target": {
+    "path": "scenarios/catalog/review-loop-budget/targets/prompt-budget-missing-target.js",
+    "sha256": "e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3"
+  },
+  "args": {
+    "session": {
+      "project": "proj",
+      "worktreeRoot": "/mnt/tmp/pi-workflow-simulator/pcs"
+    },
+    "maxReview": 1,
+    "integrate": false,
+    "plan": {
+      "stages": [
+        {
+          "id": "w0",
+          "tickets": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "1-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "R8_WORKER_DELIVERY: 施工完成，改动已提交。"
+      }
+    },
+    {
+      "when": {
+        "key": "1-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "review-prompt-carries-executable-budget",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "1-r1"
+        },
+        "source": "task",
+        "contains": [
+          "git cat-file -e",
+          "到点必判",
+          "LIE:"
+        ],
+        "wildcards": [
+          "*最多*2*次*"
+        ]
+      }
+    },
+    {
+      "name": "one-review-round-is-what-the-table-says",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "1-w1"
+          },
+          {
+            "key": "1-r1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "one-review-round-is-what-the-table-says/stage",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/stage",
+        "op": "equals",
+        "expected": "review"
+      }
+    },
+    {
+      "name": "one-review-round-is-what-the-table-says/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/rounds",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "failed-round-is-recorded/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": false
+      }
+    },
+    {
+      "name": "failed-round-is-recorded/record-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/ok",
+        "op": "equals",
+        "expected": false
+      }
+    },
+    {
+      "name": "failed-round-is-recorded/review",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/review",
+        "op": "equals",
+        "expected": "VERDICT: FAIL"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "review-prompt-carries-executable-budget"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "review-loop-budget migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "review-loop-budget/witness-prompt-budget-missing",
+        "report": "scenarios/catalog/review-loop-budget/teeth/witness-prompt-budget-missing.json",
+        "failedChecks": [
+          "review-prompt-carries-executable-budget"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9663
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "contractVersion": 2,
+  "target": {
+    "path": "scenarios/catalog/verdict-line-authority/targets/pipeline-lanes-defect.js",
+    "sha256": "5fdf83ea258f8e7ae8567da137bf2145178c05ed7405c7a47062ddb04d7a7f46"
+  },
+  "args": {
+    "session": {
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "id": "b4",
+        "cwd": "/mnt/tmp/pi-workflow-simulator/lane-b4",
+        "ticket": "pi-workflow-simulator#19",
+        "task": "R7 施工任务：本场景只读 target 自己生成的提示词与返回的报告，不派真实子代理。"
+      }
+    ]
+  },
+  "meta": {
+    "family": "verdict-line-authority",
+    "name": "pipeline-lanes-defect",
+    "title": "R7 defect: a quoted VERDICT mention outranks the verdict line"
+  },
+  "results": [
+    {
+      "when": {
+        "key": "b4.worker"
+      },
+      "return": {
+        "ok": true,
+        "output": "R7_WORKER_DELIVERY: 施工完成，改动已提交。"
+      }
+    },
+    {
+      "when": {
+        "key": "b4.reviewer"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nblockers_count: 0\n\n## 复核结论\nLane b4 的交付成立：门禁与变异反证都能复现。\n\n## 建议（非阻断）\nL169: 加一条负控腿（wave1 的 `lane-b` reviewer 返回 `VERDICT: FAIL`），断言 `waves[0].ok === false` 且 `waves.length === 1`。\n同上一条的期望裁决写作 `VERDICT: FAIL` 只是夹具约定，不是在评本 Lane。"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "verdict-line-outranks-quoted-mentions",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "verdict-line-outranks-quoted-mentions/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "verdict-line-outranks-quoted-mentions/error",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/error",
+        "op": "equals",
+        "expected": null
+      }
+    },
+    {
+      "name": "review-text-is-the-declared-table-entry",
+      "predicate": "launch.result@1",
+      "with": {
+        "selector": {
+          "key": "b4.reviewer"
+        },
+        "path": "/output",
+        "op": "equals",
+        "expected": "VERDICT: PASS\nblockers_count: 0\n\n## 复核结论\nLane b4 的交付成立：门禁与变异反证都能复现。\n\n## 建议（非阻断）\nL169: 加一条负控腿（wave1 的 `lane-b` reviewer 返回 `VERDICT: FAIL`），断言 `waves[0].ok === false` 且 `waves.length === 1`。\n同上一条的期望裁决写作 `VERDICT: FAIL` 只是夹具约定，不是在评本 Lane。"
+      }
+    },
+    {
+      "name": "one-worker-then-one-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "b4.worker"
+          },
+          {
+            "key": "b4.reviewer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "one-worker-then-one-reviewer/before",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "b4.worker"
+        },
+        "later": {
+          "key": "b4.reviewer"
+        }
+      }
+    },
+    {
+      "name": "report-carries-one-lane/total",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/totalLanes",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "report-carries-one-lane/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes",
+        "op": "length",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "verdict-line-outranks-quoted-mentions",
+      "verdict-line-outranks-quoted-mentions/ok",
+      "verdict-line-outranks-quoted-mentions/error"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "verdict-line-authority migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "verdict-line-authority/witness-quoted-mention-wins",
+        "report": "scenarios/catalog/verdict-line-authority/teeth/pipeline-lanes-defect.json",
+        "failedChecks": [
+          "verdict-line-outranks-quoted-mentions",
+          "verdict-line-outranks-quoted-mentions/error",
+          "verdict-line-outranks-quoted-mentions/ok"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9663
+  }
+}

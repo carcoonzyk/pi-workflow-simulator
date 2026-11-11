@@ -51,6 +51,15 @@ const ADMITTED_IDS = ["launch.lifecycle@1", "launch.result@1", "run.execution@1"
 /** The exact pre-admission digest recorded in #39 comment 9661 section 4. */
 const PRE_ADMISSION_DIGEST = "9d190d64a54e0b3835faddc17e9bfa725aaf10b5bff36ba86e7e36bf53ce51e7";
 
+/**
+ * The published fourteen-predicate digest, pinned as a literal.
+ *
+ * "not equal to the old one" is too weak a guard: it passes for any accidental
+ * edit of a schema or an implementation, and it cannot tell a deliberate admission
+ * from a regression. The literal is the value this round's reports carry.
+ */
+const ADMISSION_DIGEST = "e6d1e0ec0ca1ca3a708f30cc3440e6917e12c44c96709f6403e3fb20ac5d79e0";
+
 test("the published registry is exactly the fourteen versioned predicates of #39", () => {
   assert.deepEqual(PREDICATE_REGISTRY.ids(), EXPECTED_IDS);
   assert.equal(PREDICATE_REGISTRY.size, 14);
@@ -66,6 +75,7 @@ test("the pre-admission eleven-predicate identity is pinned and the published di
   assert.equal(legacy.length, 11, "the admission adds exactly three identities and changes none of the existing ones");
   assert.equal(createRegistry(legacy).digest(), PRE_ADMISSION_DIGEST, "the eleven published predicates keep the digest #39 recorded");
   assert.notEqual(PREDICATE_REGISTRY.digest(), PRE_ADMISSION_DIGEST, "the fourteen-predicate registry is a different assertion implementation");
+  assert.equal(PREDICATE_REGISTRY.digest(), ADMISSION_DIGEST, "the published digest is the value this round ships, not merely a different one");
 });
 
 test("every identity resolves to a spec with a closed params schema and a summary", () => {

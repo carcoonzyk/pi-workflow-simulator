@@ -1,0 +1,22 @@
+{
+  "reference": "delivery-declaration-gate/witness-undelivered-counted",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/delivery-declaration-gate/witnesses/witness-undelivered-counted.scenario.json",
+  "witnessSha256": "83ca760a3b4853a10a7a952ddbb21017e0d4794b0b196dd7dd460a19c4cea1b9",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "undelivered-not-counted-as-passed",
+    "undelivered-not-counted-as-passed/failed-ticket",
+    "undelivered-not-counted-as-passed/ok",
+    "undelivered-not-counted-as-passed/record-ok",
+    "undelivered-not-counted-as-passed/record-stage"
+  ],
+  "declaredFailedChecks": [
+    "undelivered-not-counted-as-passed",
+    "undelivered-not-counted-as-passed/failed-ticket",
+    "undelivered-not-counted-as-passed/ok",
+    "undelivered-not-counted-as-passed/record-ok",
+    "undelivered-not-counted-as-passed/record-stage"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

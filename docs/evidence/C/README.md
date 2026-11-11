@@ -1,72 +1,62 @@
 # 开工 C / C2：R1–R8 迁移台账（pi-workflow-simulator#63）
 
 - Lane：`/mnt/tmp/lanes/pws-C2`，分支 `lane/pws-C2`，单写者
-- 本轮权威指令：`#38` comment 9655（路径契约裁决）与 `#39` comment 9661（谓词准入裁决）；
-  两者冲突处以更晚的 9661 为准，地图 `#37` Decisions 已记 supersede
-- 一切数字来自真实命令与真实运行；叙述本身不是证据
+- 权威指令：`#38` comment 9655（路径契约）与 `#39` comment 9661（谓词准入），冲突处以更晚的 9661 为准
+- 差分的机器可读账本：`legs-r1-r8.json`（23 行；每行 leg / doc / case / TS verdict+failedChecks / JSON verdict+failedChecks+execution）
+- 常驻守卫：`test/scenario/catalog-legs.test.ts`（账本比对 + 回执可达性 + 产品 teeth 重跑 + probe 5 反证）
 
-## 1. 谓词准入（11 → 14）
+## 1. 27 条腿 → 18 个载体
 
-| 事实 | 值 |
-| --- | --- |
-| 新增（仅新增） | `launch.lifecycle@1`、`launch.result@1`、`run.execution@1` |
-| 既有 11 个 | ID@version / 参数 Schema / 语义 / `contractVersion=2` **零改动** |
-| census | `test/predicates/registry.test.ts` 硬编码 14，四路双向断言 |
-| 准入前 digest | `9d190d64a54e0b3835faddc17e9bfa725aaf10b5bff36ba86e7e36bf53ce51e7`（测试内钉住） |
-| 准入后 digest | `e6d1e0ec0ca1ca3a708f30cc3440e6917e12c44c96709f6403e3fb20ac5d79e0` |
-
-TDD 红：三个 ID 在旧注册表上分别以 `unknown-predicate` 精准红（编译通过、运行期红），
-随后 census 在旧实现上同时红（`ids` 全等与 `size`/`length`）。
-
-## 2. 路径契约与存量改写（W9/oracle 裁决）
-
-- Schema：新增 `$defs/packageRelativePath`（拒绝前导 `/`、反斜杠、盘符、空段、`.`、`..`、尾 `/`）
-  与 `$defs/catalogAssetPath`（同一 grammar + 必须以 `scenarios/catalog/` 开头）；
-  `$defs/target.path` 与 `$defs/teethControl.report` 由「仅绝对」改为 `oneOf[绝对, 包根相对]`；
-  catalog profile 再把两者收紧为 `catalogAssetPath`（指针分别是 `/target/path` 与 `/teeth/controls/N/report`）。
-- 运行时单一 resolver：`src/scenario/compile/path.ts`（realpath + `path.relative` containment + 普通文件）；
-  `src/preflight/target.ts::resolveTargetPath` 复用同一 `packageRootOf`，因此 `validate` 与 preflight 不会各自解释同一相对路径。
-- 存量普查（真实数据，与裁决一致）：**28 份文档、28 个绝对 `target.path`、50 个绝对 `report` 字段、25 份回执**。
-  本轮全部改写为包根相对，并把 C1 现行两个 target 字节**原样冻结**到
-  `scenarios/catalog/workflow-verdict-routing/targets/`（sha256 不变：
-  `7cde1786…e7fb` 与 `be697301…7b6e`）。
-- `target.sha256` 不变；`scenarioSha256`/witness 摘要与 `catalog.index.json` 重算（33 份文档 / 57 行）。
-
-## 3. R5 迁移（27 条腿中的 4 条，试点地位等同 C1 的 R14/R15）
-
-载体：`scenarios/catalog/interrupted-run-ledger/`
-
-| 载体 | case | 旧 TS 腿 | verdict | failedChecks |
-| --- | --- | --- | --- | --- |
-| `interrupt-ledger.pack.json` | stop-ledger | `scenarios/r5/stop-ledger.ts` | PASS | `[]` |
-| `interrupt-ledger.pack.json` | timeout-ledger | `scenarios/r5/timeout-ledger.ts` | PASS | `[]` |
-| `interrupt-no-ledger.pack.json` | stop-no-ledger | `scenarios/r5/stop-no-ledger.ts` | VIOLATION | 4 条 ledger 读（映射回 TS 名 = `continuation-carries-completed-ledger`） |
-| `interrupt-no-ledger.pack.json` | timeout-no-ledger | `scenarios/r5/timeout-no-ledger.ts` | VIOLATION | 同上 |
-
-差分判据：`test/scenario/r5-json-migration.test.ts` 用**同一 cwd/home** 跑两侧，比较
-`execution.outcome`、`verdict`，并把 JSON check 名映射回 TS 名后比较失败集合
-（JSON 名 = TS 名或 `<TS 名>/<aspect>`，与 R14/R15 同一约定）。
-
-### 3.1 准入反证（probe 5 翻案）
-
-`scenarios/catalog/interrupted-run-ledger/witnesses/witness-broken-premise.scenario.json`：
-同一 target/args/results/checks，只把 lane-b 也 resolve（事故前提为假）。
-
-| 侧 | execution | verdict | failedChecks |
+| 族（catalog 目录） | 载体 | 形态 | case |
 | --- | --- | --- | --- |
-| 旧 TS 判据（probe 5 记录） | completed | **VIOLATION** | `interrupted-lane-stays-pending`、`settled-and-pending-work-coexist`、`interrupted-run-does-not-report-success` |
-| 11 谓词最强写法（准入前） | completed | PASS（假绿） | `[]` |
-| 本轮 JSON（14 谓词） | completed | **VIOLATION** | **原三条，零额外项** |
+| `retry-context-continuity` | parallel-chains-r1-defect / -fix | 单 / 单 | defect-retry-loses-context、fix-retry-carries-context |
+| `delivery-declaration-gate` | parallel-chains-r2-defect / -fix | 单 / pack(2) | defect-undelivered-counted-as-passed；fix-undelivered-not-counted、control-delivered-still-passes |
+| `infra-fault-budget` | parallel-chains-r3-defect / -fix | pack(2) / 单 | defect-truncation-burns-round、control-timeout-already-infra；fix-truncation-is-infra |
+| `wave-closing-denominator` | wave-gate-defect / -fix | 单 / 单 | defect-wrong-denominator、fix-denominator-excludes-skipped |
+| `interrupted-run-ledger` | interrupt-ledger / interrupt-no-ledger | pack(2) / pack(2) | stop-ledger、timeout-ledger；stop-no-ledger、timeout-no-ledger |
+| `concurrent-write-discipline` | concurrent-writers-same-cwd / -different-cwd / -reader、serial-writers | 单 ×4 | same-cwd-overlap、different-cwd、read-only-overlap、serial-same-cwd |
+| `verdict-line-authority` | pipeline-lanes-defect / -fix | 单 / pack(5) | defect-verdict-quoted-fail；fix-verdict-line-only、control-quoted-pass、control-conflicting-lines、control-decorated-verdict-line、control-missing-verdict |
+| `review-loop-budget` | bounded-review / parallel-chains-r8-defect | pack(2) / 单 | fix-bounded-rounds-exhausted、control-pass-first-round；defect-prompt-budget-missing |
 
-这是「准入是否真起作用」的判据，已固化成常驻断言（同上测试文件第 2 条）。
+合计 **18 个载体、27 个 case**，与 census 一致。
 
-## 4. 未完成的部分（本轮不做，按票面「不做域外」处置）
+## 2. 差分结论
 
-R1、R2、R3、R4、R6、R7、R8 共 **23 条腿 / 14 个载体**仍为旧 TS 形态；
-其专项变异（last marker 已在 R5 落地、wildcard/declaration/no-overlap/prompt budget 未落地）
-随对应载体迁移一并交付。R5 的旧 TS 模块**保留**作为差分对照侧，与 R14/R15 同一形态。
+`legs-r1-r8.json` 的 23 行（R5 的四条腿在本轮之前已迁移，未重复入账）在迁移时由**同一 cwd/home 的两次真实运行**产出：
+旧 TS 一列取各腿 `expect`（并已实测复现），JSON 一列取 catalog case 的实际 verdict / failedChecks。
+断言口径：JSON 失败名按 `<ts 名>[/<aspect>]` 折回 TS 名后，集合必须与 TS 逐字相等；`verdict` 必须相等。
+结果：**23/23 全等，0 mismatch**。
 
-## 5. 复核命令
+## 3. 五类专项谓词的精准红
+
+| 专项 | 载体 / 用例 | 精准红 |
+| --- | --- | --- |
+| last marker | `interrupted-run-ledger` 两条 no-ledger 腿 | 只红 `continuation-carries-completed-ledger*` 四读，`launch.task.json@1` 取 last marker |
+| wildcard | R1 `retry-carries-current-worker-output`、R2 `reviewer-text-verdict-is-pass`、R8 prompt | 保序 wildcard（`*--- worker 上轮交付 ---*R1_…*`）而非裸 contains |
+| declaration | R7 `witness-review-text-not-the-table-entry`（表项不动、reviewer 输出多一个字节） | **只红 `review-text-is-the-declared-table-entry`** |
+| no-overlap | R6 `same-cwd-overlap` | 只红 `same-cwd-write-intervals-must-not-overlap` |
+| prompt budget | R8 `defect-prompt-budget-missing` | 只红 `review-prompt-carries-executable-budget`（四个元素一次点名） |
+
+## 4. 谓词准入（11 → 14）
+
+新增且仅新增 `launch.lifecycle@1`、`launch.result@1`、`run.execution@1`；既有 11 个零改动；
+census 硬编码 14（四路双向）；准入前 digest `9d190d64…51e7` 在测试内钉住，准入后 `e6d1e0ec…79e0`。
+probe 5 反证：`interrupted-run-ledger/witnesses/witness-broken-premise.scenario.json` 判 VIOLATION，
+failedChecks 恰为原三条（`interrupted-lane-stays-pending`、`settled-and-pending-work-coexist`、`interrupted-run-does-not-report-success`），零额外项。
+
+## 5. 路径契约（W9/oracle 裁决）
+
+`target.path` / `teeth.controls[].report` 接受绝对或规范化包根相对 POSIX 路径；candidates/catalog 收紧为
+仅 `scenarios/catalog/` 资产（指针 `/target/path`、`/teeth/controls/N/report`、pack 的 `/cases/N/teeth/controls/0/report`）；
+单一 resolver `src/scenario/compile/path.ts`（realpath + `path.relative` containment + 普通文件）。
+存量：28 份旧文档的 28 个 `target.path` 与 50 个 `report` 字段全部改写；C1 两个 target 字节原样冻结（sha 不变）。
+
+**机器路径的唯一例外**：`target.path` 与 `teeth.controls[].report` 是唯一两个由 resolver 解析的位置；
+`args` 里出现的 `/mnt/tmp/...` 是**场景输入文本**（`session.worktreeRoot`、`lanes[].cwd` 会被 target
+插值进 prompt），以及 `launch.text@1` 的 `contains` 证据串，它们不被解析、也不指向任何被读取的文件。
+实测已发布资产中 `/mnt/tmp/lanes/` 在 `target.path`/`report` 上命中 0 处，其余命中全部属于上述两类。
+
+## 6. 复核命令
 
 ```bash
 npm run gate
@@ -74,5 +64,4 @@ npm run catalog:check
 npm pack --dry-run --json
 ```
 
-证据原文（命令、原始流、rc、t0/t1）在宿主证据树 `W9b/C2/evidence/` 下，逐目录 `cmd.txt` /
-`stdout-stderr.log` / `rc.txt` / `t0.txt` / `t1.txt`。
+证据原文（命令、原始流、rc、t0/t1）在宿主证据树 `W9b/C2/evidence/` 下。
