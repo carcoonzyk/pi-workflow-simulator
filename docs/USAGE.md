@@ -208,8 +208,11 @@ pi-workflow-simulator sanitize /abs/artifacts/runs/<scenario>/<digest>/<run>/rep
 ## 9. 门禁与延伸阅读
 
 ```bash
+npm run gate       # build + check + test + check:deep（knip、循环依赖）
 npm test           # node:test（Node 24 原生类型剥离）
 npm run typecheck  # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
+npm run catalog:index  # 重建 scenarios/catalog/catalog.index.json（§12.3）
+npm run catalog:check  # 校验已提交索引（§12.4）
 ```
 
 - 术语真源：`CONTEXT.md`；集成与交付裁决：OneDev `pi-workflow-simulator#7`；
@@ -287,6 +290,14 @@ pack 每个 carrier case 一行 `case=case.name`，多行共享同一 `path` 与
 
 **索引只是发现手段，不是内容真源**：文件改了但索引没重建 ⇒ 运行失败关闭，而不是拿旧索引去
 模拟新字节。索引由 `buildCatalogIndex` 从真实字节构建（重复 effective reference 是提升冲突，不是「先到先得」）。
+
+生成与校验都是仓库命令，写法与退出码见 §12.4 与 §12.5：
+
+```bash
+npm run catalog:index   # 写 scenarios/catalog/catalog.index.json
+npm run catalog:check   # 校验已提交索引仍描述这些字节
+```
+
 ## 11. ReportV2：身份、目录与 sanitizeV2
 
 JSON 运行写 **ReportV2**（`src/report/v2/*`），legacy TS 仍写 ReportV1；两者 `reportSchemaVersion` 不同，
@@ -330,3 +341,100 @@ artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/
   （`validateSanitizedReportV2`），且副本里不允许残留任何本地绝对路径。
 - 不可逆：连文件名都不留（V1 的 `local-path-basename` 标记会留 basename），唯一的回指是原报告的
   sha256 单向摘要。
+
+## 12. 作者指南：草稿 → 固化 → 发布
+
+本节只写**本仓现在就能跑**的步骤，每条都在代码里有对应物。术语见 [CONTEXT.md](../CONTEXT.md)，
+生命周期裁决见 OneDev `pi-workflow-simulator#40`，归族与 case 见 `#43`。
+
+### 12.1 草稿写在哪、怎么写
+
+| 事实 | 依据 |
+| --- | --- |
+| 草稿路径 `scenarios/drafts/<incident>/<session>/<name>.scenario.json`，三段都必须是 kebab-case | `src/drafts/layout.ts` `resolveDraftLocation` / `classifyDraftSegment` |
+| 覆盖前把旧字节归档成 `revisions/<name>.<oldSha>.scenario.json`，归档用 `open wx`，永不覆盖 | `src/drafts/write.ts` `writeDraftScenario` |
+| 新 current 先写同目录 staging，再 `rename` 原子替换 | `stagingPathFor`（`src/drafts/layout.ts`） |
+| 同字节写入是 no-op（`mode: "unchanged"`），不产生空 revision | `DraftWriteMode`（`src/drafts/types.ts`） |
+| 只接受 `.scenario.json`；symlink、`..`、越界段、非普通文件都是具名拒绝 | `DRAFT_REFUSAL_CODES` 十个码（`src/drafts/types.ts`） |
+| 写入器**不判断文档是否合法**：它只负责字节与目录，合法性是 `validate` 的事 | `src/drafts/index.ts` 文件头 |
+| 内容 sha 就是修订号，没有自报 revision 字段 | 身份 `#42` §1；`sha256OfBytes`（`src/drafts/digest.ts`） |
+| 读取侧可读 current 或指定 revision | `readDraftScenario` / `readDraftRevision`（`src/drafts/read.ts`） |
+
+### 12.2 草稿与固化共用 Schema，但**不是**同一个 profile
+
+profile 由 realpath 推导，文档不能自报（`src/scenario/json/profile.ts` `deriveScenarioProfile`）：
+
+| 目录 | sourceKind | Schema | 额外要求 |
+| --- | --- | --- | --- |
+| `scenarios/drafts/` | `draft` | `schemas/v2/scenario.draft.schema.json` | 无 source/teeth/reviewRef 要求 |
+| `scenarios/catalog/` | `catalog` | `schemas/v2/scenario.catalog.schema.json` | 必须带 `meta.source`、`teeth`、`reviewRef` |
+
+所以「在草稿目录里 `validate` 通过、搬进 catalog 目录就过不了」是**预期**的：它说的是还没补齐
+固化要求。`validate` 与 `run` 用同一个 profile（`src/cli/validate.ts` `validateScenario`），
+没有「作者侧宽松、运行侧严格」的第二套。
+
+### 12.3 固化：把字节搬进 catalog，再重建索引
+
+```bash
+cp scenarios/drafts/<incident>/<session>/<name>.scenario.json \
+   scenarios/catalog/<family>/<name>.scenario.json
+npm run catalog:index        # 从真实字节重建索引
+npm run catalog:check        # 用同一份校验确认索引仍描述这些字节
+```
+
+- 索引由 `buildCatalogIndex` 构建、`renderCatalogIndex` 渲染、`writeCatalogIndex` staging+rename
+  原子写入（`src/catalog/{build,write}.ts`）；构建**拒绝时不写**，所以坏文档不会把好索引换成空索引。
+- 一个 `.pack.json` 的每个 carrier case 一行，多行共享同一 `path` 与 `sha256`（契约 `#43` §2）。
+- 索引只登记 `scenarios/catalog` 下的文档（`catalogDocuments`，`src/catalog/documents.ts`）。
+
+### 12.4 索引的四个具名失败，和一条反证
+
+`npm run catalog:check` 读已提交索引，用运行时的同一个解析器（`parseCatalogIndex`）校验文档形状，
+再对每一行用 A3 的编译器重算身份并交给 `verifyCatalogSnapshot`：
+
+| 场景 | code | 判据 |
+| --- | --- | --- |
+| 同一 effective reference，或同一 `path`+`case` 重复 | `duplicate-selector` | `src/catalog/document.ts` |
+| 路径不是包内 catalog 相对路径（绝对、反斜杠、`..`、空段、不在 `scenarios/catalog/` 下） | `invalid-path` | 同上 + `resolveEntryPath` 二次词法保护 |
+| 文档 `meta` 派生出的 reference 与该行承诺的不符 | `invalid-value` | `verifyCatalogSnapshot`（`src/catalog/verify.ts`） |
+| 行里登记的实际字节 `sha256` 与索引不符 | `invalid-value`（消息同时给出两个摘要） | 同上 |
+| catalog 里有文档但索引没有对应行 | `missing-required` | `verifyCatalogIndex`（`src/catalog/integrity.ts`） |
+| 索引行指向不存在的文件 | `unreadable-source` | 同上 |
+
+**反证：草稿改字节不需要重建索引。** 索引域是 `scenarios/catalog`，草稿不在域内；
+`test/catalog/catalog-integrity.test.ts` 直接改草稿字节，然后断言索引字节**没变**、
+`verifyCatalogIndex` 仍通过、而草稿管线（`compileScenarioCase`）读到的 `sha256` 是新字节的。
+同一个改动发生在 catalog 目录下则必然失败关闭 —— 这两半合起来才是「索引只索引固化资产」。
+
+### 12.5 两条命令的退出码
+
+| 命令 | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| `npm run catalog:index` | 已写入（stdout 给路径与行数） | 构建拒绝：stderr 每行 `- <code> <pointer>: <message>` | 用法错（子命令/参数） |
+| `npm run catalog:check` | 索引与字节一致 | 同上 | 同上 |
+
+两条命令都接受 `--root <package-root>`，用来校验**另一个包根**（例如提升 worktree）：
+
+```bash
+npm run catalog:check -- --root /abs/promotion-worktree
+```
+
+命令实现在 `src/catalog/command.ts`：`runCatalogIndexCommand` 只返回 `{exitCode, stdout, stderr}`
+（可测的纯值），`catalogIndexScript` 负责打印并设置 `process.exitCode`。包根默认取调用者的包根，
+**不**从这里扩散到 `run`/`validate`：模拟入口仍然只认 `--cwd` 或场景 `context.cwd`。
+
+### 12.6 什么东西会进发布包
+
+| 方向 | 内容 |
+| --- | --- |
+| 进包 | `dist/`、`schemas/v2/`、`scenarios/catalog/`、`README.md`、`CHANGELOG.md`、`LICENSE`，以及 npm 强制携带的 `package.json` 与 `bin/` |
+| 不进包 | `scenarios/drafts/`、`scenarios/candidates/`、`artifacts/`、`scratch/`、`test/`、`src/`、`scripts/`、旧 TS 事故场景（`scenarios/r*/**.ts`），以及 `docs/` 下的一切（包括本文）|
+
+发布清单的唯一事实源是 `package.json` 的 `files`；`test/extension/package-entry.test.ts` 把这份清单
+逐项钉住，`test/catalog/release-assets.test.ts` 用两次真实 `npm pack --dry-run --json` 量它。
+两者改一处就必须同时改另一处 —— 这也是为什么本文虽然不进包，仍然是作者的第一入口。
+
+依据是 `package.json` 的 `files`；测量是两条真实 `npm pack --dry-run --json`：真实树
+（`test/catalog/release-assets.test.ts` 的正负两向）和用**同一份 manifest** 搭的 staged 包
+（证明 `scenarios/catalog` 一旦有内容就随包发布）。`test/extension/pack-manifest.test.ts`
+对同一事实另有一条独立断言。
