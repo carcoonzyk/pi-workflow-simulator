@@ -79,7 +79,7 @@ _Avoid_: 自动投稿、自动修复、由失败工具调用直接生成场景
 ### JSON Scenario Contract
 
 **Contract Version**:
-Scenario 输入语义的显式主版本；TS 模块为 1，纯数据 JSON 为 2，与 Report Schema 版本和 JSON Schema dialect 相互独立。
+Scenario 输入语义的显式主版本；历史 TS 模块为 1，纯数据 JSON 为 2，硬切换后生产仅接受 2，与 Report Schema 版本和 JSON Schema dialect 相互独立。
 _Avoid_: schemaVersion 混称、把报告版本或 dialect 当成场景契约版本
 
 **Draft Scenario**:
@@ -109,6 +109,14 @@ _Avoid_: 校验通过即 PASS、validate 生成模拟 artifacts
 **Catalog Index**:
 构建期从 Curated Catalog 生成的 Scenario Reference 到包内相对路径与内容摘要的只读索引；它只用于发现，运行时仍须以实际 Scenario Snapshot 复核身份。
 _Avoid_: 草稿内存索引、以 index 代替内容真源、catalogVersion 自报字段
+
+**Hard Cutover**:
+全量迁移与验收后一次性移除 TS 场景执行和 ReportV1 产出；Git 历史与旧证据保留，不在生产提供双运行时或 legacy 开关。
+_Avoid_: 长期双轨、部分迁移即删除旧路径、静默删除旧证据
+
+**Legacy Evidence Sanitizer**:
+独立于生产运行时的旧 ReportV1 只读脱敏工具，位于 scripts/legacy，不被 pi 加载、不参与新模拟也不进入发布包。
+_Avoid_: 生产双版本报告、以旧格式继续产出、由 dist import
 
 **Predicate Spec**:
 JSON Invariant Check 对 Shared Predicate 的纯数据调用声明，由名称、谓词标识和类型化参数构成，不携带可执行代码。
