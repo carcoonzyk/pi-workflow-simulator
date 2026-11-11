@@ -4,7 +4,8 @@
  * split this out of `src/cli/sanitize.ts`).
  *
  * The exit codes are the design #7 section 4 split: 2 is a refusal before anything
- * was written, 4 is a write or read-back failure. `verifyWrittenExport` is not
+ * was written (including a report that claims to be a ReportV2 but is not one), 4 is
+ * a write or read-back failure. `verifyWrittenExport` is not
  * decoration - a file that only *looks* written never becomes a success, and an
  * existing export is refused rather than overwritten.
  */
@@ -15,9 +16,8 @@ import type { ReportV1 } from "../../contracts/report.ts";
 import { validateReportV1 } from "../../contracts/report.ts";
 import { isRecord } from "../../contracts/primitives.ts";
 import type { SimulationExitCode } from "../../report/index.ts";
-import type { ReportV2 } from "../../report/v2/types.ts";
 import { SANITIZE_USAGE_TEXT, parseSanitizeArgs } from "./command.ts";
-import { runSanitizeV2Export } from "./v2.ts";
+import { runSanitizeV2Export, validateReportV2ForExport } from "./v2.ts";
 import type { SanitizeIo, SanitizeResult } from "./types.ts";
 import {
   REMOVED_FIELDS_FILE,
@@ -125,7 +125,14 @@ export async function runSanitizeCli(input: { readonly argv: readonly string[]; 
   // of leaving a marker); a ReportV1 keeps its original export unchanged.
   const declaredVersion = isRecord(loaded) ? loaded["reportSchemaVersion"] : undefined;
   if (declaredVersion === 2) {
-    return runSanitizeV2Export({ reportPath: parsed.reportPath, outDir: parsed.outDir, sourceText: source, report: loaded as ReportV2, io });
+    // Declaration is not proof: the v2 policy only ever sees a report the ReportV2
+    // contract accepted, and a forged one is refused by name before any write.
+    const checked = validateReportV2ForExport(loaded);
+    if (!checked.ok) {
+      io.writeError(`${checked.message}\n`);
+      return { exitCode: 2, dir: null, removedFieldCount: 0, message: checked.message };
+    }
+    return runSanitizeV2Export({ reportPath: parsed.reportPath, outDir: parsed.outDir, sourceText: source, report: checked.report, io });
   }
   const validation = validateReportV1(loaded);
   if (!validation.valid) {
