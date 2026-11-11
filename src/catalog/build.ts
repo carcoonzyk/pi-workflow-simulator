@@ -14,13 +14,14 @@
  * discovery aid: the run re-reads the bytes and cross-checks them (`verify.ts`), so
  * a stale index fails closed.
  */
-import { existsSync, readdirSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { relative, sep } from "node:path";
 import { documentKindOf } from "../scenario/compile/selection.ts";
 import { loadJsonScenarioPack, packCaseNames } from "../scenario/compile/pack.ts";
 import { loadJsonScenario } from "../scenario/json/load.ts";
 import { pointerJoin, validationIssue, type ValidationIssue } from "../scenario/json/issues.ts";
 import { effectiveReference } from "./document.ts";
+import { catalogDocuments } from "./documents.ts";
 import type { CatalogIndex, CatalogIndexEntry } from "./types.ts";
 
 export type CatalogBuildResult =
@@ -38,20 +39,6 @@ function messageOf(error: unknown): string {
 
 function toPosix(value: string): string {
   return value.split(sep).join("/");
-}
-
-/** Every catalog document, recursively; the index itself and other files are ignored. */
-function catalogFiles(catalogRoot: string): readonly string[] {
-  const found: string[] = [];
-  const visit = (directory: string): void => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const absolute = join(directory, entry.name);
-      if (entry.isDirectory()) visit(absolute);
-      else if (entry.isFile() && documentKindOf(absolute) !== null) found.push(absolute);
-    }
-  };
-  visit(catalogRoot);
-  return found.sort();
 }
 
 type EntryResult =
@@ -88,7 +75,7 @@ export function buildCatalogIndex(input: CatalogBuildInput): CatalogBuildResult 
   let files: readonly string[];
   try {
     if (!existsSync(input.catalogRoot)) throw new Error("the directory does not exist");
-    files = catalogFiles(input.catalogRoot);
+    files = catalogDocuments(input.catalogRoot);
   } catch (error) {
     return {
       ok: false,
