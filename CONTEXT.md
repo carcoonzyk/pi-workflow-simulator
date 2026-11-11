@@ -90,6 +90,14 @@ _Avoid_: 临时 TypeScript 规则、可执行草稿、会话补丁
 经来源、Teeth Control 和独立审核后固化的 Scenario 集合；与 drafts 隔离，不自动从 Draft Scenario 晋升。
 _Avoid_: 全局规则库、固定工作流模板、自动收录目录
 
+**Promotion Candidate**:
+等待独立审核的 catalog-profile Scenario，位于 candidates 并在审核期间冻结字节；未通过审核不得进入 Catalog Index 或发布。
+_Avoid_: 已固化场景、第三套 Schema、审核中可继续编辑的草稿
+
+**Draft Revision**:
+Draft Scenario 被覆盖前按旧内容摘要保存的只读快照；以内容寻址且永不覆盖，可由后续运行显式选择。
+_Avoid_: 以时间戳判版、覆盖旧草稿、模拟器自动归档
+
 **Validation Profile**:
 按 Scenario 所在目录应用的契约严格度；draft 与 catalog 共享基础语义，catalog 额外要求来源、Teeth Control 和 Review Reference。
 _Avoid_: 可跳过的 lint、由 JSON 自报的 profile 字段
