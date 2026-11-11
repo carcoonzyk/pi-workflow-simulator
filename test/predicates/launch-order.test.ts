@@ -107,6 +107,15 @@ test("launch.before refuses touching intervals and a pending barrier", () => {
   assert.match(pendingMessage, /never settled/, "a pending launch cannot be the earlier side of a barrier");
 });
 
+test("a rejected earlier launch is a settled barrier, not a pending one", () => {
+  // Pins `settledBefore`'s definition of "settled": a real settlement, whichever
+  // way it went. A pending launch (covered above) is the only non-settling state.
+  const evidence = evidenceOf({
+    calls: [call({ key: "lane-a", openedAt: 1, settledAt: 2, outcome: "rejected" }), call({ key: "lane-b", openedAt: 3, settledAt: 4 })],
+  });
+  passed(runCheck("launch.before@1", { earlier: { key: "lane-a" }, later: { key: "lane-b" } }, evidence), "a rejection still settles");
+});
+
 test("a missing side of the barrier is a failed check that names the selector", () => {
   const evidence = evidenceOf({ calls: [call({ key: "lane-a", openedAt: 1, settledAt: 2 })] });
   const message = failure(runCheck("launch.before@1", { earlier: { key: "lane-a" }, later: { key: "lane-z" } }, evidence));

@@ -143,6 +143,55 @@ test("a reader holds no write slot even when it shares the writer's agent name",
   assert.match(writerMessage, /write path/);
 });
 
+test("a pending writer's lifetime is still open, so an overlap is reported", () => {
+  // Pins `lifetimesOverlap`: a launch with no settlement event is still alive, so it
+  // overlaps every launch that opened while it was running.
+  const evidence = evidenceOf({
+    calls: [
+      // lane-a is still running when the pending lane-b opens, so the two lifetimes meet.
+      launchOf("lane-a", "worker", CWD, 1, 6),
+      call({ key: "lane-b", params: { agent: "reviewer", cwd: CWD, task: "lane-b task" }, openedAt: 3, settledAt: null, outcome: "pending" }),
+    ],
+  });
+  const declared: readonly Participant[] = [
+    { key: "lane-a", role: "writer", agent: "worker", writes: [HANDLER] },
+    { key: "lane-b", role: "writer", agent: "reviewer", writes: [HANDLER] },
+  ];
+  const message = failure(runCheck("writes.no_overlap@1", { participants: declared }, evidence));
+  assert.match(message, /lane-a/);
+  assert.match(message, /lane-b/);
+  assert.match(message, /\[3, open\]/, "the pending side's interval is reported as open");
+});
+
+test("an empty declared cwd is not a shared worktree", () => {
+  // Pins `declaredSameCwd`: two launches that named no cwd cannot be shown to share
+  // one, so "same cwd" stays a positive fact rather than a default.
+  const evidence = evidenceOf({
+    calls: [launchOf("lane-a", "worker", "", 1, 6), launchOf("lane-b", "reviewer", "", 2, 7)],
+  });
+  const declared: readonly Participant[] = [
+    { key: "lane-a", role: "writer", agent: "worker", writes: [HANDLER] },
+    { key: "lane-b", role: "writer", agent: "reviewer", writes: [HANDLER] },
+  ];
+  passed(runCheck("writes.no_overlap@1", { participants: declared }, evidence), "an unset cwd cannot be compared");
+});
+
+test("a repeated declared path is one overlap, not two", () => {
+  // Pins `sharedPaths`: the intersection is a set, so a declaration that pads its write
+  // list is a declaration defect (named once) and not a double conflict.
+  const evidence = evidenceOf({
+    calls: [launchOf("lane-a", "worker", CWD, 1, 6), launchOf("lane-b", "reviewer", CWD, 2, 7)],
+  });
+  const declared: readonly Participant[] = [
+    { key: "lane-a", role: "writer", agent: "worker", writes: [HANDLER, HANDLER] },
+    { key: "lane-b", role: "writer", agent: "reviewer", writes: [HANDLER] },
+  ];
+  const message = failure(runCheck("writes.no_overlap@1", { participants: declared }, evidence));
+  assert.equal(message.split(HANDLER).length - 1, 1, `the shared path must be named once, saw: ${message}`);
+  const declarationsMessage = failure(runCheck("launch.declarations@1", { participants: declared }, evidence));
+  assert.match(declarationsMessage, /repeat/, "the padded write list is the declaration check's finding");
+});
+
 test("a repeated declaration and a second launch of one key are both named", () => {
   const repeated: readonly Participant[] = [...DECLARATION, DECLARATION[0] as Participant];
   const repeatedMessage = failure(runCheck("launch.declarations@1", { participants: repeated }, overlapping()));
