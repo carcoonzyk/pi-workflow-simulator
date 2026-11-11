@@ -48,6 +48,9 @@ test("package.json wires the bin and the extension entry to real files", () => {
   const testScript = pkg.scripts?.["test:unit"] ?? "";
   for (const lane of [
     "test/report/*.test.ts",
+    // Lane A4 (#53): the catalog index tests are their own directory, so the gate
+    // has to name it or they would only run by hand.
+    "test/catalog/*.test.ts",
     "test/cli/*.test.ts",
     "test/extension/*.test.ts",
     "test/scenario/compile/*.test.ts",

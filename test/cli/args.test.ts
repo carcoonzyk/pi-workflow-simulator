@@ -3,36 +3,98 @@ import assert from "node:assert/strict";
 import { USAGE_TEXT, parseCliArgs } from "../../src/cli/index.ts";
 
 /**
- * CLI parsing (pi-workflow-simulator#20 item 2).
+ * CLI parsing (pi-workflow-simulator#20 item 2, extended by #53).
  *
- * The one rule worth restating: an omitted `--cwd` parses to `null`, never to `"."`.
- * Falling back to the shell's directory is what makes agent discovery and therefore
- * `agentsDigest` unreproducible (design #7 section 2).
+ * Two rules are worth restating:
+ *
+ * - an omitted `--cwd` parses to `null`, never to `"."`. Falling back to the
+ *   shell's directory is what makes agent discovery and therefore `agentsDigest`
+ *   unreproducible;
+ * - the file selection is either a positional scenario or `--catalog-id`, never
+ *   both and never neither. A guess here would decide *which file* is simulated.
  */
 test("the run command carries an absolute scenario and an optional cwd", () => {
-  assert.deepEqual(parseCliArgs(["run", "/abs/scenario.ts"]), { kind: "run", scenarioPath: "/abs/scenario.ts", cwd: null, json: false });
+  assert.deepEqual(parseCliArgs(["run", "/abs/scenario.ts"]), {
+    kind: "run",
+    scenarioPath: "/abs/scenario.ts",
+    catalogId: null,
+    caseName: null,
+    cwd: null,
+    json: false,
+  });
   assert.deepEqual(parseCliArgs(["run", "/abs/scenario.ts", "--cwd", "/abs/project"]), {
     kind: "run",
     scenarioPath: "/abs/scenario.ts",
+    catalogId: null,
+    caseName: null,
     cwd: "/abs/project",
     json: false,
   });
   assert.deepEqual(parseCliArgs(["run", "/abs/scenario.ts", "--cwd=/abs/project", "--json"]), {
     kind: "run",
     scenarioPath: "/abs/scenario.ts",
+    catalogId: null,
+    caseName: null,
     cwd: "/abs/project",
     json: true,
   });
   // Flags before the positional are accepted too; order is not part of the grammar.
-  assert.deepEqual(parseCliArgs(["run", "--json", "/abs/scenario.ts"]), { kind: "run", scenarioPath: "/abs/scenario.ts", cwd: null, json: true });
+  assert.deepEqual(parseCliArgs(["run", "--json", "/abs/scenario.ts"]), {
+    kind: "run",
+    scenarioPath: "/abs/scenario.ts",
+    catalogId: null,
+    caseName: null,
+    cwd: null,
+    json: true,
+  });
+});
+
+test("a catalogId selects the file instead of a positional scenario", () => {
+  assert.deepEqual(parseCliArgs(["run", "--catalog-id", "workflow-closeout/lost-verdict"]), {
+    kind: "run",
+    scenarioPath: null,
+    catalogId: "workflow-closeout/lost-verdict",
+    caseName: null,
+    cwd: null,
+    json: false,
+  });
+  assert.deepEqual(parseCliArgs(["run", "--catalog-id=workflow-closeout/carrier-pack", "--case", "passing"]), {
+    kind: "run",
+    scenarioPath: null,
+    catalogId: "workflow-closeout/carrier-pack",
+    caseName: "passing",
+    cwd: null,
+    json: false,
+  });
+});
+
+test("validate shares the selector grammar and its own command name", () => {
+  assert.deepEqual(parseCliArgs(["validate", "/abs/scenario.json"]), {
+    kind: "validate",
+    scenarioPath: "/abs/scenario.json",
+    catalogId: null,
+    caseName: null,
+    cwd: null,
+    json: false,
+  });
+  assert.deepEqual(parseCliArgs(["validate", "--catalog-id", "a/b", "--json", "--cwd", "/abs/project"]), {
+    kind: "validate",
+    scenarioPath: null,
+    catalogId: "a/b",
+    caseName: null,
+    cwd: "/abs/project",
+    json: true,
+  });
 });
 
 test("help is a first-class command", () => {
-  for (const argv of [[], ["--help"], ["-h"], ["help"]]) {
-    if (argv.length === 0) continue;
+  for (const argv of [["--help"], ["-h"], ["help"]]) {
     assert.deepEqual(parseCliArgs(argv), { kind: "help" }, argv.join(" "));
   }
   assert.match(USAGE_TEXT, /pi-workflow-simulator run <absolute-scenario\.ts>/u);
+  assert.match(USAGE_TEXT, /pi-workflow-simulator validate <absolute-scenario>/u);
+  assert.match(USAGE_TEXT, /--catalog-id/u);
+  assert.match(USAGE_TEXT, /--case/u);
 });
 
 test("every malformed command line is a named usage error, never a silent run", () => {
@@ -40,15 +102,32 @@ test("every malformed command line is a named usage error, never a silent run", 
     [],
     ["simulate", "/abs/scenario.ts"],
     ["run"],
+    ["validate"],
     ["run", "/abs/a.ts", "/abs/b.ts"],
     ["run", "/abs/scenario.ts", "--cwd"],
     ["run", "/abs/scenario.ts", "--cwd", "/a", "--cwd", "/b"],
     ["run", "/abs/scenario.ts", "--unsafe-skip-validation"],
     ["run", "/abs/scenario.ts", "--cwd="],
+    ["run", "/abs/scenario.ts", "--catalog-id", "a/b"],
+    ["run", "--catalog-id", "a/b", "--catalog-id", "c/d"],
+    ["run", "--catalog-id", "a/b", "--case", "x", "--case", "y"],
+    ["run", "--catalog-id"],
+    ["run", "--case", "x"],
   ];
   for (const argv of cases) {
     const parsed = parseCliArgs(argv);
     assert.equal(parsed.kind, "usage-error", argv.join(" "));
     if (parsed.kind === "usage-error") assert.ok(parsed.message.length > 0);
   }
+});
+
+test("a --catalog-id with a --json flag still parses as one command", () => {
+  assert.deepEqual(parseCliArgs(["run", "--json", "--catalog-id", "a/b"]), {
+    kind: "run",
+    scenarioPath: null,
+    catalogId: "a/b",
+    caseName: null,
+    cwd: null,
+    json: true,
+  });
 });

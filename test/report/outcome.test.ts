@@ -109,6 +109,8 @@ function outcomeOf(category: SimulationOutcomeCategory): SimulationOutcome {
     expectationMatched: null,
     scenarioPath: null,
     targetPath: null,
+    scenarioIdentity: null,
+    issues: [],
     artifacts: null,
     failedChecks: [],
     faultCodes: [],

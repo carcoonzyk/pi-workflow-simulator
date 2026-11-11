@@ -3,6 +3,8 @@
   "entry": [
     "src/index.ts",
     "src/extension/index.ts",
+    "src/catalog/index.ts",
+    "src/report/v2/index.ts",
     "test/**/*.test.ts",
     "scenarios/**/*.{ts,js,mjs}",
     "tools/regenerate-evidence.mjs",

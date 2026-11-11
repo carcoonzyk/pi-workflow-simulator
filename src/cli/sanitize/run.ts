@@ -13,8 +13,12 @@ import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSyn
 import { join } from "node:path";
 import type { ReportV1 } from "../../contracts/report.ts";
 import { validateReportV1 } from "../../contracts/report.ts";
+import { isRecord } from "../../contracts/primitives.ts";
 import type { SimulationExitCode } from "../../report/index.ts";
+import type { ReportV2 } from "../../report/v2/types.ts";
 import { SANITIZE_USAGE_TEXT, parseSanitizeArgs } from "./command.ts";
+import { runSanitizeV2Export } from "./v2.ts";
+import type { SanitizeIo, SanitizeResult } from "./types.ts";
 import {
   REMOVED_FIELDS_FILE,
   SANITIZED_REPORT_FILE,
@@ -24,17 +28,7 @@ import {
 } from "./policy.ts";
 import { absoluteLeaves, readRemovedFieldRows, renderRemovedFields, validateSanitizedReportV1 } from "./validate.ts";
 
-export interface SanitizeIo {
-  readonly write: (text: string) => void;
-  readonly writeError: (text: string) => void;
-}
-
-export interface SanitizeResult {
-  readonly exitCode: SimulationExitCode;
-  readonly dir: string | null;
-  readonly removedFieldCount: number;
-  readonly message: string;
-}
+export type { SanitizeIo, SanitizeResult } from "./types.ts";
 
 /** Exit 2 (refused before writing) versus exit 4 (the write or its read-back failed). */
 class SanitizeRefusal extends Error {}
@@ -126,9 +120,19 @@ export async function runSanitizeCli(input: { readonly argv: readonly string[]; 
     io.writeError(`${message}\n`);
     return { exitCode: 2, dir: null, removedFieldCount: 0, message };
   }
+  // Version dispatch: only the report's own declared schema version picks a policy.
+  // A ReportV2 is exported by the V2 policy (which deletes path-bearing keys instead
+  // of leaving a marker); a ReportV1 keeps its original export unchanged.
+  const declaredVersion = isRecord(loaded) ? loaded["reportSchemaVersion"] : undefined;
+  if (declaredVersion === 2) {
+    return runSanitizeV2Export({ reportPath: parsed.reportPath, outDir: parsed.outDir, sourceText: source, report: loaded as ReportV2, io });
+  }
   const validation = validateReportV1(loaded);
   if (!validation.valid) {
     const detail = validation.problems.map((problem) => `${problem.path}: ${problem.message}`).join("; ");
+    // A `reportSchemaVersion: 2` document never reaches this branch (it is dispatched
+    // above), so everything here is an unversioned or malformed document that the V1
+    // validator can describe precisely.
     const message = `${parsed.reportPath} is not a ReportV1 report.json: ${detail}`;
     io.writeError(`${message}\n`);
     return { exitCode: 2, dir: null, removedFieldCount: 0, message };
