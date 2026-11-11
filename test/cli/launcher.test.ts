@@ -56,6 +56,9 @@ test("package.json wires the bin and the extension entry to real files", () => {
     "test/drafts/*.test.ts",
     "test/cli/*.test.ts",
     "test/extension/*.test.ts",
+    // 施工 B 的两条 lane 各自新增嵌套测试目录：预埋 glob，避免三条 lane 撞同一行。
+    "test/lifecycle/*.test.ts",
+    "test/dedupe/*.test.ts",
     "test/scenario/compile/*.test.ts",
     "test/scenario/json/*.test.ts",
   ]) {
