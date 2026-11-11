@@ -12,3 +12,6 @@ artifacts/runs/
 *.log
 # Raw gate/evidence logs are committed on purpose: docs/evidence/** quotes them verbatim.
 !docs/evidence/**/*.log
+
+# 施工编排载体（本机实例域，不进仓；纪律见地图 #37 Notes）
+.pi/workflows/
