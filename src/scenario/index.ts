@@ -16,3 +16,7 @@ export { projectCalls, projectResultView, partialEvidence } from "./projection.t
 export { runChecks } from "./checks.ts";
 export { compareExpectation, composeVerdict, type VerdictInput } from "./verdict.ts";
 export { ScenarioTableError } from "./errors.ts";
+// The modelled host trailer and its exact stripper: a scenario check reads a child's
+// output, so it needs the same one-source definition the launch boundary appends (#33).
+export { stripHarnessTrailer } from "../kernel/index.ts";
+export type { HarnessTrailerMode } from "../kernel/index.ts";

@@ -15,7 +15,23 @@ export {
 	tracedHostSurfaceCapability,
 	unsupportedCapability,
 } from "./capabilities.ts";
-export { createLaunchBridge, toErrorShape, type KernelLaunch, type KernelLaunchBridge, type LaunchBridge } from "./launch-bridge.ts";
+export {
+	appendHarnessTrailer,
+	assertLaunchShape,
+	createLaunchBridge,
+	LAUNCH_SHAPE_CODES,
+	LaunchShapeError,
+	stripHarnessTrailer,
+	toErrorShape,
+	type HarnessTrailerMode,
+	type KernelLaunch,
+	type KernelLaunchBridge,
+	type LaunchAdmission,
+	type LaunchBridge,
+	type LaunchBridgeOptions,
+	type LaunchShapeCode,
+	type LaunchShapeField,
+} from "./launch-bridge.ts";
 export {
 	pendingCalls,
 	TraceProjector,

@@ -4,7 +4,7 @@ import type { PreflightResult } from "../contracts/preflight.ts";
 import type { ScenarioDefinition } from "../contracts/scenario.ts";
 import type { CheckContext } from "../contracts/scenario.ts";
 import type { ExecutionOutcome } from "../contracts/verdict.ts";
-import { createSimulationKernel, type SimulationRunResult } from "../kernel/index.ts";
+import { createSimulationKernel, type HarnessTrailerMode, type SimulationRunResult } from "../kernel/index.ts";
 import { runChecks } from "./checks.ts";
 import { prepareScenarioData, type ScenarioData } from "./data.ts";
 import { ScenarioTableError } from "./errors.ts";
@@ -36,6 +36,12 @@ export interface RunScenarioInput {
   readonly scenarioModule?: unknown;
   /** Kernel watchdog budget; only protects against the simulator's own deadlock. */
   readonly watchdogMs?: number;
+  /**
+   * Host-return modelling (pi-workflow-simulator#33 case 2); defaults to `host`. A leg that
+   * wants to show the pre-#33 false green passes `off` explicitly instead of deleting the
+   * modelling, so the faithful path stays the default everywhere.
+   */
+  readonly harnessTrailer?: HarnessTrailerMode;
   readonly globalConcurrencyLimit?: number;
 }
 
@@ -97,6 +103,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     launch: engine.launch,
     signal: controller.signal,
     timeoutMs: input.watchdogMs ?? DEFAULT_WATCHDOG_MS,
+    ...(input.harnessTrailer === undefined ? {} : { harnessTrailer: input.harnessTrailer }),
     onTrace: (events) => {
       const last = events.at(-1);
       if (last !== undefined) lastSeq = last.seq;
