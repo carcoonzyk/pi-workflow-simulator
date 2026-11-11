@@ -102,6 +102,14 @@ _Avoid_: 函数字符串、eval、动态 import、全局自动规则
 由 family/name 组成的稳定逻辑场景引用，不因 drafts/catalog 移动或文件改名而改变。
 _Avoid_: 以本地路径充当规则身份、裸文件名
 
+**Scenario Snapshot**:
+一次模拟唯一消费的不可变 JSON 字节及其派生解析与编译结果；磁盘文件的后续变化只属于下一次 Scenario Snapshot。
+_Avoid_: 按路径复用旧解析、运行中混用两份字节、写报告时重读补摘要
+
+**Scenario Identity**:
+区分一次 Scenario Snapshot 的位置、契约版本、内容摘要、来源目录和 Scenario Reference 的组合身份；任一维度都不能单独冒充完整证据身份。
+_Avoid_: 只用文件名或 path 判版、自报 draftRevision/catalogVersion
+
 **Teeth Control**:
 证明一条 Invariant Check 能在具名缺陷或变异上精准 failed 的可重跑 Scenario 与报告引用；普通绿灯、任意失败或证据文件存在均不构成 Teeth Control。
 _Avoid_: 口头有效、仅 is_err()/len()>0、仅日志文本或源码存在性
