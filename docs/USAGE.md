@@ -217,3 +217,116 @@ npm run typecheck  # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
 - 承接来源与许可证：`docs/vendor-manifest.md`、`docs/decisions/ADR-001-vendoring.md`。
 - 端到端证据（真实退出码、报告副本、复现脚本）：`docs/evidence/B/`。
 - 真实恢复场景的隔离与批准：`docs/recovery-approval.md`。
+
+## 10. JSON v2 入口：run / validate / catalogId / case
+
+从本版起有三个入口，共用同一条管线。分流只看扩展名（`src/cli/source-kind.ts`）：
+
+| 输入 | 管线 | 产物 |
+| --- | --- | --- |
+| `.scenario.json` / `.pack.json` / `--catalog-id` | `src/cli/json-simulation.ts` `simulateJson` | ReportV2（`reportSchemaVersion: 2`） |
+| `.ts` / `.js` / `.mjs` | `src/cli/simulation.ts` `simulate` | ReportV1（**未退役**，硬切换属 C5/C6） |
+| 其他扩展名 | 交给 legacy loader，由它具名拒绝 | 无（exit 2） |
+
+```bash
+pi-workflow-simulator validate <绝对 .scenario.json> [--cwd <绝对目录>] [--json]
+pi-workflow-simulator validate --catalog-id <family>/<name> [--case <case>] [--json]
+pi-workflow-simulator run      <绝对 .scenario.json> [--cwd <绝对目录>] [--json]
+pi-workflow-simulator run      --catalog-id <family>/<name> [--case <case>] [--cwd <绝对目录>] [--json]
+```
+
+**选择器互斥**：位置场景与 `--catalog-id` 必须且只能给一个（`src/cli/args.ts` `readFlags`）。
+两个都给、都不给、`--catalog-id` 给两次都是 exit 2 的具名 usage-error，不做猜测。
+Codemode 侧规则相同（`src/extension/request.ts` `readToolRequest`），因此 CLI 与工具对
+“什么叫一次合法调用”只有一个定义。
+
+### validate 的契约（与 run 不同）
+
+`src/report/v2/validation-outcome.ts` 的 `ValidationOutcome` 没有 `verdict`、没有
+`expectationMatched`、没有 `artifacts`：**校验通过不等于模拟 PASS**，类型上就写不出来。
+
+| 退出码 | status | issues | 含义 |
+| --- | --- | --- | --- |
+| 0 | `valid` | 空 | 字节可读、严格 schema/语义通过、谓词可编译、cwd 与 target 摘要前置通过 |
+| 2 | `invalid` | ≥1 条 | 用法错误或场景被拒；每条带 `code/kind/message/pointer`，有位置时带 `line/column` |
+| 4 | `invalid` | 空 | **校验器自身故障**（不伪装成普通 invalid，更不伪装成 PASS） |
+
+这张表由 `validateValidationOutcome` 机器检查：测试对同一个 outcome 直接跑它，
+退出码 4 且 issues 为空这一行因此不是一个约定，而是一条断言。
+
+### catalogId、case 与 catalog.index.json
+
+`catalogId` 只用于固化目录，草稿仍然只能走绝对路径。**索引每项都带 `case`**
+（契约 #43 §2 对交付契约 #45 §3 三字段形态的增量修订）：单场景 `case=meta.name`，
+pack 每个 carrier case 一行 `case=case.name`，多行共享同一 `path` 与 `sha256`。
+
+```text
+{
+  "indexVersion": 1,
+  "contractVersion": 2,
+  "scenarios": [
+    { "reference": "workflow-closeout/one", "path": "scenarios/catalog/workflow-closeout/one.scenario.json", "sha256": "…", "case": "one" },
+    { "reference": "workflow-closeout/carrier", "path": "scenarios/catalog/workflow-closeout/carrier.pack.json", "sha256": "…", "case": "passing" },
+    { "reference": "workflow-closeout/carrier", "path": "scenarios/catalog/workflow-closeout/carrier.pack.json", "sha256": "…", "case": "failing" }
+  ]
+}
+```
+
+约束与解析（`src/catalog/*`）：
+
+1. `path` 必须是包内 POSIX 相对路径、落在 `scenarios/catalog/` 下、以 `.scenario.json` 或 `.pack.json` 结尾；
+   **effective reference**（单场景 `reference`，pack `packCaseReference(family, carrier, case)`）与 `(path, case)` 均唯一。
+2. `catalogId=<family>/<name>` 寻址单场景；`catalogId=<family>/<carrier>--<case>` **内嵌 case**，
+   直接寻址一个 carrier case。选择规则由 A3 的 `selectScenarioCase` 单点实现：
+   - 内嵌 case + 显式 `--case` ⇒ `duplicate-case-selection`（不覆盖、不静默取一）；
+   - pack 没给 case ⇒ `case-required`；单场景给 case ⇒ `case-not-allowed`；未声明的 case ⇒ `unknown-case`。
+   这些是**调用**错误（usage），与「文件有问题」的 issues 分开呈现。
+3. 运行时**再复核**（`verifyCatalogSnapshot(entry, identity)`）：实际字节的 sha256 必须等于索引记录的摘要；
+   文档 `meta` 派生的 reference 必须等于**该行自己那个 case** 承诺的 reference；`sourceKind` 必须是 `catalog`。
+4. 任一不符 ⇒ exit 2 的 `preflight-refused`，零 launch、零报告。
+
+**索引只是发现手段，不是内容真源**：文件改了但索引没重建 ⇒ 运行失败关闭，而不是拿旧索引去
+模拟新字节。索引由 `buildCatalogIndex` 从真实字节构建（重复 effective reference 是提升冲突，不是「先到先得」）。
+## 11. ReportV2：身份、目录与 sanitizeV2
+
+JSON 运行写 **ReportV2**（`src/report/v2/*`），legacy TS 仍写 ReportV1；两者 `reportSchemaVersion` 不同，
+任一校验器都拒绝另一版。
+
+### 身份五元组
+
+`scenario = {path, contractVersion: 2, sha256, sourceKind, reference}`：
+
+- `path` 是 realpath；`sha256` 是**内容身份**（内容 sha 就是修订，没有自报的 revision 字段）；
+- `sourceKind` 由 realpath 推导（draft / catalog），文档不能自报；
+- `reference` 只能由已校验的 `meta` 派生。
+
+`report.scenario` 与 `preflight.scenario` 必须是**同一个对象深等**（`src/report/v2/validate.ts`）；
+构建期还会用文档 `meta`、realpath profile、preflight 的 target 与布局五段交叉复核
+（`src/report/v2/build.ts` `checkIdentity`），任一处不一致都是 exit 4 的 `report-failed`。
+
+### 产物目录
+
+```text
+artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/
+```
+
+五段各自防一种混版：草稿与固化同字节不共目录；同名不同 family 不共目录；改字节即换目录；
+换目标即换分支；并发两次运行各自 run-id。布局只有 `reportLayoutV2` 一个组装点，
+写后读回会**用落盘报告自身的身份重新推导一遍布局**并要求相等。
+
+读回只核对内存身份与落盘报告，**不重读场景文件**：运行结束后磁盘再改，不能反过来作废已经
+发生的这次运行的证据。
+
+### sanitizeV2
+
+“pi-workflow-simulator sanitize” 按报告自身声明的 `reportSchemaVersion` 分版本：
+
+- V1 报告 → 原来的标记式导出（`[removed: ...]`），字节不变；
+- V2 报告 → `sanitizeV2`：**删除**而不是标记（`src/report/v2/sanitize.ts`）。删 `scenario.path`、
+  `target.path`、`preflight.cwd`、`preflight.agents[].path`、整个 `artifacts` 块与
+  `calls[].params.task`；保留 `contractVersion/sourceKind/reference/sha256`、`target.sha256`、
+  predicate registry digest、verdict 与 expectation。
+- 副本没有 `reportSchemaVersion`，所以 `validateReportV2` 拒绝它；删除清单与文档是双向对账的
+  （`validateSanitizedReportV2`），且副本里不允许残留任何本地绝对路径。
+- 不可逆：连文件名都不留（V1 的 `local-path-basename` 标记会留 basename），唯一的回指是原报告的
+  sha256 单向摘要。

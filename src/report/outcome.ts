@@ -22,6 +22,8 @@
  */
 import type { ReportArtifacts } from "../contracts/report.ts";
 import { SIMULATION_VERDICTS, type SimulationVerdict } from "../contracts/verdict.ts";
+import type { ValidationIssue } from "../scenario/json/issues.ts";
+import type { JsonScenarioIdentityV2 } from "../scenario/json/types.ts";
 
 export const SIMULATION_OUTCOME_CATEGORIES = [
   "expectation-matched",
@@ -75,6 +77,20 @@ export interface SimulationOutcome {
   readonly expectationMatched: boolean | null;
   readonly scenarioPath: string | null;
   readonly targetPath: string | null;
+  /**
+   * The JSON v2 identity when the run read a v2 scenario, `null` for the legacy
+   * module path (identity #42, delivery contract #45 section 2). The old
+   * `scenarioPath`/`targetPath` fields stay for now: removing them is the hard
+   * cutover (C5/C6), not this ticket.
+   */
+  readonly scenarioIdentity: JsonScenarioIdentityV2 | null;
+  /**
+   * Document-level refusals in A1's vocabulary: invalid bytes, an unknown predicate,
+   * a stale catalog entry. A preflight *environment* refusal (cwd, agent discovery,
+   * target read) keeps its own `kind` in `message`, exactly as the legacy path does;
+   * it is not a scenario issue and is not dressed up as one.
+   */
+  readonly issues: readonly ValidationIssue[];
   /** Real, stat-verified artifact paths; null when nothing was written. */
   readonly artifacts: ReportArtifacts | null;
   readonly failedChecks: readonly string[];
@@ -132,6 +148,8 @@ export function usageOutcome(message: string): SimulationOutcome {
     expectationMatched: null,
     scenarioPath: null,
     targetPath: null,
+    scenarioIdentity: null,
+    issues: [],
     artifacts: null,
     failedChecks: [],
     faultCodes: [],

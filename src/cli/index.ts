@@ -1,25 +1,34 @@
 /**
- * The `pi-workflow-simulator` CLI (lane B2, pi-workflow-simulator#20 item 2).
+ * The `pi-workflow-simulator` CLI (lane B2 + lane A4, pi-workflow-simulator#20/#53).
  *
- * ```bash
- * pi-workflow-simulator run /absolute/scenario.ts --cwd /absolute/project [--json]
- * ```
+ * The command is an adapter: parse, call the single pipeline for that input, print,
+ * return an exit code from design #7 section 4. It owns no simulation logic and no
+ * report logic, so the Codemode tools cannot drift away from it - both call the same
+ * functions.
  *
- * The command is an adapter: parse, call {@link simulate}, print, return an exit
- * code from design #7 section 4. It owns no simulation logic and no report logic,
- * so the Codemode tool cannot drift away from it - both call the same function.
+ * Which pipeline a `run` uses is decided by the file extension, and by nothing else
+ * (delivery contract #45 section 4):
  *
- * The cwd rule is the interesting part. It is never taken from `process.cwd()`:
- * `--cwd` is passed through as given, and when it is absent the scenario's own
- * `context.cwd` is used. If neither exists the preflight refuses (exit 2), because
- * agent discovery and therefore `agentsDigest` would otherwise depend on whichever
- * directory the caller happened to be in (design #7 section 2).
+ * - `.scenario.json` / `.pack.json`, or an explicit `--catalog-id`: `simulateJson`
+ *   (A1 byte snapshot + A3 compile + ReportV2);
+ * - `.ts` / `.js` / `.mjs`: the legacy `simulate` path and ReportV1, unchanged -
+ *   retiring it is the hard cutover (C5/C6), not this ticket;
+ * - anything else is refused by name rather than silently sent to one of them.
+ *
+ * The cwd rule is unchanged. It is never taken from `process.cwd()`: `--cwd` is
+ * passed through as given, and when it is absent the scenario's own `context.cwd` is
+ * used. If neither exists the preflight refuses (exit 2), because agent discovery
+ * and therefore `agentsDigest` would otherwise depend on whichever directory the
+ * caller happened to be in.
  */
 import type { SimulationExitCode } from "../report/index.ts";
 import { describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
 import { USAGE_TEXT, parseCliArgs } from "./args.ts";
+import { simulateJson } from "./json-simulation.ts";
 import { sanitizeMain } from "./sanitize.ts";
 import { simulate, type SimulationRequest } from "./simulation.ts";
+import { sourceKindOf } from "./source-kind.ts";
+import { validateMain } from "./validate.ts";
 
 export interface CliIo {
   readonly write: (text: string) => void;
@@ -29,14 +38,15 @@ export interface CliIo {
 export interface RunCliInput extends Omit<SimulationRequest, "scenarioPath"> {
   readonly argv: readonly string[];
   readonly io?: CliIo;
+  /** Test seam: the package root a `--catalog-id` is resolved against. */
+  readonly packageRoot?: string;
 }
 
 export interface CliResult {
   readonly exitCode: SimulationExitCode;
   /**
-   * Null only for `--help`, which is not an outcome. A usage error is exit 2 with a
-   * structured `usage-error` outcome, so every exit code a caller can see has a
-   * machine-readable category beside it.
+   * Null only for `--help`, which is not an outcome, and for a command this adapter
+   * does not own (`validate` has a ValidationOutcome instead).
    */
   readonly outcome: SimulationOutcome | null;
 }
@@ -55,8 +65,16 @@ export function renderCliOutcome(outcome: SimulationOutcome): string {
   const lines = [`outcome: ${outcome.outcomeCategory} (exit ${outcome.exitCode})`];
   if (outcome.verdict !== null) lines.push(`verdict: ${outcome.verdict}`);
   if (outcome.expectationMatched !== null) lines.push(`expectation matched: ${outcome.expectationMatched}`);
+  if (outcome.scenarioIdentity !== null) {
+    const identity = outcome.scenarioIdentity;
+    lines.push(`scenario: ${identity.reference} (sourceKind ${identity.sourceKind}, contract v${identity.contractVersion}, sha256 ${identity.sha256})`);
+  }
   if (outcome.failedChecks.length > 0) lines.push(`failed checks: ${outcome.failedChecks.join(", ")}`);
   if (outcome.faultCodes.length > 0) lines.push(`runner faults: ${outcome.faultCodes.join(", ")}`);
+  for (const issue of outcome.issues) {
+    const where = issue.line === undefined ? issue.pointer : `${issue.pointer} at ${issue.line}:${issue.column ?? 0}`;
+    lines.push(`issue: ${issue.code} ${where}: ${issue.message}`);
+  }
   lines.push(`checks: ${outcome.checks.passed} passed, ${outcome.checks.failed} failed, ${outcome.checks.error} error; launches: ${outcome.calls}`);
   lines.push(describeOutcome(outcome));
   if (outcome.artifacts !== null) {
@@ -94,18 +112,38 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
     return { exitCode: 0, outcome: null };
   }
   if (parsed.kind === "usage-error") return usageResult(parsed, input.argv.includes("--json"), io);
+  if (parsed.kind === "validate") {
+    // `validate` deliberately has no SimulationOutcome: it never simulates. The
+    // command is reachable through `main`, which routes it to `validateMain`.
+    return usageResult({ message: "the validate command does not simulate; run it as a top-level command" }, parsed.json, io);
+  }
 
-  const outcome = await simulate({
-    scenarioPath: parsed.scenarioPath,
+  const kind = parsed.scenarioPath === null ? "json" : sourceKindOf(parsed.scenarioPath);
+  const shared = {
     ...(parsed.cwd === null ? {} : { cwd: parsed.cwd }),
-    ...(input.scenarioModule === undefined ? {} : { scenarioModule: input.scenarioModule }),
     ...(input.env === undefined ? {} : { env: input.env }),
     ...(input.homeDir === undefined ? {} : { homeDir: input.homeDir }),
     ...(input.watchdogMs === undefined ? {} : { watchdogMs: input.watchdogMs }),
     ...(input.runId === undefined ? {} : { runId: input.runId }),
     ...(input.now === undefined ? {} : { now: input.now }),
     ...(input.artifactsRoot === undefined ? {} : { artifactsRoot: input.artifactsRoot }),
-  });
+  };
+  const outcome =
+    parsed.catalogId !== null || kind === "json"
+      ? await simulateJson({
+          ...shared,
+          ...(parsed.scenarioPath === null ? {} : { scenarioPath: parsed.scenarioPath }),
+          ...(parsed.catalogId === null ? {} : { catalogId: parsed.catalogId }),
+          ...(parsed.caseName === null ? {} : { caseName: parsed.caseName }),
+          ...(input.packageRoot === undefined ? {} : { packageRoot: input.packageRoot }),
+        })
+      : await simulate({
+          ...shared,
+          // SAFETY: this branch is reached only when a scenario path was parsed and its
+          // extension matched the legacy module list, so the value is a string.
+          scenarioPath: parsed.scenarioPath as string,
+          ...(input.scenarioModule === undefined ? {} : { scenarioModule: input.scenarioModule }),
+        });
 
   if (parsed.json) {
     io.write(`${JSON.stringify(outcome, null, 2)}\n`);
@@ -119,15 +157,24 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
 
 /** Bin entry point: real argv, real stdio, exit code as the only signal. */
 export async function main(argv: readonly string[]): Promise<number> {
-  // `sanitize` exports an existing report instead of simulating one, so it never
-  // reaches `runCli`: the run contract (one outcome, the 0-4 table) stays intact
-  // while the subcommand is still reachable from the same binary.
+  // `sanitize` exports an existing report instead of simulating one and `validate`
+  // answers a different question, so neither reaches `runCli`: the run contract (one
+  // outcome, the 0-4 table) stays intact while both subcommands stay reachable from
+  // the same binary.
+  // `sanitize` has its own parser that starts after the subcommand name; `validate`
+  // shares `parseCliArgs` with `run`, so it must receive the full argv including the
+  // command token - slicing it there would make the scenario path the "command".
   if (argv[0] === "sanitize") return sanitizeMain(argv.slice(1));
+  if (argv[0] === "validate") return validateMain(argv);
   const result = await runCli({ argv });
   return result.exitCode;
 }
 
 export { parseCliArgs, USAGE_TEXT } from "./args.ts";
+export type { SelectorCommand, ValidateCommand } from "./args.ts";
 export { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE, runSanitizeCli, sanitizeMain } from "./sanitize.ts";
 export { SCENARIO_MODULE_EXTENSIONS, loadScenarioModule, readScenarioContext, type ScenarioContextRead, type ScenarioModuleLoad } from "./load-scenario.ts";
 export { simulate, type SimulationRequest } from "./simulation.ts";
+export { simulateJson, type JsonSimulationRequest } from "./json-simulation.ts";
+export { sourceKindOf, type SourceKind } from "./source-kind.ts";
+export { runValidateCli, validateScenario, type ValidateCliInput, type ValidateCliResult, type ValidateRequest } from "./validate.ts";

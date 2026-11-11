@@ -34,11 +34,15 @@ function fakeHost(): Registered {
   return registered;
 }
 
-test("the factory registers exactly simulate_workflow with exposure codemode", () => {
+test("the factory registers exactly the two codemode tools", () => {
   assert.equal(EXTENSION_NAME, "pi-workflow-simulator");
   const { tools } = fakeHost();
-  assert.equal(tools.length, 1);
-  const [tool] = tools;
+  assert.deepEqual(
+    tools.map((tool) => tool.name),
+    ["simulate_workflow", "validate_workflow_scenario"],
+    "one tool runs, one validates; nothing else is registered",
+  );
+  const tool = tools[0];
   assert.ok(tool);
   assert.equal(tool.name, SIMULATE_WORKFLOW_TOOL_NAME);
   assert.equal(tool.name, "simulate_workflow");
@@ -46,10 +50,14 @@ test("the factory registers exactly simulate_workflow with exposure codemode", (
   assert.equal(tool.namespace?.name, "pi-workflow-simulator");
   assert.deepEqual(tool.annotations, { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false });
 
-  // The parameter schema is the wired contract: one absolute scenario path, optional cwd.
+  // The parameter schema is the wired contract: one *selector* (scenario XOR catalogId)
+  // plus an optional pack case and cwd. Exclusivity cannot live in the schema (the
+  // package pins a schema without oneOf/anyOf at the top level), so it is enforced by
+  // readToolRequest and measured behaviourally below.
   const parameters = tool.parameters as { readonly required?: readonly string[]; readonly properties?: Record<string, unknown> };
-  assert.deepEqual(parameters.required, ["scenario"]);
-  assert.deepEqual(Object.keys(parameters.properties ?? {}).sort(), ["context", "scenario"]);
+  assert.deepEqual(parameters.required, [], "either selector satisfies the schema; the handler enforces exactly one");
+  assert.deepEqual(Object.keys(parameters.properties ?? {}).sort(), ["case", "catalogId", "context", "scenario"]);
+  assert.equal(tools[1]?.exposure, "codemode", "validate is discoverable on demand too");
 
   // The structured payload a Codemode script receives is declared, not implied.
   const output = tool.outputSchema as { readonly required?: readonly string[] };

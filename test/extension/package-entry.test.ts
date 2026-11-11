@@ -26,7 +26,9 @@ test("the built package loads the real simulator and preserves its public contra
   assert.equal(pkg.main, pkg.exports["."], "main cannot drift from the real built entry");
   assert.equal(pkg.exports["./contracts"], "./dist/contracts/index.js");
   assert.equal(pkg.exports["./package.json"], "./package.json");
-  assert.deepEqual(pkg.files, ["dist", "README.md", "CHANGELOG.md", "LICENSE"]);
+  // Lane A4 (#53): the release carries the versioned schemas and the published
+  // catalog next to the build output, which is what `catalogId` resolves against.
+  assert.deepEqual(pkg.files, ["dist", "schemas/v2", "scenarios/catalog", "README.md", "CHANGELOG.md", "LICENSE"]);
 
   const built = (await import("../../dist/index.js")) as unknown as {
     readonly default: typeof piWorkflowSimulatorExtension;
@@ -39,11 +41,23 @@ test("the built package loads the real simulator and preserves its public contra
   const builtTools: SimulatorToolDefinition[] = [];
   piWorkflowSimulatorExtension({ registerTool: (tool) => sourceTools.push(tool) });
   built.default({ registerTool: (tool) => builtTools.push(tool) });
-  assert.equal(builtTools.length, 1);
-  assert.deepEqual(builtTools[0]?.name, sourceTools[0]?.name);
-  assert.equal(builtTools[0]?.name, "simulate_workflow");
-  assert.equal(builtTools[0]?.exposure, "codemode");
-  assert.deepEqual(builtTools[0]?.parameters, sourceTools[0]?.parameters);
+  assert.deepEqual(
+    builtTools.map((tool) => tool.name),
+    sourceTools.map((tool) => tool.name),
+    "the built entry registers the same tools as the source entry",
+  );
+  assert.deepEqual(
+    sourceTools.map((tool) => tool.name),
+    ["simulate_workflow", "validate_workflow_scenario"],
+    "one tool runs a scenario, one validates it",
+  );
+  for (const [index, built] of builtTools.entries()) {
+    assert.equal(built.exposure, "codemode", `${built.name} must stay discoverable on demand`);
+    assert.deepEqual(built.parameters, sourceTools[index]?.parameters, `${built.name} parameters must survive the build`);
+    assert.deepEqual(built.outputSchema, sourceTools[index]?.outputSchema, `${built.name} outputSchema must survive the build`);
+  }
+  const simulate = builtTools[0];
+  assert.equal(simulate?.name, "simulate_workflow");
   const schema = builtTools[0]?.parameters as Record<string, unknown>;
   assert.equal(schema.type, "object");
   assert.equal(schema.anyOf, undefined);

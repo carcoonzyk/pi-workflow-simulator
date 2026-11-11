@@ -177,6 +177,10 @@ const KERNEL_BOUND_AUTHORED = [
   // the argument parser, the loader and the structural host types are kernel-free
   // and are listed in the strict include above.
   "src/cli/index.ts",
+  // Lane A4 (#53): the single JSON simulation entry calls the A3 runner, so it binds
+  // the kernel and cannot be strictly compiled; the dispatch and validate halves are
+  // kernel-free and listed in the strict include above.
+  "src/cli/json-simulation.ts",
   "src/cli/simulation.ts",
   "src/extension/index.ts",
   "src/extension/tool.ts",
@@ -230,10 +234,16 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/agents/frontmatter.ts",
     "src/agents/ordering.ts",
     "src/agents/spawn-budget.ts",
+    // Lane A4 (pi-workflow-simulator#53): the catalog index, its resolution and its
+    // cross-check read contracts and the A1 loader only - no vendored byte.
+    "src/catalog/**/*.ts",
     // Lane B5 (pi-workflow-simulator#22): the shared predicates are kernel-free
     // (they only read CallProjection), so they join the strictly compiled surface.
     "src/checks/predicates.ts",
     "src/cli/args.ts",
+    // Lane A4 (#53): the selector resolver and the extension dispatcher read the
+    // catalog index and contracts only.
+    "src/cli/json-request.ts",
     "src/cli/load-scenario.ts",
     // Lane C2 (pi-workflow-simulator#25): the offline `sanitize` export imports no
     // vendored byte (contracts + node:fs/path/crypto only), so it is kernel-free.
@@ -242,8 +252,15 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     // and the four modules behind it import the same kernel-free set, so the whole
     // sanitize directory is strict-compiled instead of a single pinned file.
     "src/cli/sanitize/**/*.ts",
+    // Lane A4 (#53): the extension dispatch and the validate command are kernel-free;
+    // json-simulation.ts is the one module that binds the kernel and is named below.
+    "src/cli/source-kind.ts",
+    "src/cli/validate.ts",
     "src/contracts/**/*.ts",
+    "src/extension/request.ts",
+    "src/extension/schemas.ts",
     "src/extension/types.ts",
+    "src/extension/validate-tool.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
     // Lane A2 (pi-workflow-simulator#50): the versioned predicate registry reads
@@ -259,6 +276,8 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/report/outcome.ts",
     "src/report/summary.ts",
     "src/report/trace-file.ts",
+    // Lane A4 (#53): ReportV2 keeps the same kernel-free split the V1 builders have.
+    "src/report/v2/**/*.ts",
     "src/report/write.ts",
     "src/scenario/checks.ts",
     // Lane A3 (pi-workflow-simulator#52): the compile layer reads contracts, the
