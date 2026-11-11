@@ -1,0 +1,1665 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "carrier": "delivery",
+    "title": "LivingMemory delivery loop (LivingMemory#166): verdict routing, derived paths and stall identity",
+    "source": {
+      "kind": "incident",
+      "issues": [
+        "pi-workflow-simulator#30",
+        "pi-workflow-simulator#31",
+        "pi-workflow-simulator#32",
+        "pi-workflow-simulator#33",
+        "pi-workflow-simulator#34"
+      ]
+    },
+    "reviewRef": {
+      "issue": "pi-workflow-simulator#64",
+      "comment": 9634
+    }
+  },
+  "target": {
+    "path": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-delivery-loop.js",
+    "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
+  },
+  "args": {
+    "runTag": "d1-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory",
+      "evidenceRoot": "/mnt/tmp/evidence/r15",
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "A0",
+        "ref": "LivingMemory#166",
+        "cwd": "/mnt/tmp/lanes/lm166",
+        "authorityPaths": [
+          "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/docs/subject-adoption.md"
+        ],
+        "gateCmds": [
+          "cd backend && bash scripts/test.sh",
+          "git -C . status --porcelain && git log --oneline -3"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "git -C . status --porcelain && git log --oneline -3",
+            "timeout": 120
+          }
+        ],
+        "briefLines": [
+          "只做 D1-A：确定性原始历史提取器（pi 会话文件为主原料，当前库只补源对账）。",
+          "原始历史只可追加、可增量续接：稳定出处 + 内容哈希去重，禁改写既有行。",
+          "旧 memories/beliefs/procedures/mental_models 不得作为生成内容输入。",
+          "子代理独立会话必须整条排除；未知归属进对账区，不冒充 interactive。",
+          "真实私人历史只可本地只读处理：提取器 LLM-free，禁止外发。"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "capped",
+      "title": "Carrier case capped",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [content-hash-dedupe] 同一条原始记录被追加两次",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R2"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-2",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-2.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R2"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [watermark-continuation] 增量续接把水位倒退",
+            "runId": "run-review-2",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-2.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "distinct-mechanisms-never-stall-but-the-cap-still-binds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "CAPPED"
+          }
+        },
+        {
+          "name": "distinct-mechanisms-never-stall-but-the-cap-still-binds/order",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R2",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R2",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-cap-is-not-a-stall",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rejection",
+            "op": "equals",
+            "expected": "capped"
+          }
+        },
+        {
+          "name": "the-cap-is-not-a-stall/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-capped",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/capped.json",
+            "failedChecks": [
+              "distinct-mechanisms-never-stall-but-the-cap-still-binds",
+              "the-cap-is-not-a-stall"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "clean-pass",
+      "title": "Carrier case clean-pass",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "one-round-launches-worker-then-reviewer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "lane-ends-pass-with-zero-repair-rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "lane-ends-pass-with-zero-repair-rounds/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rounds",
+            "op": "equals",
+            "expected": 0
+          }
+        },
+        {
+          "name": "lane-ends-pass-with-zero-repair-rounds/oracle",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/oracleUsed",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "lane-ends-pass-with-zero-repair-rounds/run-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "every-dispatch-is-well-shaped",
+          "predicate": "dispatch.shape@1",
+          "with": {
+            "task": "non-empty-string",
+            "forbidParams": [
+              "model"
+            ]
+          }
+        },
+        {
+          "name": "every-dispatch-is-well-shaped/output/work",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "work-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "name": "every-dispatch-is-well-shaped/output/review",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-clean-pass",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/clean-pass.json",
+            "failedChecks": [
+              "every-dispatch-is-well-shaped"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail-then-repair-pass",
+      "title": "Carrier case fail-then-repair-pass",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史（REVIEW-BODY-ONLY-TOKEN-7f3c）",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "rounds-run-work-review-fix-review",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "repair-resumes-the-writer-and-never-sends-agent-with-resume",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "fix-A0-d1-v1-R1"
+            },
+            "path": "/resume",
+            "op": "equals",
+            "expected": "run-worker-0"
+          }
+        },
+        {
+          "name": "repair-resumes-the-writer-and-never-sends-agent-with-resume/no-agent",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "fix-A0-d1-v1-R1"
+            },
+            "path": "/agent",
+            "op": "absent"
+          }
+        },
+        {
+          "name": "repair-resumes-the-writer-and-never-sends-agent-with-resume/fresh-agent",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "work-A0-d1-v1-R0"
+            },
+            "path": "/agent",
+            "op": "equals",
+            "expected": "worker"
+          }
+        },
+        {
+          "name": "repair-resumes-the-writer-and-never-sends-agent-with-resume/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rounds",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "repair-gets-the-report-pointer-not-a-paraphrase",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "fix-A0-d1-v1-R1",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+            ],
+            "notContains": [
+              "REVIEW-BODY-ONLY-TOKEN-7f3c"
+            ]
+          }
+        },
+        {
+          "name": "report-bindings-are-per-round-and-never-reused/work-0",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "work-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "name": "report-bindings-are-per-round-and-never-reused/review-0",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "name": "report-bindings-are-per-round-and-never-reused/fix-1",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "fix-A0-d1-v1-R1"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "name": "report-bindings-are-per-round-and-never-reused/review-1",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R1"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        },
+        {
+          "name": "lane-ends-pass",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-fail-then-repair-pass",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/fail-then-repair-pass.json",
+            "failedChecks": [
+              "lane-ends-pass"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "harness-trailer",
+      "title": "Carrier case harness-trailer",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no\n\nOutput saved to: /absolute/project/.pi/agent/sessions/out/abc.md (1.2 KB, 40 lines). Read this file if needed.",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "verdict-survives-the-host-trailer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "verdict-survives-the-host-trailer/status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-harness-trailer",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/harness-trailer.json",
+            "failedChecks": [
+              "verdict-survives-the-host-trailer"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "negated-contradiction",
+      "title": "Carrier case negated-contradiction",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史\n说明：本轮**不**声明 CONTRADICTION: yes，因为本票与地图目标一致。\n\n历史报告里的示例（仅引用，不是本轮判词）：\n```\nCONTRADICTION: yes\nVERDICT: PASS\n```",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "mention-without-declaration-never-launches-oracle",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle-",
+            "expected": 0
+          }
+        },
+        {
+          "name": "an-unparsed-contradiction-stays-empty-not-yes",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/oracleUsed",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "an-unparsed-contradiction-stays-empty-not-yes/verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/history/1/verdict",
+            "op": "equals",
+            "expected": "FAIL"
+          }
+        },
+        {
+          "name": "an-unparsed-contradiction-stays-empty-not-yes/declaration",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/history/1/contradiction",
+            "op": "equals",
+            "expected": ""
+          }
+        },
+        {
+          "name": "the-real-fail-declaration-still-drives-a-repair",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-real-fail-declaration-still-drives-a-repair/status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-negated-contradiction",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/negated-contradiction.json",
+            "failedChecks": [
+              "the-real-fail-declaration-still-drives-a-repair"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "oracle-ruling-carried",
+      "title": "Carrier case oracle-ruling-carried",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: yes\nBLOCKERS: 1\nB1 [map-scope-conflict] 票面要求提取器顺手做语义去重，与 #164 的算法自治冲突",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "oracle-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "RULING: 按 #164 口径只做确定性提取，不引入语义提炼，地图不再重开",
+            "runId": "run-oracle-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/oracle-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "declared-contradiction-pulls-exactly-one-oracle",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle-",
+            "expected": 1
+          }
+        },
+        {
+          "name": "the-ruling-reaches-the-next-writer-verbatim",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "fix-A0-d1-v1-R1",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "按 #164 口径只做确定性提取，不引入语义提炼，地图不再重开"
+            ]
+          }
+        },
+        {
+          "name": "launch-order-is-work-review-oracle-fix-review",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "oracle-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "lane-ends-pass-and-records-oracle-usage",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "lane-ends-pass-and-records-oracle-usage/oracle",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/oracleUsed",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "lane-ends-pass-and-records-oracle-usage/ruling",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/oracleRuling",
+            "op": "equals",
+            "expected": "按 #164 口径只做确定性提取，不引入语义提炼，地图不再重开"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-oracle-ruling-carried",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/oracle-ruling-carried.json",
+            "failedChecks": [
+              "lane-ends-pass-and-records-oracle-usage"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "oracle-stop",
+      "title": "Carrier case oracle-stop",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: yes\nBLOCKERS: 1\nB1 [irreconcilable] 票面与地图目标互斥",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "oracle-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "RULING: STOP",
+            "runId": "run-oracle-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/oracle-round-0.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "stop-ends-the-lane-without-a-writer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "oracle-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "stop-is-a-named-status-not-a-bare-failure",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "ORACLE_STOPPED"
+          }
+        },
+        {
+          "name": "stop-is-a-named-status-not-a-bare-failure/run-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": false
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-oracle-stop",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/oracle-stop.json",
+            "failedChecks": [
+              "stop-is-a-named-status-not-a-bare-failure"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "p2-item-is-not-a-finding",
+      "title": "Carrier case p2-item-is-not-a-finding",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no\n\n## 7. Notes（P2，非阻断，共 2）\n\n- **P2-1 [mutation-restore-receipt-missing]** [申报口径勘误]：restored=YES 只写 stdout，没有证据文件接收它。\n- **P2-2 [census-conservation-partial-append]** [本票内可修]：守恒式在 appended < pending 时不成立。\n\n## 8. 残余风险\n\n1. 真实语料全量 apply 未重跑。",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "numbered-p2-items-do-not-become-findings",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "the-lane-does-not-flag-a-legacy-identity",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/legacyIdentity",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "the-lane-does-not-flag-a-legacy-identity/run-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "exactly-work-then-review",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-p2-item-is-not-a-finding",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/p2-item-is-not-a-finding.json",
+            "failedChecks": [
+              "exactly-work-then-review"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "slug-change-continues",
+      "title": "Carrier case slug-change-continues",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [content-hash-dedupe] 同一条原始记录被追加两次",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R2"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-2",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-2.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R2"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-2",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-2.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a-different-mechanism-under-the-same-id-does-not-stall",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "notEquals",
+            "expected": "STALLED"
+          }
+        },
+        {
+          "name": "a-different-mechanism-under-the-same-id-does-not-stall/reaches-pass",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "two-repairs-are-spent-before-pass",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R2",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R2",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-second-repair-still-resumes-the-same-writer",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "fix-A0-d1-v1-R2"
+            },
+            "path": "/resume",
+            "op": "equals",
+            "expected": "run-worker-1"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-slug-change-continues",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/slug-change-continues.json",
+            "failedChecks": [
+              "the-second-repair-still-resumes-the-same-writer"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "stall-identity",
+      "title": "Carrier case stall-identity",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "same-mechanism-twice-is-stalled-not-capped",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "STALLED"
+          }
+        },
+        {
+          "name": "stall-does-not-burn-another-round",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "stall-is-rejected-with-a-named-reason",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rejection",
+            "op": "equals",
+            "expected": "stalled"
+          }
+        },
+        {
+          "name": "stall-is-rejected-with-a-named-reason/lane-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/ok",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "stall-is-rejected-with-a-named-reason/run-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": false
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-stall-identity",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/stall-identity.json",
+            "failedChecks": [
+              "stall-is-rejected-with-a-named-reason"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "task-shape-and-paths",
+      "title": "Carrier case task-shape-and-paths",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "every-dispatch-carries-a-non-empty-string-task",
+          "predicate": "dispatch.shape@1",
+          "with": {
+            "task": "non-empty-string",
+            "forbidParams": [
+              "model"
+            ]
+          }
+        },
+        {
+          "name": "the-array-brief-is-joined-by-lines",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "work-A0-d1-v1-R0",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "LivingMemory#166",
+              "确定性原始历史提取器"
+            ],
+            "wildcards": [
+              "*只做 D1-A：确定性原始历史提取器（pi 会话文件为主原料，当前库只补源对账）。\n*"
+            ]
+          }
+        },
+        {
+          "name": "reviewer-task-points-at-the-derived-report-dir",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R0",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "/mnt/tmp/evidence/r15/A0/reports"
+            ],
+            "notContains": [
+              "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+            ]
+          }
+        },
+        {
+          "name": "report-bindings-are-absolute-and-distinct/work",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "work-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "name": "report-bindings-are-absolute-and-distinct/review",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "name": "the-gate-list-renders-commands-not-objects",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "work-A0-d1-v1-R0",
+              "occurrence": 1
+            },
+            "source": "task",
+            "notContains": [
+              "[object Object]"
+            ],
+            "contains": [
+              "bash scripts/test.sh"
+            ]
+          }
+        },
+        {
+          "name": "the-reviewer-is-told-not-to-rerun-the-gates",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R0",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "不重跑"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-task-shape-and-paths",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/task-shape-and-paths.json",
+            "failedChecks": [
+              "the-reviewer-is-told-not-to-rerun-the-gates"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-false-shape",
+      "title": "Carrier case worker-false-shape",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": false,
+            "error": "gate failed: 3 tests red"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "an-ok-false-child-is-the-same-failure-as-a-throw",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "WORKER_FAILED"
+          }
+        },
+        {
+          "name": "no-downstream-launch-on-a-dead-worker",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "no-downstream-launch-on-a-dead-worker/no-review",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "review-",
+            "expected": 0
+          }
+        },
+        {
+          "name": "the-failure-reason-is-recorded-not-swallowed",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rejection",
+            "op": "equals",
+            "expected": "worker-failed"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-worker-false-shape",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/worker-false-shape.json",
+            "failedChecks": [
+              "the-failure-reason-is-recorded-not-swallowed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-throws",
+      "title": "Carrier case worker-throws",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "throw": {
+            "name": "WorkflowChildError",
+            "message": "gate failed: 3 tests red"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a-throwing-worker-is-a-named-failure",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "WORKER_FAILED"
+          }
+        },
+        {
+          "name": "no-review-no-oracle-after-a-dead-worker",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "no-review-no-oracle-after-a-dead-worker/no-review",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "review-",
+            "expected": 0
+          }
+        },
+        {
+          "name": "no-review-no-oracle-after-a-dead-worker/no-oracle",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle-",
+            "expected": 0
+          }
+        },
+        {
+          "name": "the-run-returns-a-report-instead-of-throwing-out",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": false
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mutations--mut-worker-throws",
+            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/worker-throws.json",
+            "failedChecks": [
+              "the-run-returns-a-report-instead-of-throwing-out"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
