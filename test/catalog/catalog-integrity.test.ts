@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import {
-  catalogDocuments,
+  CATALOG_INDEX_FILE, CATALOG_SUBDIR,
+  catalogDocuments, catalogIndexPathFor, catalogRootFor, parseCatalogIndex,
   renderCatalogIndex,
   verifyCatalogIndex,
   writeCatalogIndex,
@@ -23,21 +24,17 @@ import { CATALOG_INDEX_RELATIVE, catalogEvidence, makeV2Fixture, type V2Fixture 
  *
  * Three failures must be *named*, not "some error": a duplicate effective
  * reference, a path that leaves the package, and an index whose recorded identity
- * (reference derived from the document's own meta, or the byte digest) no longer
- * describes the file it names. The fourth property is the reason the index exists
- * at all: it covers the **catalog only**, so editing a draft never invalidates it.
- *
- * Every test works on a real package root under /mnt/tmp and on real bytes; the
- * identities in play are the ones A1's loader and A3's compiler produce.
+ * (meta-derived reference, or byte digest) no longer describes the file it names.
+ * Two more are structural: the verifier reads the index with the *runtime's* parser
+ * (never a second format) and its domain is the catalog only, so editing a draft
+ * never invalidates it. Every case runs on a real root under /mnt/tmp.
  */
 const SHA = "a".repeat(64);
 const SINGLE = "scenarios/catalog/workflow-closeout/one.scenario.json";
 const PACK = "scenarios/catalog/workflow-closeout/carrier.pack.json";
 const DRAFT = "scenarios/drafts/incident/run-1/single.scenario.json";
 
-function sha256Of(path: string): string {
-  return createHash("sha256").update(readFileSync(path)).digest("hex");
-}
+const sha256Of = (path: string): string => createHash("sha256").update(readFileSync(path)).digest("hex");
 
 function codesOf(result: CatalogIndexVerification | CatalogIndexWriteResult): readonly string[] {
   return result.ok ? [] : result.issues.map((issue) => issue.code);
@@ -50,11 +47,7 @@ function issuesOf(result: CatalogIndexVerification): readonly { readonly code: s
 }
 
 function teeth(reference: string): Record<string, unknown> {
-  return {
-    controls: [
-      { kind: "mutation", scenario: reference, report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W6/B4/mutation.json", failedChecks: ["verdict-is-pass"] },
-    ],
-  };
+  return { controls: [{ kind: "mutation", scenario: reference, report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W6/B4/mutation.json", failedChecks: ["verdict-is-pass"] }] };
 }
 
 /** One single scenario and one two-case pack: the two row shapes the index carries. */
@@ -78,10 +71,6 @@ function catalogFixture(): V2Fixture {
     ),
   );
   return fixture;
-}
-
-function writeIndexFile(fixture: V2Fixture, entries: readonly CatalogIndexEntry[]): void {
-  fixture.writeIndex(entries);
 }
 
 test("the index that is written is the builder's own output, and it verifies against the bytes", () => {
@@ -152,7 +141,7 @@ test("an index whose reference no longer matches the document's meta is refused 
     // The bytes are untouched (the digest agrees); only the *identity* disagrees:
     // the index claims workflow-closeout/two, the document's meta derives .../one.
     const sha = sha256Of(join(fixture.packageRoot, SINGLE));
-    writeIndexFile(fixture, [
+    fixture.writeIndex([
       { reference: "workflow-closeout/two", path: SINGLE, sha256: sha, case: "two" },
       { reference: "workflow-closeout/carrier", path: PACK, sha256: sha256Of(join(fixture.packageRoot, PACK)), case: "passing" },
       { reference: "workflow-closeout/carrier", path: PACK, sha256: sha256Of(join(fixture.packageRoot, PACK)), case: "failing" },
@@ -171,7 +160,7 @@ test("a duplicate effective reference or a duplicated path+case is refused befor
   try {
     const sha = SHA;
     const secondFile = fixture.writeCatalog("workflow-closeout/twin.scenario.json", { ...fixture.base.single(), ...catalogEvidence() }).relPath;
-    writeIndexFile(fixture, [
+    fixture.writeIndex([
       { reference: "workflow-closeout/one", path: SINGLE, sha256: sha, case: "one" },
       { reference: "workflow-closeout/one", path: secondFile, sha256: sha, case: "one" },
     ]);
@@ -182,7 +171,7 @@ test("a duplicate effective reference or a duplicated path+case is refused befor
     );
 
     // The same file+case twice is a conflict even when the references differ.
-    writeIndexFile(fixture, [
+    fixture.writeIndex([
       { reference: "workflow-closeout/carrier", path: PACK, sha256: sha, case: "passing" },
       { reference: "workflow-closeout/carrier", path: PACK, sha256: sha, case: "passing" },
     ]);
@@ -199,7 +188,7 @@ test("a duplicate effective reference or a duplicated path+case is refused befor
 test("an index path that escapes the catalog is refused by name", () => {
   const fixture = catalogFixture();
   try {
-    writeIndexFile(fixture, [{ reference: "workflow-closeout/one", path: "scenarios/catalog/../../etc/one.scenario.json", sha256: SHA, case: "one" }]);
+    fixture.writeIndex([{ reference: "workflow-closeout/one", path: "scenarios/catalog/../../etc/one.scenario.json", sha256: SHA, case: "one" }]);
     const issues = issuesOf(verifyCatalogIndex({ packageRoot: fixture.packageRoot }));
     assert.deepEqual(issues.map((issue) => issue.code), ["invalid-path"]);
     assert.match(issues[0]?.message ?? "", /\.\./u);
@@ -219,11 +208,10 @@ test("coverage is checked in both directions: no orphan document, no orphan row"
     assert.deepEqual(issues.map((issue) => issue.code), ["missing-required"]);
     assert.ok((issues[0]?.message ?? "").includes(late), "the refusal names the unregistered document");
 
-    // The other direction: the index names a file that is not published. The late
-    // document is removed first, so the only broken thing left is the dangling row.
+    // The other direction: the index names a file that is not published (the late doc is removed first).
     rmSync(join(fixture.packageRoot, late));
     const indexed = JSON.parse(readFileSync(join(fixture.packageRoot, CATALOG_INDEX_RELATIVE), "utf8")) as CatalogIndex;
-    writeIndexFile(fixture, [
+    fixture.writeIndex([
       ...indexed.scenarios,
       { reference: "workflow-closeout/ghost", path: "scenarios/catalog/workflow-closeout/ghost.scenario.json", sha256: SHA, case: "ghost" },
     ]);
@@ -286,4 +274,27 @@ test("a refused build writes nothing, so the previous index stays byte-identical
   } finally {
     fixture.dispose();
   }
+});
+
+test("the parser still refuses an unknown index field, so the gate is not a second format", () => {
+  // The verifier *reads* the runtime's index: no lenient dialect of its own.
+  const fixture = catalogFixture();
+  try {
+    fixture.writeIndexRaw(JSON.stringify({ indexVersion: 1, contractVersion: 2, catalogVersion: 3, scenarios: [] }));
+    const issues = issuesOf(verifyCatalogIndex({ packageRoot: fixture.packageRoot }));
+    assert.deepEqual(issues.map((issue) => issue.code), ["unknown-field"]);
+    const direct = parseCatalogIndex({ indexVersion: 1, contractVersion: 2, catalogVersion: 3, scenarios: [] }, "probe.json");
+    assert.equal(direct.ok, false, "one parser, one refusal");
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("the index file name has exactly one spelling, derived in one place", () => {
+  const root = "/mnt/tmp/pws-b4-index-name";
+  assert.equal(CATALOG_INDEX_FILE, "catalog.index.json");
+  assert.equal(catalogRootFor(root), join(root, CATALOG_SUBDIR));
+  assert.equal(catalogRootFor(root), join(root, "scenarios/catalog"));
+  assert.equal(catalogIndexPathFor(root), join(root, CATALOG_INDEX_RELATIVE));
+  assert.equal(catalogIndexPathFor(root), join(root, "scenarios/catalog", CATALOG_INDEX_FILE));
 });
