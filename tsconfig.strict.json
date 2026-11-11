@@ -18,6 +18,7 @@
     "src/cli/source-kind.ts",
     "src/cli/validate.ts",
     "src/contracts/**/*.ts",
+    "src/drafts/**/*.ts",
     "src/extension/request.ts",
     "src/extension/schemas.ts",
     "src/extension/types.ts",
