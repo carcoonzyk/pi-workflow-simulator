@@ -57,6 +57,8 @@ test("package.json wires the bin and the extension entry to real files", () => {
     "test/cli/*.test.ts",
     "test/extension/*.test.ts",
     // 施工 B 的两条 lane 各自新增嵌套测试目录：预埋 glob，避免三条 lane 撞同一行。
+    // A2 (#50) 的谓词测试目录当时只进了 test:unit、没进守卫数组（W6 合流复核的 N1），补齐。
+    "test/predicates/*.test.ts",
     "test/lifecycle/*.test.ts",
     "test/dedupe/*.test.ts",
     "test/scenario/compile/*.test.ts",
