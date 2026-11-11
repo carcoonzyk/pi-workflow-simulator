@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pi-workflow-simulator.invalid/schemas/v2/scenario.draft.schema.json",
+  "title": "JSON scenario contract v2 - draft profile",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "scenario.base.schema.json#/$defs/envelope"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "scenario.base.schema.json#/$defs/draftSource"
+        },
+        "teeth": {
+          "$ref": "scenario.base.schema.json#/$defs/teeth"
+        },
+        "reviewRef": {
+          "$ref": "scenario.base.schema.json#/$defs/reviewRef"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}
