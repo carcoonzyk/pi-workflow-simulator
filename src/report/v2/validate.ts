@@ -43,7 +43,11 @@ export const REPORT_V2_FIELDS = [
 /** A value no report can carry: the shared half is validated against it, not against the real scenario. */
 const SCENARIO_HALF_ONLY = { path: "/scenario-identity-validated-separately", contractVersion: 1 } as const;
 
-const PREDICATE_ID = /^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*@[1-9][0-9]*$/u;
+// The name grammar must accept every ID the registry publishes: `writes.no_overlap@1`
+// is a registered predicate, and a validator narrower than the registry it guards
+// makes a whole carrier class unwritable (found by the R6 migration, #63). The
+// guard test `test/predicates/report-id-grammar.test.ts` pins the two together.
+const PREDICATE_ID = /^[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)*@[1-9][0-9]*$/u;
 
 function checkRecords(value: unknown, problems: ContractProblem[]): void {
   if (!Array.isArray(value)) return; // the shared validator already refuses a non-array

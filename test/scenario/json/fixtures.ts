@@ -88,6 +88,9 @@ export function catalogDocument(overrides: Readonly<Record<string, unknown>> = {
         {
           kind: "mutation",
           scenario: "workflow-closeout/lost-verdict",
+          // In-memory label only (this fixture writes no catalog tree and no product
+          // code stats `report`); see test/scenario/catalog-legs.test.ts for the
+          // guard over the pointers that are really published.
           report: "scenarios/catalog/workflow-closeout/teeth/report.json",
           failedChecks: ["verdict-line-present"],
         },

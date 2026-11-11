@@ -74,9 +74,12 @@ if (withCli) {
   ];
   let mismatches = 0;
   for (const leg of ALL_LEGS) {
+    // A pack leg is one case of one document: without --case the CLI refuses the
+    // call (a pack is never run implicitly), so the replay must select it.
+    const caseArgs = leg.caseName === undefined ? [] : ["--case", leg.caseName];
     const cli = spawnSync(
       process.execPath,
-      [bin, "run", join(REPO_ROOT, leg.scenarioPath), "--cwd", cwd, "--json"],
+      [bin, "run", join(REPO_ROOT, leg.scenarioPath), ...caseArgs, "--cwd", cwd, "--json"],
       { encoding: "utf8", env: { PATH: process.env.PATH ?? "", HOME: EVIDENCE_HOME } },
     );
     const line = ["cli", leg.id, "exit=" + String(cli.status)];
@@ -91,12 +94,15 @@ if (withCli) {
       line.push("stdout=" + JSON.stringify((cli.stderr ?? "").trim().slice(0, 200)));
     }
     line.push("verdict=" + String(verdict), "failed=" + JSON.stringify(failed));
+    // The ledger records mechanisms; a carrier may assert one mechanism with several
+    // predicates ("<name>" plus "<name>/<aspect>"). The agreement is therefore on the
+    // mechanism set, which is exactly what the ledger's failedChecks names.
+    const mechanisms = (names) => [...new Set(names.map((name) => String(name).split("/")[0]))].sort();
     const agrees =
       cli.status === leg.exitCode &&
       verdict === leg.verdict &&
       Array.isArray(failed) &&
-      failed.length === leg.failedChecks.length &&
-      failed.every((name, index) => name === leg.failedChecks[index]);
+      JSON.stringify(mechanisms(failed)) === JSON.stringify([...leg.failedChecks].sort());
     if (!agrees) {
       mismatches += 1;
       failures.push("cli " + leg.id + ": CLI disagrees with the ledger (" + line.join(" ") + ")");

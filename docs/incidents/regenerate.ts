@@ -17,11 +17,13 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { simulateJson } from "../../src/cli/json-simulation.ts";
 import { simulate } from "../../src/cli/simulation.ts";
 import type { SimulationVerdict } from "../../src/contracts/verdict.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
+import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { categoryForVerdict, exitCodeFor, type SimulationOutcome } from "../../src/report/index.ts";
-import { ALL_LEGS, INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, reportPathOf } from "./ledger.ts";
+import { ALL_LEGS, INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, isJsonLeg, reportPathOf } from "./ledger.ts";
 import type { LedgerLeg } from "./types.ts";
 import { INDEX_FILE_NAME, incidentFileName, renderIncidentDoc, renderIndex } from "./render.ts";
 
@@ -73,6 +75,23 @@ function sameList(left: readonly string[], right: readonly string[]): boolean {
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
+/**
+ * Mechanism-level equality.
+ *
+ * The ledger records *mechanisms* ("continuation-carries-completed-ledger"); a
+ * migrated carrier may assert one mechanism with several predicates, spelled
+ * "<name>" plus "<name>/<aspect>" (contract #43 section 1's case decomposition,
+ * already used by the R14/R15 carriers). Comparing the base names is therefore the
+ * honest comparison: the mechanism set must be identical, and the exact predicate
+ * set is pinned by the carrier document and by
+ * `test/scenario/catalog-legs.test.ts`'s assertion census.
+ */
+function sameMechanisms(left: readonly string[], right: readonly string[]): boolean {
+  const base = (names: readonly string[]): readonly string[] =>
+    [...new Set(names.map((name) => name.split("/")[0] as string))].sort();
+  return sameList(base(left), base(right));
+}
+
 function problemsOf(leg: LedgerLeg, problems: readonly string[]): never {
   throw new Error(
     leg.id + ": the evidence does not match the ledger: " + problems.join("; ") +
@@ -91,8 +110,27 @@ export interface DiskReport {
   readonly artifacts: { readonly reportPath: string; readonly tracePath: string; readonly summaryPath: string };
 }
 
-/** Runs one leg with the pinned run id; refuses nothing, so a caller must check for an existing report first. */
+/**
+ * Runs one leg with the pinned run id.
+ *
+ * A migrated leg is a JSON carrier, so it runs through the ReportV2 path
+ * (`simulateJson`); the legacy TS path stays behind the same function so a leg that
+ * somehow still names a module keeps working. Both answer `SimulationOutcome`, so
+ * the verification below is version-agnostic.
+ */
 export async function runLeg(leg: LedgerLeg): Promise<SimulationOutcome> {
+  if (isJsonLeg(leg)) {
+    return simulateJson({
+      scenarioPath: join(REPO_ROOT, leg.scenarioPath),
+      ...(leg.caseName === undefined ? {} : { caseName: leg.caseName }),
+      cwd: ensureEvidenceProject(),
+      homeDir: EVIDENCE_HOME,
+      env: {},
+      artifactsRoot: artifactsRoot(),
+      runId: evidenceRunId(leg),
+      watchdogMs: 30_000,
+    });
+  }
   return simulate({
     scenarioPath: join(REPO_ROOT, leg.scenarioPath),
     cwd: ensureEvidenceProject(),
@@ -116,7 +154,7 @@ export function verifyOutcome(leg: LedgerLeg, outcome: SimulationOutcome): void 
   else if (outcome.artifacts.reportPath !== reportPathOf(leg)) {
     problems.push("report landed at " + outcome.artifacts.reportPath + ", declared " + reportPathOf(leg));
   }
-  if (!sameList(outcome.failedChecks, leg.failedChecks)) {
+  if (!sameMechanisms(outcome.failedChecks, leg.failedChecks)) {
     problems.push("failed checks " + JSON.stringify(outcome.failedChecks) + ", declared " + JSON.stringify(leg.failedChecks));
   }
   if (problems.length > 0) problemsOf(leg, problems);
@@ -139,11 +177,14 @@ export function reportOnDisk(leg: LedgerLeg): DiskReport | null {
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(leg.id + ": the report at " + path + " is not readable JSON (" + reason + "); re-run " + REGENERATE_HINT + " --force to replace it");
   }
-  const validation = validateReportV1(parsed);
+  const validation = isJsonLeg(leg) ? validateReportV2(parsed) : validateReportV1(parsed);
   if (!validation.valid) {
     const problems = validation.problems.map((problem) => problem.path + ': ' + problem.message).join(PROBLEM_SEPARATOR);
-    throw new Error(leg.id + ": the report at " + path + " does not satisfy ReportV1 (" + problems + "); re-run " + REGENERATE_HINT + " --force to replace it");
+    const version = isJsonLeg(leg) ? "ReportV2" : "ReportV1";
+    throw new Error(leg.id + ": the report at " + path + " does not satisfy " + version + " (" + problems + "); re-run " + REGENERATE_HINT + " --force to replace it");
   }
+  // SAFETY: the validator above accepted the bytes, and DiskReport names the subset
+  // of report fields both schema versions spell the same way.
   return parsed as DiskReport;
 }
 
@@ -159,14 +200,14 @@ export function verifyReport(leg: LedgerLeg, report: DiskReport): void {
     problems.push("report records itself at " + report.artifacts.reportPath + ", ledger addresses " + reportPathOf(leg));
   }
   if (!report.expectation.matched) problems.push("the report's expectation is unmatched, so the run did not reproduce the scenario");
-  if (!sameList(report.expectation.failedChecks, leg.failedChecks)) {
+  if (!sameMechanisms(report.expectation.failedChecks, leg.failedChecks)) {
     problems.push("report failed checks " + JSON.stringify(report.expectation.failedChecks) + ", declared " + JSON.stringify(leg.failedChecks));
   }
   const declaredExit = exitCodeFor(categoryForVerdict(report.verdict, report.expectation.matched));
   if (declaredExit !== leg.exitCode) problems.push("report maps to exit " + String(declaredExit) + ", declared " + String(leg.exitCode));
 
   const red = report.checks.filter((check) => check.status !== "passed");
-  if (!sameList(red.map((check) => check.name), leg.failedChecks)) {
+  if (!sameMechanisms(red.map((check) => check.name), leg.failedChecks)) {
     problems.push("report red checks " + JSON.stringify(red.map((check) => check.name)) + ", declared " + JSON.stringify(leg.failedChecks));
   }
   const notFailed = red.filter((check) => check.status !== "failed");

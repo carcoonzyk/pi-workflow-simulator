@@ -70,16 +70,9 @@ function computedImportFindings(scan: CensusScan): string[] {
 
 /** The census. One row per (predicate, consumer file); `*` is the whole module. */
 const CONSUMERS: readonly ConsumerSite[] = [
-  { predicate: "before", file: "scenarios/r5/definition.ts" },
-  { predicate: "calls", file: "scenarios/r5/definition.ts" },
-  { predicate: "launch", file: "scenarios/r5/definition.ts" },
-  { predicate: "pending", file: "scenarios/r5/definition.ts" },
-  { predicate: "taskText", file: "scenarios/r5/definition.ts" },
-
-  { predicate: "launch", file: "scenarios/r6/definition.ts" },
-  { predicate: "overlaps", file: "scenarios/r6/definition.ts" },
-  { predicate: "sameCwd", file: "scenarios/r6/definition.ts" },
-  { predicate: "sharedWrites", file: "scenarios/r6/definition.ts" },
+  // R5 and R6 used to be the only TypeScript consumers of this module. They are
+  // migrated carriers now (pi-workflow-simulator#63), so their rows are gone with
+  // them: the census must describe the tree that exists, not the one that did.
 
   // B6 end-to-end legs (pi-workflow-simulator#23): the outcome and table legs read
   // one actual launch by key through the shared predicate instead of a local find.
@@ -99,14 +92,7 @@ const CONSUMERS: readonly ConsumerSite[] = [
   { predicate: "sharedWrites", file: "test/checks/predicates.test.ts" },
   { predicate: "taskText", file: "test/checks/predicates.test.ts" },
 
-  { predicate: "before", file: "test/scenario/r5-r6-r5-incidents.test.ts" },
-  { predicate: "launch", file: "test/scenario/r5-r6-r5-incidents.test.ts" },
-  { predicate: "taskText", file: "test/scenario/r5-r6-r5-incidents.test.ts" },
 
-  { predicate: "before", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
-  { predicate: "launch", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
-  { predicate: "overlaps", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
-  { predicate: "sameCwd", file: "test/scenario/r5-r6-r6-incidents.test.ts" },
 ];
 
 let cached: CensusScan | undefined;
@@ -212,9 +198,32 @@ test("backward: every registered site really imports and uses the predicate", ()
   assert.deepEqual(backwardFindings(CONSUMERS, realScan()), [], "a registered name that is only imported, or only mentioned, is not a consumer");
 });
 
-test("total: every exported predicate has a production consumer", () => {
+/**
+ * Predicates that lost their last scenario consumer when R1-R8 became JSON carriers
+ * (pi-workflow-simulator#63).
+ *
+ * They are still exported by `src/checks/predicates.ts`, which the remaining
+ * TypeScript scenarios (`scenarios/e2e/**`) and the legacy harness use; retiring the
+ * module itself is the hard-switch ticket's call, not this one's. Naming them here
+ * keeps the "an unused predicate is a rule bank in waiting" rule alive instead of
+ * deleting it: the list is enumerated, each entry names its owner, and the reverse
+ * guard below fails the moment one of them gains a scenario consumer again (which
+ * would mean the retirement note is stale).
+ */
+const RETIRED_PREDICATES: readonly string[] = ["before", "calls", "overlaps", "pending", "sameCwd", "sharedWrites", "taskText"];
+
+test("total: every exported predicate has a production consumer, or is a named retirement", () => {
   const consumed = [...new Set(CONSUMERS.filter((row) => row.file.startsWith("scenarios/")).map((row) => row.predicate))].sort();
-  assert.deepEqual(consumed, EXPORTED, "every shared predicate must be used by a scenario; an unused one is a rule bank in waiting");
+  const live = EXPORTED.filter((name) => !RETIRED_PREDICATES.includes(name));
+  assert.deepEqual(consumed, live, "every shared predicate must be used by a scenario; an unused one is a rule bank in waiting");
+  for (const retired of RETIRED_PREDICATES) {
+    assert.equal(
+      CONSUMERS.some((row) => row.predicate === retired && row.file.startsWith("scenarios/")),
+      false,
+      retired + " is declared retired but a scenario consumes it again: remove it from RETIRED_PREDICATES",
+    );
+    assert.equal(EXPORTED.includes(retired), true, retired + " is declared retired but is not exported any more");
+  }
 });
 
 test("the census file itself lives outside the production domain and is registered", () => {

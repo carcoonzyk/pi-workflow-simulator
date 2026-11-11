@@ -63,6 +63,28 @@
       ]
     },
     {
+      "leg": "r2/control-delivered-still-passes.ts",
+      "doc": "scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-fix.pack.json",
+      "case": "control-delivered-still-passes",
+      "ts": {
+        "verdict": "PASS",
+        "failedChecks": []
+      },
+      "json": {
+        "verdict": "PASS",
+        "failedChecks": [],
+        "execution": "completed"
+      },
+      "checks": [
+        "reviewer-declares-ticket-delivered",
+        "delivered-ticket-still-counted-as-passed",
+        "delivered-ticket-still-counted-as-passed/ok",
+        "delivered-ticket-still-counted-as-passed/stage",
+        "delivered-ticket-still-counted-as-passed/no-failures",
+        "delivered-ticket-still-counted-as-passed/ticket"
+      ]
+    },
+    {
       "leg": "r2/defect-undelivered-counted-as-passed.ts",
       "doc": "scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-defect.scenario.json",
       "case": null,
@@ -121,9 +143,9 @@
       ]
     },
     {
-      "leg": "r2/control-delivered-still-passes.ts",
-      "doc": "scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-fix.pack.json",
-      "case": "control-delivered-still-passes",
+      "leg": "r3/control-timeout-already-infra.ts",
+      "doc": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-defect.pack.json",
+      "case": "control-timeout-already-infra",
       "ts": {
         "verdict": "PASS",
         "failedChecks": []
@@ -134,12 +156,18 @@
         "execution": "completed"
       },
       "checks": [
-        "reviewer-declares-ticket-delivered",
-        "delivered-ticket-still-counted-as-passed",
-        "delivered-ticket-still-counted-as-passed/ok",
-        "delivered-ticket-still-counted-as-passed/stage",
-        "delivered-ticket-still-counted-as-passed/no-failures",
-        "delivered-ticket-still-counted-as-passed/ticket"
+        "public-result-reports-ticket-passed/ok",
+        "public-result-reports-ticket-passed/attempted",
+        "public-result-reports-ticket-passed/passed",
+        "public-result-reports-ticket-passed/ticket",
+        "public-result-reports-ticket-passed/stage",
+        "interrupted-launch-is-followed-by-a-redispatch",
+        "interrupted-launch-is-followed-by-a-redispatch/settles-first",
+        "infra-failure-does-not-consume-a-business-round",
+        "infra-failure-does-not-consume-a-business-round/rounds",
+        "infra-failure-does-not-consume-a-business-round/resume-id",
+        "infra-failure-does-not-consume-a-business-round/carries-error",
+        "recovery-stays-serial/resume-r1"
       ]
     },
     {
@@ -175,34 +203,6 @@
         "infra-failure-does-not-consume-a-business-round/resume-id",
         "infra-failure-does-not-consume-a-business-round/carries-error",
         "recovery-stays-serial/w2-r2"
-      ]
-    },
-    {
-      "leg": "r3/control-timeout-already-infra.ts",
-      "doc": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-defect.pack.json",
-      "case": "control-timeout-already-infra",
-      "ts": {
-        "verdict": "PASS",
-        "failedChecks": []
-      },
-      "json": {
-        "verdict": "PASS",
-        "failedChecks": [],
-        "execution": "completed"
-      },
-      "checks": [
-        "public-result-reports-ticket-passed/ok",
-        "public-result-reports-ticket-passed/attempted",
-        "public-result-reports-ticket-passed/passed",
-        "public-result-reports-ticket-passed/ticket",
-        "public-result-reports-ticket-passed/stage",
-        "interrupted-launch-is-followed-by-a-redispatch",
-        "interrupted-launch-is-followed-by-a-redispatch/settles-first",
-        "infra-failure-does-not-consume-a-business-round",
-        "infra-failure-does-not-consume-a-business-round/rounds",
-        "infra-failure-does-not-consume-a-business-round/resume-id",
-        "infra-failure-does-not-consume-a-business-round/carries-error",
-        "recovery-stays-serial/resume-r1"
       ]
     },
     {
@@ -293,28 +293,6 @@
       ]
     },
     {
-      "leg": "r6/same-cwd-overlap.ts",
-      "doc": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-same-cwd.scenario.json",
-      "case": null,
-      "ts": {
-        "verdict": "VIOLATION",
-        "failedChecks": [
-          "same-cwd-write-intervals-must-not-overlap"
-        ]
-      },
-      "json": {
-        "verdict": "VIOLATION",
-        "failedChecks": [
-          "same-cwd-write-intervals-must-not-overlap"
-        ],
-        "execution": "completed"
-      },
-      "checks": [
-        "declaration-covers-every-launch",
-        "same-cwd-write-intervals-must-not-overlap"
-      ]
-    },
-    {
       "leg": "r6/different-cwd.ts",
       "doc": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-different-cwd.scenario.json",
       "case": null,
@@ -351,6 +329,28 @@
       ]
     },
     {
+      "leg": "r6/same-cwd-overlap.ts",
+      "doc": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-same-cwd.scenario.json",
+      "case": null,
+      "ts": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "same-cwd-write-intervals-must-not-overlap"
+        ]
+      },
+      "json": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "same-cwd-write-intervals-must-not-overlap"
+        ],
+        "execution": "completed"
+      },
+      "checks": [
+        "declaration-covers-every-launch",
+        "same-cwd-write-intervals-must-not-overlap"
+      ]
+    },
+    {
       "leg": "r6/serial-same-cwd.ts",
       "doc": "scenarios/catalog/concurrent-write-discipline/serial-writers.scenario.json",
       "case": null,
@@ -366,84 +366,6 @@
       "checks": [
         "declaration-covers-every-launch",
         "same-cwd-write-intervals-must-not-overlap"
-      ]
-    },
-    {
-      "leg": "r7/defect-verdict-quoted-fail.ts",
-      "doc": "scenarios/catalog/verdict-line-authority/pipeline-lanes-defect.scenario.json",
-      "case": null,
-      "ts": {
-        "verdict": "VIOLATION",
-        "failedChecks": [
-          "verdict-line-outranks-quoted-mentions"
-        ]
-      },
-      "json": {
-        "verdict": "VIOLATION",
-        "failedChecks": [
-          "verdict-line-outranks-quoted-mentions",
-          "verdict-line-outranks-quoted-mentions/error",
-          "verdict-line-outranks-quoted-mentions/ok"
-        ],
-        "execution": "completed"
-      },
-      "checks": [
-        "verdict-line-outranks-quoted-mentions",
-        "verdict-line-outranks-quoted-mentions/ok",
-        "verdict-line-outranks-quoted-mentions/error",
-        "review-text-is-the-declared-table-entry",
-        "one-worker-then-one-reviewer",
-        "one-worker-then-one-reviewer/before",
-        "report-carries-one-lane/total",
-        "report-carries-one-lane/lanes"
-      ]
-    },
-    {
-      "leg": "r7/fix-verdict-line-only.ts",
-      "doc": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
-      "case": "fix-verdict-line-only",
-      "ts": {
-        "verdict": "PASS",
-        "failedChecks": []
-      },
-      "json": {
-        "verdict": "PASS",
-        "failedChecks": [],
-        "execution": "completed"
-      },
-      "checks": [
-        "verdict-line-outranks-quoted-mentions",
-        "verdict-line-outranks-quoted-mentions/ok",
-        "verdict-line-outranks-quoted-mentions/error",
-        "review-text-is-the-declared-table-entry",
-        "one-worker-then-one-reviewer",
-        "one-worker-then-one-reviewer/before",
-        "report-carries-one-lane/total",
-        "report-carries-one-lane/lanes"
-      ]
-    },
-    {
-      "leg": "r7/control-quoted-pass.ts",
-      "doc": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
-      "case": "control-quoted-pass",
-      "ts": {
-        "verdict": "PASS",
-        "failedChecks": []
-      },
-      "json": {
-        "verdict": "PASS",
-        "failedChecks": [],
-        "execution": "completed"
-      },
-      "checks": [
-        "verdict-line-outranks-quoted-mentions",
-        "verdict-line-outranks-quoted-mentions/ok",
-        "verdict-line-outranks-quoted-mentions/error",
-        "review-text-is-the-declared-table-entry",
-        "one-worker-then-one-reviewer",
-        "one-worker-then-one-reviewer/before",
-        "report-carries-one-lane/total",
-        "report-carries-one-lane/lanes"
       ]
     },
     {
@@ -519,9 +441,9 @@
       ]
     },
     {
-      "leg": "r8/fix-bounded-rounds-exhausted.ts",
-      "doc": "scenarios/catalog/review-loop-budget/bounded-review.pack.json",
-      "case": "fix-bounded-rounds-exhausted",
+      "leg": "r7/control-quoted-pass.ts",
+      "doc": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "case": "control-quoted-pass",
       "ts": {
         "verdict": "PASS",
         "failedChecks": []
@@ -532,13 +454,68 @@
         "execution": "completed"
       },
       "checks": [
-        "review-prompt-carries-executable-budget",
-        "rounds-stop-at-the-cap/verdict",
-        "rounds-stop-at-the-cap/rounds",
-        "rounds-stop-at-the-cap/last",
-        "every-round-is-evidenced/rounds",
-        "every-round-is-evidenced/last",
-        "every-round-is-evidenced/sequence"
+        "verdict-line-outranks-quoted-mentions",
+        "verdict-line-outranks-quoted-mentions/ok",
+        "verdict-line-outranks-quoted-mentions/error",
+        "review-text-is-the-declared-table-entry",
+        "one-worker-then-one-reviewer",
+        "one-worker-then-one-reviewer/before",
+        "report-carries-one-lane/total",
+        "report-carries-one-lane/lanes"
+      ]
+    },
+    {
+      "leg": "r7/defect-verdict-quoted-fail.ts",
+      "doc": "scenarios/catalog/verdict-line-authority/pipeline-lanes-defect.scenario.json",
+      "case": null,
+      "ts": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "verdict-line-outranks-quoted-mentions"
+        ]
+      },
+      "json": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "verdict-line-outranks-quoted-mentions",
+          "verdict-line-outranks-quoted-mentions/error",
+          "verdict-line-outranks-quoted-mentions/ok"
+        ],
+        "execution": "completed"
+      },
+      "checks": [
+        "verdict-line-outranks-quoted-mentions",
+        "verdict-line-outranks-quoted-mentions/ok",
+        "verdict-line-outranks-quoted-mentions/error",
+        "review-text-is-the-declared-table-entry",
+        "one-worker-then-one-reviewer",
+        "one-worker-then-one-reviewer/before",
+        "report-carries-one-lane/total",
+        "report-carries-one-lane/lanes"
+      ]
+    },
+    {
+      "leg": "r7/fix-verdict-line-only.ts",
+      "doc": "scenarios/catalog/verdict-line-authority/pipeline-lanes-fix.pack.json",
+      "case": "fix-verdict-line-only",
+      "ts": {
+        "verdict": "PASS",
+        "failedChecks": []
+      },
+      "json": {
+        "verdict": "PASS",
+        "failedChecks": [],
+        "execution": "completed"
+      },
+      "checks": [
+        "verdict-line-outranks-quoted-mentions",
+        "verdict-line-outranks-quoted-mentions/ok",
+        "verdict-line-outranks-quoted-mentions/error",
+        "review-text-is-the-declared-table-entry",
+        "one-worker-then-one-reviewer",
+        "one-worker-then-one-reviewer/before",
+        "report-carries-one-lane/total",
+        "report-carries-one-lane/lanes"
       ]
     },
     {
@@ -588,6 +565,157 @@
         "failed-round-is-recorded/record-ok",
         "failed-round-is-recorded/review"
       ]
+    },
+    {
+      "leg": "r8/fix-bounded-rounds-exhausted.ts",
+      "doc": "scenarios/catalog/review-loop-budget/bounded-review.pack.json",
+      "case": "fix-bounded-rounds-exhausted",
+      "ts": {
+        "verdict": "PASS",
+        "failedChecks": []
+      },
+      "json": {
+        "verdict": "PASS",
+        "failedChecks": [],
+        "execution": "completed"
+      },
+      "checks": [
+        "review-prompt-carries-executable-budget",
+        "rounds-stop-at-the-cap/verdict",
+        "rounds-stop-at-the-cap/rounds",
+        "rounds-stop-at-the-cap/last",
+        "every-round-is-evidenced/rounds",
+        "every-round-is-evidenced/last",
+        "every-round-is-evidenced/sequence"
+      ]
+    },
+    {
+      "leg": "scenarios/r5/stop-ledger.ts",
+      "doc": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
+      "case": "stop-ledger",
+      "ts": {
+        "verdict": "PASS",
+        "failedChecks": []
+      },
+      "json": {
+        "verdict": "PASS",
+        "failedChecks": [],
+        "execution": "rejected"
+      },
+      "checks": [
+        "completed-lane-result-survives-interruption",
+        "completed-lane-result-survives-interruption/verbatim-output",
+        "interrupted-lane-stays-pending",
+        "settled-and-pending-work-coexist",
+        "settled-and-pending-work-coexist/lane-a-settled",
+        "settled-and-pending-work-coexist/lane-b-in-flight",
+        "settled-and-pending-work-coexist/barrier",
+        "continuation-carries-completed-ledger",
+        "continuation-carries-completed-ledger/ok",
+        "continuation-carries-completed-ledger/output",
+        "continuation-carries-completed-ledger/single-entry",
+        "interrupted-run-does-not-report-success"
+      ]
+    },
+    {
+      "leg": "scenarios/r5/stop-no-ledger.ts",
+      "doc": "scenarios/catalog/interrupted-run-ledger/interrupt-no-ledger.pack.json",
+      "case": "stop-no-ledger",
+      "ts": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "continuation-carries-completed-ledger"
+        ]
+      },
+      "json": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "continuation-carries-completed-ledger",
+          "continuation-carries-completed-ledger/ok",
+          "continuation-carries-completed-ledger/output",
+          "continuation-carries-completed-ledger/single-entry"
+        ],
+        "execution": "rejected"
+      },
+      "checks": [
+        "completed-lane-result-survives-interruption",
+        "completed-lane-result-survives-interruption/verbatim-output",
+        "interrupted-lane-stays-pending",
+        "settled-and-pending-work-coexist",
+        "settled-and-pending-work-coexist/lane-a-settled",
+        "settled-and-pending-work-coexist/lane-b-in-flight",
+        "settled-and-pending-work-coexist/barrier",
+        "continuation-carries-completed-ledger",
+        "continuation-carries-completed-ledger/ok",
+        "continuation-carries-completed-ledger/output",
+        "continuation-carries-completed-ledger/single-entry",
+        "interrupted-run-does-not-report-success"
+      ]
+    },
+    {
+      "leg": "scenarios/r5/timeout-ledger.ts",
+      "doc": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
+      "case": "timeout-ledger",
+      "ts": {
+        "verdict": "PASS",
+        "failedChecks": []
+      },
+      "json": {
+        "verdict": "PASS",
+        "failedChecks": [],
+        "execution": "rejected"
+      },
+      "checks": [
+        "completed-lane-result-survives-interruption",
+        "completed-lane-result-survives-interruption/verbatim-output",
+        "interrupted-lane-stays-pending",
+        "settled-and-pending-work-coexist",
+        "settled-and-pending-work-coexist/lane-a-settled",
+        "settled-and-pending-work-coexist/lane-b-in-flight",
+        "settled-and-pending-work-coexist/barrier",
+        "continuation-carries-completed-ledger",
+        "continuation-carries-completed-ledger/ok",
+        "continuation-carries-completed-ledger/output",
+        "continuation-carries-completed-ledger/single-entry",
+        "interrupted-run-does-not-report-success"
+      ]
+    },
+    {
+      "leg": "scenarios/r5/timeout-no-ledger.ts",
+      "doc": "scenarios/catalog/interrupted-run-ledger/interrupt-no-ledger.pack.json",
+      "case": "timeout-no-ledger",
+      "ts": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "continuation-carries-completed-ledger"
+        ]
+      },
+      "json": {
+        "verdict": "VIOLATION",
+        "failedChecks": [
+          "continuation-carries-completed-ledger",
+          "continuation-carries-completed-ledger/ok",
+          "continuation-carries-completed-ledger/output",
+          "continuation-carries-completed-ledger/single-entry"
+        ],
+        "execution": "rejected"
+      },
+      "checks": [
+        "completed-lane-result-survives-interruption",
+        "completed-lane-result-survives-interruption/verbatim-output",
+        "interrupted-lane-stays-pending",
+        "settled-and-pending-work-coexist",
+        "settled-and-pending-work-coexist/lane-a-settled",
+        "settled-and-pending-work-coexist/lane-b-in-flight",
+        "settled-and-pending-work-coexist/barrier",
+        "continuation-carries-completed-ledger",
+        "continuation-carries-completed-ledger/ok",
+        "continuation-carries-completed-ledger/output",
+        "continuation-carries-completed-ledger/single-entry",
+        "interrupted-run-does-not-report-success"
+      ]
     }
-  ]
+  ],
+  "coverage": "all 27 legs of R1-R8 (R1-R7 carriers, 18 carriers / 27 cases); the ts column is each legacy leg's own declared expect, the json column is the migrated carrier's live run",
+  "tsSource": "R5 rows: git show d53e176:scenarios/r5/*.ts (modules deleted in #63); R1-R8 rows: a two-sided live run recorded during the migration"
 }

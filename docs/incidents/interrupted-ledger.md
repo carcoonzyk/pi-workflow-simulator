@@ -21,16 +21,16 @@
 
 | 腿 | 角色 | 场景 | 目标（SHA-256） | verdict / exit | 精准失败 check | 报告 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `stop-ledger` | 能力腿 | `scenarios/r5/stop-ledger.ts` | `scenarios/r5/targets/interrupt-ledger.js`<br>`f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf` | PASS / 0 | — | `artifacts/runs/stop-ledger/f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf/evidence-stop-ledger/report.json` |
-| `stop-no-ledger` | 定向负控 | `scenarios/r5/stop-no-ledger.ts` | `scenarios/r5/targets/interrupt-no-ledger.js`<br>`28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b` | VIOLATION / 0 | `continuation-carries-completed-ledger` | `artifacts/runs/stop-no-ledger/28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b/evidence-stop-no-ledger/report.json` |
-| `timeout-ledger` | 能力腿 | `scenarios/r5/timeout-ledger.ts` | `scenarios/r5/targets/interrupt-ledger.js`<br>`f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf` | PASS / 0 | — | `artifacts/runs/timeout-ledger/f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf/evidence-timeout-ledger/report.json` |
-| `timeout-no-ledger` | 定向负控 | `scenarios/r5/timeout-no-ledger.ts` | `scenarios/r5/targets/interrupt-no-ledger.js`<br>`28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b` | VIOLATION / 0 | `continuation-carries-completed-ledger` | `artifacts/runs/timeout-no-ledger/28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b/evidence-timeout-no-ledger/report.json` |
+| `stop-ledger` | 能力腿 | `scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json` | `scenarios/catalog/interrupted-run-ledger/targets/interrupt-ledger.js`<br>`f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf` | PASS / 0 | — | `artifacts/runs/catalog/interrupted-run-ledger--interrupt-ledger--stop-ledger/05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15/f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf/evidence-stop-ledger/report.json` |
+| `stop-no-ledger` | 定向负控 | `scenarios/catalog/interrupted-run-ledger/interrupt-no-ledger.pack.json` | `scenarios/catalog/interrupted-run-ledger/targets/interrupt-no-ledger.js`<br>`28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b` | VIOLATION / 0 | `continuation-carries-completed-ledger` | `artifacts/runs/catalog/interrupted-run-ledger--interrupt-no-ledger--stop-no-ledger/cf4b052348dbb9f79791769424673ff6a3e6ff26ebe220c3e8c98da1cb5d6b00/28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b/evidence-stop-no-ledger/report.json` |
+| `timeout-ledger` | 能力腿 | `scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json` | `scenarios/catalog/interrupted-run-ledger/targets/interrupt-ledger.js`<br>`f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf` | PASS / 0 | — | `artifacts/runs/catalog/interrupted-run-ledger--interrupt-ledger--timeout-ledger/05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15/f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf/evidence-timeout-ledger/report.json` |
+| `timeout-no-ledger` | 定向负控 | `scenarios/catalog/interrupted-run-ledger/interrupt-no-ledger.pack.json` | `scenarios/catalog/interrupted-run-ledger/targets/interrupt-no-ledger.js`<br>`28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b` | VIOLATION / 0 | `continuation-carries-completed-ledger` | `artifacts/runs/catalog/interrupted-run-ledger--interrupt-no-ledger--timeout-no-ledger/cf4b052348dbb9f79791769424673ff6a3e6ff26ebe220c3e8c98da1cb5d6b00/28c3c20729a75f649d7c06e3ba3165c0082abd30e764d23135013d258ecc199b/evidence-timeout-no-ledger/report.json` |
 
 ## 复现
 
 ~~~bash
 node tools/regenerate-evidence.mjs          # 重生成缺失的报告 + 重渲染本页
-node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/r5/stop-ledger.ts" --cwd "$PWD"
+node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json" --cwd "$PWD"
 npm test                                    # 报告缺失时就地重生成校验；报告与声明不一致即红
 ~~~
 

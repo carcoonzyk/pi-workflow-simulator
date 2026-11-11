@@ -65,7 +65,9 @@ export function caseTeeth(scenario: string): Record<string, unknown> {
         kind: "mutation",
         scenario,
         // A shipped document may only name an asset inside scenarios/catalog
-        // (W9/oracle ruling); the receipt pointer is data, never stat'ed here.
+        // (W9/oracle ruling); the receipt pointer is data, never stat'ed here, and
+        // this fixture never writes one. Published pointers are guarded by
+        // test/scenario/catalog-legs.test.ts.
         report: "scenarios/catalog/workflow-closeout/teeth/mutation.json",
         failedChecks: ["verdict-is-pass"],
       },

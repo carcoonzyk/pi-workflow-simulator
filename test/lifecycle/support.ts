@@ -67,6 +67,10 @@ export function witnessDocument(base: V2Fixture): Record<string, unknown> {
           {
             kind: "mutation",
             scenario: WITNESS_REFERENCE,
+            // An in-memory *label*, not a published asset: this fixture never writes a
+            // catalog tree, and `src/lifecycle/teeth.ts` never stats `report`. The guard
+            // for real pointers is `test/scenario/catalog-legs.test.ts`, which walks the
+            // documents that are actually on disk.
             report: "scenarios/catalog/workflow-closeout/teeth/witness.json",
             failedChecks: [FAILING_CHECK],
           },
@@ -96,6 +100,7 @@ export function makePromotionFixture(): PromotionFixture {
       {
         kind: "mutation",
         scenario: reference,
+        // Same in-memory label as `witnessDocument`; see the note there.
         report: "scenarios/catalog/workflow-closeout/teeth/witness.json",
         failedChecks: [...failedChecks],
       },
