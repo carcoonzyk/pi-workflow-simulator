@@ -106,6 +106,18 @@ _Avoid_: 草稿内存索引、以 index 代替内容真源、catalogVersion 自�
 JSON Invariant Check 对 Shared Predicate 的纯数据调用声明，由名称、谓词标识和类型化参数构成，不携带可执行代码。
 _Avoid_: 函数字符串、eval、动态 import、全局自动规则
 
+**Predicate Registry**:
+随插件发布、以 ID@version 索引的纯谓词实现及参数 Schema 集合；运行期不接受会话注册，其实现摘要是 ReportV2 证据身份的一部分。
+_Avoid_: 会话注册点、全局自动规则、按事故名注册同义别名
+
+**Field Assertion**:
+对结构化证据路径施加 equals/notEquals/length/exists/absent 的纯数据比较；除 absent 外，路径缺失都意味着 failed 而非通过或类型异常。
+_Avoid_: 任意表达式、缺失即不相等、静默类型转换
+
+**Wildcard Text Match**:
+仅用字面片段和 * 进行确定性文本匹配，不编译正则表达式，也不支持任意模式语法。
+_Avoid_: JS RegExp、lookaround、backreference、以 includes 代替声明判据
+
 **Scenario Reference**:
 由 family/name 组成的稳定逻辑场景引用，不因 drafts/catalog 移动或文件改名而改变。
 _Avoid_: 以本地路径充当规则身份、裸文件名
