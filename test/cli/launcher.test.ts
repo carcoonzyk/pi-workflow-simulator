@@ -50,6 +50,7 @@ test("package.json wires the bin and the extension entry to real files", () => {
     "test/report/*.test.ts",
     "test/cli/*.test.ts",
     "test/extension/*.test.ts",
+    "test/scenario/compile/*.test.ts",
     "test/scenario/json/*.test.ts",
   ]) {
     assert.ok(testScript.includes(lane), `${lane} must be in the gate, not only runnable by hand`);

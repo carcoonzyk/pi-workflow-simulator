@@ -29,6 +29,7 @@
     "src/report/trace-file.ts",
     "src/report/write.ts",
     "src/scenario/checks.ts",
+    "src/scenario/compile/**/*.ts",
     "src/scenario/control.ts",
     "src/scenario/data.ts",
     "src/scenario/errors.ts",
