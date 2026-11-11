@@ -254,22 +254,39 @@ Codemode 侧规则相同（`src/extension/request.ts` `readToolRequest`），因
 这张表由 `validateValidationOutcome` 机器检查：测试对同一个 outcome 直接跑它，
 退出码 4 且 issues 为空这一行因此不是一个约定，而是一条断言。
 
-### catalogId 与 catalog.index.json
+### catalogId、case 与 catalog.index.json
 
-`catalogId=<family>/<name>` 只用于固化目录，草稿仍然只能走绝对路径。解析流程（`src/catalog/*`）：
+`catalogId` 只用于固化目录，草稿仍然只能走绝对路径。**索引每项都带 `case`**
+（契约 #43 §2 对交付契约 #45 §3 三字段形态的增量修订）：单场景 `case=meta.name`，
+pack 每个 carrier case 一行 `case=case.name`，多行共享同一 `path` 与 `sha256`。
 
-1. `resolveCatalogReference` 读 `scenarios/catalog/catalog.index.json`，文档形状是
-   `{indexVersion: 1, contractVersion: 2, scenarios: [{reference, path, sha256}]}`；
-   `path` 必须是包内 POSIX 相对路径、落在 `scenarios/catalog/` 下、
-   以 `.scenario.json` 或 `.pack.json` 结尾；`reference` 与 `path` 各自唯一。
-2. 运行时**再复核**（`verifyCatalogSnapshot`）：实际字节的 sha256 必须等于索引记录的摘要，
-   文档 `meta` 派生的 reference 必须等于索引条目（pack 用 `<family>/<carrier>--<case>`），
-   `sourceKind` 必须是 `catalog`。
-3. 任一不符 ⇒ exit 2 的 `preflight-refused`，零 launch、零报告。
+```text
+{
+  "indexVersion": 1,
+  "contractVersion": 2,
+  "scenarios": [
+    { "reference": "workflow-closeout/one", "path": "scenarios/catalog/workflow-closeout/one.scenario.json", "sha256": "…", "case": "one" },
+    { "reference": "workflow-closeout/carrier", "path": "scenarios/catalog/workflow-closeout/carrier.pack.json", "sha256": "…", "case": "passing" },
+    { "reference": "workflow-closeout/carrier", "path": "scenarios/catalog/workflow-closeout/carrier.pack.json", "sha256": "…", "case": "failing" }
+  ]
+}
+```
+
+约束与解析（`src/catalog/*`）：
+
+1. `path` 必须是包内 POSIX 相对路径、落在 `scenarios/catalog/` 下、以 `.scenario.json` 或 `.pack.json` 结尾；
+   **effective reference**（单场景 `reference`，pack `packCaseReference(family, carrier, case)`）与 `(path, case)` 均唯一。
+2. `catalogId=<family>/<name>` 寻址单场景；`catalogId=<family>/<carrier>--<case>` **内嵌 case**，
+   直接寻址一个 carrier case。选择规则由 A3 的 `selectScenarioCase` 单点实现：
+   - 内嵌 case + 显式 `--case` ⇒ `duplicate-case-selection`（不覆盖、不静默取一）；
+   - pack 没给 case ⇒ `case-required`；单场景给 case ⇒ `case-not-allowed`；未声明的 case ⇒ `unknown-case`。
+   这些是**调用**错误（usage），与「文件有问题」的 issues 分开呈现。
+3. 运行时**再复核**（`verifyCatalogSnapshot(entry, identity)`）：实际字节的 sha256 必须等于索引记录的摘要；
+   文档 `meta` 派生的 reference 必须等于**该行自己那个 case** 承诺的 reference；`sourceKind` 必须是 `catalog`。
+4. 任一不符 ⇒ exit 2 的 `preflight-refused`，零 launch、零报告。
 
 **索引只是发现手段，不是内容真源**：文件改了但索引没重建 ⇒ 运行失败关闭，而不是拿旧索引去
-模拟新字节。索引由 `buildCatalogIndex` 从真实字节构建（重复 reference 是提升冲突，不是“先到先得”）。
-
+模拟新字节。索引由 `buildCatalogIndex` 从真实字节构建（重复 effective reference 是提升冲突，不是「先到先得」）。
 ## 11. ReportV2：身份、目录与 sanitizeV2
 
 JSON 运行写 **ReportV2**（`src/report/v2/*`），legacy TS 仍写 ReportV1；两者 `reportSchemaVersion` 不同，

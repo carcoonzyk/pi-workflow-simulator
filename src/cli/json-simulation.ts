@@ -38,7 +38,7 @@ import { writeReportV2Artifacts } from "../report/v2/write.ts";
 import type { ValidationIssue } from "../scenario/json/issues.ts";
 import type { JsonScenarioIdentityV2 } from "../scenario/json/types.ts";
 import { runJsonScenarioCase, type RanScenarioCase } from "../scenario/run-json-case.ts";
-import { resolveJsonRequest } from "./json-request.ts";
+import { resolveJsonRequest, usageIssue } from "./json-request.ts";
 
 export interface JsonSimulationRequest {
   readonly scenarioPath?: string | undefined;
@@ -187,7 +187,12 @@ export async function simulateJson(request: JsonSimulationRequest): Promise<Simu
     caseName: request.caseName,
     packageRoot: request.packageRoot ?? PACKAGE_ROOT,
   });
-  if (!resolved.ok) return wrongCall(resolved.issues, describeIssues(resolved.issues));
+  if (!resolved.ok) {
+    // Two refusal families, one surface: a wrong call keeps A3's usage code as a
+    // prefix, a wrong document keeps A1's issue codes and pointers.
+    if ("usage" in resolved) return wrongCall([usageIssue(resolved.usage)], `${resolved.usage.code}: ${resolved.usage.message}`);
+    return wrongCall(resolved.issues, describeIssues(resolved.issues));
+  }
 
   let ran: RanScenarioCase;
   try {
@@ -200,9 +205,7 @@ export async function simulateJson(request: JsonSimulationRequest): Promise<Simu
       ...(request.watchdogMs === undefined ? {} : { watchdogMs: request.watchdogMs }),
     });
     if (outcome.status === "usage-error") {
-      const message = `${outcome.usage.code}: ${outcome.usage.message}`;
-      const issue: ValidationIssue = { code: "invalid-value", kind: "schema", message, pointer: "" };
-      return wrongCall([issue], message);
+      return wrongCall([usageIssue(outcome.usage)], `${outcome.usage.code}: ${outcome.usage.message}`);
     }
     if (outcome.status === "invalid") return refused(outcome.issues, describeIssues(outcome.issues));
     if (outcome.status === "preflight-refused") {
@@ -215,7 +218,7 @@ export async function simulateJson(request: JsonSimulationRequest): Promise<Simu
 
   const entry: CatalogIndexEntry | null = resolved.catalog;
   if (entry !== null) {
-    const verified = verifyCatalogSnapshot(entry, ran.scenario.identity, resolved.caseName);
+    const verified = verifyCatalogSnapshot(entry, ran.scenario.identity);
     if (!verified.ok) return refused(verified.issues, describeIssues(verified.issues));
   }
   return deliver(ran, request);

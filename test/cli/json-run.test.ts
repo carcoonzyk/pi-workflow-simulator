@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
+import { buildCatalogIndex } from "../../src/catalog/build.ts";
 import { runCli } from "../../src/cli/index.ts";
+import { passCheck } from "../scenario/compile/fixtures.ts";
 import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { catalogEvidence, makeV2Fixture, PINNED_NOW, PINNED_RUN_ID, type V2Fixture } from "../report/v2-fixtures.ts";
@@ -18,6 +20,20 @@ import { DEMO_PASS_SCENARIO, makeDeliveryFixture } from "./fixtures/index.ts";
  * `artifacts: null`, and a stale catalog entry must be exit 2 with zero launches.
  */
 const DRAFT = "scenarios/drafts/incident/run-1/single.scenario.json";
+
+/** Per-case teeth: a catalog pack must carry one per case (contract #43 section 1). */
+function teethFor(reference: string): Record<string, unknown> {
+  return {
+    controls: [
+      {
+        kind: "mutation",
+        scenario: reference,
+        report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W3/A4/mutation.json",
+        failedChecks: ["verdict-is-pass"],
+      },
+    ],
+  };
+}
 const SILENT = { write: () => undefined, writeError: () => undefined };
 
 async function run(fixture: V2Fixture, argv: readonly string[]) {
@@ -127,7 +143,7 @@ test("a catalogId runs the published bytes and reports sourceKind catalog", asyn
   try {
     const written = fixture.base.write("scenarios/catalog/workflow-closeout/one.scenario.json", { ...fixture.base.single(), ...catalogEvidence() });
     const sha = await sha256Of(written);
-    fixture.writeIndex([{ reference: "workflow-closeout/single-case", path: relative(fixture.packageRoot, written), sha256: sha }]);
+    fixture.writeIndex([{ reference: "workflow-closeout/single-case", path: relative(fixture.packageRoot, written), sha256: sha, case: "single-case" }]);
     const { exitCode, outcome } = await run(fixture, ["run", "--catalog-id", "workflow-closeout/single-case", "--cwd", fixture.base.cwd]);
     assert.equal(exitCode, 0, outcome.message);
     assert.equal(outcome.verdict, "PASS");
@@ -142,7 +158,7 @@ test("a stale index entry is refused at run time instead of simulating old conte
   const fixture = makeV2Fixture();
   try {
     const written = fixture.base.write("scenarios/catalog/workflow-closeout/one.scenario.json", { ...fixture.base.single(), ...catalogEvidence() });
-    fixture.writeIndex([{ reference: "workflow-closeout/single-case", path: relative(fixture.packageRoot, written), sha256: await sha256Of(written) }]);
+    fixture.writeIndex([{ reference: "workflow-closeout/single-case", path: relative(fixture.packageRoot, written), sha256: await sha256Of(written), case: "single-case" }]);
     // The published bytes change and the index is not rebuilt.
     writeFileSync(written, `${JSON.stringify({ ...fixture.base.single(), ...catalogEvidence(), args: { wave: "W2" } }, null, 2)}\n`);
     const { exitCode, outcome } = await run(fixture, ["run", "--catalog-id", "workflow-closeout/single-case", "--cwd", fixture.base.cwd]);
@@ -206,3 +222,66 @@ async function sha256Of(path: string): Promise<string> {
   const { createHash } = await import("node:crypto");
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
+
+test("a catalogId that embeds a case runs that carrier case and refuses a second selection", async () => {
+  const fixture = makeV2Fixture();
+  try {
+    // One pack, two cases, published as catalog evidence: contract #43 makes the
+    // index carry one row per case, and `<family>/<carrier>--<case>` addresses one.
+    fixture.base.write(
+      "scenarios/catalog/workflow-closeout/carrier.pack.json",
+      fixture.base.pack(
+        [
+          fixture.base.packCase("passing", { checks: [passCheck()], expect: { verdict: "PASS" }, teeth: teethFor("workflow-closeout/carrier--passing") }),
+          fixture.base.packCase("failing", {
+            results: [{ when: { key: "a" }, return: { ok: true, output: "FAIL" } }],
+            checks: [passCheck()],
+            expect: { verdict: "VIOLATION", failedChecks: ["verdict-is-pass"] },
+            teeth: teethFor("workflow-closeout/carrier--failing"),
+          }),
+        ],
+        {
+          meta: {
+            family: "workflow-closeout",
+            carrier: "carrier",
+            title: "Two cases",
+            source: { kind: "incident", issues: ["pi-workflow-simulator#53"] },
+            reviewRef: { issue: "pi-workflow-simulator#53", comment: 9542 },
+          },
+        },
+      ),
+    );
+    const built = buildCatalogIndex({ packageRoot: fixture.packageRoot, catalogRoot: fixture.catalogRoot });
+    assert.equal(built.ok, true, JSON.stringify(built));
+    if (!built.ok) return;
+    fixture.writeIndex(built.index.scenarios);
+
+    const passing = await run(fixture, ["run", "--catalog-id", "workflow-closeout/carrier--passing", "--cwd", fixture.base.cwd]);
+    assert.equal(passing.exitCode, 0, passing.outcome.message);
+    assert.equal(passing.outcome.verdict, "PASS");
+    assert.equal(passing.outcome.scenarioIdentity?.reference, "workflow-closeout/carrier--passing");
+    assert.equal(passing.outcome.scenarioIdentity?.sourceKind, "catalog");
+
+    const failing = await run(fixture, ["run", "--catalog-id", "workflow-closeout/carrier--failing", "--cwd", fixture.base.cwd]);
+    assert.equal(failing.exitCode, 0, failing.outcome.message);
+    assert.equal(failing.outcome.verdict, "VIOLATION");
+    assert.deepEqual(failing.outcome.failedChecks, ["verdict-is-pass"]);
+    assert.equal(failing.outcome.scenarioIdentity?.reference, "workflow-closeout/carrier--failing");
+
+    // The reference already names a case; a second selection is a wrong call, not a
+    // silent override (contract #43 section 2).
+    const double = await run(fixture, ["run", "--catalog-id", "workflow-closeout/carrier--passing", "--case", "failing", "--cwd", fixture.base.cwd]);
+    assert.equal(double.exitCode, 2);
+    assert.equal(double.outcome.outcomeCategory, "usage-error");
+    assert.match(double.outcome.message, /duplicate-case-selection/u);
+    assert.equal(double.outcome.artifacts, null);
+    assert.equal(double.outcome.calls, 0);
+
+    // A pack addressed without a case cannot pick one for the caller.
+    const missing = await run(fixture, ["run", "--catalog-id", "workflow-closeout/carrier", "--cwd", fixture.base.cwd]);
+    assert.equal(missing.exitCode, 2);
+    assert.match(missing.outcome.message, /case-required/u);
+  } finally {
+    fixture.dispose();
+  }
+});

@@ -102,7 +102,7 @@ test("a catalogId is validated through the index, and a stale entry is refused",
   try {
     const written = fixture.base.write("scenarios/catalog/workflow-closeout/one.scenario.json", { ...fixture.base.single(), ...catalogEvidence() });
     const sha = createHash("sha256").update(readFileSync(written)).digest("hex");
-    fixture.writeIndex([{ reference: "workflow-closeout/single-case", path: relative(fixture.packageRoot, written), sha256: sha }]);
+    fixture.writeIndex([{ reference: "workflow-closeout/single-case", path: relative(fixture.packageRoot, written), sha256: sha, case: "single-case" }]);
     const valid = await call(fixture, { catalogId: "workflow-closeout/single-case", context: { cwd: fixture.base.cwd } });
     assert.equal(bodyOf(valid)["status"], "valid", JSON.stringify(bodyOf(valid)["issues"]));
     assert.equal((bodyOf(valid)["scenarioIdentity"] as Record<string, unknown>)["sourceKind"], "catalog");

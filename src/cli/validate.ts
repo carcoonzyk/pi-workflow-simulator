@@ -33,7 +33,7 @@ import { resolveScenarioCwd } from "../scenario/json/cwd.ts";
 import { validationIssue, type ValidationIssue } from "../scenario/json/issues.ts";
 import type { JsonScenarioTarget } from "../scenario/json/types.ts";
 import { USAGE_TEXT, parseCliArgs } from "./args.ts";
-import { resolveJsonRequest } from "./json-request.ts";
+import { resolveJsonRequest, usageIssue } from "./json-request.ts";
 
 export interface ValidateRequest {
   readonly scenarioPath?: string | undefined;
@@ -98,20 +98,18 @@ export function validateScenario(request: ValidateRequest, compile: ScenarioComp
       caseName: request.caseName,
       packageRoot: request.packageRoot ?? PACKAGE_ROOT,
     });
-    if (!resolved.ok) return invalidOutcome(resolved.issues);
+    if (!resolved.ok) return invalidOutcome("usage" in resolved ? [usageIssue(resolved.usage)] : resolved.issues);
 
     const compiled = compile({
       path: resolved.path,
       ...(resolved.caseName === null ? {} : { case: resolved.caseName }),
     });
-    if (compiled.status === "usage-error") {
-      return invalidOutcome([validationIssue("invalid-value", `${compiled.usage.code}: ${compiled.usage.message}`, "")]);
-    }
+    if (compiled.status === "usage-error") return invalidOutcome([usageIssue(compiled.usage)]);
     if (compiled.status === "invalid") return invalidOutcome(compiled.issues);
 
     const scenario = compiled.scenario;
     if (resolved.catalog !== null) {
-      const verified = verifyCatalogSnapshot(resolved.catalog, scenario.identity, resolved.caseName);
+      const verified = verifyCatalogSnapshot(resolved.catalog, scenario.identity);
       if (!verified.ok) return invalidOutcome(verified.issues);
     }
 

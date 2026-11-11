@@ -1,33 +1,36 @@
 /**
- * Catalog Index document validation (delivery contract #45 section 3).
+ * Catalog Index document validation (map #37 / contract #43 section 2).
  *
- * The index is a closed document with exactly one job: map a published reference to
- * a package-relative file and the digest that file had when the index was built.
- * Everything that would make it more than that is refused:
+ * The index answers exactly one question per row - "which file, and which case" -
+ * and everything that would make it more than that is refused:
  *
  * - unknown fields (no `catalogVersion`, no per-entry notes);
+ * - a missing `case`: contract #43 makes it a required field, because a pack row
+ *   without one names a file that can never be simulated;
  * - a path that is absolute, uses backslashes, contains an empty or dot-only
  *   segment, or points outside `scenarios/catalog`;
- * - a duplicate `reference` or a duplicate `path` - both make `catalogId`
- *   ambiguous, which contract #43 makes a hard failure rather than "first wins";
+ * - a duplicate **effective reference** or a duplicate **path+case**: both make
+ *   `catalogId` ambiguous, which contract #43 makes a hard failure rather than
+ *   "first wins";
  * - a digest that is not a lowercase sha256.
  *
  * A `.pack.json` is admissible next to a `.scenario.json` because contract #43
- * makes Carrier Cases catalog evidence and the delivery surface addresses one with
- * `catalogId` + `case`; a `.scenario.json`-only index would leave `case`
- * unreachable for a catalog reference.
+ * makes Carrier Cases catalog evidence and addresses one with
+ * `<family>/<carrier>--<case>`; the earlier `.scenario.json`-only wording in
+ * contract #45 section 3 is the clause #43 revises.
  */
 import { join, normalize, sep } from "node:path";
 import { isRecord, isSha256Hex } from "../contracts/primitives.ts";
-import { SCENARIO_REFERENCE_PATTERN } from "../scenario/compile/reference.ts";
+import { SCENARIO_REFERENCE_PATTERN, packCaseReference, parseCaseReference } from "../scenario/compile/reference.ts";
 import { validationIssue, type ValidationIssue } from "../scenario/json/issues.ts";
-import { CATALOG_SUBDIR, type CatalogIndex, type CatalogIndexEntry, type CatalogIndexParse } from "./types.ts";
+import { CATALOG_SUBDIR, isPackPath, type CatalogIndex, type CatalogIndexEntry, type CatalogIndexParse } from "./types.ts";
 
 /** Package-relative shape of one index path; documentation and a cheap pre-check. */
 export const CATALOG_ENTRY_PATH_PATTERN = `^${CATALOG_SUBDIR}/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.(?:scenario|pack)\\.json$`;
 
 const REFERENCE = new RegExp(SCENARIO_REFERENCE_PATTERN, "u");
-const ENTRY_FIELDS = ["reference", "path", "sha256"] as const;
+const CASE_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+const ENTRY_FIELDS = ["reference", "path", "sha256", "case"] as const;
 const INDEX_FIELDS = ["indexVersion", "contractVersion", "scenarios"] as const;
 const SEGMENT = /^[A-Za-z0-9._-]+$/u;
 
@@ -52,6 +55,21 @@ function entryPathIssues(path: unknown, pointer: string): readonly ValidationIss
   return [];
 }
 
+/**
+ * The reference one row really addresses.
+ *
+ * A single scenario's row *is* its reference; a pack row is
+ * `<family>/<carrier>--<case>`, spelled by A3's `packCaseReference` so this module
+ * owns no second `--` grammar.
+ */
+export function effectiveReference(entry: Pick<CatalogIndexEntry, "reference" | "path" | "case">): string {
+  if (!isPackPath(entry.path)) return entry.reference;
+  const parsed = parseCaseReference(entry.reference);
+  // SAFETY: `reference` passed the scenario-reference grammar above, so the parse is a
+  // single-scenario reference whose carrier segment is the pack's carrier.
+  return parsed.ok ? packCaseReference(parsed.reference.family, parsed.reference.carrier, entry.case) : `${entry.reference}--${entry.case}`;
+}
+
 function entryIssues(value: unknown, index: number): readonly ValidationIssue[] {
   const pointer = `/scenarios/${index}`;
   if (!isRecord(value)) return [validationIssue("invalid-type", "every index entry must be an object", pointer)];
@@ -61,13 +79,29 @@ function entryIssues(value: unknown, index: number): readonly ValidationIssue[] 
     if (!fields.includes(key)) issues.push(validationIssue("unknown-field", `"${key}" is not a catalog index entry field`, `${pointer}/${key}`));
   }
   const reference = value["reference"];
-  if (typeof reference !== "string" || !REFERENCE.test(reference)) {
+  const referenceOk = typeof reference === "string" && REFERENCE.test(reference);
+  if (!referenceOk) {
     issues.push(validationIssue("invalid-value", `reference must be <family>/<name> with kebab-case segments, got ${JSON.stringify(reference)}`, `${pointer}/reference`));
   }
   if (!isSha256Hex(value["sha256"])) {
     issues.push(validationIssue("invalid-value", "sha256 must be a lowercase sha256 hex digest", `${pointer}/sha256`));
   }
   issues.push(...entryPathIssues(value["path"], `${pointer}/path`));
+
+  const caseName = value["case"];
+  if (caseName === undefined) {
+    issues.push(validationIssue("missing-required", "every index entry must name the case it selects (case)", `${pointer}/case`));
+  } else if (typeof caseName !== "string" || !CASE_NAME.test(caseName)) {
+    issues.push(validationIssue("invalid-value", `case must be a kebab-case case name, got ${JSON.stringify(caseName)}`, `${pointer}/case`));
+  } else if (referenceOk && typeof value["path"] === "string" && !isPackPath(value["path"])) {
+    // A single scenario is exactly one case, and that case is its own name.
+    const name = String(reference).slice(String(reference).indexOf("/") + 1);
+    if (caseName !== name) {
+      issues.push(
+        validationIssue("invalid-value", `a .scenario.json is one scenario, so case must be its name "${name}", got "${caseName}"`, `${pointer}/case`),
+      );
+    }
+  }
   return issues;
 }
 
@@ -88,25 +122,36 @@ export function parseCatalogIndex(value: unknown, indexPath: string): CatalogInd
   }
   scenarios.forEach((entry, index) => issues.push(...entryIssues(entry, index)));
 
-  // SAFETY: the loop above refused every entry whose reference/path/sha256 is not a
-  // well-formed string of the right shape, and `issues.length > 0` returns before the
-  // cast is used, so the values below are exactly the three entry fields.
+  // SAFETY: every entry above was refused unless reference/path/sha256/case are
+  // well-formed, and `issues.length > 0` returns before these values are used.
   const entries = scenarios.filter(isRecord) as unknown as readonly CatalogIndexEntry[];
-  const seenReferences = new Map<string, number>();
-  const seenPaths = new Map<string, number>();
-  scenarios.forEach((entry, index) => {
-    if (!isRecord(entry)) return;
-    const reference = entry["reference"];
-    if (typeof reference === "string") {
-      const prior = seenReferences.get(reference);
-      if (prior === undefined) seenReferences.set(reference, index);
-      else issues.push(validationIssue("duplicate-selector", `reference "${reference}" is already registered by entry #${prior}`, `/scenarios/${index}/reference`));
+  const seenEffective = new Map<string, number>();
+  const seenPathCase = new Map<string, number>();
+  scenarios.forEach((raw, index) => {
+    if (!isRecord(raw)) return;
+    const reference = raw["reference"];
+    const path = raw["path"];
+    const caseName = raw["case"];
+    if (typeof reference !== "string" || typeof path !== "string" || typeof caseName !== "string") return;
+
+    const effective = effectiveReference({ reference, path, case: caseName });
+    const priorEffective = seenEffective.get(effective);
+    if (priorEffective === undefined) seenEffective.set(effective, index);
+    else {
+      issues.push(
+        validationIssue("duplicate-selector", `reference "${effective}" is already registered by entry #${priorEffective}`, `/scenarios/${index}/case`),
+      );
     }
-    const path = entry["path"];
-    if (typeof path === "string") {
-      const prior = seenPaths.get(path);
-      if (prior === undefined) seenPaths.set(path, index);
-      else issues.push(validationIssue("duplicate-selector", `path "${path}" is already registered by entry #${prior}`, `/scenarios/${index}/path`));
+
+    // Two rows for one file+case would make the run's content identity ambiguous even
+    // when their references differ.
+    const pathCase = `${path}\u0000${caseName}`;
+    const priorPathCase = seenPathCase.get(pathCase);
+    if (priorPathCase === undefined) seenPathCase.set(pathCase, index);
+    else {
+      issues.push(
+        validationIssue("duplicate-selector", `path "${path}" already registers case "${caseName}" in entry #${priorPathCase}`, `/scenarios/${index}/case`),
+      );
     }
   });
 
@@ -116,7 +161,7 @@ export function parseCatalogIndex(value: unknown, indexPath: string): CatalogInd
     index: {
       indexVersion: 1,
       contractVersion: 2,
-      scenarios: entries.map((entry) => ({ reference: entry.reference, path: entry.path, sha256: entry.sha256 })),
+      scenarios: entries.map((entry) => ({ reference: entry.reference, path: entry.path, sha256: entry.sha256, case: entry.case })),
     },
   };
 }

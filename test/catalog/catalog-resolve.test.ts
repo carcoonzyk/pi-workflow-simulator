@@ -19,10 +19,13 @@ const ENTRY: CatalogIndexEntry = {
   reference: "workflow-closeout/single-case",
   path: "scenarios/catalog/workflow-closeout/one.scenario.json",
   sha256: "a".repeat(64),
+  case: "single-case",
 };
 
+/** Issue codes of a *document* refusal; a usage refusal is a different kind and has none. */
 function issuesOf(outcome: ReturnType<typeof resolveCatalogReference>): readonly string[] {
-  return outcome.ok ? [] : outcome.issues.map((issue) => issue.code);
+  if (outcome.ok) return [];
+  return "usage" in outcome ? [`usage:${outcome.usage.code}`] : outcome.issues.map((issue) => issue.code);
 }
 
 function identityOf(overrides: Partial<JsonScenarioIdentityV2> = {}): JsonScenarioIdentityV2 {
@@ -83,7 +86,7 @@ test("an unknown catalogId lists what the index does carry", () => {
     fixture.writeIndex([ENTRY]);
     const resolved = resolveCatalogReference({ packageRoot: fixture.packageRoot, catalogId: "workflow-closeout/other-case" });
     assert.deepEqual(issuesOf(resolved), ["invalid-value"]);
-    if (!resolved.ok) {
+    if (!resolved.ok && "issues" in resolved) {
       assert.match(resolved.issues[0]?.message ?? "", /workflow-closeout\/single-case/u, "the refusal names the published references");
       assert.equal(resolved.issues[0]?.pointer, "/scenarios");
     }
@@ -117,8 +120,8 @@ test("a missing catalog file is a refusal at resolution, not a crash at run", ()
 
 test("the run must prove the bytes match the index: a stale digest fails closed", () => {
   const identity = identityOf();
-  assert.deepEqual(verifyCatalogSnapshot(ENTRY, identity, null).ok, true, "an index that matches the bytes is accepted");
-  const stale = verifyCatalogSnapshot(ENTRY, identityOf({ sha256: "b".repeat(64) }), null);
+  assert.deepEqual(verifyCatalogSnapshot(ENTRY, identity).ok, true, "an index that matches the bytes is accepted");
+  const stale = verifyCatalogSnapshot(ENTRY, identityOf({ sha256: "b".repeat(64) }));
   assert.equal(stale.ok, false);
   if (!stale.ok) {
     assert.match(stale.issues[0]?.message ?? "", /sha256/u);
@@ -127,24 +130,29 @@ test("the run must prove the bytes match the index: a stale digest fails closed"
 });
 
 test("the run re-derives the reference from the document, so a renamed entry fails closed", () => {
-  const renamed = verifyCatalogSnapshot(ENTRY, identityOf({ reference: "workflow-closeout/renamed" }), null);
+  const renamed = verifyCatalogSnapshot(ENTRY, identityOf({ reference: "workflow-closeout/renamed" }));
   assert.equal(renamed.ok, false);
   if (!renamed.ok) assert.equal(renamed.issues[0]?.code, "invalid-value");
 });
 
 test("a draft identity can never satisfy a catalog entry", () => {
-  const draft = verifyCatalogSnapshot(ENTRY, identityOf({ sourceKind: "draft" }), null);
+  const draft = verifyCatalogSnapshot(ENTRY, identityOf({ sourceKind: "draft" }));
   assert.equal(draft.ok, false);
   if (!draft.ok) assert.equal(draft.issues[0]?.code, "invalid-value");
 });
 
-test("an index entry may name a pack, and only the selected case matches it", () => {
-  const packEntry: CatalogIndexEntry = { reference: "workflow-closeout/carrier-pack", path: "scenarios/catalog/workflow-closeout/pack.pack.json", sha256: "a".repeat(64) };
-  const selected = verifyCatalogSnapshot(packEntry, identityOf({ reference: "workflow-closeout/carrier-pack--passing" }), "passing");
-  assert.equal(selected.ok, true, "the selected case extends the pack reference with --<case>");
-  const wrongCase = verifyCatalogSnapshot(packEntry, identityOf({ reference: "workflow-closeout/carrier-pack--passing" }), "failing");
-  assert.equal(wrongCase.ok, false, "a case that was not selected cannot pass under the pack's entry");
-  const unrelated = verifyCatalogSnapshot(packEntry, identityOf({ reference: "workflow-closeout/other-pack--passing" }), "passing");
+test("an index entry may name a pack, and the entry's own case decides who matches", () => {
+  const packEntry: CatalogIndexEntry = {
+    reference: "workflow-closeout/carrier-pack",
+    path: "scenarios/catalog/workflow-closeout/pack.pack.json",
+    sha256: "a".repeat(64),
+    case: "passing",
+  };
+  const selected = verifyCatalogSnapshot(packEntry, identityOf({ reference: "workflow-closeout/carrier-pack--passing" }));
+  assert.equal(selected.ok, true, "the entry's case extends the pack reference with --<case>");
+  const wrongCase = verifyCatalogSnapshot(packEntry, identityOf({ reference: "workflow-closeout/carrier-pack--failing" }));
+  assert.equal(wrongCase.ok, false, "a run of another case never satisfies this entry");
+  const unrelated = verifyCatalogSnapshot(packEntry, identityOf({ reference: "workflow-closeout/other-pack--passing" }));
   assert.equal(unrelated.ok, false);
 });
 
@@ -157,9 +165,10 @@ test("the identity used by the cross-check is the one a real run produces", asyn
       reference: ran.scenario.identity.reference,
       path: written.relPath,
       sha256: ran.scenario.identity.sha256,
+      case: ran.scenario.document.meta.name,
     };
-    assert.deepEqual(verifyCatalogSnapshot(entry, ran.scenario.identity, null), { ok: true });
-    assert.deepEqual(verifyCatalogSnapshot({ ...entry, sha256: "0".repeat(64) }, ran.scenario.identity, null).ok, false);
+    assert.deepEqual(verifyCatalogSnapshot(entry, ran.scenario.identity), { ok: true });
+    assert.equal(verifyCatalogSnapshot({ ...entry, sha256: "0".repeat(64) }, ran.scenario.identity).ok, false);
     void realIdentity;
     void CATALOG_SINGLE_RELATIVE;
   } finally {

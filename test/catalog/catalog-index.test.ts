@@ -34,12 +34,17 @@ function catalogDocument(fixture: V2Fixture, relativeUnderCatalog: string, name?
 }
 
 test("a well-formed index parses into typed entries", () => {
-  const parsed = parseCatalogIndex(indexOf([{ reference: "workflow-closeout/lost-verdict", path: "scenarios/catalog/workflow-closeout/lost-verdict.scenario.json", sha256: SHA }]), "/mnt/tmp/index.json");
+  const parsed = parseCatalogIndex(
+    indexOf([{ reference: "workflow-closeout/lost-verdict", path: "scenarios/catalog/workflow-closeout/lost-verdict.scenario.json", sha256: SHA, case: "lost-verdict" }]),
+    "/mnt/tmp/index.json",
+  );
   assert.equal(parsed.ok, true);
   if (parsed.ok) {
     assert.equal(parsed.index.indexVersion, 1);
     assert.equal(parsed.index.contractVersion, 2);
-    assert.deepEqual(parsed.index.scenarios, [{ reference: "workflow-closeout/lost-verdict", path: "scenarios/catalog/workflow-closeout/lost-verdict.scenario.json", sha256: SHA }]);
+    assert.deepEqual(parsed.index.scenarios, [
+      { reference: "workflow-closeout/lost-verdict", path: "scenarios/catalog/workflow-closeout/lost-verdict.scenario.json", sha256: SHA, case: "lost-verdict" },
+    ]);
   }
 });
 
@@ -50,32 +55,40 @@ test("the index is a closed document: every malformed shape is refused by name",
     { name: "wrong indexVersion", value: { ...indexOf([]), indexVersion: 2 }, code: "invalid-value" },
     { name: "wrong contractVersion", value: { ...indexOf([]), contractVersion: 1 }, code: "invalid-value" },
     { name: "scenarios not an array", value: { ...indexOf([]), scenarios: {} }, code: "invalid-type" },
-    { name: "unknown entry field", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA, catalogVersion: 1 } as unknown as CatalogIndexEntry]), code: "unknown-field" },
-    { name: "reference grammar", value: indexOf([{ reference: "Not A Reference", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA }]), code: "invalid-value" },
-    { name: "absolute path", value: indexOf([{ reference: "a/b", path: "/abs/scenarios/catalog/a/b.scenario.json", sha256: SHA }]), code: "invalid-path" },
-    { name: "backslash path", value: indexOf([{ reference: "a/b", path: "scenarios\\catalog\\a\\b.scenario.json", sha256: SHA }]), code: "invalid-path" },
-    { name: "traversal", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/../../etc/b.scenario.json", sha256: SHA }]), code: "invalid-path" },
-    { name: "empty segment", value: indexOf([{ reference: "a/b", path: "scenarios/catalog//b.scenario.json", sha256: SHA }]), code: "invalid-path" },
-    { name: "not a scenario file", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/a/b.json", sha256: SHA }]), code: "invalid-path" },
-    { name: "outside the catalog", value: indexOf([{ reference: "a/b", path: "scenarios/drafts/a/b.scenario.json", sha256: SHA }]), code: "invalid-path" },
-    { name: "digest", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: "ABC" }]), code: "invalid-value" },
+    { name: "unknown entry field", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA, case: "b", catalogVersion: 1 } as unknown as CatalogIndexEntry]), code: "unknown-field" },
+    { name: "reference grammar", value: indexOf([{ reference: "Not A Reference", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA, case: "b" }]), code: "invalid-value" },
+    { name: "absolute path", value: indexOf([{ reference: "a/b", path: "/abs/scenarios/catalog/a/b.scenario.json", sha256: SHA, case: "b" }]), code: "invalid-path" },
+    { name: "backslash path", value: indexOf([{ reference: "a/b", path: "scenarios\\catalog\\a\\b.scenario.json", sha256: SHA, case: "b" }]), code: "invalid-path" },
+    { name: "traversal", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/../../etc/b.scenario.json", sha256: SHA, case: "b" }]), code: "invalid-path" },
+    { name: "empty segment", value: indexOf([{ reference: "a/b", path: "scenarios/catalog//b.scenario.json", sha256: SHA, case: "b" }]), code: "invalid-path" },
+    { name: "not a scenario file", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/a/b.json", sha256: SHA, case: "b" }]), code: "invalid-path" },
+    { name: "outside the catalog", value: indexOf([{ reference: "a/b", path: "scenarios/drafts/a/b.scenario.json", sha256: SHA, case: "b" }]), code: "invalid-path" },
+    { name: "digest", value: indexOf([{ reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: "ABC", case: "b" }]), code: "invalid-value" },
   ];
   for (const entry of cases) {
     assert.ok(codes(entry.value).includes(entry.code), `${entry.name}: expected ${entry.code}, saw ${JSON.stringify(codes(entry.value))}`);
   }
 });
 
-test("a reference or a path registered twice is refused, not silently deduplicated", () => {
+test("an effective reference or a path+case registered twice is refused", () => {
+  // Two single-scenario rows claiming one reference: their files differ, the identity does not.
   const sameReference = indexOf([
-    { reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA },
-    { reference: "a/b", path: "scenarios/catalog/x/b.scenario.json", sha256: "b".repeat(64) },
+    { reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA, case: "b" },
+    { reference: "a/b", path: "scenarios/catalog/x/b.scenario.json", sha256: "b".repeat(64), case: "b" },
   ]);
   assert.ok(codes(sameReference).includes("duplicate-selector"));
-  const samePath = indexOf([
-    { reference: "a/b", path: "scenarios/catalog/a/b.scenario.json", sha256: SHA },
-    { reference: "c/d", path: "scenarios/catalog/a/b.scenario.json", sha256: "b".repeat(64) },
+  // One pack file's case registered twice.
+  const samePathCase = indexOf([
+    { reference: "a/carrier", path: "scenarios/catalog/a/carrier.pack.json", sha256: SHA, case: "one" },
+    { reference: "a/carrier", path: "scenarios/catalog/a/carrier.pack.json", sha256: "b".repeat(64), case: "one" },
   ]);
-  assert.ok(codes(samePath).includes("duplicate-selector"));
+  assert.ok(codes(samePathCase).includes("duplicate-selector"));
+  // The same pack with two different cases is the normal shape, not a conflict.
+  const twoCases = indexOf([
+    { reference: "a/carrier", path: "scenarios/catalog/a/carrier.pack.json", sha256: SHA, case: "one" },
+    { reference: "a/carrier", path: "scenarios/catalog/a/carrier.pack.json", sha256: SHA, case: "two" },
+  ]);
+  assert.deepEqual(codes(twoCases), []);
 });
 
 test("the builder derives the index from the bytes on disk", () => {
