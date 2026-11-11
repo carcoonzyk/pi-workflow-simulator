@@ -52,15 +52,14 @@ function plainJson(value: JsonValue): JsonValue {
 /**
  * The `args` object in plain form.
  *
- * SAFETY: the schema validates `args` as an object and the strict parser only ever
- * produces JSON values, so the cast names the domain the loader already enforced.
+ * SAFETY: the schema validates `args` as an object whose leaves are JSON values
+ * (contract #38 sections 2-3), so this assertion names the domain the loader
+ * already enforced. It is one assertion between *comparable* types: the shape is
+ * narrowed back below without a hop through `unknown`, so a wrong claim at either
+ * end is a compile error rather than an unchecked escape.
  */
 function plainArgs(args: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
-  // SAFETY: the schema validates `args` as an object whose leaves are JSON values,
-  // which is exactly the `JsonValue` domain this copy speaks.
-  const value = args as unknown as JsonValue;
-  // SAFETY: `plainJson` preserves the shape it is given, and the input was an object.
-  return plainJson(value) as Readonly<Record<string, unknown>>;
+  return plainJson(args as JsonValue) as Readonly<Record<string, unknown>>;
 }
 
 /** Lexical order for the tokens this module builds (never numbers). */
