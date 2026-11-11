@@ -25,6 +25,7 @@
     "src/extension/validate-tool.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
+    "src/lifecycle/**/*.ts",
     "src/predicates/**/*.ts",
     "src/preflight/compatibility.ts",
     "src/preflight/scenario-module.ts",

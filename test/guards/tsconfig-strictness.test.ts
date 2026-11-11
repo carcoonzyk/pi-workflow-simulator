@@ -267,6 +267,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/extension/validate-tool.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
+    // Lane B2 (pi-workflow-simulator#61): the promotion gate reads the catalog, the
+    // JSON loaders and node:fs only; the simulator is reached through an injected
+    // runner, so the whole lane stays kernel-free and is strictly compiled.
+    "src/lifecycle/**/*.ts",
     // Lane A2 (pi-workflow-simulator#50): the versioned predicate registry reads
     // only contracts + the shared CallProjection helpers, so it stays kernel-free
     // and joins the strictly compiled surface instead of drifting out of it.
