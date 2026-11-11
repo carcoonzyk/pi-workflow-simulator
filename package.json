@@ -35,7 +35,9 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "acorn": "8.18.0"
+    "acorn": "8.18.0",
+    "ajv": "8.20.0",
+    "jsonc-parser": "3.3.1"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": ">=0.99.2 <2.0.0"
