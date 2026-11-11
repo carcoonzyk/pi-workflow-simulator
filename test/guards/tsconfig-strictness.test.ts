@@ -167,6 +167,10 @@ const KERNEL_BOUND_AUTHORED = [
   // kernel-free and stay in the strict program above.
   "src/scenario/index.ts",
   "src/scenario/projection.ts",
+  // Lane A3 (pi-workflow-simulator#52): the run entry calls the existing runner,
+  // so it binds the kernel and cannot be strictly compiled; the compile half above
+  // (src/scenario/compile/**) stays kernel-free and is listed in the strict include.
+  "src/scenario/run-json-case.ts",
   "src/scenario/runner.ts",
   // Lane B2 (pi-workflow-simulator#20): the delivery surfaces reach the kernel
   // through the runner, so neither can be strictly compiled; the report builders,
@@ -257,6 +261,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/report/trace-file.ts",
     "src/report/write.ts",
     "src/scenario/checks.ts",
+    // Lane A3 (pi-workflow-simulator#52): the compile layer reads contracts, the
+    // A1 JSON loader and the A2 predicate registry only - no vendored byte - so the
+    // whole directory is strict-compiled instead of a single pinned file.
+    "src/scenario/compile/**/*.ts",
     "src/scenario/control.ts",
     "src/scenario/data.ts",
     "src/scenario/errors.ts",
