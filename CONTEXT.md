@@ -94,6 +94,14 @@ _Avoid_: 全局规则库、固定工作流模板、自动收录目录
 按 Scenario 所在目录应用的契约严格度；draft 与 catalog 共享基础语义，catalog 额外要求来源、Teeth Control 和 Review Reference。
 _Avoid_: 可跳过的 lint、由 JSON 自报的 profile 字段
 
+**Validation Outcome**:
+静态读取与校验 Scenario Snapshot 后得到的 valid/invalid、issues 和可选 Scenario Identity；它不是 Simulation Verdict，也不产生模拟报告。
+_Avoid_: 校验通过即 PASS、validate 生成模拟 artifacts
+
+**Catalog Index**:
+构建期从 Curated Catalog 生成的 Scenario Reference 到包内相对路径与内容摘要的只读索引；它只用于发现，运行时仍须以实际 Scenario Snapshot 复核身份。
+_Avoid_: 草稿内存索引、以 index 代替内容真源、catalogVersion 自报字段
+
 **Predicate Spec**:
 JSON Invariant Check 对 Shared Predicate 的纯数据调用声明，由名称、谓词标识和类型化参数构成，不携带可执行代码。
 _Avoid_: 函数字符串、eval、动态 import、全局自动规则
