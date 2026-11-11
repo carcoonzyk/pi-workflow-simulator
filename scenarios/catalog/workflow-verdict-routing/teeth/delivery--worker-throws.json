@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-worker-throws",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-worker-throws.scenario.json",
+  "witnessSha256": "128126ec62146c12d4e0b8bf0dae4a8db8972e460fb5736bb6a38fb5d4f70a00",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-run-returns-a-report-instead-of-throwing-out"
+  ],
+  "declaredFailedChecks": [
+    "the-run-returns-a-report-instead-of-throwing-out"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

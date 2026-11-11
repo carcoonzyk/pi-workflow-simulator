@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-false-shape.scenario.json",
+  "witnessSha256": "2ba445eae836646fae2e923dd7e57b72c47a0bfd28520e222ca81a7551c89c2c",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "no-downstream-launch-on-a-dead-worker"
+  ],
+  "declaredFailedChecks": [
+    "no-downstream-launch-on-a-dead-worker"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

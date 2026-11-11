@@ -1,0 +1,20 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-stall-identity",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-stall-identity.scenario.json",
+  "witnessSha256": "3444e9199e91bc345724936a092519186b5ef2cb9bc334e6528b37fe269e20b1",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "same-mechanism-twice-is-stalled-not-capped",
+    "stall-is-rejected-with-a-named-reason",
+    "stall-is-rejected-with-a-named-reason/lane-ok",
+    "stall-is-rejected-with-a-named-reason/run-ok"
+  ],
+  "declaredFailedChecks": [
+    "same-mechanism-twice-is-stalled-not-capped",
+    "stall-is-rejected-with-a-named-reason",
+    "stall-is-rejected-with-a-named-reason/lane-ok",
+    "stall-is-rejected-with-a-named-reason/run-ok"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}
