@@ -20,8 +20,37 @@ import { validateReportV2 } from "../../report/v2/validate.ts";
 import { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE } from "./policy.ts";
 import type { SanitizeIo, SanitizeResult } from "./types.ts";
 
+/**
+ * The stable name of the refusal a report that only *claims* to be a ReportV2 gets
+ * (ticket #53, A5 N1). A publication path must say why it refused in a vocabulary a
+ * caller can match on, not in a sentence that changes with the next wording fix.
+ */
+export const SANITIZE_INVALID_REPORT_V2_CODE = "invalid-report-v2";
+
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+export type ReportV2ExportCheck =
+  | { readonly ok: true; readonly report: ReportV2 }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * The export precondition (ticket #53, A5 N1): a document that merely *declares*
+ * `reportSchemaVersion: 2` is not a ReportV2 until it passes the ReportV2 contract.
+ * The dispatch used to hand `loaded as ReportV2` to the policy, which published a
+ * forged verdict as a sanitized artifact; an export is a publication path, so it
+ * fails closed with a stable name instead.
+ */
+export function validateReportV2ForExport(value: unknown): ReportV2ExportCheck {
+  const validation = validateReportV2(value);
+  if (!validation.valid) {
+    const detail = validation.problems.map((problem) => `${problem.path}: ${problem.message}`).join("; ");
+    return { ok: false, message: `${SANITIZE_INVALID_REPORT_V2_CODE}: the report declares reportSchemaVersion 2 but is not a valid ReportV2, so it cannot be exported: ${detail}` };
+  }
+  // SAFETY: the contract validator just accepted this value as a ReportV2; this cast
+  // is the narrow boundary between unknown JSON and the typed document.
+  return { ok: true, report: value as ReportV2 };
 }
 
 function sha256(text: string): string {
