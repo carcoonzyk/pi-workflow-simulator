@@ -151,7 +151,14 @@ export interface ValidateCliResult {
   readonly outcome: ValidationOutcome | null;
 }
 
-export async function runValidateCli(input: { readonly argv: readonly string[]; readonly io?: ValidateIo }): Promise<ValidateCliResult> {
+export interface ValidateCliInput {
+  readonly argv: readonly string[];
+  readonly io?: ValidateIo;
+  /** Test seam, symmetric with `runCli`: the package root a `--catalog-id` resolves against. */
+  readonly packageRoot?: string;
+}
+
+export async function runValidateCli(input: ValidateCliInput): Promise<ValidateCliResult> {
   const io = input.io ?? STDIO;
   const parsed = parseCliArgs(input.argv);
   if (parsed.kind === "help") {
@@ -171,6 +178,7 @@ export async function runValidateCli(input: { readonly argv: readonly string[]; 
     ...(parsed.catalogId === null ? {} : { catalogId: parsed.catalogId }),
     ...(parsed.caseName === null ? {} : { caseName: parsed.caseName }),
     ...(parsed.cwd === null ? {} : { cwd: parsed.cwd }),
+    ...(input.packageRoot === undefined ? {} : { packageRoot: input.packageRoot }),
   });
   if (parsed.json) io.write(`${JSON.stringify(outcome, null, 2)}\n`);
   else if (outcome.status === "valid") io.write(renderValidationOutcome(outcome));

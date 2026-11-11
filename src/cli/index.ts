@@ -177,4 +177,4 @@ export { SCENARIO_MODULE_EXTENSIONS, loadScenarioModule, readScenarioContext, ty
 export { simulate, type SimulationRequest } from "./simulation.ts";
 export { simulateJson, type JsonSimulationRequest } from "./json-simulation.ts";
 export { sourceKindOf, type SourceKind } from "./source-kind.ts";
-export { runValidateCli, validateScenario, type ValidateCliResult, type ValidateRequest } from "./validate.ts";
+export { runValidateCli, validateScenario, type ValidateCliInput, type ValidateCliResult, type ValidateRequest } from "./validate.ts";
