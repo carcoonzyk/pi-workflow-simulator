@@ -75,3 +75,37 @@ _Avoid_: 真实外部证据、实际提交证明、真实工单核验
 **Incident Submission**:
 真实编排事故在对应项目工单中的原始记录；是否转化为 Scenario 由模拟器项目另行评估，二者不自动同步状态。
 _Avoid_: 自动投稿、自动修复、由失败工具调用直接生成场景
+
+### JSON Scenario Contract
+
+**Contract Version**:
+Scenario 输入语义的显式主版本；TS 模块为 1，纯数据 JSON 为 2，与 Report Schema 版本和 JSON Schema dialect 相互独立。
+_Avoid_: schemaVersion 混称、把报告版本或 dialect 当成场景契约版本
+
+**Draft Scenario**:
+以纯数据 JSON 表达、位于 drafts 的 Scenario 输入；每次运行以当前字节为身份，尚未经过 Curated Catalog 提升。
+_Avoid_: 临时 TypeScript 规则、可执行草稿、会话补丁
+
+**Curated Catalog**:
+经来源、Teeth Control 和独立审核后固化的 Scenario 集合；与 drafts 隔离，不自动从 Draft Scenario 晋升。
+_Avoid_: 全局规则库、固定工作流模板、自动收录目录
+
+**Validation Profile**:
+按 Scenario 所在目录应用的契约严格度；draft 与 catalog 共享基础语义，catalog 额外要求来源、Teeth Control 和 Review Reference。
+_Avoid_: 可跳过的 lint、由 JSON 自报的 profile 字段
+
+**Predicate Spec**:
+JSON Invariant Check 对 Shared Predicate 的纯数据调用声明，由名称、谓词标识和类型化参数构成，不携带可执行代码。
+_Avoid_: 函数字符串、eval、动态 import、全局自动规则
+
+**Scenario Reference**:
+由 family/name 组成的稳定逻辑场景引用，不因 drafts/catalog 移动或文件改名而改变。
+_Avoid_: 以本地路径充当规则身份、裸文件名
+
+**Teeth Control**:
+证明一条 Invariant Check 能在具名缺陷或变异上精准 failed 的可重跑 Scenario 与报告引用；普通绿灯、任意失败或证据文件存在均不构成 Teeth Control。
+_Avoid_: 口头有效、仅 is_err()/len()>0、仅日志文本或源码存在性
+
+**Review Reference**:
+指向独立审核评论的证据引用；审核事实必须由提升门禁外部核实，不能由 Scenario 自证。
+_Avoid_: reviewed:true、自我批准、以模拟 PASS 替代独立审查
