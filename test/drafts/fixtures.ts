@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -73,4 +74,78 @@ export function sha256(bytes: Uint8Array): string {
 /** The bytes a document is written as: the repository's one JSON serializer. */
 export function draftBytes(document: unknown): Uint8Array {
   return Buffer.from(json(document), "utf8");
+}
+
+/**
+ * A **second process** writing through the same helper (ticket #60 review round 0
+ * defect [concurrency-nominal]).
+ *
+ * `Promise.all` over a synchronous filesystem call is not concurrency: node runs
+ * them one after another, so an "interleaved" test only ever proves the serial
+ * case. Real concurrency needs a second OS process, and that is what this child
+ * buys: the writers below really do race on `rename` and on the archive's `wx`.
+ */
+const DRAFTS_MODULE_URL = new URL("../../src/drafts/index.ts", import.meta.url).href;
+
+const CHILD_WRITER = `import { readFileSync } from "node:fs";
+import { writeDraftScenario } from ${JSON.stringify(DRAFTS_MODULE_URL)};
+
+const [draftsRoot, incident, session, name, payload] = process.argv.slice(2);
+const result = writeDraftScenario({ draftsRoot, incident, session, name }, readFileSync(payload));
+process.stdout.write(
+  JSON.stringify(
+    result.ok
+      ? { ok: true, mode: result.receipt.mode, sha256: result.receipt.sha256 }
+      : { ok: false, code: result.refusal.code },
+  ) + "\\n",
+);
+process.exitCode = result.ok ? 0 : 3;
+`;
+
+export interface ChildWriterJob {
+  readonly incident: string;
+  readonly session: string;
+  readonly name: string;
+  readonly bytes: Uint8Array;
+}
+
+export interface ChildWriterResult {
+  readonly code: number | null;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+/**
+ * Starts one writer process per job and only then waits, so the writes overlap.
+ * A non-zero exit or unparseable stdout is the caller's to assert on - this
+ * helper never hides a failed child.
+ */
+export function runChildWriters(fixture: DraftRootFixture, jobs: readonly ChildWriterJob[]): Promise<readonly ChildWriterResult[]> {
+  const script = join(fixture.root, "draft-writer.mjs");
+  writeFileSync(script, CHILD_WRITER);
+  const started = jobs.map((job, index) => {
+    const payload = join(fixture.root, `payload-${index}.bin`);
+    writeFileSync(payload, job.bytes);
+    return new Promise<ChildWriterResult>((resolve, reject) => {
+      const child = spawn(process.execPath, [script, fixture.draftsRoot, job.incident, job.session, job.name, payload], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let stdout = "";
+      let stderr = "";
+      child.stdout.on("data", (chunk: Buffer) => {
+        stdout += String(chunk);
+      });
+      child.stderr.on("data", (chunk: Buffer) => {
+        stderr += String(chunk);
+      });
+      child.on("error", reject);
+      child.on("close", (code) => resolve({ code, stdout: stdout.trim(), stderr: stderr.trim() }));
+    });
+  });
+  return Promise.all(started);
+}
+
+/** One child's structured answer; a refusal is data, so the caller can name the code. */
+export function childAnswer(result: ChildWriterResult): { readonly ok: boolean; readonly mode?: string; readonly sha256?: string; readonly code?: string } {
+  return JSON.parse(result.stdout) as { readonly ok: boolean; readonly mode?: string; readonly sha256?: string; readonly code?: string };
 }
