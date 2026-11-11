@@ -3,7 +3,7 @@
   "meta": {
     "family": "workflow-verdict-routing",
     "name": "wayfinder-a554-mutation",
-    "title": "Teeth witness for the Aether#554 single scenario"
+    "title": "Mutation witness: Aether#554 clean pass"
   },
   "target": {
     "path": "/absolute/project/Workspace/gitea/github/AI/API/Aether/.pi/workflows/wayfinder-loop.js",
@@ -194,5 +194,32 @@
     "failedChecks": [
       "lane-ends-pass-without-a-repair-round"
     ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732) -> pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a554-mutation",
+        "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a554--a554-clean-pass.json",
+        "failedChecks": [
+          "lane-ends-pass-without-a-repair-round"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#64",
+    "comment": 9639
   }
 }

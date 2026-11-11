@@ -12,11 +12,12 @@
         "pi-workflow-simulator#32",
         "pi-workflow-simulator#33",
         "pi-workflow-simulator#34"
-      ]
+      ],
+      "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732) -> pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
     },
     "reviewRef": {
       "issue": "pi-workflow-simulator#64",
-      "comment": 9634
+      "comment": 9639
     }
   },
   "target": {
@@ -184,8 +185,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-clean-pass",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/clean-pass.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-clean-pass",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--clean-pass.json",
             "failedChecks": [
               "every-dispatch-is-well-shaped"
             ]
@@ -393,8 +394,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-fail-then-repair-pass",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/fail-then-repair-pass.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-fail-then-repair-pass",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--fail-then-repair-pass.json",
             "failedChecks": [
               "lane-ends-pass-after-one-repair"
             ]
@@ -463,8 +464,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-harness-trailer",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/harness-trailer.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-harness-trailer",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--harness-trailer.json",
             "failedChecks": [
               "verdict-survives-the-host-trailer"
             ]
@@ -580,8 +581,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-negated-contradiction",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/negated-contradiction.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-negated-contradiction",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--negated-contradiction.json",
             "failedChecks": [
               "the-real-fail-declaration-still-drives-a-repair"
             ]
@@ -735,8 +736,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-oracle-ruling-carried",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/oracle-ruling-carried.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-oracle-ruling-carried",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-ruling-carried.json",
             "failedChecks": [
               "lane-ends-pass-and-records-oracle-usage"
             ]
@@ -820,8 +821,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-oracle-stop",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/oracle-stop.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-oracle-stop",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-stop.json",
             "failedChecks": [
               "stop-is-a-named-status-not-a-bare-failure"
             ]
@@ -959,8 +960,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-slug-change-continues",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/slug-change-continues.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-slug-change-continues",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--slug-change-continues.json",
             "failedChecks": [
               "two-repairs-are-spent-before-pass"
             ]
@@ -1086,8 +1087,8 @@
         "controls": [
           {
             "kind": "defect-reproduction",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-stall-identity",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/stall-identity.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-stall-identity",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--stall-identity.json",
             "failedChecks": [
               "same-mechanism-twice-is-stalled-not-capped",
               "stall-is-rejected-with-a-named-reason",
@@ -1199,8 +1200,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-task-shape-and-paths",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/task-shape-and-paths.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-task-shape-and-paths",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--task-shape-and-paths.json",
             "failedChecks": [
               "report-bindings-are-absolute-and-distinct/work"
             ]
@@ -1260,8 +1261,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-worker-false-shape",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/worker-false-shape.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-false-shape.json",
             "failedChecks": [
               "no-downstream-launch-on-a-dead-worker"
             ]
@@ -1338,8 +1339,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/wayfinder-a552-mutations--mut-worker-throws",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/worker-throws.json",
+            "scenario": "workflow-verdict-routing/wayfinder-a552-mut-worker-throws",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-throws.json",
             "failedChecks": [
               "the-run-returns-a-report-instead-of-throwing-out"
             ]

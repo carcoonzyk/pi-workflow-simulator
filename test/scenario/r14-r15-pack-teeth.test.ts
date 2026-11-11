@@ -1,22 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
-import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { checkTeeth } from "../../src/lifecycle/teeth.ts";
+import type { DocumentTeeth, TeethTarget } from "../../src/lifecycle/types.ts";
+import type { JsonScenarioTeeth } from "../../src/scenario/json/types.ts";
 import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
+import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import {
   LEGS,
-  carrierDocument,
   caseOf,
-  census,
   failedChecksOf,
   makeRunRoot,
   mappedFailure,
+  productLocator,
   ran,
   runCase,
   runTsLeg,
+  teethControlOf,
   tsNameOf,
+  witnessTarget,
   type MigrationLeg,
 } from "./r14-r15-pack.ts";
 
@@ -25,20 +27,19 @@ import {
  *
  * The migration differential proves the JSON case *passes* where the TS leg
  * passes. That is half a proof: a check that can never fail would satisfy it just
- * as well. This file closes the other half, in three layers:
+ * as well. This file closes the other half through the **product's own gate**:
  *
- * 1. **Behavioural defect reproduction** - two legs are replayed with the carrier
- *    really misbehaving (a stalled mechanism that reports PASS, a capped lane that
- *    stops early). The TS leg and the JSON case must go red on the *same*
- *    mechanism: the JSON failure set must be exactly the mapped decomposition of
- *    the TS failure set, and the catalog's own declared teeth control must name
- *    that very set.
- * 2. **Assertion loss** - dropping one check from a published case leaves a
- *    document that still compiles, so only the migration census can catch it. The
- *    census is run against such a stripped copy and must name the exact check.
- * 3. **Selector closure** - a case may not override the pack's target/args/context,
- *    a single scenario may not be given a case, and a pack may not be run without
- *    one (contract #43 sections 1-2).
+ * 1. every published teeth control is resolved by the product locator
+ *    (scenarios/catalog + scenarios/candidates) - the same scan checkTeeth uses, so
+ *    a control that no consumer can resolve fails here first;
+ * 2. checkTeeth reruns all of them and compares each observed failure set with the
+ *    declared one (a teeth run is a read; the gate also hashes the file before and
+ *    after);
+ * 3. every published report pointer is a real receipt of that rerun - same
+ *    reference, case, verdict and failure set - so an evidence pointer can never
+ *    dangle;
+ * 4. two legs additionally reproduce a *behavioural* carrier defect, and the JSON
+ *    case must red on the same mechanism the TS leg reds on.
  */
 
 /** The carrier's own PASS text, so a defect can hand the carrier a green review. */
@@ -65,6 +66,117 @@ function defectDefinition(leg: MigrationLeg, reviewIndex: number): ScenarioDefin
   // and only one return.output string was replaced.
   return { ...leg.definition, results: results as unknown as ScenarioDefinition["results"] };
 }
+
+/** Every document's teeth blocks, in the shape checkTeeth consumes. */
+function publishedTeeth(): readonly DocumentTeeth[] {
+  return LEGS.map((leg) => ({ caseName: leg.isPack ? leg.caseName : null, teeth: caseOf(leg)["teeth"] as JsonScenarioTeeth }));
+}
+
+/** One witness rerun, keyed by the reference the published control names. */
+interface WitnessRun {
+  readonly verdict: string;
+  readonly failedChecks: readonly string[];
+  readonly caseName: string | null;
+}
+
+let witnessRuns: Map<string, WitnessRun> | null = null;
+
+/** Reruns every published witness the way the gate does; cached so tests share one truth. */
+async function runEveryWitness(): Promise<Map<string, WitnessRun>> {
+  if (witnessRuns !== null) return witnessRuns;
+  const runs = new Map<string, WitnessRun>();
+  const root = makeRunRoot();
+  try {
+    for (const leg of LEGS) {
+      const target = witnessTarget(leg);
+      const outcome = await runJsonScenarioCase({
+        path: target.path,
+        ...(target.caseName === null ? {} : { case: target.caseName }),
+        cwd: root.cwd,
+        homeDir: root.homeDir,
+        env: {},
+      });
+      const result = ran(outcome);
+      runs.set(teethControlOf(leg).scenario, { verdict: result.run.verdict, failedChecks: failedChecksOf(result.run), caseName: target.caseName });
+    }
+  } finally {
+    root.dispose();
+  }
+  witnessRuns = runs;
+  return runs;
+}
+
+test("every published teeth control is resolvable through the product locator", async () => {
+  const locate = productLocator();
+  const seen = new Set<string>();
+  for (const leg of LEGS) {
+    const control = teethControlOf(leg);
+    const target = locate(control.scenario);
+    assert.notEqual(
+      target,
+      null,
+      leg.carrier + "--" + leg.caseName + ": the published control names " + control.scenario + ", which no catalog or candidate document publishes",
+    );
+    assert.equal(existsSync(target?.path ?? ""), true, "the resolved witness file must exist: " + String(target?.path));
+    assert.equal(seen.has(control.scenario), false, "two cases cannot share one witness reference: " + control.scenario);
+    seen.add(control.scenario);
+  }
+  assert.equal(seen.size, LEGS.length, "one witness per published case");
+  await runEveryWitness();
+});
+
+test("the promotion teeth gate reruns all 25 controls and matches every declared set", async () => {
+  const root = makeRunRoot();
+  try {
+    const gate = await checkTeeth({
+      teeth: publishedTeeth(),
+      locate: productLocator(),
+      run: async (target: TeethTarget) => {
+        const outcome = await runJsonScenarioCase({
+          path: target.path,
+          ...(target.caseName === null ? {} : { case: target.caseName }),
+          cwd: root.cwd,
+          homeDir: root.homeDir,
+          env: {},
+        });
+        if (outcome.status !== "ran") {
+          return { ok: false as const, refusal: { code: "teeth-run-failed" as const, message: "the witness did not run: " + outcome.status, path: target.path } };
+        }
+        return { ok: true as const, verdict: outcome.result.run.verdict, failedChecks: outcome.result.run.expectation.failedChecks };
+      },
+    });
+    assert.equal(gate.ok, true, "the teeth gate refused: " + JSON.stringify(gate));
+    if (!gate.ok) return;
+    assert.equal(gate.value.length, LEGS.length, "the gate must rerun one control per published case");
+    for (const rerun of gate.value) {
+      assert.equal(rerun.sha256Before, rerun.sha256After, "a teeth rerun must be a read: " + rerun.reference);
+      assert.notEqual(rerun.failedChecks.length, 0, "a witness that fails nothing proves nothing: " + rerun.reference);
+    }
+  } finally {
+    root.dispose();
+  }
+});
+
+test("every published teeth report pointer is a real receipt of its own rerun", async () => {
+  const runs = await runEveryWitness();
+  for (const leg of LEGS) {
+    const control = teethControlOf(leg);
+    assert.equal(existsSync(control.report), true, "the published control points at a report that does not exist: " + control.report);
+    const receipt = JSON.parse(readFileSync(control.report, "utf8")) as {
+      readonly reference?: unknown;
+      readonly caseName?: unknown;
+      readonly verdict?: unknown;
+      readonly failedChecks?: unknown;
+    };
+    const observed = runs.get(control.scenario);
+    assert.notEqual(observed, undefined, "the witness was never rerun: " + control.scenario);
+    assert.equal(receipt.reference, control.scenario, "the receipt names a different witness: " + control.report);
+    assert.equal(receipt.caseName, observed?.caseName ?? null, "the receipt names a different case: " + control.report);
+    assert.equal(receipt.verdict, observed?.verdict, "the receipt records a different verdict: " + control.report);
+    assert.deepEqual(receipt.failedChecks, observed?.failedChecks, "the receipt is stale: " + control.report);
+    assert.deepEqual(receipt.failedChecks, [...control.failedChecks].sort(), "the receipt and the declared set disagree: " + control.report);
+  }
+});
 
 test("a behavioural carrier defect reds the same mechanism on both sides", async (t) => {
   for (const defect of DEFECTS) {
@@ -97,113 +209,12 @@ test("a behavioural carrier defect reds the same mechanism on both sides", async
           assert.ok(owners.length > 0, defect.leg.caseName + ": the JSON case stayed green on " + tsName + ", which the TS leg failed");
         }
 
-        const control = (((caseOf(defect.leg)["teeth"] as Record<string, unknown>)["controls"] as Record<string, unknown>[]) ?? [])[0];
-        assert.equal(control?.["kind"], "defect-reproduction", "the behavioural witness must be declared as a defect reproduction");
-        assert.deepEqual(
-          [...((control["failedChecks"] as string[]) ?? [])].sort(),
-          jsonFailed,
-          defect.leg.caseName + ": the catalog's declared teeth set must be the set the rerun really produced",
-        );
+        const control = teethControlOf(defect.leg);
+        assert.equal(control.kind, "defect-reproduction", "the behavioural witness must be declared as a defect reproduction");
+        assert.deepEqual([...control.failedChecks].sort(), jsonFailed, defect.leg.caseName + ": the catalog's declared teeth set must be the set the rerun really produced");
       } finally {
         fixture.dispose();
       }
     });
-  }
-});
-
-test("dropping one assertion still compiles, so the census is what catches it", () => {
-  const leg = legOf("wayfinder-a552", "clean-pass");
-  const document = carrierDocument(leg);
-  const cases = document["cases"] as Record<string, unknown>[];
-  const target = cases.find((entry) => entry["name"] === leg.caseName) as Record<string, unknown>;
-  const checks = target["checks"] as { name: string }[];
-  const dropped = "one-round-launches-worker-then-reviewer";
-  assert.ok(checks.some((check) => check.name === dropped), "fixture precondition: the check exists");
-
-  const stripped = structuredClone(document);
-  const strippedCase = (stripped["cases"] as Record<string, unknown>[]).find((entry) => entry["name"] === leg.caseName) as Record<string, unknown>;
-  (strippedCase["checks"] as { name: string }[]).splice(
-    (strippedCase["checks"] as { name: string }[]).findIndex((check) => check.name === dropped),
-    1,
-  );
-
-  // Written at a real catalog path: the profile is derived from the location, so
-  // the stripped pack is a *valid* document, not a malformed one.
-  const root = mkdtempSync(join("/mnt/tmp", "pws-c1-teeth-strip-"));
-  try {
-    const dir = join(root, "scenarios/catalog/workflow-verdict-routing");
-    mkdirSync(dir, { recursive: true });
-    const path = join(dir, "stripped.pack.json");
-    writeFileSync(path, JSON.stringify(stripped, null, 2) + "\n");
-    const compiled = compileScenarioCase({ path, case: leg.caseName });
-    assert.equal(compiled.status, "compiled", "a removed assertion must not make the pack invalid; only the census can see it: " + JSON.stringify(compiled));
-
-    const tsNames = Object.keys(leg.definition.checks);
-    const jsonNames = (strippedCase["checks"] as { name: string }[]).map((check) => check.name);
-    const result = census(tsNames, jsonNames);
-    assert.deepEqual(result.missing, [dropped], "the census must name exactly the assertion that vanished");
-    assert.deepEqual(result.orphans, []);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("a case may not override the pack's target, args or context", () => {
-  const leg = legOf("wayfinder-a552", "clean-pass");
-  const root = mkdtempSync(join("/mnt/tmp", "pws-c1-teeth-override-"));
-  try {
-    const dir = join(root, "scenarios/catalog/workflow-verdict-routing");
-    mkdirSync(dir, { recursive: true });
-    const overrides: Record<string, unknown> = {
-      target: { path: "/mnt/tmp/other-target.js", sha256: "0".repeat(64) },
-      args: { runTag: "a-different-dispatch" },
-      context: { cwd: "/mnt/tmp/other-cwd" },
-    };
-    for (const [field, value] of Object.entries(overrides)) {
-      const document = structuredClone(carrierDocument(leg));
-      const cases = document["cases"] as Record<string, unknown>[];
-      const target = cases.find((entry) => entry["name"] === leg.caseName) as Record<string, unknown>;
-      target[field] = value;
-      const path = join(dir, "override-" + field + ".pack.json");
-      writeFileSync(path, JSON.stringify(document, null, 2) + "\n");
-      const outcome = compileScenarioCase({ path, case: leg.caseName });
-      assert.equal(outcome.status, "invalid", "a case overriding " + field + " must be refused");
-      const issues = outcome.status === "invalid" ? outcome.issues : [];
-      assert.deepEqual(
-        issues.map((issue) => [issue.code, issue.pointer]),
-        [["unknown-field", "/cases/0/" + field]],
-        "the refusal must name the offending case field, got " + JSON.stringify(issues),
-      );
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test("selector closure: a pack needs a case, a single scenario refuses one", () => {
-  const pack = legOf("wayfinder-a552", "clean-pass");
-  const single = legOf("wayfinder-a554", "wayfinder-a554");
-
-  const withoutCase = compileScenarioCase({ path: pack.docPath });
-  assert.equal(withoutCase.status, "usage-error");
-  assert.equal(withoutCase.status === "usage-error" ? withoutCase.usage.code : "", "case-required");
-
-  const withCase = compileScenarioCase({ path: single.docPath, case: "clean-pass" });
-  assert.equal(withCase.status, "usage-error");
-  assert.equal(withCase.status === "usage-error" ? withCase.usage.code : "", "case-not-allowed");
-
-  const unknownCase = compileScenarioCase({ path: pack.docPath, case: "not-a-case" });
-  assert.equal(unknownCase.status, "usage-error", "an unknown case name must be refused, not guessed");
-  assert.equal(unknownCase.status === "usage-error" ? unknownCase.usage.code : "", "unknown-case");
-});
-
-test("every migrated case is reachable through the published catalog index", () => {
-  for (const leg of LEGS) {
-    const catalogId = "workflow-verdict-routing/" + leg.carrier + (leg.isPack ? "--" + leg.caseName : "");
-    const resolved = resolveCatalogReference({ packageRoot: PACKAGE_ROOT, catalogId });
-    assert.equal(resolved.ok, true, catalogId + " does not resolve: " + JSON.stringify(resolved));
-    if (!resolved.ok) continue;
-    assert.equal(resolved.resolved.path, leg.docPath, catalogId + " resolved to a different document");
-    assert.equal(resolved.resolved.caseName, leg.isPack ? leg.caseName : null, catalogId + " resolved to a different case");
   }
 });

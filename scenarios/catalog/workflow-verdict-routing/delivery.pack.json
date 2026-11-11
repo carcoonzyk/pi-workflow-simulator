@@ -12,11 +12,12 @@
         "pi-workflow-simulator#32",
         "pi-workflow-simulator#33",
         "pi-workflow-simulator#34"
-      ]
+      ],
+      "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists) -> pinned live sha be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
     },
     "reviewRef": {
       "issue": "pi-workflow-simulator#64",
-      "comment": 9634
+      "comment": 9639
     }
   },
   "target": {
@@ -198,8 +199,8 @@
         "controls": [
           {
             "kind": "defect-reproduction",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-capped",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/capped.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-capped",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--capped.json",
             "failedChecks": [
               "distinct-mechanisms-never-stall-but-the-cap-still-binds",
               "the-cap-is-not-a-stall"
@@ -330,8 +331,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-clean-pass",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/clean-pass.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-clean-pass",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--clean-pass.json",
             "failedChecks": [
               "every-dispatch-is-well-shaped"
             ]
@@ -539,8 +540,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-fail-then-repair-pass",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/fail-then-repair-pass.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-fail-then-repair-pass",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--fail-then-repair-pass.json",
             "failedChecks": [
               "lane-ends-pass"
             ]
@@ -609,8 +610,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-harness-trailer",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/harness-trailer.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-harness-trailer",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--harness-trailer.json",
             "failedChecks": [
               "verdict-survives-the-host-trailer"
             ]
@@ -744,8 +745,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-negated-contradiction",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/negated-contradiction.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-negated-contradiction",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--negated-contradiction.json",
             "failedChecks": [
               "the-real-fail-declaration-still-drives-a-repair"
             ]
@@ -899,8 +900,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-oracle-ruling-carried",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/oracle-ruling-carried.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-oracle-ruling-carried",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--oracle-ruling-carried.json",
             "failedChecks": [
               "lane-ends-pass-and-records-oracle-usage"
             ]
@@ -993,8 +994,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-oracle-stop",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/oracle-stop.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-oracle-stop",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--oracle-stop.json",
             "failedChecks": [
               "stop-is-a-named-status-not-a-bare-failure"
             ]
@@ -1081,8 +1082,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-p2-item-is-not-a-finding",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/p2-item-is-not-a-finding.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-p2-item-is-not-a-finding",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--p2-item-is-not-a-finding.json",
             "failedChecks": [
               "exactly-work-then-review"
             ]
@@ -1232,8 +1233,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-slug-change-continues",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/slug-change-continues.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-slug-change-continues",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--slug-change-continues.json",
             "failedChecks": [
               "the-second-repair-still-resumes-the-same-writer"
             ]
@@ -1359,8 +1360,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-stall-identity",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/stall-identity.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-stall-identity",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--stall-identity.json",
             "failedChecks": [
               "stall-is-rejected-with-a-named-reason"
             ]
@@ -1504,8 +1505,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-task-shape-and-paths",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/task-shape-and-paths.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-task-shape-and-paths",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--task-shape-and-paths.json",
             "failedChecks": [
               "the-reviewer-is-told-not-to-rerun-the-gates"
             ]
@@ -1574,8 +1575,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-worker-false-shape",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/worker-false-shape.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-worker-false-shape",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-false-shape.json",
             "failedChecks": [
               "the-failure-reason-is-recorded-not-swallowed"
             ]
@@ -1652,8 +1653,8 @@
         "controls": [
           {
             "kind": "mutation",
-            "scenario": "workflow-verdict-routing/delivery-mutations--mut-worker-throws",
-            "report": "/mnt/tmp/evidence/pi-workflow-simulator-v2/W8/C1/evidence/teeth-r1-01-defect-mutations/reports/worker-throws.json",
+            "scenario": "workflow-verdict-routing/delivery-mut-worker-throws",
+            "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-throws.json",
             "failedChecks": [
               "the-run-returns-a-report-instead-of-throwing-out"
             ]

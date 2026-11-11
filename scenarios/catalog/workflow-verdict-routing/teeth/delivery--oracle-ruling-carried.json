@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-oracle-ruling-carried",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-oracle-ruling-carried.scenario.json",
+  "witnessSha256": "ad8590e4c74e748f1aea5f4207389042483a3340892b5c2fd4345316f31ebacf",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "lane-ends-pass-and-records-oracle-usage"
+  ],
+  "declaredFailedChecks": [
+    "lane-ends-pass-and-records-oracle-usage"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

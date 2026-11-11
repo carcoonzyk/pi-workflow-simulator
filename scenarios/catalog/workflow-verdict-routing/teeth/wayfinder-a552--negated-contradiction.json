@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-negated-contradiction",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-negated-contradiction.scenario.json",
+  "witnessSha256": "87739a3fcc2d9b2ee38c5217a51a1e944cdc1c8664534759d63cd2b8fd8ca295",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-real-fail-declaration-still-drives-a-repair"
+  ],
+  "declaredFailedChecks": [
+    "the-real-fail-declaration-still-drives-a-repair"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

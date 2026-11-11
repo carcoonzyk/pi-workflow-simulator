@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-stall-identity",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-stall-identity.scenario.json",
+  "witnessSha256": "30620e9b7aae83189e8ca03662148506633f5a0f9564446d299fcc3e189a7155",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "stall-is-rejected-with-a-named-reason"
+  ],
+  "declaredFailedChecks": [
+    "stall-is-rejected-with-a-named-reason"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

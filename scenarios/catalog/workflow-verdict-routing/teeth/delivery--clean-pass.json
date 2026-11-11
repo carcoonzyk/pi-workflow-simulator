@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-clean-pass",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-clean-pass.scenario.json",
+  "witnessSha256": "6489447ae1b3a8ecf55aa9e8f89e3ae4710fcbda0bac8e91b371d12b8bbfe6ba",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "every-dispatch-is-well-shaped"
+  ],
+  "declaredFailedChecks": [
+    "every-dispatch-is-well-shaped"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

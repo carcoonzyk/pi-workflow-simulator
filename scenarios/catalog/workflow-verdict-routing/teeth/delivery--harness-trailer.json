@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-harness-trailer",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-harness-trailer.scenario.json",
+  "witnessSha256": "5e1fe41247f3dd4c9fd283a6b894d84e036267ecdab976e20ba230f44e0babe3",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "verdict-survives-the-host-trailer"
+  ],
+  "declaredFailedChecks": [
+    "verdict-survives-the-host-trailer"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

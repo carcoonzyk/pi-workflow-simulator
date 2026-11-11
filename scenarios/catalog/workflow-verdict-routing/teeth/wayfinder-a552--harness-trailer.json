@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-harness-trailer",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-harness-trailer.scenario.json",
+  "witnessSha256": "acefd833e2a4f7efe70f34b70d40ecf2f137fa605d2975c0fee6fd64d4f81bbe",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "verdict-survives-the-host-trailer"
+  ],
+  "declaredFailedChecks": [
+    "verdict-survives-the-host-trailer"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

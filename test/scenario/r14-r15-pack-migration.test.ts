@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import {
   LEGS,
   carrierDocument,
@@ -7,8 +8,10 @@ import {
   caseOf,
   census,
   failedChecksOf,
+  LEG_DIRECTORIES,
   makeRunRoot,
   ran,
+  reconcileDirectory,
   runCase,
   runTsLeg,
   targetDigest,
@@ -133,6 +136,39 @@ test("each carrier case reproduces its TS leg: outcome, calls, verdict and failu
       assert.deepEqual(failedChecksOf(json), failedChecksOf(ts), leg.caseName + ": the failure set diverged");
       assert.deepEqual(failedChecksOf(json), [], leg.caseName + ": the migrated case must be green on the same evidence the TS leg is green on");
     });
+  }
+});
+
+/**
+ * Directory reconciliation (the guard this migration was missing until review round
+ * 1): the table is hand-written, so a new leg committed to a carrier directory must
+ * turn this red. Without it, "no leg was silently skipped" is a claim, not a check.
+ */
+test("the migration table mirrors the committed legs file for file", () => {
+  for (const directory of LEG_DIRECTORIES) {
+    const files = LEGS.filter((leg) => leg.scenarioFile.startsWith(directory + "/")).map((leg) => leg.file);
+    assert.notEqual(files.length, 0, "no table row points at " + directory);
+    const result = reconcileDirectory(directory, files);
+    assert.deepEqual(result.missing, [], "a committed leg has no migration row: " + JSON.stringify(result.missing));
+    assert.deepEqual(result.orphans, [], "a table row names a leg that is no longer committed: " + JSON.stringify(result.orphans));
+  }
+});
+
+/** The reconciliation rule must bite, proven on a directory this test owns. */
+test("the reconciliation guard flags an extra and a missing leg", () => {
+  const root = mkdtempSync("/mnt/tmp/pws-c1-reconcile-");
+  try {
+    writeFileSync(root + "/definition.ts", "export {};\n");
+    writeFileSync(root + "/leg-one.ts", "export {};\n");
+    writeFileSync(root + "/leg-two.ts", "export {};\n");
+    writeFileSync(root + "/notes.md", "not a leg\n");
+    const name = root.split("/").pop() ?? "";
+    const result = reconcileDirectory(root, ["leg-one.ts", "leg-gone.ts"]);
+    assert.deepEqual(result.missing, [name + "/leg-two.ts"], "a committed leg with no row must be named");
+    assert.deepEqual(result.orphans, [name + "/leg-gone.ts"], "a row with no committed leg must be named");
+    assert.deepEqual(reconcileDirectory(root, ["leg-one.ts", "leg-two.ts"]), { missing: [], orphans: [] }, "definition.ts and non-TS files are not legs");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 
