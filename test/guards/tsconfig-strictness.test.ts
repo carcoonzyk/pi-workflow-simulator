@@ -257,6 +257,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/cli/source-kind.ts",
     "src/cli/validate.ts",
     "src/contracts/**/*.ts",
+    // Lane B1 (pi-workflow-simulator#60): the author-side draft writer reads the
+    // filesystem and nothing else - no vendored byte, no simulator module - so it is
+    // strictly compiled instead of drifting out of the program.
+    "src/drafts/**/*.ts",
     "src/extension/request.ts",
     "src/extension/schemas.ts",
     "src/extension/types.ts",

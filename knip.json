@@ -4,6 +4,7 @@
     "src/index.ts",
     "src/extension/index.ts",
     "src/catalog/index.ts",
+    "src/drafts/index.ts",
     "src/report/v2/index.ts",
     "test/**/*.test.ts",
     "scenarios/**/*.{ts,js,mjs}",

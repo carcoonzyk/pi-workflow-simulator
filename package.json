@@ -27,7 +27,7 @@
     "check": "node scripts/check-format.mjs && npm run typecheck && node scripts/check-md-links.mjs",
     "pretest": "npm run build",
     "test": "npm run test:unit && npm run test:toolkit",
-    "test:unit": "node --test --test-timeout=120000 test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/preflight/*.test.ts test/differential/*.test.ts test/scenario/*.test.ts test/scenario/compile/*.test.ts test/scenario/json/*.test.ts test/checks/*.test.ts test/predicates/*.test.ts test/report/*.test.ts test/catalog/*.test.ts test/cli/*.test.ts test/extension/*.test.ts test/vendor/*.test.ts test/e2e/*.test.ts test/docs/*.test.ts",
+    "test:unit": "node --test --test-timeout=120000 test/contracts/*.test.ts test/guards/*.test.ts test/agents/*.test.ts test/kernel/*.test.ts test/preflight/*.test.ts test/differential/*.test.ts test/scenario/*.test.ts test/scenario/compile/*.test.ts test/scenario/json/*.test.ts test/checks/*.test.ts test/predicates/*.test.ts test/report/*.test.ts test/catalog/*.test.ts test/drafts/*.test.ts test/cli/*.test.ts test/extension/*.test.ts test/vendor/*.test.ts test/e2e/*.test.ts test/docs/*.test.ts",
     "test:toolkit": "vitest run test/toolkit-guard.test.ts",
     "check:deep": "knip && dpdm \"src/**/*.ts\" --circular --exit-code circular:1",
     "gate": "npm run build && npm run check && npm run test && npm run check:deep",
