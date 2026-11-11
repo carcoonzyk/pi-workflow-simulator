@@ -1,0 +1,162 @@
+/**
+ * Registry identity, closure and digest (pi-workflow-simulator#39 Resolution
+ * sections 1 and 5; ticket #50).
+ *
+ * The census is two-way: the published set is compared as a whole against the
+ * eleven predicates #39 decided on, so neither an extra alias nor a silently
+ * dropped predicate can pass. The digest tests are the registry's teeth: it must
+ * ignore registration order and indentation, and move for any schema or
+ * implementation change.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  PREDICATE_REGISTRY,
+  PREDICATE_SPECS,
+  PredicateRegistryError,
+  computeRegistryDigest,
+  createRegistry,
+  type RegistryDigestEntry,
+} from "../../src/predicates/index.ts";
+import { sharedImplementationSources } from "../../src/predicates/implementation-sources.ts";
+
+const EXPECTED_IDS = [
+  "dispatch.shape@1",
+  "launch.before@1",
+  "launch.count@1",
+  "launch.declarations@1",
+  "launch.param@1",
+  "launch.sequence@1",
+  "launch.task.json@1",
+  "launch.text@1",
+  "output.bindings@1",
+  "result.field@1",
+  "writes.no_overlap@1",
+];
+
+test("the published registry is exactly the eleven versioned predicates of #39", () => {
+  assert.deepEqual(PREDICATE_REGISTRY.ids(), EXPECTED_IDS);
+  assert.equal(PREDICATE_REGISTRY.size, 11);
+  assert.equal(PREDICATE_SPECS.length, 11);
+  for (const spec of PREDICATE_SPECS) {
+    assert.equal(EXPECTED_IDS.includes(`${spec.name}@${spec.version}`), true, `${spec.name}@${spec.version} is not a published identity`);
+  }
+});
+
+test("every identity resolves to a spec with a closed params schema and a summary", () => {
+  for (const id of EXPECTED_IDS) {
+    const found = PREDICATE_REGISTRY.lookup(id);
+    assert.equal(found.ok, true, `${id} must resolve`);
+    if (!found.ok) continue;
+    assert.equal(found.id, id);
+    // Every predicate's params are an object or a union of objects: no predicate
+    // may take a bare scalar, which is what keeps the params self-describing.
+    assert.ok(found.spec.params.kind === "object" || found.spec.params.kind === "union", `${id} params schema must be object|union`);
+    assert.ok(found.spec.summary.length > 20, `${id} must describe the mechanism it checks`);
+  }
+});
+
+test("an unknown name, a wrong version and a bare name are three named refusals", () => {
+  const unknownName = PREDICATE_REGISTRY.lookup("launch.nope@1");
+  assert.equal(unknownName.ok, false);
+  if (!unknownName.ok) {
+    assert.equal(unknownName.code, "unknown-predicate");
+    assert.match(unknownName.message, /launch\.nope/);
+    assert.match(unknownName.message, /launch\.count/, "the refusal lists the published identities");
+  }
+
+  const wrongVersion = PREDICATE_REGISTRY.lookup("launch.count@2");
+  assert.equal(wrongVersion.ok, false);
+  if (!wrongVersion.ok) {
+    assert.equal(wrongVersion.code, "unknown-version");
+    assert.match(wrongVersion.message, /@1/, "the refusal names the version that does exist");
+  }
+
+  const bare = PREDICATE_REGISTRY.lookup("launch.count");
+  assert.equal(bare.ok, false);
+  if (!bare.ok) {
+    assert.equal(bare.code, "unknown-predicate");
+    assert.match(bare.message, /ID@version/);
+  }
+
+  const notAVersion = PREDICATE_REGISTRY.lookup("launch.count@one");
+  assert.equal(notAVersion.ok, false);
+  if (!notAVersion.ok) assert.equal(notAVersion.code, "unknown-version");
+});
+
+test("a duplicate identity is an internal registry defect, never a scenario refusal", () => {
+  const [first] = PREDICATE_SPECS;
+  assert.ok(first !== undefined);
+  assert.throws(
+    () => createRegistry([first, first]),
+    (error: unknown) => {
+      assert.ok(error instanceof PredicateRegistryError, "duplicates must not degrade into a plain Error");
+      assert.equal(error.code, "duplicate-id");
+      assert.match(error.message, /registered twice/);
+      return true;
+    },
+  );
+});
+
+test("a malformed spec is refused when the registry is built", () => {
+  const [first] = PREDICATE_SPECS;
+  assert.ok(first !== undefined);
+  assert.throws(() => createRegistry([{ ...first, evaluate: undefined } as never]), PredicateRegistryError);
+  assert.throws(() => createRegistry([{ ...first, version: 2 } as never]), PredicateRegistryError);
+  assert.throws(() => createRegistry([{ ...first, name: " " } as never]), PredicateRegistryError);
+});
+
+test("the registry digest is a stable 64-hex identity of schemas and implementations", () => {
+  const digest = PREDICATE_REGISTRY.digest();
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.equal(PREDICATE_REGISTRY.digest(), digest, "a second read must answer the same digest");
+  assert.equal(createRegistry(PREDICATE_SPECS).digest(), digest, "re-assembling the same specs hashes identically");
+  assert.equal(createRegistry([...PREDICATE_SPECS].reverse()).digest(), digest, "registration order must not move the digest");
+});
+
+test("the digest moves for a schema or implementation change and not for indentation", () => {
+  const base: readonly RegistryDigestEntry[] = [
+    { id: "a.b", version: 1, schema: { kind: "object", required: [], properties: {} }, implementation: ["() => ({ ok: true })"] },
+  ];
+  const schemaChanged: readonly RegistryDigestEntry[] = [
+    { ...base[0]!, schema: { kind: "object", required: ["x"], properties: {} } },
+  ];
+  const implementationChanged: readonly RegistryDigestEntry[] = [{ ...base[0]!, implementation: ["() => ({ ok: false })"] }];
+  const literalChanged: readonly RegistryDigestEntry[] = [
+    { ...base[0]!, implementation: ['() => ({ ok: true, message: "a b" })'] },
+  ];
+  const literalTightened: readonly RegistryDigestEntry[] = [
+    { ...base[0]!, implementation: ['() => ({ ok: true, message: "ab" })'] },
+  ];
+  // Same line breaks, different indentation: not a behaviour change.
+  const multiline: readonly RegistryDigestEntry[] = [{ ...base[0]!, implementation: ["() => ({\n  ok: true\n})"] }];
+  const reformatted: readonly RegistryDigestEntry[] = [{ ...base[0]!, implementation: ["() => ({\n\t\tok: true\n})"] }];
+
+  assert.notEqual(computeRegistryDigest(base), computeRegistryDigest(schemaChanged), "a schema change must move the digest");
+  assert.notEqual(computeRegistryDigest(base), computeRegistryDigest(implementationChanged), "an implementation change must move it");
+  assert.notEqual(computeRegistryDigest(base), computeRegistryDigest(literalChanged), "a changed literal must move it");
+  assert.notEqual(computeRegistryDigest(literalChanged), computeRegistryDigest(literalTightened), "whitespace inside a literal is content");
+  assert.equal(
+    computeRegistryDigest(multiline),
+    computeRegistryDigest(reformatted),
+    "indentation alone is not a behaviour change",
+  );
+});
+
+test("the digest covers the shared helpers a predicate delegates to", () => {
+  const sources = sharedImplementationSources();
+  assert.ok(sources.length > 0);
+  for (const expected of [
+    "predicates/intervals.ts#lifetimesOverlap",
+    "predicates/intervals.ts#sharedPaths",
+    "predicates/evidence.ts#readOutput",
+    "predicates/field-assertion.ts#evaluateFieldAssertion",
+    "predicates/json-path.ts#resolveJsonPointer",
+    "predicates/wildcard.ts#matchesWildcard",
+  ]) {
+    assert.ok(
+      sources.some((row) => row.startsWith(expected)),
+      `the digest must cover ${expected}; without it a helper change would keep the registry identity`,
+    );
+  }
+});
