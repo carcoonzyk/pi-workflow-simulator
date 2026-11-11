@@ -256,6 +256,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/scenario/control.ts",
     "src/scenario/data.ts",
     "src/scenario/errors.ts",
+    // Lane A1 (pi-workflow-simulator#51): the strict JSON loader imports contracts
+    // plus ajv/jsonc-parser only - no vendored byte - so the whole directory is
+    // strict-compiled instead of a single pinned file.
+    "src/scenario/json/**/*.ts",
     "src/scenario/launch-engine.ts",
     "src/scenario/table.ts",
     "src/scenario/types.ts",

@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pi-workflow-simulator.invalid/schemas/v2/scenario.base.schema.json",
+  "title": "JSON scenario contract v2 - shared definitions",
+  "description": "Shared $defs for draft and catalog profiles. Profiles combine $defs/envelope with their own evidence fields and close the object with unevaluatedProperties:false at their own root (a nested one would not see sibling allOf annotations).",
+  "$defs": {
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "absolutePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/"
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "scenarioReference": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)*/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "issueReference": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*#[1-9][0-9]*$"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "family",
+        "name",
+        "title"
+      ],
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/family"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyText"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256Hex"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "selector": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "occurrence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "thrownError": {
+      "type": "object",
+      "required": [
+        "name",
+        "message"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "fault": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/nonEmptyText"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "resultEntry": {
+      "type": "object",
+      "required": [
+        "when"
+      ],
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/selector"
+        },
+        "return": true,
+        "throw": {
+          "$ref": "#/$defs/thrownError"
+        },
+        "fault": {
+          "$ref": "#/$defs/fault"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "return"
+          ],
+          "properties": {
+            "return": true
+          },
+          "type": "object"
+        },
+        {
+          "required": [
+            "throw"
+          ],
+          "properties": {
+            "throw": {
+              "$ref": "#/$defs/thrownError"
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "name",
+        "predicate"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "predicate": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "with": {
+          "type": "object"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "expect": {
+      "type": "object",
+      "required": [
+        "verdict"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "VIOLATION",
+            "SIMULATION_ERROR",
+            "UNSUPPORTED"
+          ]
+        },
+        "failedChecks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "cwd": {
+          "$ref": "#/$defs/absolutePath"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "controlStep": {
+      "type": "object",
+      "properties": {
+        "afterStarted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/selector"
+          }
+        },
+        "resolve": {
+          "$ref": "#/$defs/selector"
+        },
+        "timeout": {
+          "const": true
+        },
+        "stop": {
+          "$ref": "#/$defs/nonEmptyText"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "resolve"
+          ],
+          "properties": {
+            "resolve": {
+              "$ref": "#/$defs/selector"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "required": [
+            "timeout"
+          ],
+          "properties": {
+            "timeout": {
+              "const": true
+            }
+          },
+          "type": "object"
+        },
+        {
+          "required": [
+            "stop"
+          ],
+          "properties": {
+            "stop": {
+              "$ref": "#/$defs/nonEmptyText"
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "teethControl": {
+      "type": "object",
+      "required": [
+        "kind",
+        "scenario",
+        "report",
+        "failedChecks"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "defect-reproduction",
+            "mutation"
+          ]
+        },
+        "scenario": {
+          "$ref": "#/$defs/scenarioReference"
+        },
+        "report": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "failedChecks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyText"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "teeth": {
+      "type": "object",
+      "required": [
+        "controls"
+      ],
+      "properties": {
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/teethControl"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "reviewRef": {
+      "type": "object",
+      "required": [
+        "issue",
+        "comment"
+      ],
+      "properties": {
+        "issue": {
+          "$ref": "#/$defs/issueReference"
+        },
+        "comment": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "envelope": {
+      "type": "object",
+      "required": [
+        "contractVersion",
+        "meta",
+        "target",
+        "args",
+        "results",
+        "checks",
+        "expect"
+      ],
+      "properties": {
+        "contractVersion": {
+          "type": "integer",
+          "const": 2
+        },
+        "meta": {
+          "$ref": "#/$defs/meta"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "args": {
+          "type": "object"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resultEntry"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "expect": {
+          "$ref": "#/$defs/expect"
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/controlStep"
+          }
+        }
+      }
+    },
+    "sourceEnvelope": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "incident",
+            "synthetic"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issueReference"
+          }
+        },
+        "runId": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "note": {
+          "$ref": "#/$defs/nonEmptyText"
+        },
+        "rationale": {
+          "$ref": "#/$defs/nonEmptyText"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "sourceCommonRules": {
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "incident"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "rationale": false
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "synthetic"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "rationale"
+            ],
+            "properties": {
+              "rationale": {
+                "$ref": "#/$defs/nonEmptyText"
+              },
+              "issues": false,
+              "runId": false,
+              "note": false
+            }
+          }
+        }
+      ]
+    },
+    "draftSource": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sourceEnvelope"
+        },
+        {
+          "$ref": "#/$defs/sourceCommonRules"
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "incident"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "issues"
+                ],
+                "properties": {
+                  "issues": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "runId"
+                ],
+                "properties": {
+                  "runId": {
+                    "$ref": "#/$defs/nonEmptyText"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "note"
+                ],
+                "properties": {
+                  "note": {
+                    "$ref": "#/$defs/nonEmptyText"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "catalogSource": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sourceEnvelope"
+        },
+        {
+          "$ref": "#/$defs/sourceCommonRules"
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "incident"
+              }
+            }
+          },
+          "then": {
+            "type": "object",
+            "required": [
+              "issues"
+            ],
+            "properties": {
+              "issues": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

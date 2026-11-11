@@ -31,6 +31,7 @@
     "src/scenario/control.ts",
     "src/scenario/data.ts",
     "src/scenario/errors.ts",
+    "src/scenario/json/**/*.ts",
     "src/scenario/launch-engine.ts",
     "src/scenario/table.ts",
     "src/scenario/types.ts",

@@ -46,7 +46,12 @@ test("package.json wires the bin and the extension entry to real files", () => {
   assert.ok((pkg.keywords ?? []).includes("pi-package"), "the package declares itself as a pi package");
 
   const testScript = pkg.scripts?.["test:unit"] ?? "";
-  for (const lane of ["test/report/*.test.ts", "test/cli/*.test.ts", "test/extension/*.test.ts"]) {
+  for (const lane of [
+    "test/report/*.test.ts",
+    "test/cli/*.test.ts",
+    "test/extension/*.test.ts",
+    "test/scenario/json/*.test.ts",
+  ]) {
     assert.ok(testScript.includes(lane), `${lane} must be in the gate, not only runnable by hand`);
   }
   assert.equal(pkg.scripts?.test, "npm run test:unit && npm run test:toolkit");
