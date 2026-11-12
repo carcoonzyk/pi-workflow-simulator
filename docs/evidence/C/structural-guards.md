@@ -116,6 +116,17 @@ Driver helpers (`runIncident`, `fixtureDigest`, `fixtureText`, `lineDelta`, `not
 | committed targets untouched by the mutation runs | `catalog-r8-prompt-elements.test.ts:113` |
 | the three legs' verdicts and red check | `catalog-legs.test.ts:81` + `:161` (teeth rerun) |
 
+## Note: the unbounded witness cannot be its own teeth control
+
+`src/lifecycle/teeth.ts:57` refuses a control that declares no failing check, and a
+`SIMULATION_ERROR` run has an empty failure set by construction. The witness therefore
+carries the R8 family's existing teeth control (`witness-prompt-budget-missing`, whose
+receipt is `teeth/bounded-review--fix-bounded-rounds-exhausted.json`) rather than a
+control of its own; the exhaustion semantics are guarded by
+`test/scenario/catalog-r8-unbounded.test.ts` instead of by `checkTeeth`. Repointing the
+control at the witness would require `checkTeeth` to accept fault exhibits, which is a
+product change outside this round's file domain.
+
 ## Dropped invariants
 
 None. Every assertion the retired suites carried is either a standing assertion in one
@@ -123,11 +134,14 @@ of the four guards above, the existing parity/census/teeth/receipt guards, or a
 re-implemented mutation over published bytes. Two rows deserve a note because their
 *form* changed while the fact stayed:
 
-- **R7's four teeth mutations** were one-shot mutations of the fix bytes; they are now
-  the published control legs of `pipeline-lanes-fix.pack.json`, rerun by the product's
-  own teeth gate (`catalog-legs.test.ts:161`). The mutation is no longer applied by the
-  test, so a *degraded fix target* is caught by the control legs reding on the wrong
-  check set, not by an in-test edit.
+- **R7's four teeth mutations** were one-shot mutations of the fix bytes ("look for
+  PASS anywhere", "first line wins", "fall back to full text", "drop the decoration
+  tolerance"). Their *data* is now the four published control legs of
+  `pipeline-lanes-fix.pack.json` (each one is the input that breaks one of those four
+  readings), and a degraded fix target is caught by the parity guard
+  (`catalog-legs.test.ts:81`) because the control legs' verdict and failure set are
+  pinned in `docs/evidence/C/legs-r1-r8.json`. What is *not* rebuilt is the in-test
+  edit itself: the test no longer rewrites the fix bytes to prove that reading.
 - **R8's unbounded target** moved from an in-memory mutation of the bounded target to a
   published witness with its own frozen asset (supervisor ruling 9670). The old
   "remove the cap" mutation is still applied in-test
