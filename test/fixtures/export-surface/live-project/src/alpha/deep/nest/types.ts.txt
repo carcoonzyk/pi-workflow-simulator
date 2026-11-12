@@ -1,0 +1,7 @@
+export interface UsedShape {
+  readonly a: string;
+}
+
+export interface OrphanShape {
+  readonly b: string;
+}
