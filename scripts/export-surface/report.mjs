@@ -57,6 +57,9 @@ export function buildReport(input) {
       // Declared vs visited shards: the report proves the loader read the whole ledger,
       // not a prefix of it (#89 section 2, "each declared shard must be read").
       shards: input.registry.shards,
+      // Post-reanchor accounting: "the ledger may only shrink" is only checkable when the
+      // size after the moves is observable (#89 section 4, reanchor is quantity-neutral).
+      reanchor: input.reanchor,
     },
     fingerprint: input.fingerprint,
     diff: input.diff,

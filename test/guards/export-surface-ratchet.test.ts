@@ -116,6 +116,26 @@ test("a rename without a reanchor fails on both sides: the old line is stale and
   assert.equal(diagnosticsFor(reportOut, "NEW_FINDING")[0]?.identity, GADGET_MOVED);
 });
 
+test("a legal reanchor keeps the ledger net-neutral, and the accounting is observable", () => {
+  // ADR #89 section 4: a reanchor is quantity-neutral and any net increase fails. Without a
+  // post-reanchor observation surface that invariant is unwitnessable: dropping the source
+  // record and keeping it look exactly alike from the verdict alone (measured: the
+  // source-drop mutation left every delivered guard green). So this pins the accounting,
+  // not just the number of diagnostics.
+  const caseValue = scenario("reanchor-accounting", [exportsFinding("src/beta/new.ts", "gadget")]);
+  writeRegistry(caseValue.root, {
+    shardLines: { "baseline/01-core.jsonl": [baselineLine(GADGET, { profiles: ["default"] })] },
+    reanchorLines: [reanchorLine(GADGET, GADGET_MOVED)],
+  });
+  const reportOut = expectReport(run(caseValue));
+  assert.deepEqual(codes(reportOut), [], "a legal one-to-one reanchor stays clean");
+  assert.deepEqual(
+    reportOut.registry.reanchor,
+    { baselineBefore: 1, baselineAfter: 1, applied: 1 },
+    "the post-reanchor ledger must be net-neutral and observable (source dropped, target added)",
+  );
+});
+
 test("a legal one-to-one reanchor is a clean pass and keeps the debt counted as actionable", () => {
   const caseValue = scenario("reanchor-legal", [exportsFinding("src/beta/new.ts", "gadget")]);
   writeRegistry(caseValue.root, {

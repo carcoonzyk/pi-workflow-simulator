@@ -96,6 +96,8 @@ export interface Report {
     readonly counts: Readonly<Record<string, number>>;
     /** Declared vs visited baseline shards: proves the loader read the whole ledger. */
     readonly shards: { readonly declared: readonly string[]; readonly visited: readonly string[] };
+    /** Post-reanchor sizes: proves a reanchor moved a record instead of growing the ledger. */
+    readonly reanchor: { readonly baselineBefore: number; readonly baselineAfter: number; readonly applied: number } | null;
   };
   readonly fingerprint: { readonly ok: boolean };
   readonly diff: { readonly status: string; readonly reason: string };

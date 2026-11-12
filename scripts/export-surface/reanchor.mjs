@@ -175,7 +175,29 @@ export function applyReanchors(input) {
   const records = input.baseline.filter((record) => !isMoved(record, byFrom, migrated));
   records.push(...migrated.values());
   records.sort((left, right) => (left.identity === right.identity ? 0 : left.identity < right.identity ? -1 : 1));
-  return { records, diagnostics, involved };
+
+  // Quantity neutrality (#89 section 4: "reanchor 数量中性...净增加失败"). A reanchor moves
+  // one record, so the ledger size must be unchanged. This lives here, at the only place
+  // that builds the post-reanchor record set, so no caller can skip it. Both directions are
+  // refused because both are silent: growth keeps a dead line that will later absorb a
+  // regression as "existing debt", shrinkage deletes debt without a claim.
+  const accounting = { baselineBefore: input.baseline.length, baselineAfter: records.length, applied: migrated.size };
+  if (accounting.baselineAfter > accounting.baselineBefore) {
+    diagnostics.push(
+      diagnostic("REANCHOR_NET_INCREASE", "reanchor grew the actionable baseline instead of moving a record", {
+        ...accounting,
+        hint: "drop the source record in the same claim that moves it; a kept source hides a dead line forever",
+      }),
+    );
+  } else if (accounting.baselineAfter < accounting.baselineBefore) {
+    diagnostics.push(
+      diagnostic("REANCHOR_NET_DECREASE", "reanchor shrank the actionable baseline without a matching claim", {
+        ...accounting,
+        hint: "debt may only disappear through a real cleanup or a one-to-one move",
+      }),
+    );
+  }
+  return { records, diagnostics, involved, accounting };
 }
 
 /**

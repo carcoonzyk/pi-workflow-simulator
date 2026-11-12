@@ -148,26 +148,35 @@ function run(options) {
   let assignments = new Map();
   let diff = { status: "skipped", reason: "" };
   let counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0 };
+  let reanchor = null;
   if (diffReady) {
     const reanchored = applyReanchors({ reanchors: registry.reanchors, baseline: registry.baseline, findings: census.findings });
     diagnostics.push(...reanchored.diagnostics);
-    assignments = classifyFindings({
-      findings: census.findings,
-      contract: registry.contract,
-      exceptions: registry.exceptions,
-      baseline: reanchored.records,
-      vendorParity: registry.manifest.vendorParity ?? [],
-      surface,
-    });
-    const compared = diffFindings({
-      assignments,
-      baseline: reanchored.records,
-      exceptions: registry.exceptions,
-      reanchorInvolved: reanchored.involved,
-    });
-    diagnostics.push(...compared.diagnostics);
-    counts = compared.counts;
-    diff = { status: "applied", reason: "" };
+    reanchor = reanchored.accounting;
+    // A reanchor that changes the ledger size is not a ratchet step but a broken ledger, so
+    // it must not be classified: the report keeps the named code and skips the diff.
+    const neutral = !reanchored.diagnostics.some((item) => item.code === "REANCHOR_NET_INCREASE" || item.code === "REANCHOR_NET_DECREASE");
+    if (!neutral) {
+      diff = { status: "skipped", reason: "reanchors did not keep the ledger net-neutral (see REANCHOR_NET_* diagnostics)" };
+    } else {
+      assignments = classifyFindings({
+        findings: census.findings,
+        contract: registry.contract,
+        exceptions: registry.exceptions,
+        baseline: reanchored.records,
+        vendorParity: registry.manifest.vendorParity ?? [],
+        surface,
+      });
+      const compared = diffFindings({
+        assignments,
+        baseline: reanchored.records,
+        exceptions: registry.exceptions,
+        reanchorInvolved: reanchored.involved,
+      });
+      diagnostics.push(...compared.diagnostics);
+      counts = compared.counts;
+      diff = { status: "applied", reason: "" };
+    }
   } else {
     diff = { status: "skipped", reason: skipReason({ censusTrustworthy, registry, fingerprint, surface }) };
   }
@@ -183,6 +192,7 @@ function run(options) {
     findings: census.findings,
     assignments,
     registry,
+    reanchor,
     fingerprint,
     diff,
     counts,

@@ -45,6 +45,8 @@ export const ERROR_CODES = Object.freeze({
   REANCHOR_OLD_PRESENT: { summary: "a reanchor claims a move while the old identity is still reported" },
   REANCHOR_NEW_ABSENT: { summary: "a reanchor claims a move while the new identity is not reported" },
   REANCHOR_PROFILE_EXPANSION: { summary: "a reanchor would widen the reviewed scan profile" },
+  REANCHOR_NET_INCREASE: { summary: "a reanchor grew the actionable baseline (source record was not dropped)" },
+  REANCHOR_NET_DECREASE: { summary: "a reanchor shrank the actionable baseline (a record vanished without its claim)" },
 });
 
 /** @type {ReadonlySet<string>} */
