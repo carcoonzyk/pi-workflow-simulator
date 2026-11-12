@@ -1,7 +1,8 @@
 /**
  * The five exit-code legs, as JSON v2 drafts (pi-workflow-simulator#68).
  *
- * They used to be committed TypeScript modules under `scenarios/e2e/**` and reached
+ * They used to be committed TypeScript modules under `scenarios/e2e/**` (now
+ * `test/scenarios/**`, the fixture tree; #66 moved them out of the scenario land) and reached
  * the CLI through the retired module loader. The exit-code contract did not change
  * with the cutover, so the *contract* rows stay exactly as they were - 0 matched, 1
  * unmatched, 2 refused, 3 UNSUPPORTED, 4 SIMULATION_ERROR - and only the input
@@ -17,7 +18,7 @@
  *   `test/cli/json-run.test.ts` and `test/scenario/json/loading.test.ts`;
  * - **exit 3 / exit 4** are produced by draft documents whose targets trigger an
  *   unmodelled capability and a launch the result table never describes. Both were
- *   `scenarios/e2e/**` modules; the target scripts below are the same mechanism, and
+ *   `scenarios/e2e/**` modules (today `test/scenarios/**`); the target scripts below are the same mechanism, and
  *   the scenario side is now data.
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -96,7 +97,7 @@ export function makeExitLegs(): ExitLegFixture {
     target: faultTarget,
     args: {},
     // The table describes nothing: the target's own launch is the defect, exactly as
-    // the retired `scenarios/e2e/errors/unknown-call.ts` leg had it. An entry here
+    // the retired `test/scenarios/errors/unknown-call.ts` leg had it. An entry here
     // would add an `unconsumed-entry` fault the leg is not about.
     results: [],
     // The refused launch stays recorded as evidence, which is the fact the original

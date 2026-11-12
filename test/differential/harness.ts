@@ -23,15 +23,22 @@ export interface Leg {
   settle(selector: string): void;
 }
 
+export interface LegControl {
+  /** Aborts the run under test. The only way a differential case ends a run early. */
+  abort(): void;
+}
+
 export interface DifferentialCase {
   readonly name: string;
   readonly script: string;
   readonly reference: Leg;
   readonly simulation: Leg;
-  /** Test-controlled interleaving; identical work for both legs. */
-  readonly drive?: (leg: Leg) => Promise<void>;
-  /** Abort once a launch for this key settles (an observable event, not a wall clock). */
-  readonly abortAfterSettle?: string;
+  /**
+   * Test-controlled interleaving; identical work for both legs. `control.abort()` ends
+   * the run from the test's own step, after whatever observable events it waited for -
+   * there is no timer and no wall-clock budget anywhere in the arrangement.
+   */
+  readonly drive?: (leg: Leg, control: LegControl) => Promise<void>;
   /**
    * The kernel watchdog budget, identical for both legs. Only the timeout case
    * sets it: a budget is part of the run's configuration, so a leg that ran under
@@ -98,29 +105,16 @@ export function settleOrder(result: SimulationRunResult): readonly string[] {
 
 export async function runLeg(testCase: DifferentialCase, leg: Leg): Promise<SimulationRunResult> {
   const controller = new AbortController();
-  let aborted = false;
-  const key = testCase.abortAfterSettle;
   const kernel = createSimulationKernel({
     script: testCase.script,
     launch: leg.launch,
     signal: controller.signal,
     ...(testCase.timeoutMs === undefined ? {} : { timeoutMs: testCase.timeoutMs }),
-    ...(key === undefined
-      ? {}
-      : {
-          onTrace: (events: readonly { kind: string; key?: string }[]) => {
-            if (aborted) return;
-            if (!events.some((event) => event.kind === "call.settled" && event.key === key)) return;
-            aborted = true;
-            // One macrotask so the kernel finishes recording the settled child.
-            setImmediate(() => controller.abort());
-          },
-        }),
   });
   const running = kernel.run();
   if (testCase.drive !== undefined) {
     try {
-      await testCase.drive(leg);
+      await testCase.drive(leg, { abort: () => controller.abort() });
     } catch (error) {
       // A drive failure must not leave an in-flight run behind: an unawaited
       // `run()` holding a gated launch is exactly the unresolved promise that

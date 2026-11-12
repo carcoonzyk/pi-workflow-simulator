@@ -8,7 +8,7 @@ import {
   createLaunchEngine,
   prepareScenarioData,
 } from "../../src/scenario/index.ts";
-import { ERROR_CHECK_NAMES } from "../../scenarios/e2e/errors/definition.ts";
+import { ERROR_CHECK_NAMES } from "../scenarios/errors/definition.ts";
 import { DRAFT_SINGLE, makeV2Fixture } from "../report/v2-fixtures.ts";
 import { runLeg } from "./harness.ts";
 import { ERROR_LEGS, REPEAT_KEY_CONTROL } from "./registry.ts";

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readDraftRevision, readDraftScenario, resolveDraftLocation, writeDraftScenario } from "../../src/drafts/index.ts";
 import { draftDocument } from "../scenario/json/fixtures.ts";
-import { childAnswer, draftBytes, makeDraftRoot, runChildWriters, sha256 } from "./fixtures.ts";
+import { childAnswer, draftBytes, makeDraftRoot, runChildWriters, sha256, type ChildWriterResult } from "./fixtures.ts";
 
 /**
  * Concurrency and retention (lifecycle #40 Q2/Q9 items 1-3; ticket #60).
@@ -19,6 +19,50 @@ import { childAnswer, draftBytes, makeDraftRoot, runChildWriters, sha256 } from 
  *   and no staging fragment survives.
  */
 const INCIDENT = "pi-workflow-simulator#60";
+
+/**
+ * The two outcomes one concurrent child writer may produce (pi-workflow-simulator#70
+ * instance 2).
+ *
+ * The gate observed a child exiting 3 under load, and "retry until green" is not an
+ * answer: exit 3 is a *named refusal*, and the test has to say which one it is. It is
+ * one, exactly: a writer that loses the archive-creation race reads a rival's archive
+ * while it is still being written (`open wx` creates the file, `writeFileSync` fills
+ * it), sees the empty digest `e3b0c44...`, and refuses instead of overwriting evidence.
+ * That is a legal loss, not a crash - and every other nonzero exit, every other code
+ * and every other message stays a hard failure.
+ *
+ * The distinction is pinned by `classifyChildWriter` and by a negative-control test, so
+ * tolerating the legal loser cannot turn into tolerating failures in general.
+ */
+const LOST_ARCHIVE_RACE = /^the archive .+ holds [0-9a-f]{64}, but its name claims [0-9a-f]{64}; refusing to overwrite evidence$/u;
+
+type ChildWriterOutcome =
+  | { readonly kind: "wrote"; readonly sha256: string }
+  | { readonly kind: "lost-archive-race"; readonly message: string }
+  | { readonly kind: "failure"; readonly detail: string };
+
+/** Names one child's outcome. Anything it cannot name is a failure, never a pass. */
+function classifyChildWriter(result: ChildWriterResult): ChildWriterOutcome {
+  const answer = ((): ReturnType<typeof childAnswer> | null => {
+    try {
+      return childAnswer(result);
+    } catch {
+      return null;
+    }
+  })();
+  if (answer === null) return { kind: "failure", detail: `unparseable stdout (exit ${String(result.code)}): ${result.stdout} ${result.stderr}` };
+  if (answer.ok) {
+    if (result.code !== 0) return { kind: "failure", detail: `reported ok but exited ${String(result.code)}` };
+    if (typeof answer.sha256 !== "string") return { kind: "failure", detail: "reported ok without a sha256" };
+    return { kind: "wrote", sha256: answer.sha256 };
+  }
+  if (result.code !== 3) return { kind: "failure", detail: `refused (${String(answer.code)}) but exited ${String(result.code)}, not 3` };
+  if (answer.code !== "revision-conflict" || !LOST_ARCHIVE_RACE.test(answer.message ?? "")) {
+    return { kind: "failure", detail: `unnamed refusal ${String(answer.code)}: ${answer.message ?? "(no message)"}` };
+  }
+  return { kind: "lost-archive-race", message: answer.message ?? "" };
+}
 
 function bytesFor(title: string): Uint8Array {
   return draftBytes(draftDocument({ meta: { family: "workflow-closeout", name: "lost-verdict", title } }));
@@ -36,9 +80,11 @@ test("two sessions of one incident keep separate currents under concurrent proce
       { ...a, bytes: bytesA },
       { ...b, bytes: bytesB },
     ]);
+    // Two sessions of one incident have separate `current` and `revisions` paths, so
+    // there is nothing to lose a race against: every child must report a write.
     for (const result of results) {
-      assert.equal(result.code, 0, `a child writer failed: ${result.stderr}`);
-      assert.equal(childAnswer(result).ok, true);
+      const outcome = classifyChildWriter(result);
+      assert.equal(outcome.kind, "wrote", `a child writer did not write: ${JSON.stringify(outcome)}`);
     }
     assert.notEqual(childAnswer(results[0] ?? { code: null, stdout: "", stderr: "" }).sha256, childAnswer(results[1] ?? { code: null, stdout: "", stderr: "" }).sha256);
 
@@ -63,11 +109,23 @@ test("concurrent processes writing one session leave one complete current and a 
       fixture,
       versions.map((bytes) => ({ incident: INCIDENT, session: "shared", name: "lost-verdict", bytes })),
     );
-    for (const result of results) {
-      assert.equal(result.code, 0, `a child writer failed: ${result.stderr}`);
-      const answer = childAnswer(result);
-      assert.equal(answer.ok, true);
-      assert.ok(shas.includes(answer.sha256 ?? ""), "every child reports a sha it actually wrote");
+    // One session, four processes, one archive directory: a child may lose the
+    // archive-creation race and be *named* refused for it (#70 instance 2). The
+    // invariant is not "every child exits 0" - that assertion was the flake - it is
+    // "every child is one of exactly two named outcomes, and the losers changed nothing".
+    const outcomes = results.map(classifyChildWriter);
+    for (const outcome of outcomes) {
+      assert.notEqual(outcome.kind, "failure", `a child writer failed in an unnamed way: ${JSON.stringify(outcome)}`);
+    }
+    const writers = outcomes.filter((outcome) => outcome.kind === "wrote");
+    assert.ok(writers.length >= 1, "at least one concurrent writer must have won: " + JSON.stringify(outcomes));
+    for (const writer of writers) {
+      assert.ok(writer.kind === "wrote" && shas.includes(writer.sha256), "every winning child reports a sha it actually wrote");
+    }
+    for (const outcome of outcomes) {
+      if (outcome.kind === "lost-archive-race") {
+        assert.match(outcome.message, LOST_ARCHIVE_RACE, "a legal loss names the archive it refused to overwrite");
+      }
     }
 
     const paths = resolveDraftLocation(location);
@@ -107,7 +165,10 @@ test("an in-process write after concurrent processes still sees a consistent cur
       fixture,
       versions.map((bytes) => ({ incident: INCIDENT, session: "after-race", name: "lost-verdict", bytes })),
     );
-    for (const result of results) assert.equal(result.code, 0, result.stderr);
+    // Same rule as above: a named archive-race loss is legal here too, a crash is not.
+    for (const outcome of results.map(classifyChildWriter)) {
+      assert.notEqual(outcome.kind, "failure", `a child writer failed in an unnamed way: ${JSON.stringify(outcome)}`);
+    }
 
     const settled = readDraftScenario(location);
     assert.equal(settled.ok, true);
@@ -148,4 +209,31 @@ test("sequential edits retain every distinct content sha (nothing is auto-delete
   } finally {
     fixture.dispose();
   }
+});
+test("the child-writer classifier names the legal loser and refuses to name anything else", () => {
+  // Teeth for the relaxation above (pi-workflow-simulator#70): the test now tolerates
+  // one outcome, so the tolerance itself has to be measured. Every case below is a
+  // synthetic child answer - no processes, no race - which is what makes this a
+  // deterministic guard instead of a second flaky observation.
+  const sha = "b".repeat(64);
+  const archiveSha = "a".repeat(64);
+  const lostRace = `the archive /abs/revisions/lost-verdict.${archiveSha}.scenario.json holds ${"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, but its name claims ${archiveSha}; refusing to overwrite evidence`;
+  const cases: readonly (readonly [string, ChildWriterResult, ChildWriterOutcome["kind"]])[] = [
+    ["a winner", { code: 0, stdout: JSON.stringify({ ok: true, mode: "updated", sha256: sha }), stderr: "" }, "wrote"],
+    ["the legal archive-race loser", { code: 3, stdout: JSON.stringify({ ok: false, code: "revision-conflict", message: lostRace }), stderr: "" }, "lost-archive-race"],
+    ["a lookalike archive message without digests", { code: 3, stdout: JSON.stringify({ ok: false, code: "revision-conflict", message: "the archive /abs/x holds 1, but its name claims 2; refusing to overwrite evidence" }), stderr: "" }, "failure"],
+    ["an io-failure refusal", { code: 3, stdout: JSON.stringify({ ok: false, code: "io-failure", message: "cannot stage /abs/x: EACCES" }), stderr: "" }, "failure"],
+    ["the current-draft read-back refusal", { code: 3, stdout: JSON.stringify({ ok: false, code: "revision-conflict", message: "the current draft /abs/x holds " + sha + ", not the " + archiveSha + " that was written" }), stderr: "" }, "failure"],
+    ["a crash with an ok payload", { code: 1, stdout: JSON.stringify({ ok: true, sha256: sha }), stderr: "" }, "failure"],
+    ["ok reported with a nonzero exit", { code: 3, stdout: JSON.stringify({ ok: true, sha256: sha }), stderr: "" }, "failure"],
+    ["a refusal reported with exit 0", { code: 0, stdout: JSON.stringify({ ok: false, code: "revision-conflict", message: lostRace }), stderr: "" }, "failure"],
+    ["an unparseable child", { code: 3, stdout: "boom", stderr: "at somewhere" }, "failure"],
+    ["a refusal with no message", { code: 3, stdout: JSON.stringify({ ok: false, code: "revision-conflict" }), stderr: "" }, "failure"],
+  ];
+  for (const [label, result, expected] of cases) {
+    assert.equal(classifyChildWriter(result).kind, expected, label);
+  }
+  // The named loser is exactly the empty-bytes archive: the digest in the sample above
+  // is sha256(""), which is what a reader sees between `open wx` and the write.
+  assert.equal(sha256(new Uint8Array()), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
 });

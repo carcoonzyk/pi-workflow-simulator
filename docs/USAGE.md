@@ -131,8 +131,9 @@ Codemode 侧拿到的是等价的 `outcomeCategory`，不需要解析退出码�
 因此：
 
 - 目标返回 `{ ok: false }`、抛错、被 `controls` 超时/停止，**都不自动等于 VIOLATION**；
-  专门验证错误恢复的场景可以在目标 reject 时仍判 PASS（`scenarios/e2e/outcomes/throws.ts`、
-  `timeout.ts`、`ok-false.ts`，断言在 `test/e2e/outcomes.test.ts`）。
+  专门验证错误恢复的场景可以在目标 reject 时仍判 PASS（`test/scenarios/outcomes/throws.ts`、
+  `timeout.ts`、`ok-false.ts`，断言在 `test/e2e/outcomes.test.ts`；该夹具树由 #66 从
+  `scenarios/e2e/**` 整体搬进 test 领地，字节不变，见 `docs/evidence/C/hard-cutover.md` §2）。
 - `SIMULATION_ERROR` 是**场景数据/调度/运行器**的问题（未命中调用、未消费条目、结果形状错误…），
   不是"工作流有 bug"。优先级由 `src/contracts/verdict.ts` 与报告校验器固定：
   任一 check error 强制 SIMULATION_ERROR，UNSUPPORTED 执行不可能得到 PASS/VIOLATION。
@@ -243,6 +244,7 @@ npm test           # node:test（Node 24 原生类型剥离）
 npm run typecheck  # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
 npm run catalog:index  # 重建 scenarios/catalog/catalog.index.json（§12.3）
 npm run catalog:check  # 校验已提交索引（§12.4）
+npm run gate:repeat    # 连跑 N 次 gate（默认 3），任一次退出码或计数不同即具名非零（#70）
 ```
 
 - 术语真源：`CONTEXT.md`；集成与交付裁决：OneDev `pi-workflow-simulator#7`；

@@ -4,6 +4,7 @@ import { childResult } from "../support/programmable-launch.ts";
 import { compareLegs, flush, projectRun, settleOrder, until } from "./harness.ts";
 import { gatedReferenceLeg, nonLaunchingReference, referenceLeg, simulationLeg } from "./legs.ts";
 
+
 /**
  * The five differential cases design #4 section 6 requires
  * (pi-workflow-simulator#14 item 3). Each case runs ONE workflow script twice:
@@ -136,20 +137,34 @@ const results = await runs.all([
 ]);
 return results.map((result) => result.output);`;
 
-	const reference = referenceLeg((request) =>
+	const reference = gatedReferenceLeg((request) =>
 		request.key === "fast" ? { status: "fulfilled", result: childResult(true, "fast done") } : { status: "pending" },
 	);
 	const { leg: simulation, table } = simulationLeg([
-		{ when: { key: "fast" }, return: { ok: true, output: "fast done" } },
+		{ when: { key: "fast" }, return: { ok: true, output: "fast done" }, completion: "gated" },
 		{ when: { key: "slow" }, return: { ok: true, output: "never" }, completion: "pending" },
 	]);
 
+	// The arrangement is two observable events, in this order, and nothing else
+	// (pi-workflow-simulator#70 instance 1). The abort used to be triggered by a
+	// `setImmediate` off the settle event, which raced the *pending* launch's dispatch:
+	// one leg recorded `open fast, settle fast, open slow`, the other
+	// `open fast, open slow, settle fast`, and `compareLegs` red once in 877 runs on a
+	// difference the case does not care about. Waiting for both events makes the
+	// interleaving an input instead of a coin flip.
 	const { reference: refRun, simulation: simRun } = await compareLegs({
 		name: "partial abort",
 		script,
 		reference,
 		simulation,
-		abortAfterSettle: "fast",
+		drive: async (leg, control) => {
+			await until(() => leg.launches().length === 2, "both admitted launches to open");
+			leg.settle("fast");
+			// The kernel records the settlement in a microtask; a macrotask boundary is
+			// what makes "one child has settled" observable before the abort.
+			await flush();
+			control.abort();
+		},
 	});
 
 	for (const [label, run] of [["reference", refRun], ["simulation", simRun]] as const) {

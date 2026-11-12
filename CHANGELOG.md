@@ -7,6 +7,17 @@
 
 ### Added
 
+- `npm run gate:repeat [runs]` (`scripts/gate-repeat.mjs`, pure comparison in
+  `scripts/gate-repeat-summary.ts`): runs the whole gate N times and requires one outcome,
+  comparing exit codes *and* test counts, with an unmeasurable run treated as a mismatch
+  rather than agreement (pi-workflow-simulator#70).
+- `test/docs/command-audit.test.ts`: no page may hand a `.ts`/`.js`/`.mjs` path to `run` or
+  `validate` outside a declared historical section, and the allow-list is compared both ways.
+- `test/guards/scenarios-layout.test.ts`: `scenarios/` is exactly `{candidates, catalog, drafts}`,
+  no module scenario lives under it, and the only JavaScript left is a catalog target pinned by
+  its carrier's digest.
+- `test/differential/repeat-determinism.test.ts`: the abort-after-one-settles arrangement is
+  repeated and must produce one projection every time (pi-workflow-simulator#70).
 - Align the existing simulator with pi-ts-toolkit without replacing its contracts, kernel, scenarios or evidence.
 - Build the real extension to dist while retaining the native TypeScript node:test suite and public contracts.
 - Add build/check/test/check:deep gates, the standard toolkit loading guard and CI on Node 24.
@@ -16,6 +27,20 @@
   its own declared verdict and failure set — the JSON-only replacement for the retired TypeScript differentials.
 - Named refusals: `scenario.unsupported-format` (issue code `unsupported-format`) with the actual suffix in
   the message, exit 2, no read and no launch.
+
+### Changed
+
+- The CLI usage block now states the rule the dispatch enforces: `.scenario.json`/`.pack.json`
+  are the only inputs, every other suffix is exit 2 + `scenario.unsupported-format`, with no
+  default branch and no module fallback. The old line still advertised `.ts/.js/.mjs` as the
+  "legacy module path" after the #68 cutover deleted it (C5 review note N1).
+- `scenarios/e2e/**` (28 fixture files) moved to `test/scenarios/**` with its bytes unchanged,
+  and `scenarios/tsconfig.json` was deleted: `scenarios/` is now exactly `candidates/`,
+  `catalog/` and `drafts/`, each non-shipping directory documenting itself
+  (pi-workflow-simulator#66 D0).
+- `test/differential/five-cases.test.ts` case 4 arms its abort from two observed kernel events
+  instead of a `setImmediate`, and `test/drafts/concurrency.test.ts` names the archive race a
+  losing child writer can hit instead of asserting every child exits 0 (#70).
 
 ### Removed
 

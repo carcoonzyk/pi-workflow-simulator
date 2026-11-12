@@ -17,10 +17,14 @@ points, the four verdicts, the exit-code table, the UNSUPPORTED boundary, the
 report directory and the draft → catalog authoring guide.
 
 ```bash
-pi-workflow-simulator validate /absolute/scenario.scenario.json [--json]
-pi-workflow-simulator validate --catalog-id <family>/<name> [--case <case>] [--json]
+# two commands that run as-is from a checkout; /absolute/project is any project
+# directory that carries .pi/agents (agent discovery never falls back to the shell cwd)
+pi-workflow-simulator validate --catalog-id round-loop-gating/loop--stall --cwd /absolute/project --json
+pi-workflow-simulator run --catalog-id round-loop-gating/loop --case stall --cwd /absolute/project --json
+
+# the same grammar over a file, the shareable export, and the help screen
+pi-workflow-simulator validate /absolute/scenario.scenario.json --cwd /absolute/project [--json]
 pi-workflow-simulator run /absolute/scenario.scenario.json --cwd /absolute/project [--json]
-pi-workflow-simulator run --catalog-id <family>/<carrier>--<case> [--cwd /absolute/project] [--json]
 pi-workflow-simulator sanitize /absolute/.../report.json --out /absolute/shared-copy
 pi-workflow-simulator --help
 ```
@@ -60,6 +64,11 @@ The lane ledger and the decisions behind it live on OneDev map
   revisions and a closed vocabulary of refusals.
 - The published catalog (`src/catalog/`): `catalogId` resolution, one index row
   per carrier case, and the build-time index gate (`npm run catalog:check`).
+- `scenarios/` is exactly `catalog/`, `drafts/` and `candidates/` (`#66` D0): the corpus,
+  nothing else. The TypeScript fixture tree the e2e suites import lives in
+  `test/scenarios/**`, where those suites are, and a guard pins both facts
+  (`test/guards/scenarios-layout.test.ts`). `scenarios/drafts/` and
+  `scenarios/candidates/` say in their own READMEs why they never ship.
 - `src/vendor/pi-subagents/**` is a byte-identical vendored kernel measured by
   `test/vendor/vendor-provenance.test.ts`; see [docs/vendor-manifest.md](docs/vendor-manifest.md).
 
@@ -81,9 +90,9 @@ src/drafts/         author-side draft writer: atomic replace + content-sha revis
 src/report/         ReportV2 builders/layout/sanitize (V1 builders are contract fixtures, no producer)
 src/kernel/         Fake Launch injection and the event trace
 src/preflight/      scenario, target and digest preflight
-scripts/            gate helpers (format, markdown links); scripts/legacy/ is repo-only
-scenarios/          incident corpus; scenarios/catalog/ is the released catalog
-test/               node:test suites, one directory per area
+scripts/            gate helpers (format, markdown links, gate:repeat); scripts/legacy/ is repo-only
+scenarios/          the corpus: catalog/ (released), drafts/ (author-side), candidates/ (review)
+test/               node:test suites, one directory per area; test/scenarios/ is the e2e fixture tree
 docs/               usage, decisions, vendor provenance, evidence archive
 ```
 
@@ -95,6 +104,7 @@ npm run build          # tsc -p tsconfig.build.json -> dist/
 npm test               # node:test over .ts (Node 24 type stripping) + vitest toolkit guard
 npm run typecheck      # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
 npm run gate           # build + check + test + check:deep (knip, circular deps)
+npm run gate:repeat    # run the whole gate N times (default 3) and require one outcome
 npm run catalog:index  # write scenarios/catalog/catalog.index.json from the bytes on disk
 npm run catalog:check  # verify the committed index (exit 1 = named refusal, 2 = usage)
 ```

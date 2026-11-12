@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
 import { isRecord } from "../../src/contracts/primitives.ts";
-import { OK_FALSE_ERROR, OUTCOME_CHECK_NAMES } from "../../scenarios/e2e/outcomes/definition.ts";
+import { OK_FALSE_ERROR, OUTCOME_CHECK_NAMES } from "../scenarios/outcomes/definition.ts";
 import { runLeg } from "./harness.ts";
 import { OUTCOME_LEGS } from "./registry.ts";
 

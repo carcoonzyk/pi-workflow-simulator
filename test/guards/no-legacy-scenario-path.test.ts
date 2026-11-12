@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseCliArgs } from "../../src/cli/args.ts";
 import { SCENARIO_LOADER_SITES, scanAuthoredSources } from "./dispatch-scanner.ts";
 
 /**
@@ -19,9 +20,9 @@ import { SCENARIO_LOADER_SITES, scanAuthoredSources } from "./dispatch-scanner.t
  * - the three modules that made up the path are gone, not merely unused;
  * - the authored surface contains **no** dynamic import and no `createRequire`, so
  *   there is no seam left through which a module could be loaded from data;
- * - `scenarios/` no longer contains a single retired TypeScript leg: the only `.ts`
- *   files left are the self-test fixtures under `scenarios/e2e/`, which the product
- *   never loads (it cannot: there is no loader).
+ * - `scenarios/` no longer contains a single retired TypeScript leg, and since
+ *   pi-workflow-simulator#66 it contains no `.ts` at all: the self-test fixtures moved
+ *   into `test/scenarios/`, so the corpus directory is only the corpus.
  *
  * Two of these are deliberately redundant with the AST scanner. The scanner proves
  * the *shape* rule; the text census is the one a shell can reproduce with the
@@ -32,9 +33,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /** Files the retired loader was made of; each one is now a hole if it reappears. */
 const RETIRED_MODULES = ["src/cli/load-scenario.ts", "src/preflight/scenario-module.ts", "src/cli/simulation.ts"];
-
-/** The only place a `.ts` may still live under `scenarios/`: self-test fixtures. */
-const E2E_PREFIX = "scenarios/e2e/";
 
 function walk(dir: string): string[] {
   const found: string[] = [];
@@ -72,14 +70,16 @@ test("the authored surface has no dynamic import and no require, so no data can 
   assert.deepEqual(suspicious, [], "no authored module may build a specifier at runtime: " + suspicious.join(", "));
 });
 
-test("no retired TypeScript scenario survives under scenarios/, and the e2e fixtures are the only exception", () => {
+test("no retired TypeScript scenario survives under scenarios/, which holds the corpus and nothing else", () => {
   const scenarios = readdirSync(join(ROOT, "scenarios"));
   // A closed census rather than a deny-list: a new directory has to be added here,
-  // which is the review this line exists to force.
+  // which is the review this line exists to force. Since #66 the set is exactly the
+  // lifecycle directories - the fixture tree that used to be the `.ts` exception is
+  // under `test/scenarios/`, where the suites that import it live.
   assert.deepEqual(
     scenarios.filter((name) => !name.startsWith(".")).sort(),
-    ["catalog", "e2e", "tsconfig.json"],
-    "scenarios/ holds the published catalog plus the self-test fixtures and nothing else",
+    ["candidates", "catalog", "drafts"],
+    "scenarios/ holds drafts, candidates and the published catalog, and nothing else",
   );
   for (const retired of ["r9", "r10-aether536", "r11-aether549", "r12-aether548", "r13-aether553", "r14-wayfinder-loop", "r15-delivery", "shared"]) {
     assert.equal(scenarios.includes(retired), false, retired + " is a retired TypeScript leg directory");
@@ -87,12 +87,10 @@ test("no retired TypeScript scenario survives under scenarios/, and the e2e fixt
   const typescript = walk(join(ROOT, "scenarios"))
     .filter((path) => path.endsWith(".ts"))
     .map((path) => path.slice(ROOT.length + 1).split("\\").join("/"));
-  assert.ok(typescript.length > 0, "the e2e fixtures really are present, so the exception below is not vacuous");
-  assert.deepEqual(
-    typescript.filter((path) => !path.startsWith(E2E_PREFIX)),
-    [],
-    "the only TypeScript left under scenarios/ is the self-test fixture tree",
-  );
+  assert.deepEqual(typescript, [], "no TypeScript scenario definition lives under scenarios/ any more");
+  // The move is a move, not a deletion: the fixture tree the suites import is present
+  // under `test/` and is what the e2e census walks.
+  assert.equal(existsSync(join(ROOT, "test", "scenarios", "define.ts")), true, "the e2e fixtures moved to test/scenarios, they were not deleted");
 });
 
 test("the JSON pipeline is the only producer of a ScenarioDefinition left in the product", () => {
@@ -115,4 +113,32 @@ test("the JSON pipeline is the only producer of a ScenarioDefinition left in the
     "the type is produced by the JSON compiler and consumed by the runner; a second producer would be a second source of truth",
   );
   assert.equal(readFileSync(join(ROOT, "src/scenario/compile/case.ts"), "utf8").includes("export function compileCaseDocument"), true);
+});
+test("there is no legacy switch: a rollback is a git history operation, not a flag", () => {
+  // pi-workflow-simulator#66 §A3: the cutover has no production escape hatch. A flag
+  // named `--legacy` / `--allow-ts` / `--v1` would be that escape hatch - one flag and
+  // the deleted loader is reachable again - so the grammar has to refuse every one of
+  // them by name, and the source has to have no "fallback" word in its dispatch.
+  const escapeFlags = ["--legacy", "--allow-legacy", "--allow-ts", "--ts", "--v1", "--fallback", "--no-strict"];
+  for (const flag of escapeFlags) {
+    for (const command of ["run", "validate"]) {
+      const parsed = parseCliArgs([command, "--catalog-id", "a/b", flag]);
+      assert.equal(parsed.kind, "usage-error", command + " " + flag + " must be a usage error, got " + JSON.stringify(parsed));
+      assert.match(String(parsed.kind === "usage-error" ? parsed.message : ""), /unknown option|needs a value/u, command + " " + flag);
+    }
+  }
+  // The two dispatch modules are the ones a fallback branch would be written into.
+  // Comments and string literals are stripped first: the usage text legitimately says
+  // "no module fallback", and a comment may explain the retired branch - what must not
+  // exist is the word in an identifier, a key or a condition.
+  for (const file of ["src/cli/source-kind.ts", "src/cli/args.ts"]) {
+    const source = readFileSync(join(ROOT, file), "utf8");
+    const codeOnly = source
+      .replace(/\/\*[\s\S]*?\*\//gu, "")
+      .replace(/^\s*\/\/.*$/gmu, "")
+      .replace(/"(?:[^"\\]|\\.)*"/gu, '""')
+      .replace(/`(?:[^`\\]|\\.)*`/gu, "``");
+    assert.equal(/fallback|fall-back/iu.test(codeOnly), false, file + " must not implement a fallback path");
+    assert.equal(/legacy/iu.test(codeOnly), false, file + ": a legacy switch must not sit in the dispatch code");
+  }
 });

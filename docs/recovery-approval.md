@@ -81,7 +81,8 @@ evidence: <stdout/stderr/退出码/产物路径>
 2. **机制层**：模拟器注入的是 Fake Launch，`runs.host` / `runs.status` / `runs.steer` /
    `mission state` / 跨进程恢复都未建模，触碰即 `UNSUPPORTED`；没有只读事实适配器时，
    真实 Git/工单/文件核验也只能落 `runs.host`，同样 `UNSUPPORTED`
-   （`scenarios/e2e/unsupported/real-facts.ts`，证据 `docs/evidence/B/unsupported.md` §1）。
+   （`test/scenarios/unsupported/real-facts.ts`，证据 `docs/evidence/B/unsupported.md` §1；
+   #66 把该夹具树整体搬进 test 领地，见 `docs/evidence/C/hard-cutover.md` §2）。
    换句话说：PASS 能证明的东西，恰好**不包含**"真实环境里会发生什么"。
 3. **结构层**：`src/**` 里没有任何真实派发通道（§1 的守卫），所以一次模拟连"顺手执行"的
    能力都没有。任何"PASS 后自动真实执行"的设计都必须先推翻这条守卫，那本身就是需要

@@ -33,6 +33,7 @@
     "catalog:index": "node --input-type=module -e \"const m = await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...process.argv.slice(1)], { packageRoot: process.cwd() });\" --",
     "catalog:check": "node --input-type=module -e \"const m = await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...process.argv.slice(1)], { packageRoot: process.cwd() });\" --",
     "gate": "npm run build && npm run check && npm run test && npm run check:deep",
+    "gate:repeat": "node scripts/gate-repeat.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.strict.json",
     "prepare": "husky"
   },
