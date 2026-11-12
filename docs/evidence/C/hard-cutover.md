@@ -25,7 +25,7 @@ and the shipped-build orphan problem (`dist` not cleaned before build).
 | # | Change | Why it is a cutover fact, not housekeeping |
 | --- | --- | --- |
 | 1 | `src/cli/args.ts` `USAGE_TEXT`: the `run <absolute-scenario.ts>` line became `run <absolute .scenario.json\|.pack.json>`, and the line that said `.ts/.js/.mjs keep the legacy module path` became "the only inputs this build reads; any other suffix … `scenario.unsupported-format`; no default branch, no module fallback". | The usage block is the first surface a caller reads. C5 deleted the mechanism but left the promise on the help screen (C5 review note N1), i.e. the product advertised a path it refuses. |
-| 2 | `scenarios/e2e/**` (28 files) → `test/scenarios/**` via `git mv`; **bytes unchanged** (same relative depth, so every `../` inside the fixtures still resolves). | `scenarios/` was the corpus directory *and* a TypeScript fixture tree, so "scenarios/ holds only catalogs" was false. The fixtures are imported by `test/e2e/**`; they belong to the suites that own them. |
+| 2 | `scenarios/e2e/**` (29 files) → `test/scenarios/**` via `git mv`; **bytes unchanged** (same relative depth, so every `../` inside the fixtures still resolves). | `scenarios/` was the corpus directory *and* a TypeScript fixture tree, so "scenarios/ holds only catalogs" was false. The fixtures are imported by `test/e2e/**`; they belong to the suites that own them. |
 | 3 | `scenarios/tsconfig.json` deleted (not moved). | It existed to type-check the fixture tree outside the root config. With the fixtures under `test/`, `tsc -p tsconfig.json` checks them (`test/**/*.ts`), so a second config would be dead weight - and a claim that something is not type-checked. |
 | 4 | `scenarios/drafts/README.md`, `scenarios/candidates/README.md` added. | The ticket requires `scenarios/` to be exactly `{catalog, drafts, candidates}`. The two non-shipping directories state their purpose and the packaging rule they rely on. |
 | 5 | `test/docs/command-audit.test.ts` added. | The pages must not teach a command the product refuses. Prose is not covered by the code-side guards. |
@@ -34,9 +34,10 @@ and the shipped-build orphan problem (`dist` not cleaned before build).
 
 ### Fixture move: the byte record
 
-`git mv scenarios/e2e test/scenarios` with no content edit: the 28 fixture files are
-byte-identical before and after (`sha256sum` of the same 28 paths, recorded in this lane's
-evidence as `move-r0-01-e2e-sha256-before.txt` / `move-r0-02-e2e-sha256-after.txt`).
+`git mv scenarios/e2e test/scenarios` with no content edit: the 29 fixture files are
+byte-identical before and after (`sha256sum` of the same 29 paths; the before/after pair and the
+`IDENTICAL: all 29 fixture files` verdict are in one log,
+`S5/C6/evidence/move-r0-01-e2e-move-sha256/stdout-stderr.log`).
 The only edits the move needed were the *importers* (`test/e2e/registry.ts`,
 `test/e2e/outcomes.test.ts`, `test/e2e/harness.ts`, `test/e2e/registry-census.test.ts`,
 `test/checks/predicates-census.test.ts`) and `knip.json`'s entry list.
@@ -100,9 +101,12 @@ Two consequences of the move that a reader may trip over:
 
 ## 6. Documentation command audit
 
-`test/docs/command-audit.test.ts` scans `README.md`, `CHANGELOG.md` and every `docs/**/*.md`
-for a command line that hands a `.ts/.js/.mjs` path to `run`/`validate` (or the old
-`--scenario <x>.ts` flag). It reads the pages as sections, so:
+`test/docs/command-audit.test.ts` scans the declared page domain — the repository-root
+`*.md` pages (`README.md`, `CHANGELOG.md`, `CONTEXT.md`, `RETROFIT.md`), every `docs/**/*.md`, and
+the `scenarios/catalog/**/SOURCE.md` pages that ship inside the package — for a command line
+that hands a `.ts/.js/.mjs` path to `run`/`validate` (or the old `--scenario <x>.ts` flag). The
+domain lives in `test/docs/command-pages.ts` so a probe can call the same enumeration; it is
+asserted against the tree in both directions. It reads the pages as sections, so:
 
 - a hit in a section that does not declare itself historical is a failure naming page,
   section and the exact line;
@@ -113,15 +117,17 @@ for a command line that hands a `.ts/.js/.mjs` path to `run`/`validate` (or the 
 - a section that carries a retired command must also carry the JSON replacement or the
   refusal name, so "history" cannot become a place where an unusable command is left alone.
 
-`CONTRIBUTING.md` does not exist in this repository; the audit's domain is the two root pages
-plus `docs/**`, and it asserts that domain against the tree (a new page joins automatically).
+`CONTRIBUTING.md` does not exist in this repository; the audit's domain is the repository-root
+pages, `docs/**` and `scenarios/catalog/**` (every page a caller can reach, including the
+`SOURCE.md` pages that ship), and it asserts that domain against the tree in both directions
+(a new page joins automatically; a page that moves out cannot leave a phantom row behind).
 
 ## 7. #70: the two gate flakes
 
 | Instance | Root cause | Disposition | Evidence |
 | --- | --- | --- | --- |
 | 1. `test/differential/five-cases.test.ts` case 4, red once in 877 | The abort was triggered by `setImmediate` off the settle event, so whether the *pending* launch had been dispatched when the abort landed was decided by worker-thread message timing. The two legs could then record `open fast, settle fast, open slow` versus `open fast, open slow, settle fast`, and `compareLegs`' exact projection comparison failed on a difference the case does not care about. | **Determinised.** The case now settles `fast` only after both launches are open and aborts through `control.abort()` — two observed events, no timer. `test/differential/repeat-determinism.test.ts` repeats the arrangement 20× and requires one projection, and pins the case's invariants on every repetition. | mutation: restoring the deleted timer trigger reproduces the exact `compareLegs` assertion (`the result-table leg must reproduce every observable fact of the programmable leg`) within 1200 pairs at concurrency 8; the determinised arrangement produced 0 in 480 pairs |
-| 2. `test/drafts/concurrency.test.ts`, a child writer exit 3 | `archiveRevision` creates an archive with `open wx` and *then* writes it, so a rival writer that reads the archive between creation and write sees the empty digest `e3b0c44…` and refuses with `revision-conflict` ("holds …, but its name claims …; refusing to overwrite evidence"). The test asserted "every child exits 0", which is a claim about who wins a race, not an invariant. | **Named, not retried.** The test classifies each child as `wrote` or `lost-archive-race` (exit 3 + `revision-conflict` + the exact archive-message shape) and requires at least one winner; every other exit, code or message is a hard failure. `test/drafts/concurrency.test.ts`'s teeth control pins the classifier with synthetic answers and `sha256("")` as the observed empty digest. | reproduced 6/360 children at concurrency 6 (`e3b0c44…` = sha256 of the empty byte string); mutation: loosening the classifier to accept any exit-3 refusal reds the negative control (`mut-r0-01-classifier-loosened`) |
+| 2. `test/drafts/concurrency.test.ts`, a child writer exit 3 | `archiveRevision` creates an archive with `open wx` and *then* writes it, so a rival writer that reads the archive between creation and write sees the empty digest `e3b0c44…` and refuses with `revision-conflict` ("holds …, but its name claims …; refusing to overwrite evidence"). The test asserted "every child exits 0", which is a claim about who wins a race, not an invariant. | **Named, not retried.** The test classifies each child as `wrote` or `lost-archive-race` (exit 3 + `revision-conflict` + the exact archive-message shape) and requires at least one winner; every other exit, code or message is a hard failure. `test/drafts/concurrency.test.ts`'s teeth control pins the classifier with synthetic answers and `sha256("")` as the observed empty digest. | reproduced 2/360 children at concurrency 6 (`e3b0c44…` = sha256 of the empty byte string; log `S5/C6/evidence/probe-r0-13-flake2-drafts-repro/stdout-stderr.log` = `"runs":360,"failures":2`); mutation: loosening the classifier to accept any exit-3 refusal reds the negative control (`mut-r0-01-classifier-loosened`) |
 
 **Residual product defect (outside this lane's file domain, reported not fixed):**
 `src/drafts/write.ts` `archiveRevision` publishes an archive by `open wx` + `write`, so a
@@ -129,7 +135,51 @@ concurrent reader can observe a half-written archive and be refused. A staging-f
 `link`/`rename` publication (or a create-then-fsync-then-publish sequence) would remove the
 window; that change needs ownership of `src/drafts/**`, which C6 does not have.
 
-## 8. Verify it yourself
+## 8. C6b amendment (phase-acceptance blockers)
+
+The C7 phase acceptance (pi-workflow-simulator#54, review round 0) returned two blockers
+against this cutover. Their disposition, both measured rather than argued:
+
+**B2, the documentation audit's domain (closed here).** The audit read README + CHANGELOG +
+`docs/**` while claiming "no page"; the pages a caller can reach also include the repository-root
+pages (`CONTEXT.md`, `RETROFIT.md`) and the `SOURCE.md` pages that ship inside the package. The
+domain now lives in `test/docs/command-pages.ts` (root `*.md` + `docs/**` + `scenarios/catalog/**`,
+dependencies and generated output excluded) and is asserted against the tree in both directions.
+Two measurements on identical page bytes:
+
+| tree | retired command written into | result |
+| --- | --- | --- |
+| `git HEAD` bytes before this change | `CONTEXT.md` + `scenarios/catalog/workflow-verdict-routing/SOURCE.md` | **5/5 green** — the escape C7 measured, reproduced |
+| the same tree, plus `docs/USAGE.md` | all three | red, naming `docs/USAGE.md` only — the audit was never vacuous, only partial |
+| this tree, all three injections | all three | red, naming all three pages (page / section / line) |
+
+The test also carries a synthetic positive control over the same page *shapes* (built from the real
+pages in `/mnt/tmp`), so a future narrowing of the domain reds a test, not just a probe.
+
+**B1, #30's third closing condition (blocked, needs an `src/**` decision).** #30 (comment 9499)
+closes only when an independent `report-missing` case exists. The case cannot be made to pass,
+because the branch it must exercise is unreachable by construction:
+
+- the target's `reportMissing()` refuses when the reviewer's `outputReference` is not the bound
+  report path, but the simulator's child-result projection drops that field:
+  `src/kernel/launch-bridge.ts` `toKernelResult()` builds `{key, ok, output, artifactPaths: []}` and
+  `src/contracts/launch.ts`'s `LaunchChildResult` does not even declare `outputReference` /
+  `artifactPaths` — while the vendored kernel's `WorkflowScriptChildResult` does
+  (`scripted-workflow.ts:1116-1138`) and this carrier's header states the runtime truth carries it;
+- the other half of the refusal ("the bound path produced no report content") is unreachable too:
+  `dispatch` always binds `params.output`, so the harness trailer is appended to an empty body and
+  `String(rec.output).trim()` is never `""`.
+
+Measured: with the case written exactly as the acceptance brief specifies (reviewer r0 pointed at
+`review-round-1.md` while the carrier binds `review-round-0.md`) the lane does **not** stop - it
+launches `fix-A0-…-R1`; instrumenting a `/mnt/tmp` copy of the target shows `rec.outputReference
+=== ""` inside `reportMissing()` while the trace's raw child result carries the path; replaying the
+published `reportMissing()` in isolation returns the named message for those same inputs, so the
+target's logic is correct and it is the simulator that never feeds it the field. Fixing that is
+additive (declare + project the two fields) but it is `src/**`, which this lane's file domain
+excludes - so B1 is reported, not closed.
+
+## 9. Verify it yourself
 
 ```bash
 npm run gate                 # build + check + test + check:deep

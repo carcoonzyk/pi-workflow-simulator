@@ -22,7 +22,7 @@
  * | retired here | replaced by |
  * | --- | --- |
  * | `tsDefinition` / `runTsLeg` (four-axis TS-vs-JSON differential) | `catalog-corpus-replay.test.ts`: every published case re-runs and must land on its own declared verdict and failure set |
- * | `census` / `tsNameOf` / `mappedFailure` (TS assertion ↔ JSON check) | the frozen differential record in `docs/evidence/C/r14-r15-migration.md` §2 (30/30 and 17/17 legs) plus the replay guard above; the TS names no longer exist to census |
+ * | `census` / `tsNameOf` / `mappedFailure` (TS assertion ↔ JSON check) | the replay guard above (verdict + exact failed set per published case); the TS names no longer exist to census. The four-axis R9-R13 differential *result* was declared in pi-workflow-simulator#67 comment 9710 and independently rechecked in that lane's review report - it was never an in-repo data file, and it is not one now |
  * | `reconcileDirectoryRows` / `filesOnDisk` (TS files ↔ table) | `reconcile()` below (catalog documents ↔ this table) |
  *
  * The frontier target anchor is unchanged and still machine-readable:

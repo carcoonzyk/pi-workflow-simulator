@@ -72,7 +72,7 @@ The lane ledger and the decisions behind it live on OneDev map
 - `src/vendor/pi-subagents/**` is a byte-identical vendored kernel measured by
   `test/vendor/vendor-provenance.test.ts`; see [docs/vendor-manifest.md](docs/vendor-manifest.md).
 
-`scenarios/catalog/` ships 106 documents in 10 families. The index gate is total: a
+`scenarios/catalog/` ships 106 documents in 11 families. The index gate is total: a
 published document with no verifying index is a refusal, so a document cannot land
 unaddressable. The R9-R13 carriers (`round-loop-gating`, `governed-lane-barrier`) were
 migrated by pi-workflow-simulator#67; each one carries a mutation witness under

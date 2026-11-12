@@ -11,8 +11,11 @@
   `scripts/gate-repeat-summary.ts`): runs the whole gate N times and requires one outcome,
   comparing exit codes *and* test counts, with an unmeasurable run treated as a mismatch
   rather than agreement (pi-workflow-simulator#70).
-- `test/docs/command-audit.test.ts`: no page may hand a `.ts`/`.js`/`.mjs` path to `run` or
-  `validate` outside a declared historical section, and the allow-list is compared both ways.
+- `test/docs/command-audit.test.ts` + `test/docs/command-pages.ts`: no page a caller can reach may
+  hand a `.ts`/`.js`/`.mjs` path to `run` or `validate` outside a declared historical section. The
+  domain is the repository-root pages, `docs/**` **and** the shipped `scenarios/catalog/**/SOURCE.md`
+  pages, asserted against the tree both ways, with a synthetic positive control over those page
+  shapes; the allow-list is compared both ways.
 - `test/guards/scenarios-layout.test.ts`: `scenarios/` is exactly `{candidates, catalog, drafts}`,
   no module scenario lives under it, and the only JavaScript left is a catalog target pinned by
   its carrier's digest.
@@ -34,13 +37,28 @@
   are the only inputs, every other suffix is exit 2 + `scenario.unsupported-format`, with no
   default branch and no module fallback. The old line still advertised `.ts/.js/.mjs` as the
   "legacy module path" after the #68 cutover deleted it (C5 review note N1).
-- `scenarios/e2e/**` (28 fixture files) moved to `test/scenarios/**` with its bytes unchanged,
+- `scenarios/e2e/**` (29 fixture files) moved to `test/scenarios/**` with its bytes unchanged,
   and `scenarios/tsconfig.json` was deleted: `scenarios/` is now exactly `candidates/`,
   `catalog/` and `drafts/`, each non-shipping directory documenting itself
   (pi-workflow-simulator#66 D0).
 - `test/differential/five-cases.test.ts` case 4 arms its abort from two observed kernel events
   instead of a `setImmediate`, and `test/drafts/concurrency.test.ts` names the archive race a
   losing child writer can hit instead of asserting every child exits 0 (#70).
+- Documentation figures corrected against the one-hand evidence: the fixture move is 29 files (not
+  28) and the archive race reproduced 2/360 children (not 6/360) in
+  `docs/evidence/C/hard-cutover.md`; the catalog ships 11 families (not 10) in `README.md`; the
+  "nothing reds" claim about the frozen authoring fixture in
+  `docs/evidence/C/structural-guards-c5.md` was wrong - its bytes are digest-guarded, only the
+  behavioural replay is gone.
+
+### Known gap
+
+- `pi-workflow-simulator#30`'s third closing condition (an independent `report-missing` case) is
+  **not** satisfiable in this release: the simulator's child-result projection
+  (`src/kernel/launch-bridge.ts` `toKernelResult`, `src/contracts/launch.ts` `LaunchChildResult`)
+  drops `outputReference` / `artifactPaths`, so the published carriers' `reportMissing()` branch
+  cannot be entered, and the empty-output branch is masked by the harness trailer. Recorded with its
+  measurements in `docs/evidence/C/hard-cutover.md` §8.
 
 ### Removed
 

@@ -1,11 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import {
+  EXCLUDED_DIRECTORIES,
+  PAGE_ROOTS,
+  RETIRED_COMMAND,
+  auditedPages,
+  auditHits,
+  key,
+  scanPage,
+  type CommandHit,
+  type HistoricalCommand,
+} from "./command-pages.ts";
 
 /**
- * The documentation command audit (pi-workflow-simulator#66 item A2).
+ * The documentation command audit (pi-workflow-simulator#66 items A2 and B2).
  *
  * The hard cutover (#68) deleted the scenario-module loader, so `run <x>.ts` is not a
  * slow path any more - it is an exit-2 refusal named `scenario.unsupported-format`.
@@ -14,143 +25,66 @@ import { fileURLToPath } from "node:url";
  * (`test/guards/no-legacy-scenario-path.test.ts`) proves the mechanism is gone, but
  * only a scan of the pages can prove the pages agree.
  *
+ * Review round 0 of the phase acceptance (C7) rejected the first version of this guard
+ * for a domain escape: it read README + CHANGELOG + `docs/**` while claiming "no page",
+ * so a retired command written into `CONTEXT.md` or into the shipped
+ * `scenarios/catalog/<family>/SOURCE.md` was invisible (measured: 5/5 still green). The
+ * domain now lives in `test/docs/command-pages.ts` and covers the repository-root
+ * pages, `docs/**` and `scenarios/catalog/**`; the last two tests below pin the
+ * domain both ways and exercise the shape that escaped.
+ *
  * The rule is deliberately one-sided:
  *
- * - a **command line** that hands a `.ts`/`.js`/`.mjs` path to `run`/`validate` (or an
- *   old `--scenario <x>.ts` flag) is a finding;
- * - prose that merely *names* a retired path (``scenarios/r9/foo.ts`` in a migration
- *   table) is not a command and stays legal - the pages must still be able to describe
- *   history;
+ * - a **command line** that hands a `.ts`/`.js`/`.mjs` path to `run`/`validate` (or
+ *   an old `--scenario <x>.ts` flag) is a finding;
+ * - prose that merely *names* a retired path (`scenarios/r9/foo.ts` in a migration
+ *   table) is not a command and stays legal - the pages must still be able to
+ *   describe history;
  * - an executable retired command may only survive inside a section that is listed in
  *   `ALLOWED_HISTORICAL_COMMANDS` **and** carries an explicit retirement marker. The
- *   list is compared both ways, so a stale row fails as loudly as an undeclared hit:
- *   the whitelist cannot silently grow, and it cannot quietly rot.
+ *   list is compared both ways, so a stale row fails as loudly as an undeclared hit.
  *
  * Today the list is empty: no page needs an executable retired command, because every
  * page can state the JSON replacement instead.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** A retired-module command: the CLI binary, a subcommand, and a non-JSON path. */
-const RETIRED_COMMAND =
-  /\bpi-workflow-simulator\s+(?:run|validate)\b[^\n]*\.(?:ts|js|mjs|cjs)\b|\b--scenario(?:=|\s+)[^\s`'"]*\.(?:ts|js|mjs|cjs)\b/u;
-
-/** A marker that says "this section is history, not an instruction". */
-const RETIREMENT_MARKER = /(?:历史|已退役|已删除|retired|historical)/u;
-
-interface HistoricalCommand {
-  /** Repository-relative page, POSIX separators. */
-  readonly page: string;
-  /** The heading the command sits under; `(preamble)` before the first heading. */
-  readonly section: string;
-  /** The offending line, trimmed - the whitelist entry must match it exactly. */
-  readonly command: string;
-}
-
 /**
  * The explicit allow-list. Empty on purpose: the cutover left no page that needs to
  * show an executable retired command, and adding one is a review decision, not an
- * accident. `test/docs/command-audit.test.ts` asserts this both ways.
+ * accident. The second test asserts this both ways.
  */
 const ALLOWED_HISTORICAL_COMMANDS: readonly HistoricalCommand[] = [];
 
-/** Every Markdown page the audit reads: the two root pages plus everything under docs/. */
-function auditedPages(): string[] {
-  const pages = ["README.md", "CHANGELOG.md"];
-  const walk = (directory: string): void => {
-    for (const entry of readdirSync(join(ROOT, directory), { withFileTypes: true }).sort((a, b) =>
-      a.name.localeCompare(b.name),
-    )) {
-      const path = `${directory}/${entry.name}`;
-      if (entry.isDirectory()) walk(path);
-      else if (entry.name.endsWith(".md")) pages.push(path);
-    }
-  };
-  walk("docs");
-  return pages;
-}
-
-interface CommandHit extends HistoricalCommand {
-  /** True when the enclosing section declares itself historical. */
-  readonly markedHistorical: boolean;
-}
-
-/**
- * Splits a page into sections and reports every retired command line with the heading
- * it sits under. Fenced blocks are tracked so that a `#` comment inside a shell example
- * is not mistaken for a heading, and so that the marker is read from the same section
- * the reader sees.
- */
-function scanPage(page: string): CommandHit[] {
-  const lines = readFileSync(join(ROOT, page), "utf8").split("\n");
-  const hits: CommandHit[] = [];
-  let section = "(preamble)";
-  let inFence = false;
-  const sectionLines = new Map<string, string[]>();
-  const current: string[] = [];
-  const flush = (): void => {
-    sectionLines.set(section, [...current]);
-  };
-  for (const line of lines) {
-    if (/^\s*(?:```|~~~)/u.test(line)) {
-      inFence = !inFence;
-      current.push(line);
-      continue;
-    }
-    if (!inFence && /^#{1,6}\s/u.test(line)) {
-      flush();
-      current.length = 0;
-      section = line.replace(/^#+\s*/u, "").trim();
-      // The heading itself is part of the section: a page may mark a section as
-      // historical in its title ("历史：已退役的 TS 入口") and put the command below it.
-      current.push(line);
-      continue;
-    }
-    current.push(line);
-    const match = line.match(RETIRED_COMMAND);
-    if (match === null) continue;
-    hits.push({
-      page,
-      section,
-      command: line.trim(),
-      markedHistorical: false,
-    });
-  }
-  flush();
-  return hits.map((hit) => ({
-    ...hit,
-    markedHistorical: RETIREMENT_MARKER.test((sectionLines.get(hit.section) ?? []).join("\n")),
-  }));
-}
-
-function key(entry: HistoricalCommand): string {
-  return `${entry.page}\u0000${entry.section}\u0000${entry.command}`;
-}
-
 test("no page shows a runnable retired-module command outside a declared historical section", () => {
-  const hits = auditedPages().flatMap(scanPage);
+  const hits = auditHits(ROOT);
   const unmarked = hits.filter((hit) => !hit.markedHistorical).map(key);
   assert.deepEqual(
     unmarked,
     [],
     `these command lines tell a caller to run a .ts/.js/.mjs scenario, which is an exit-2 refusal now: ${unmarked.join(" | ")}`,
   );
-  // The page set is not vacuous: the audit really reads the two root pages and the
-  // usage page, so "no hits" is a measurement over a non-empty domain.
-  const pages = auditedPages();
-  for (const required of ["README.md", "CHANGELOG.md", "docs/USAGE.md"]) {
+  // The page set is not vacuous: it really reads the pages a caller can reach,
+  // including the ones that ship inside the package.
+  const pages = auditedPages(ROOT);
+  for (const required of [
+    "README.md",
+    "CHANGELOG.md",
+    "CONTEXT.md",
+    "RETROFIT.md",
+    "docs/USAGE.md",
+    "scenarios/catalog/workflow-verdict-routing/SOURCE.md",
+    "scenarios/catalog/round-loop-gating/SOURCE.md",
+    "scenarios/catalog/governed-lane-barrier/SOURCE.md",
+  ]) {
     assert.equal(pages.includes(required), true, `${required} must be in the audited domain`);
   }
-  assert.ok(
-    pages.length >= 10,
-    `the audit must cover the whole docs tree, saw ${String(pages.length)}`,
-  );
+  assert.ok(pages.length >= 10, `the audit must cover the whole declared page domain, saw ${String(pages.length)}`);
 });
 
 test("every historical command is declared in the pinned allow-list, and every allow-list row still exists", () => {
   const declared = ALLOWED_HISTORICAL_COMMANDS.map(key).sort();
-  const observed = auditedPages()
-    .flatMap(scanPage)
+  const observed = auditHits(ROOT)
     .filter((hit) => hit.markedHistorical)
     .map(key)
     .sort();
@@ -166,9 +100,7 @@ test("a section marked historical carries the JSON replacement or names the refu
   // retired command has to hand them the current command in the same section. Only
   // sections that actually carry a retired command are inspected.
   const hitsBySection = new Map<string, CommandHit[]>();
-  for (const hit of auditedPages()
-    .flatMap(scanPage)
-    .filter((entry) => entry.markedHistorical)) {
+  for (const hit of auditHits(ROOT).filter((entry) => entry.markedHistorical)) {
     const id = `${hit.page}\u0000${hit.section}`;
     hitsBySection.set(id, [...(hitsBySection.get(id) ?? []), hit]);
   }
@@ -192,36 +124,77 @@ test("the audit detects the retired form it forbids, and not the prose that legi
   assert.match("pi-workflow-simulator run /abs/scenario.ts --json", RETIRED_COMMAND);
   assert.match("pi-workflow-simulator validate scenarios/r9/foo.ts", RETIRED_COMMAND);
   assert.match("pi-workflow-simulator run --scenario /abs/old.ts", RETIRED_COMMAND);
-  assert.equal(
-    RETIRED_COMMAND.test(
-      "pi-workflow-simulator run --catalog-id round-loop-gating/loop--stall",
-    ),
-    false,
-  );
-  assert.equal(
-    RETIRED_COMMAND.test("pi-workflow-simulator validate /abs/scenario.scenario.json --json"),
-    false,
-  );
+  assert.equal(RETIRED_COMMAND.test("pi-workflow-simulator run --catalog-id round-loop-gating/loop--stall"), false);
+  assert.equal(RETIRED_COMMAND.test("pi-workflow-simulator validate /abs/scenario.scenario.json --json"), false);
   assert.equal(RETIRED_COMMAND.test("| `scenarios/r9/foo.ts` | deleted by #68 |"), false);
 });
 
-test("the audited page set is the tree, not a hand-typed list", () => {
-  // A page added under docs/ must join the audit automatically; otherwise a new page
-  // could reintroduce the retired command by simply not being listed.
+test("the audited page set is the tree of the three declared roots, not a hand-typed list", () => {
+  // A page added under any root must join the audit automatically; otherwise a new
+  // page could reintroduce the retired command by simply not being listed. The
+  // enumeration here is written independently of `auditedPages` so the two can
+  // disagree.
   const onDisk: string[] = [];
-  const walk = (directory: string): void => {
+  const walk = (directory: string, recursive: boolean): void => {
     for (const entry of readdirSync(join(ROOT, directory), { withFileTypes: true })) {
-      const path = `${directory}/${entry.name}`;
-      if (entry.isDirectory()) walk(path);
-      else if (entry.name.endsWith(".md"))
-        onDisk.push(relative(ROOT, join(ROOT, path)).split("\\").join("/"));
+      const path = directory === "" ? entry.name : `${directory}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (recursive && !EXCLUDED_DIRECTORIES.includes(entry.name)) walk(path, true);
+      } else if (entry.name.endsWith(".md")) {
+        onDisk.push(path);
+      }
     }
   };
-  walk("docs");
-  const audited = auditedPages().filter((page) => page !== "README.md" && page !== "CHANGELOG.md");
+  for (const pageRoot of PAGE_ROOTS) walk(pageRoot.directory, pageRoot.recursive);
   assert.deepEqual(
-    audited.sort(),
-    onDisk.sort(),
-    "the audit must read exactly the Markdown files under docs/",
+    auditedPages(ROOT),
+    [...new Set(onDisk)].sort(),
+    "the audit must read exactly the Markdown pages of its declared roots",
   );
+  for (const page of auditedPages(ROOT)) {
+    for (const excluded of EXCLUDED_DIRECTORIES) {
+      assert.equal(page.startsWith(excluded + "/"), false, `${page} lives in an excluded tree (${excluded})`);
+    }
+  }
+});
+
+test("a retired command on a shipped SOURCE.md or a repository-root page reds, not just under docs/", () => {
+  // Synthetic positive control for the escape C7 measured: the same page *shapes* the
+  // old domain missed, carrying the same forbidden line, must be found. The mirror is
+  // built from the real pages (so the shape is the shipped shape, not a mock) in
+  // /mnt/tmp, and the un-modified copy is the negative control.
+  const mirror = mkdtempSync(join("/mnt/tmp", "pws-c6b-audit-mirror-"));
+  const injected = "# 历史：已退役的入口\n\npi-workflow-simulator run /abs/legacy-scenario.ts\n";
+  const shapes = [
+    "CONTEXT.md",
+    "RETROFIT.md",
+    "docs/USAGE.md",
+    "scenarios/catalog/workflow-verdict-routing/SOURCE.md",
+    "scenarios/catalog/round-loop-gating/SOURCE.md",
+  ] as const;
+  try {
+    for (const shape of shapes) {
+      const copy = join(mirror, ...shape.split("/"));
+      mkdirSync(dirname(copy), { recursive: true });
+      copyFileSync(join(ROOT, ...shape.split("/")), copy);
+    }
+    for (const shape of shapes) {
+      // The control is the delta, not an absolute count: whatever the real page already
+      // carries is measured first, so exactly one new hit can only be the injected line.
+      const before = scanPage(mirror, shape).length;
+      const copy = join(mirror, ...shape.split("/"));
+      writeFileSync(copy, readFileSync(copy, "utf8") + "\n" + injected);
+      const hits = scanPage(mirror, shape);
+      assert.equal(hits.length, before + 1, shape + ": the injected line must add exactly one hit");
+      const added = hits[hits.length - 1];
+      assert.deepEqual(
+        added === undefined ? undefined : [added.page, added.section, added.command],
+        [shape, "历史：已退役的入口", "pi-workflow-simulator run /abs/legacy-scenario.ts"],
+        shape + ": a retired command on this page must be found and named (page/section/line)",
+      );
+      assert.equal(added?.markedHistorical, true, shape + ": the marker is read from the enclosing section");
+    }
+  } finally {
+    rmSync(mirror, { recursive: true, force: true });
+  }
 });
