@@ -258,7 +258,7 @@ test("ALL_LEGS still carries the pre-refactor rows in the pre-refactor order", (
   assert.equal(uniqueIds.size, FROZEN_LEG_IDS.length, "leg ids must stay unique");
 });
 
-test("the ledger's carrier tail is the renamed module's own export, not a re-typed copy", async () => {
+test("the ledger spreads carriers.ts's own rows (element identity, not a re-typed copy)", async () => {
   const carriers = await importCarriers();
   const legs = carriers["PUBLISHED_CARRIER_LEGS"] as readonly LedgerLeg[];
   assert.equal(legs.length, 27, "carriers.ts must still export 27 legs");
@@ -267,4 +267,20 @@ test("the ledger's carrier tail is the renamed module's own export, not a re-typ
     projectionOf(legs),
     "ledger.ts must spread carriers.ts's PUBLISHED_CARRIER_LEGS as-is; the visible tail drifted",
   );
+  // The projection check above only catches *drift*. A hand-copied second list with the same
+  // values - `...PUBLISHED_CARRIER_LEGS.map((leg) => ({ ...leg }))` - passes it untouched, so
+  // that assertion cannot tell a spread from a re-typed copy. Reference identity is exactly
+  // what separates the two, so every one of the 27 tail positions is compared with
+  // `strictEqual` (not just the first and last): the ledger must hold the very objects the
+  // carrier module exports.
+  const tail = ALL_LEGS.slice(ALL_LEGS.length - legs.length);
+  assert.equal(tail.length, legs.length, "the carrier tail must keep the same row count as the export");
+  for (const [index, leg] of legs.entries()) {
+    assert.strictEqual(
+      tail[index],
+      leg,
+      "ALL_LEGS tail position " + index + " (" + leg.id + ") must be the very object reference " +
+        "carriers.ts exports; a value-equal copy means the ledger re-types its carrier rows instead of spreading them",
+    );
+  }
 });
