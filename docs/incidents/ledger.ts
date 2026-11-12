@@ -35,7 +35,7 @@ import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
 import type { JsonScenarioIdentityV2 } from "../../src/scenario/json/types.ts";
 import type { LedgerLeg } from "./types.ts";
 import { INCIDENTS } from "./entries/index.ts";
-import { R9_R13_LEGS } from "./entries/r9-r13.ts";
+import { PUBLISHED_CARRIER_LEGS } from "./entries/carriers.ts";
 
 /** Repository root, derived from this module's own location (never `process.cwd()`). */
 export const REPO_ROOT = join(import.meta.dirname, "..", "..");
@@ -104,14 +104,18 @@ export function relativeReportPath(leg: LedgerLeg): string {
 
 /**
  * Every leg the ledger validates: the incident corpus (R1-R8) first, then the published
- * carrier legs of R9-R13 that the JSON migration added (pi-workflow-simulator#67).
+ * carrier legs (`PUBLISHED_CARRIER_LEGS`) that the JSON migration added
+ * (pi-workflow-simulator#67, extended by #81).
  *
  * The two lists are kept apart on purpose. `INCIDENTS` is the corpus batch - its identity and
  * order are asserted by the ledger gate - while a migrated carrier leg is evidence that a
  * published document still describes the bytes it names. Merging them would make "a new
  * carrier landed" look like "a new incident was discovered".
  */
-export const ALL_LEGS: readonly LedgerLeg[] = [...INCIDENTS.flatMap((incident) => incident.legs), ...R9_R13_LEGS];
+export const ALL_LEGS: readonly LedgerLeg[] = [
+  ...INCIDENTS.flatMap((incident) => incident.legs),
+  ...PUBLISHED_CARRIER_LEGS,
+];
 
 export { INCIDENTS };
 export type { LedgerIncident, LedgerLeg, LegKind } from "./types.ts";

@@ -1,5 +1,10 @@
 /**
- * R9-R13 carrier legs for the evidence ledger (lane C3, pi-workflow-simulator#67).
+ * Published carrier legs for the evidence ledger (lane C3, pi-workflow-simulator#67).
+ *
+ * The module is named by *what these rows are* - published carrier legs, each one evidence
+ * that a catalog document still describes the bytes it names - not by the batch window they
+ * were authored in (`pi-workflow-simulator#84`). A window name is falsified by the next
+ * batch: R16/R17 already landed here, outside R9-R13.
  *
  * These are not new corpus *incidents*: R1-R8 are the incident batches, and `INCIDENTS` stays
  * pinned to them (the ledger's own gate asserts that list). What these rows add is the
@@ -71,8 +76,8 @@ const R9_CASES = [
   "verdict-frontmatter",
 ] as const;
 
-/** The 25 published legs, in carrier order (R9, R10, R11, R12, R13). */
-export const R9_R13_LEGS: readonly LedgerLeg[] = [
+/** The 27 published carrier legs, in carrier order (R9-R13, then the archived R16/R17 legs). */
+export const PUBLISHED_CARRIER_LEGS: readonly LedgerLeg[] = [
   ...R9_CASES.map((name) => green("r9-" + name, R9_PACK, name, TARGET_R9)),
   green("r9-resume-rounds", "scenarios/catalog/round-loop-gating/loop-resume-rounds.scenario.json", null, TARGET_R9),
   green("r10-clean-pass", AETHER_536_PACK, "clean-pass", TARGET_AETHER),
