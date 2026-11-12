@@ -3,7 +3,7 @@
  * still expects PASS. A runner that mapped "the target said failure" onto VIOLATION
  * would fail this leg - that mapping is exactly what design #4 section 4 forbids.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { outcomeDefinition } from "./definition.ts";
 
 export default defineScenario(

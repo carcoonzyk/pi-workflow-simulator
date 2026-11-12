@@ -3,7 +3,7 @@
  * The kernel refuses this attempt itself (no prior launch) before any stub runs, so
  * the capability has to come from the kernel trace - a caught error is still caught.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

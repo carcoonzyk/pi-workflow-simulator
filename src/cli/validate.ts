@@ -34,6 +34,7 @@ import { validationIssue, type ValidationIssue } from "../scenario/json/issues.t
 import type { JsonScenarioTarget } from "../scenario/json/types.ts";
 import { USAGE_TEXT, parseCliArgs } from "./args.ts";
 import { resolveJsonRequest, usageIssue } from "./json-request.ts";
+import { sourceKindOf, unsupportedFormatIssue } from "./source-kind.ts";
 
 export interface ValidateRequest {
   readonly scenarioPath?: string | undefined;
@@ -92,6 +93,11 @@ export type ScenarioCompiler = typeof compileScenarioCase;
 
 export function validateScenario(request: ValidateRequest, compile: ScenarioCompiler = compileScenarioCase): ValidationOutcome {
   try {
+    // Format first: a retired suffix is not a document to read, so it must not reach
+    // the resolver (which would report it as an unreadable path and hide the reason).
+    if (request.scenarioPath !== undefined && sourceKindOf(request.scenarioPath) !== "json") {
+      return invalidOutcome([unsupportedFormatIssue(request.scenarioPath)]);
+    }
     const resolved = resolveJsonRequest({
       scenarioPath: request.scenarioPath,
       catalogId: request.catalogId,

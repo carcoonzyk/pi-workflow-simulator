@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync
 import { dirname, join } from "node:path";
 import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
-import { CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teethControlOf, witnessTarget, type MigrationLeg } from "./r14-r15-pack.ts";
+import { CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, packagePath, teethControlOf, witnessTarget, type MigrationLeg } from "./r14-r15-pack.ts";
 import { PROVENANCE_DIRECTORY, RE_ANCHORED_LEGS, carrierProvenance, readProvenance } from "./r14-r15-pack-provenance.ts";
 
 /**
@@ -32,21 +32,22 @@ function legOf(carrier: string, caseName: string): MigrationLeg {
   return found;
 }
 
-test("dropping one assertion still compiles, so the census is what catches it", () => {
+test("dropping one assertion still compiles: the replay guard, not the schema, is what catches it", () => {
+  // The retired census compared a carrier's checks with the *TypeScript* module's
+  // checks. That left-hand side no longer exists (C5 deleted the modules), so the
+  // guard that still has teeth is the behavioural one: a case whose behaviour needs a
+  // check that is gone can no longer land on the verdict it declares. What this test
+  // pins is the reason the behavioural guard is needed at all - the schema cannot see
+  // a removed assertion, so "it still compiles" is never evidence of coverage.
   const leg = legOf("wayfinder-a552", "clean-pass");
   const document = carrierDocument(leg);
-  const target = (document["cases"] as Record<string, unknown>[]).find((entry) => entry["name"] === leg.caseName) as Record<string, unknown>;
-  const dropped = "one-round-launches-worker-then-reviewer";
-  assert.ok((target["checks"] as { name: string }[]).some((check) => check.name === dropped), "fixture precondition: the check exists");
-
   const stripped = structuredClone(document);
   const strippedCase = (stripped["cases"] as Record<string, unknown>[]).find((entry) => entry["name"] === leg.caseName) as Record<string, unknown>;
   const checks = strippedCase["checks"] as { name: string }[];
-  checks.splice(checks.findIndex((check) => check.name === dropped), 1);
+  assert.ok(checks.length > 1, "fixture precondition: the case declares several checks");
+  checks.splice(0, 1);
 
-  // Written at a real catalog path: the profile is derived from the location, so
-  // the stripped pack is a *valid* document, not a malformed one.
-  const root = mkdtempSync(join("/mnt/tmp", "pws-c1-teeth-strip-"));
+  const root = mkdtempSync(join("/mnt/tmp", "pws-c5-teeth-strip-"));
   try {
     const dir = join(root, "scenarios/catalog/workflow-verdict-routing");
     mkdirSync(dir, { recursive: true });
@@ -59,11 +60,7 @@ test("dropping one assertion still compiles, so the census is what catches it", 
     const path = join(dir, "stripped.pack.json");
     writeFileSync(path, JSON.stringify(stripped, null, 2) + "\n");
     const compiled = compileScenarioCase({ path, case: leg.caseName });
-    assert.equal(compiled.status, "compiled", "a removed assertion must not make the pack invalid; only the census can see it: " + JSON.stringify(compiled));
-
-    const result = census(Object.keys(leg.definition.checks), checks.map((check) => check.name));
-    assert.deepEqual(result.missing, [dropped], "the census must name exactly the assertion that vanished");
-    assert.deepEqual(result.orphans, []);
+    assert.equal(compiled.status, "compiled", "a removed assertion must not make the pack invalid: " + JSON.stringify(compiled));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

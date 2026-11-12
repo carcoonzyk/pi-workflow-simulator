@@ -10,7 +10,7 @@
  * evidence.
  */
 import assert from "node:assert/strict";
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import type { CheckContext } from "../../../src/contracts/scenario.ts";
 import { isRecord } from "../../../src/contracts/primitives.ts";
 import { ERROR_TARGET_OUTPUT } from "./definition.ts";

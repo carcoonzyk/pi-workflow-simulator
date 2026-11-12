@@ -181,7 +181,6 @@ const KERNEL_BOUND_AUTHORED = [
   // the kernel and cannot be strictly compiled; the dispatch and validate halves are
   // kernel-free and listed in the strict include above.
   "src/cli/json-simulation.ts",
-  "src/cli/simulation.ts",
   "src/extension/index.ts",
   "src/extension/tool.ts",
   "src/index.ts",
@@ -244,7 +243,6 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     // Lane A4 (#53): the selector resolver and the extension dispatcher read the
     // catalog index and contracts only.
     "src/cli/json-request.ts",
-    "src/cli/load-scenario.ts",
     // Lane C2 (pi-workflow-simulator#25): the offline `sanitize` export imports no
     // vendored byte (contracts + node:fs/path/crypto only), so it is kernel-free.
     "src/cli/sanitize.ts",
@@ -280,7 +278,6 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     // and joins the strictly compiled surface instead of drifting out of it.
     "src/predicates/**/*.ts",
     "src/preflight/compatibility.ts",
-    "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",
     "src/report/build.ts",
     "src/report/index.ts",
@@ -348,16 +345,14 @@ test("the census scanner counts type-only edges and ignores prose", () => {
   );
   const proseOnly = '// import type { Kernel } from "../../src/vendor/pi-subagents/index.ts";\nconst note = "import { x } from \\"./vendor.ts\\"";\nexport const x = 1;\n';
   assert.deepEqual(moduleSpecifiers(proseOnly, "probe.ts"), [], "a comment or string that mentions an import is not an edge");
-  // Lane B2 (pi-workflow-simulator#20): the declared scenario loader is the one
-  // specifier the census cannot resolve, and it is skipped only in that exact shape.
-  // The same source elsewhere, or a computed specifier there, stays an audit hole.
+  // Lane B2's declared loader exemption retired with the loader itself
+  // (pi-workflow-simulator#68): there is no file whose runtime specifier is skipped
+  // any more, so the *same* shape is now an audit hole wherever it appears. These
+  // two controls prove the exemption is really gone instead of silently widened.
   const loaderShape = 'export async function loadScenarioModule(path: string) {\n  return await import(path);\n}\n';
-  assert.deepEqual(moduleSpecifiers(loaderShape, "src/cli/load-scenario.ts"), [], "the declared loader site has no import edge");
-  assert.throws(
-    () => moduleSpecifiers(loaderShape, "src/cli/other.ts"),
-    /not a static string/u,
-    "the same shape in another file is still an unauditable specifier",
-  );
+  for (const file of ["src/cli/load-scenario.ts", "src/cli/other.ts"]) {
+    assert.throws(() => moduleSpecifiers(loaderShape, file), /not a static string/u, file + ": no site is exempt any more");
+  }
   assert.throws(
     () =>
       moduleSpecifiers(
@@ -365,7 +360,7 @@ test("the census scanner counts type-only edges and ignores prose", () => {
         "src/cli/load-scenario.ts",
       ),
     /not a static string/u,
-    "a computed specifier is not exempted even at the declared site",
+    "a computed specifier is refused everywhere",
   );
 });
 

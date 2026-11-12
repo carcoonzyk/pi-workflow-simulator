@@ -2,7 +2,7 @@
  * `runs.status` is UNSUPPORTED (design #4 section 1): child state lookups need a real
  * run registry. The refusal is caught; the ledger still wins.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

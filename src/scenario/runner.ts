@@ -1,5 +1,5 @@
 import { readTarget } from "../preflight/target.ts";
-import { assertPreflightOk, buildPreflight, readScenarioDefinition } from "../preflight/index.ts";
+import { assertPreflightOk, buildPreflight } from "../preflight/index.ts";
 import type { PreflightResult } from "../contracts/preflight.ts";
 import type { ScenarioDefinition } from "../contracts/scenario.ts";
 import type { CheckContext } from "../contracts/scenario.ts";
@@ -28,12 +28,14 @@ export interface RunScenarioInput {
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly homeDir?: string;
   /**
-   * The already-imported scenario module namespace. Loading a module from a path
-   * needs a dynamic specifier, which the project's dispatch guard refuses
-   * (`test/guards/dispatch-scanner.ts`), so the caller imports and the runner
-   * validates - the same seam A3's preflight already uses.
+   * The scenario to run, as a typed definition.
+   *
+   * Two producers exist and both are closed: the JSON compiler (`compileCaseDocument`,
+   * the only production path) and tests that hand a literal to the runner. Loading a
+   * module from a path would need a dynamic specifier, and that mechanism was deleted
+   * with its ESM cache defect (pi-workflow-simulator#68 / #36).
    */
-  readonly scenarioModule?: unknown;
+  readonly definition: ScenarioDefinition;
   /** Kernel watchdog budget; only protects against the simulator's own deadlock. */
   readonly watchdogMs?: number;
   /**
@@ -65,13 +67,11 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     ...(input.cwd === undefined ? {} : { cwd: input.cwd }),
     ...(input.env === undefined ? {} : { env: input.env }),
     ...(input.homeDir === undefined ? {} : { homeDir: input.homeDir }),
-    scenarioModule: input.scenarioModule,
+    definition: input.definition,
   });
   // Throws PreflightRefusedError: a failed preflight has no verdict (design #7).
   const gated = assertPreflightOk(preflight);
-  // Re-read the definition the preflight already shape-checked: the runner needs it
-  // typed, and re-validating a value is a pure operation with no IO to lose.
-  const definition = readScenarioDefinition(input.scenarioModule);
+  const definition = input.definition;
 
   const target = readTarget(gated.target.path);
   if (target.sha256 !== gated.target.sha256) {

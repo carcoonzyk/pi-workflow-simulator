@@ -9,7 +9,8 @@
     "test/**/*.test.ts",
     "scenarios/**/*.{ts,js,mjs}",
     "tools/regenerate-evidence.mjs",
-    "docs/evidence/B/*.mjs"
+    "docs/evidence/B/*.mjs",
+    "scripts/legacy/*.mjs"
   ],
   "ignoreDependencies": ["@earendil-works/pi-coding-agent"],
   "ignoreBinaries": ["biome"],

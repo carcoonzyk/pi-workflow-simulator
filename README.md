@@ -50,10 +50,12 @@ The lane ledger and the decisions behind it live on OneDev map
   (`src/predicates/`), and case selection plus compilation
   (`src/scenario/compile/`).
 - One simulation pipeline behind every entry point — CLI `run`/`validate` and the
-  Codemode tools — writing ReportV2 (`src/report/v2/`). The `.ts`/`.js`/`.mjs` module
-  loader is **historical**: every published leg is a JSON v2 carrier, and the frozen
-  TypeScript legs are kept as evidence the differential replays, not as an entry point to
-  author against (retiring the loader itself is the hard-cutover ticket, not this one).
+  Codemode tools — writing ReportV2 (`src/report/v2/`). The hard cutover landed
+  (`pi-workflow-simulator#68`): the `.ts`/`.js`/`.mjs` module loader, its
+  `defineScenario` shape check, the ReportV1 production entry and the R9-R15
+  TypeScript legs are **deleted**, so a non-JSON input is an exit-2 refusal named
+  `scenario.unsupported-format` rather than a fallback path. Old ReportV1 evidence is
+  exported by the frozen, unpackaged `scripts/legacy/sanitize-report-v1.mjs`.
 - The author-side draft writer (`src/drafts/`): atomic replace, content-sha
   revisions and a closed vocabulary of refusals.
 - The published catalog (`src/catalog/`): `catalogId` resolution, one index row
@@ -76,7 +78,7 @@ src/extension/      pi extension: simulate_workflow, validate_workflow_scenario
 src/scenario/       byte snapshot, strict validation, predicate compilation, runner
 src/catalog/        catalogId resolution, catalog.index.json build/verify + commands
 src/drafts/         author-side draft writer: atomic replace + content-sha revisions
-src/report/         ReportV1 (legacy) and ReportV2 builders, layout, sanitize
+src/report/         ReportV2 builders/layout/sanitize (V1 builders are contract fixtures, no producer)
 src/kernel/         Fake Launch injection and the event trace
 src/preflight/      scenario, target and digest preflight
 scripts/            gate helpers (format, markdown links); scripts/legacy/ is repo-only

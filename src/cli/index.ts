@@ -7,13 +7,13 @@
  * functions.
  *
  * Which pipeline a `run` uses is decided by the file extension, and by nothing else
- * (delivery contract #45 section 4):
+ * (delivery contract #45 section 4; hard cutover pi-workflow-simulator#68 item 2):
  *
  * - `.scenario.json` / `.pack.json`, or an explicit `--catalog-id`: `simulateJson`
- *   (A1 byte snapshot + A3 compile + ReportV2);
- * - `.ts` / `.js` / `.mjs`: the legacy `simulate` path and ReportV1, unchanged -
- *   retiring it is the hard cutover (C5/C6), not this ticket;
- * - anything else is refused by name rather than silently sent to one of them.
+ *   (A1 byte snapshot + A3 compile + ReportV2) - the only pipeline there is;
+ * - anything else is refused by name (`scenario.unsupported-format`, exit 2) with the
+ *   suffix it actually had. There is no third branch: the retired module loader is
+ *   gone, so a `.ts`/`.js`/`.mjs` input cannot be read by any code path.
  *
  * The cwd rule is unchanged. It is never taken from `process.cwd()`: `--cwd` is
  * passed through as given, and when it is absent the scenario's own `context.cwd` is
@@ -22,12 +22,11 @@
  * caller happened to be in.
  */
 import type { SimulationExitCode } from "../report/index.ts";
-import { describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
+import { describeOutcome, refusedOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
 import { USAGE_TEXT, parseCliArgs } from "./args.ts";
-import { simulateJson } from "./json-simulation.ts";
+import { simulateJson, type JsonSimulationRequest } from "./json-simulation.ts";
 import { sanitizeMain } from "./sanitize.ts";
-import { simulate, type SimulationRequest } from "./simulation.ts";
-import { sourceKindOf } from "./source-kind.ts";
+import { sourceKindOf, unsupportedFormatIssue } from "./source-kind.ts";
 import { validateMain } from "./validate.ts";
 
 export interface CliIo {
@@ -35,7 +34,7 @@ export interface CliIo {
   readonly writeError: (text: string) => void;
 }
 
-export interface RunCliInput extends Omit<SimulationRequest, "scenarioPath"> {
+export interface RunCliInput extends Omit<JsonSimulationRequest, "scenarioPath" | "packageRoot"> {
   readonly argv: readonly string[];
   readonly io?: CliIo;
   /** Test seam: the package root a `--catalog-id` is resolved against. */
@@ -119,6 +118,22 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
   }
 
   const kind = parsed.scenarioPath === null ? "json" : sourceKindOf(parsed.scenarioPath);
+  if (kind === "unsupported" && parsed.scenarioPath !== null) {
+    // The refusal happens before anything is read: no cwd resolution, no agent
+    // discovery, no artifact directory - the input is not a scenario at all.
+    const issue = unsupportedFormatIssue(parsed.scenarioPath);
+    const outcome = refusedOutcome([issue], issue.message);
+    // Same rule as a usage error: `--json` puts the machine copy on stdout and still
+    // gives a human the one line that says what was refused, so a shell never has to
+    // parse the payload to learn why.
+    if (parsed.json) {
+      io.write(`${JSON.stringify(outcome, null, 2)}\n`);
+      io.writeError(`${outcome.message}\n`);
+    } else {
+      io.writeError(renderCliOutcome(outcome));
+    }
+    return { exitCode: outcome.exitCode, outcome };
+  }
   const shared = {
     ...(parsed.cwd === null ? {} : { cwd: parsed.cwd }),
     ...(input.env === undefined ? {} : { env: input.env }),
@@ -128,22 +143,13 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
     ...(input.now === undefined ? {} : { now: input.now }),
     ...(input.artifactsRoot === undefined ? {} : { artifactsRoot: input.artifactsRoot }),
   };
-  const outcome =
-    parsed.catalogId !== null || kind === "json"
-      ? await simulateJson({
-          ...shared,
-          ...(parsed.scenarioPath === null ? {} : { scenarioPath: parsed.scenarioPath }),
-          ...(parsed.catalogId === null ? {} : { catalogId: parsed.catalogId }),
-          ...(parsed.caseName === null ? {} : { caseName: parsed.caseName }),
-          ...(input.packageRoot === undefined ? {} : { packageRoot: input.packageRoot }),
-        })
-      : await simulate({
-          ...shared,
-          // SAFETY: this branch is reached only when a scenario path was parsed and its
-          // extension matched the legacy module list, so the value is a string.
-          scenarioPath: parsed.scenarioPath as string,
-          ...(input.scenarioModule === undefined ? {} : { scenarioModule: input.scenarioModule }),
-        });
+  const outcome = await simulateJson({
+    ...shared,
+    ...(parsed.scenarioPath === null ? {} : { scenarioPath: parsed.scenarioPath }),
+    ...(parsed.catalogId === null ? {} : { catalogId: parsed.catalogId }),
+    ...(parsed.caseName === null ? {} : { caseName: parsed.caseName }),
+    ...(input.packageRoot === undefined ? {} : { packageRoot: input.packageRoot }),
+  });
 
   if (parsed.json) {
     io.write(`${JSON.stringify(outcome, null, 2)}\n`);
@@ -173,8 +179,14 @@ export async function main(argv: readonly string[]): Promise<number> {
 export { parseCliArgs, USAGE_TEXT } from "./args.ts";
 export type { SelectorCommand, ValidateCommand } from "./args.ts";
 export { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE, runSanitizeCli, sanitizeMain } from "./sanitize.ts";
-export { SCENARIO_MODULE_EXTENSIONS, loadScenarioModule, readScenarioContext, type ScenarioContextRead, type ScenarioModuleLoad } from "./load-scenario.ts";
-export { simulate, type SimulationRequest } from "./simulation.ts";
 export { simulateJson, type JsonSimulationRequest } from "./json-simulation.ts";
-export { sourceKindOf, type SourceKind } from "./source-kind.ts";
+export {
+  JSON_PACK_SUFFIX,
+  JSON_SCENARIO_SUFFIX,
+  JSON_SCENARIO_SUFFIXES,
+  UNSUPPORTED_FORMAT_CODE,
+  sourceKindOf,
+  unsupportedFormatIssue,
+  type SourceKind,
+} from "./source-kind.ts";
 export { runValidateCli, validateScenario, type ValidateCliInput, type ValidateCliResult, type ValidateRequest } from "./validate.ts";

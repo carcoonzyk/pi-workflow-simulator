@@ -6,7 +6,7 @@
  * The timer read lives in its own target file: the census scans a whole script, so a
  * shared target would report the timer capability on every other surface's leg.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

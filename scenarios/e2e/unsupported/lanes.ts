@@ -4,7 +4,7 @@
  * launches - so the capability is recorded from the plan and the stage launch stays
  * visible as an ordinary call. The scenario therefore has to describe that stage.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

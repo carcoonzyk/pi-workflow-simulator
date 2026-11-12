@@ -2,7 +2,7 @@
  * `runs.host` is UNSUPPORTED (design #4 section 1): the simulator never runs a host
  * command. The script catches the refusal and claims PASS; the ledger still wins.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

@@ -28,7 +28,7 @@ function preflightFor(fixture: PreflightFixture) {
     cwd: fixture.cwd,
     homeDir: fixture.homeDir,
     env: fixture.env,
-    scenarioModule: fixture.module(),
+    definition: fixture.definition(),
   });
 }
 
@@ -80,13 +80,13 @@ test("a failed preflight cannot be carried into a simulation", () => {
 	const fixture = makePreflightFixture({ script: SWALLOWING_HOST_SCRIPT });
 	try {
 		const refusals = [
-			buildPreflight({ scenarioPath: fixture.scenarioPath, homeDir: fixture.homeDir, env: fixture.env, scenarioModule: fixture.module() }),
+			buildPreflight({ scenarioPath: fixture.scenarioPath, homeDir: fixture.homeDir, env: fixture.env, definition: fixture.definition() }),
 			buildPreflight({
 				scenarioPath: fixture.scenarioPath,
 				cwd: fixture.cwd,
 				homeDir: fixture.homeDir,
 				env: fixture.env,
-				scenarioModule: fixture.module({ args: { bad: () => 1 } }),
+				definition: fixture.definition({ args: { bad: () => 1 } }),
 			}),
 		];
 		for (const preflight of refusals) {

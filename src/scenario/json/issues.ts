@@ -15,6 +15,9 @@ export type ValidationIssueKind = (typeof VALIDATION_ISSUE_KINDS)[number];
 export const JSON_SCENARIO_ISSUE_CODES = [
   "invalid-path",
   "unreadable-source",
+  // Not a document defect: the *input format* is retired (pi-workflow-simulator#68).
+  // It lives in this vocabulary so a caller matches one code, not a sentence.
+  "unsupported-format",
   "byte-order-mark",
   "invalid-utf8",
   "malformed-json",
@@ -41,6 +44,7 @@ export type JsonScenarioIssueCode = (typeof JSON_SCENARIO_ISSUE_CODES)[number];
 const ISSUE_KIND_BY_CODE: Readonly<Record<JsonScenarioIssueCode, ValidationIssueKind>> = {
   "invalid-path": "io",
   "unreadable-source": "io",
+  "unsupported-format": "io",
   "byte-order-mark": "encoding",
   "invalid-utf8": "encoding",
   "malformed-json": "syntax",

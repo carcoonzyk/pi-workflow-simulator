@@ -111,10 +111,14 @@ test("the docs no longer ask a reader to run a TypeScript scenario", () => {
   }
 });
 
-test("the historical TypeScript legs are labelled as history, not silently removed", () => {
+test("the retired TypeScript legs are labelled as deleted, not silently removed", () => {
+  // C5 retired the legs themselves (pi-workflow-simulator#68), so the label changed from
+  // "历史" to "已删除". The guard keeps its job: the docs must say what happened to the TS
+  // shape, must still name the published families, and must name the #36 boundary.
   const usage = readFileSync(join(ROOT, "docs", "USAGE.md"), "utf8");
-  assert.equal(usage.includes("## 2. 场景形状（TS 模块形态 = 历史；现行见 §10）"), true, "the TS shape section must be marked historical");
-  assert.equal(usage.includes("历史证据"), true, "USAGE must say the frozen TS modules are historical evidence");
+  assert.equal(usage.includes("## 2. 场景形状（TS 模块形态 = 已删除）"), true, "the TS shape section must be marked deleted");
+  assert.equal(usage.includes("已删除"), true, "USAGE must say the loader and the legs are gone");
+  assert.equal(usage.includes("scenario.unsupported-format"), true, "USAGE must name the refusal a TS input gets now");
   assert.equal(usage.includes("round-loop-gating") && usage.includes("governed-lane-barrier"), true, "USAGE must name the two new families");
   assert.equal(usage.includes("#36"), true, "USAGE must name the ESM-loader retirement ticket, so the boundary is explicit");
 });

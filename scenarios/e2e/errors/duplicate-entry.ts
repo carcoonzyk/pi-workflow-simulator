@@ -3,7 +3,7 @@
  * The table is refused before the kernel runs - no launch, no checks, no verdict by
  * assertion. A scenario-data shape defect must not be reported as a VIOLATION.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { errorDefinition } from "./definition.ts";
 
 export default defineScenario(

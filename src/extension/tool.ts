@@ -4,10 +4,12 @@
  * Discovery is on demand: exposure "codemode" keeps it out of the model's tool list
  * and reachable through searchTools / describeTool.
  *
- * The tool is an adapter over the *same* entry the CLI uses: simulateJson for a JSON
- * v2 input, simulate for a legacy module. It owns no pipeline, no report and no
- * verdict, which is why "same input, same verdict, same identity" holds between the
- * two surfaces without either one re-implementing the rule.
+ * The tool is an adapter over the *same* entry the CLI uses: `simulateJson`, the only
+ * pipeline there is (the legacy module path retired in pi-workflow-simulator#68). It
+ * owns no pipeline, no report and no verdict, which is why "same input, same verdict,
+ * same identity" holds between the two surfaces without either one re-implementing
+ * the rule - including the refusal of a retired input suffix, which is the same
+ * `scenario.unsupported-format` issue the CLI produces.
  *
  * The result is deliberately *not* the trajectory: a caller receives the outcome
  * category, the verdict, the failed check names, the identity, the located issues
@@ -17,10 +19,9 @@
  * There is no "validation" argument and none is accepted: the preflight runs inside
  * the pipeline, so a caller cannot hand the simulator a validation transcript.
  */
-import { describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
+import { describeOutcome, refusedOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
 import { simulateJson } from "../cli/json-simulation.ts";
-import { simulate } from "../cli/simulation.ts";
-import { sourceKindOf } from "../cli/source-kind.ts";
+import { sourceKindOf, unsupportedFormatIssue } from "../cli/source-kind.ts";
 import { readToolRequest, type ToolRequest } from "./request.ts";
 import {
   OUTCOME_FIELD_SCHEMAS,
@@ -51,8 +52,6 @@ export function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<S
     exitCode: outcome.exitCode,
     verdict: outcome.verdict,
     expectationMatched: outcome.expectationMatched,
-    scenarioPath: outcome.scenarioPath,
-    targetPath: outcome.targetPath,
     scenarioIdentity: outcome.scenarioIdentity === null ? null : { ...outcome.scenarioIdentity },
     issues: outcome.issues.map((issue) => ({ ...issue })),
     failedChecks: [...outcome.failedChecks],
@@ -141,20 +140,20 @@ async function runTool(options: SimulateWorkflowToolOptions, params: unknown): P
   const read = readToolRequest(params, SIMULATE_WORKFLOW_TOOL_NAME);
   if (!read.ok) return usageResult(read.message);
   const { scenarioPath, catalogId, caseName } = read.request;
-  const shared = contextOf(options, read.request);
   let outcome: SimulationOutcome;
-  if (catalogId !== null || (scenarioPath !== null && sourceKindOf(scenarioPath) === "json")) {
+  if (scenarioPath !== null && sourceKindOf(scenarioPath) !== "json") {
+    // Same refusal the CLI gives, before anything is read: the retired suffixes are
+    // not scenarios, and a Codemode caller must not get a weaker answer than a shell.
+    const issue = unsupportedFormatIssue(scenarioPath);
+    outcome = refusedOutcome([issue], issue.message);
+  } else {
     outcome = await simulateJson({
-      ...shared,
+      ...contextOf(options, read.request),
       ...(scenarioPath === null ? {} : { scenarioPath }),
       ...(catalogId === null ? {} : { catalogId }),
       ...(caseName === null ? {} : { caseName }),
       ...(options.packageRoot === undefined ? {} : { packageRoot: options.packageRoot }),
     });
-  } else {
-    // SAFETY: readToolRequest guarantees exactly one selector, so reaching here means
-    // scenarioPath is a string (a catalogId always takes the JSON branch above).
-    outcome = await simulate({ scenarioPath: scenarioPath as string, ...shared });
   }
   return {
     content: [{ type: "text", text: describeOutcome(outcome) }],

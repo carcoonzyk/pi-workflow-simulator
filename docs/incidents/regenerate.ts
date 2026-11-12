@@ -18,7 +18,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { simulateJson } from "../../src/cli/json-simulation.ts";
-import { simulate } from "../../src/cli/simulation.ts";
 import type { SimulationVerdict } from "../../src/contracts/verdict.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
@@ -113,26 +112,21 @@ export interface DiskReport {
 /**
  * Runs one leg with the pinned run id.
  *
- * A migrated leg is a JSON carrier, so it runs through the ReportV2 path
- * (`simulateJson`); the legacy TS path stays behind the same function so a leg that
- * somehow still names a module keeps working. Both answer `SimulationOutcome`, so
- * the verification below is version-agnostic.
+ * Every ledger leg is a JSON carrier, so it runs through the only pipeline there is
+ * (`simulateJson`, ReportV2). A leg that somehow still names a module is a **hard
+ * failure**, not a fallback: the ReportV1 path retired in pi-workflow-simulator#68,
+ * and regenerating evidence from a mechanism that no longer exists would either
+ * crash deeper down or - worse - produce an outcome nobody can reproduce.
  */
 export async function runLeg(leg: LedgerLeg): Promise<SimulationOutcome> {
-  if (isJsonLeg(leg)) {
-    return simulateJson({
-      scenarioPath: join(REPO_ROOT, leg.scenarioPath),
-      ...(leg.caseName === undefined ? {} : { caseName: leg.caseName }),
-      cwd: ensureEvidenceProject(),
-      homeDir: EVIDENCE_HOME,
-      env: {},
-      artifactsRoot: artifactsRoot(),
-      runId: evidenceRunId(leg),
-      watchdogMs: 30_000,
-    });
+  if (!isJsonLeg(leg)) {
+    throw new Error(
+      leg.id + " names " + leg.scenarioPath + ", which is not a .scenario.json/.pack.json carrier: the ReportV1 module pipeline retired in pi-workflow-simulator#68",
+    );
   }
-  return simulate({
+  return simulateJson({
     scenarioPath: join(REPO_ROOT, leg.scenarioPath),
+    ...(leg.caseName === undefined ? {} : { caseName: leg.caseName }),
     cwd: ensureEvidenceProject(),
     homeDir: EVIDENCE_HOME,
     env: {},

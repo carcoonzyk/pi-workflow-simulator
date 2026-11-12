@@ -40,7 +40,7 @@ export interface CompileScenarioCaseInput {
 function nonJsonSource(path: string): string {
   return (
     JSON.stringify(path) +
-    " is neither *.scenario.json nor *.pack.json; the legacy TS loader is a separate path that A3 does not enter"
+    " is neither *.scenario.json nor *.pack.json; since the hard cutover (pi-workflow-simulator#68) the CLI refuses it earlier by name as scenario.unsupported-format, and this message is the compile-layer half of the same rule"
   );
 }
 

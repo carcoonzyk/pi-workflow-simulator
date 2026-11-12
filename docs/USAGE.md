@@ -9,7 +9,7 @@
 
 ## 1. 两个入口，同一条管线
 
-两个入口都是薄适配器，共用 `src/cli/simulation.ts` 的 `simulate()`：一次场景只有一条运行管线，
+两个入口都是薄适配器，共用 `src/cli/json-simulation.ts` 的 `simulateJson()`：一次场景只有一条运行管线，
 所以"同一场景、同一判定"是结构事实，不是约定。
 
 ```bash
@@ -18,9 +18,11 @@ pi-workflow-simulator run --catalog-id round-loop-gating/loop--clean-pass --cwd 
 pi-workflow-simulator validate scenarios/catalog/round-loop-gating/loop.pack.json --case stall
 ```
 
-> **历史**：v0.1 的 `.ts` 场景模块（`scenarios/rN/*.ts`）已冻结为历史证据，生产文档不再以它们为入口；
-> 现行交付全部是 JSON v2 载体（§10）。legacy 模块加载器仍在代码里直到硬切换票删除它，
-> 但任何新场景/新载体都只能写成 `.scenario.json` / `.pack.json`。
+> **硬切换已落地（pi-workflow-simulator#68）**：v0.1 的 `.ts` 场景模块（`scenarios/rN/*.ts`）与
+> `scenarios/shared` 已从仓库删除，模块加载器、ReportV1 生产入口与 ESM 缓存缺陷（#36）一并消失。
+> 现行交付**只有** JSON v2 载体（§10）：`.ts`/`.js`/`.mjs`/`.yaml` 输入一律 exit 2 +
+> 具名 `scenario.unsupported-format`，且不读、不载、不跑。
+> 旧 ReportV1 报告的导出保留为仓内只读脚本 `scripts/legacy/sanitize-report-v1.mjs`（§7），不进发布包。
 
 ```js
 // Codemode 入口：按需发现，不常驻模型工具面（exposure = "codemode"）
@@ -34,15 +36,18 @@ result.artifacts;         // { reportPath, tracePath, summaryPath } 或 null
 Codemode 工具**不接受** `validation` 之类的校验转述（`src/extension/tool.ts` 的参数 schema 里没有这个字段）：
 前置校验在管线内部跑，调用方无法把一份"校验通过"的声明塞进来。
 
-## 2. 场景形状（TS 模块形态 = 历史；现行见 §10）
+## 2. 场景形状（TS 模块形态 = 已删除）
 
-> **历史**：本节描述的是 v0.1 的 TS 场景模块（默认导出一份 `ScenarioDefinition`）。
-> R1-R8 与 R9-R13 的 TS 模块都已冻结为**历史证据**（用于差分与溯源），生产交付是
-> §10 的 JSON v2 载体。读这一节只为理解差分与历史报告列里那些字段；不要按它写新场景。
+> **已删除**：本节描述的是 v0.1 的 TS 场景模块（默认导出一份 `ScenarioDefinition`）。
+> 模块加载器、`defineScenario` 形状校验与 R9-R15 的 TS 目录都在 pi-workflow-simulator#68 中删除，
+> 生产交付是 §10 的 JSON v2 载体；下面这段代码只用于读懂历史报告与 `docs/evidence/C` 里的差分记录。
+> 不要按它写新场景——今天写一个 `.ts` 场景，得到的是 exit 2 的 `scenario.unsupported-format`。
 
-一个历史 TS 场景是一个模块，**默认导出**一份定义（`src/contracts/scenario.ts` 的 `ScenarioDefinition`）：
+一个历史 TS 场景曾是一个模块，**默认导出**一份定义（`src/contracts/scenario.ts` 的 `ScenarioDefinition`）：
 
 ```ts
+// 历史代码，已不可运行：defineScenario 随模块加载器一起删除。
+// 现行等价物是 .scenario.json 文档，见 §10 与 schemas/v2/*.schema.json。
 import { defineScenario } from "../src/preflight/index.ts";
 
 export default defineScenario({
@@ -70,10 +75,10 @@ export default defineScenario({
 
 | 事实 | 依据 |
 | --- | --- |
-| 模块路径必须**绝对**，扩展名 `.ts/.js/.mjs`，且是已存在的普通文件 | `src/cli/load-scenario.ts` `checkScenarioPath` |
-| `target.path` 相对路径按**场景文件所在目录**解析 | `src/preflight/target.ts` `resolveTargetPath` |
+| ~~模块路径必须**绝对**，扩展名 `.ts/.js/.mjs`~~ → 现行：**只有** `.scenario.json`/`.pack.json` 被读取，其余后缀 exit 2 + `scenario.unsupported-format` | `src/cli/source-kind.ts` |
+| `target.path`：draft 可绝对或包根相对，catalog 只可引用 `scenarios/catalog/` 内资产 | `src/scenario/compile/path.ts` |
 | `target.sha256` 是磁盘字节的摘要；脚本内容一改就是另一个目标 | `src/preflight/target.ts` `readTarget` |
-| `defineScenario` 在模块加载时就校验字段形状，畸形场景是 exit 2，不是一次模拟 | `src/preflight/scenario-module.ts` |
+| 畸形场景是 exit 2、带定位的 `code/pointer`，不是一次模拟（V1 的 `defineScenario` 已随加载器删除，现行由 A1 schema 承担） | `schemas/v2/*.schema.json`、`src/scenario/json/schema.ts` |
 | `results` 的 `when` 匹配**实际 Fake Launch**；同 key 同参数 fingerprint 的内核复用不消耗新条目 | `src/scenario/table.ts`、`src/kernel/*`；设计 #4 §2 |
 | `return` 与 `throw` 二选一，顺序无意义；`fault.kind` 只是场景索引标签 | `src/contracts/scenario.ts` `ResultEntry` |
 | `checks` 拿到的是只读证据 `{ result, calls }`，不能改运行时 | `src/contracts/scenario.ts` `CheckContext` |
@@ -81,7 +86,9 @@ export default defineScenario({
 现成范例：`scenarios/catalog/round-loop-gating/*`（R9：机器声明块 / 轮次携带 / 熔断）、
 `scenarios/catalog/governed-lane-barrier/*`（R10-R13：串行屏障 / 有界修复轮 / 派发形状）、
 `scenarios/catalog/**` 其余八族（R1-R8，`docs/incidents/` 逐条渲染）。
-历史 TS 模块只剩 `scenarios/r9..r15`，仅被差分与溯源读取。
+历史 TS 模块（`scenarios/r9..r15`、`scenarios/shared/evidence.ts`）已删除；
+它们承载的四轴差分结果作为冻结证据留在 `docs/evidence/C/r14-r15-migration.md` §2，
+现行行为由 `test/scenario/catalog-corpus-replay.test.ts` 逐 case 重放守护。
 
 ## 3. CLI 与退出码
 
@@ -168,7 +175,7 @@ artifacts/runs/<scenario-id>/<target-sha256>/<run-id>/
   再 `stat` 三个文件；任一步失败是 exit 4，不是"大概写好了"（`src/report/write.ts`）。
 - 拒绝覆盖已存在的产物：一个运行目录只装一次运行的证据。
 - `summary.md` **不复制** `params.task`（渲染器根本不读 `calls[].params`），
-  负控哨兵见 `test/report/summary.test.ts` 与 `test/cli/sanitize.test.ts`。
+  负控哨兵见 `test/report/summary.test.ts`。
 - `trace.jsonl` 的 `call.opened` 事件**带** `params`，也就是说原始 trace 可能含 `params.task`。
 
 ## 7. 共享与脱敏（必须显式调用）
@@ -177,31 +184,40 @@ artifacts/runs/<scenario-id>/<target-sha256>/<run-id>/
 因为"重试丢上文"这类事故只能靠这些证据复核。要给别人看时，显式导出：
 
 ```bash
-pi-workflow-simulator sanitize /abs/artifacts/runs/<scenario>/<digest>/<run>/report.json --out /abs/shared-copy
+# 只导出 ReportV2（现役报告）
+pi-workflow-simulator sanitize /abs/artifacts/runs/<sourceKind>/<ref>/<sha>/<targetSha>/<run>/report.json --out /abs/shared-copy
+# 旧的 ReportV1 报告：用仓内只读脚本，产品 CLI 会具名拒绝并指到这里
+node scripts/legacy/sanitize-report-v1.mjs /abs/old/report.json --out /abs/shared-copy
 ```
 
-产出两个文件（`src/cli/sanitize.ts`）：
+产出两个文件（`src/cli/sanitize/{files,run,v2}.ts`）：
 
 | 文件 | 内容 |
 | --- | --- |
-| `report.sanitized.json` | 共享版报告：`sanitized: true` + `sanitizedReportVersion: 1` + `sourceReportSchemaVersion` + `sourceReportSha256` + `removedFieldCount`；**没有** `reportSchemaVersion` |
-| `removed-fields.md` | 逐项删减清单（字段路径 / 策略 / 删掉的字符数），并写明哪些字段**故意保留** |
+| `report.sanitized.json` | 共享版报告：`sanitized: true` + `sanitizedReportVersion: 2` + `sourceReportSchemaVersion: 2` + `sourceReportSha256` + `removedFieldCount`；**没有** `reportSchemaVersion` |
+| `removed-fields.md` | 逐项删减清单（字段路径 / 策略），并写明哪些字段**故意保留** |
 
 规则：
 
-- 删除策略只有三条：`local-path`（本地绝对路径）、`local-path-basename`（保留文件名）、
-  `free-text-task`（`params.task` 只保留长度）。**不做关键词/正则猜密**。
+- **产品只导出 ReportV2**（pi-workflow-simulator#68 §4）：V1 输入是 exit 2 的具名拒绝，
+  消息里直接给出 `scripts/legacy/sanitize-report-v1.mjs` 这条命令。
+- 删除策略是枚举的：本地绝对路径（整字段删除）、`params.task`（只保留长度）。
+  **不做关键词/正则猜密**。
 - 清单与文件的对应关系是双向对账：写出后重新解析，marker 集合必须与清单逐项相等，
   多一个或少一个都是 exit 4。
-- 共享版**过不了原始身份检查**：没有 `reportSchemaVersion`，`validateReportV1` 直接拒绝；
-  把共享版再喂回 `sanitize` 也会 exit 2（`is not a ReportV1`）。`test/cli/sanitize.test.ts` 两端都钉住。
+- 共享版**过不了原始身份检查**：没有 `reportSchemaVersion`，`validateReportV2` 直接拒绝；
+  把共享版再喂回 `sanitize` 也会 exit 2（"not a ReportV2"）。
+  `test/cli/sanitize-v2.test.ts` 与 `test/cli/sanitize-v2-guard.test.ts` 两端都钉住。
+- 旧 ReportV1 的导出语义冻结在 `scripts/legacy/sanitize-report-v1.mjs`：它只 import `node:` 内置模块，
+  输出与删除前的实现**逐字节相同**（golden fixture `test/fixtures/legacy-sanitize/`，
+  由 `test/cli/legacy-sanitize-script.test.ts` 真跑比对），且 `npm pack` 不含它（`files` 里没有 `scripts`）。
 - `preflight.args`、`calls[].result`、`checks[].message` **原样保留**。如果 args 本身含凭证，
   这份共享版同样不能外发——那正是"不猜"的代价，见 `removed-fields.md` 的 "Kept on purpose"。
 - 若保留区里出现**绝对路径**（例如 args 里带了一个目录），导出会**直接失败**并点名那个字段
   （exit 4，"the export still carries a local absolute path at …"）。这是有意的 fail-closed：
   先决定这个字段该不该进共享版，**不要**为了过门禁去删清单行或放宽策略。
 - `trace.jsonl` 不在导出里；要附原始 trace，先自己审一遍它的 `params`。
-- `sanitize` 退出码：0 写好并读回通过 / 2 写前拒绝（用法、读不到、不是 ReportV1、拒绝覆盖）/ 4 写入或读回失败。
+- `sanitize` 退出码：0 写好并读回通过 / 2 写前拒绝（用法、读不到、不是 ReportV2、V1 输入、拒绝覆盖）/ 4 写入或读回失败。
   它不联网、不写工单（`test/guards/no-real-dispatch.test.ts` 对 `src/**` 全域扫描网络与子进程原语）。
 
 ## 8. 常见误用
@@ -237,13 +253,18 @@ npm run catalog:check  # 校验已提交索引（§12.4）
 
 ## 10. JSON v2 入口：run / validate / catalogId / case
 
-从本版起有三个入口，共用同一条管线。分流只看扩展名（`src/cli/source-kind.ts`）：
+分流只看扩展名（`src/cli/source-kind.ts`），而且**只有两条路，第二条是拒绝**：
 
 | 输入 | 管线 | 产物 |
 | --- | --- | --- |
 | `.scenario.json` / `.pack.json` / `--catalog-id` | `src/cli/json-simulation.ts` `simulateJson` | ReportV2（`reportSchemaVersion: 2`） |
-| `.ts` / `.js` / `.mjs` | `src/cli/simulation.ts` `simulate` | ReportV1（**未退役**，硬切换属 C5/C6） |
-| 其他扩展名 | 交给 legacy loader，由它具名拒绝 | 无（exit 2） |
+| 其余一切（`.ts`/`.js`/`.mjs`/`.yaml`/无扩展名/裸 `.json`） | 不读、不载、不跑：exit 2 + 具名 `scenario.unsupported-format`，消息带实际后缀 | 无 |
+
+模块加载器（`src/cli/load-scenario.ts`）、`defineScenario` 形状校验
+（`src/preflight/scenario-module.ts`）与 ReportV1 生产入口（`src/cli/simulation.ts`）都已删除：
+没有默认分支，也就没有"某种后缀偷偷走了 legacy"这种事。守卫见
+`test/guards/no-legacy-scenario-path.test.ts`（无动态 import、无 createRequire、scenarios 目录闭合）
+与 `test/cli/unsupported-format.test.ts`（四个后缀各一条真进程负控）。
 
 ```bash
 pi-workflow-simulator validate <绝对 .scenario.json> [--cwd <绝对目录>] [--json]

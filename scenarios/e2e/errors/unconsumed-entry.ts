@@ -4,7 +4,7 @@
  * completes normally and the scenario's own check passes - and the verdict is still
  * SIMULATION_ERROR, because a runner census is not a scenario assertion.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { errorDefinition } from "./definition.ts";
 
 export default defineScenario(

@@ -4,8 +4,8 @@
  * Both tools (`simulate_workflow` and `validate_workflow_scenario`) accept the same
  * two ways to name a file, and exactly one of them:
  *
- * - `scenario`: an absolute path to a `.scenario.json`/`.pack.json` (or, for
- *   `simulate_workflow` only, a legacy `.ts`/`.js`/`.mjs` module);
+ * - `scenario`: an absolute path to a `.scenario.json`/`.pack.json` (any other
+ *   suffix is refused by name as `scenario.unsupported-format`);
  * - `catalogId`: `<family>/<name>` resolved through the published catalog index.
  *
  * The exclusivity is enforced here rather than in a JSON Schema `oneOf`, because the

@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { runCli } from "../../src/cli/index.ts";
 import { runSanitizeCli } from "../../src/cli/sanitize.ts";
 import { SANITIZE_INVALID_REPORT_V2_CODE } from "../../src/cli/sanitize/v2.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { DRAFT_SINGLE, makeV2Fixture, PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";
-import { DEMO_PASS_SCENARIO, makeDeliveryFixture } from "./fixtures/index.ts";
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /**
  * The export is a publication path, so the report it publishes must still be a
@@ -148,22 +149,23 @@ test("the v2 guard: checks that disagree with the verdict are refused by name", 
   }
 });
 
-test("the v2 guard: a broken ReportV1 keeps its own refusal name, not the v2 one", async () => {
-  const fixture = makeDeliveryFixture();
-  try {
-    const result = await runCli({ argv: ["run", DEMO_PASS_SCENARIO, "--cwd", fixture.cwd], env: fixture.env, homeDir: fixture.homeDir, io: SILENT });
-    assert.equal(result.exitCode, 0);
-    const artifacts = result.outcome?.artifacts;
-    assert.ok(artifacts !== null && artifacts !== undefined);
-    const path = tamperedReport(artifacts.reportPath, (value) => {
-      value["verdict"] = "VIOLATION";
-    });
+test("the v2 guard: a ReportV1 is refused by its own name and pointed at the frozen script", async () => {
+  // The V1 export left the product entirely (pi-workflow-simulator#68 item 4). What
+  // this test still has to prove is the *attribution* half the v2 guard exists for:
+  // a ReportV1 is never diagnosed as a broken ReportV2, and the caller is told where
+  // the export went. The input is the frozen ReportV1 fixture - a report the product
+  // itself produced before the cutover - plus a tampered copy, so the refusal cannot
+  // be an artefact of one particular document.
+  const frozen = join(ROOT, "test", "fixtures", "legacy-sanitize", "report.json");
+  const tampered = tamperedReport(frozen, (value) => {
+    value["verdict"] = "VIOLATION";
+  });
+  for (const path of [frozen, tampered]) {
     const refused = await sanitize(path);
-    assert.equal(refused.exitCode, 2, `a tampered ReportV1 is refused, got "${refused.message}"`);
+    assert.equal(refused.exitCode, 2, `a ReportV1 is refused, got "${refused.message}"`);
     assert.equal(refused.message.startsWith(SANITIZE_INVALID_REPORT_V2_CODE), false, `the v2 guard must not claim a ReportV1: "${refused.message}"`);
-    assert.ok(refused.message.includes("not a ReportV1"), `the V1 refusal keeps its own wording, got "${refused.message}"`);
-    assert.equal(existsSync(refused.outDir), false);
-  } finally {
-    fixture.dispose();
+    assert.ok(refused.message.includes("scripts/legacy/sanitize-report-v1.mjs"), `the refusal names the tool that still can: "${refused.message}"`);
+    assert.equal(existsSync(refused.outDir), false, "a refusal writes nothing: no export directory may appear");
+    assert.equal(readFileSync(path, "utf8"), refused.sourceText, "sanitize never rewrites the report it refuses");
   }
 });

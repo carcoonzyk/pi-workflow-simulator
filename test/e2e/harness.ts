@@ -87,7 +87,7 @@ export async function runLeg(file: string, definition: ScenarioDefinition): Prom
       cwd: fixture.cwd,
       homeDir: fixture.homeDir,
       env: fixture.env,
-      scenarioModule: { default: definition },
+      definition,
       watchdogMs: 8_000,
     });
   } finally {
