@@ -91,7 +91,12 @@ export interface Report {
     readonly runs: Readonly<Record<string, RunRecord>>;
     readonly findings: readonly FindingRecord[];
   };
-  readonly registry: { readonly ok: boolean; readonly counts: Readonly<Record<string, number>> };
+  readonly registry: {
+    readonly ok: boolean;
+    readonly counts: Readonly<Record<string, number>>;
+    /** Declared vs visited baseline shards: proves the loader read the whole ledger. */
+    readonly shards: { readonly declared: readonly string[]; readonly visited: readonly string[] };
+  };
   readonly fingerprint: { readonly ok: boolean };
   readonly diff: { readonly status: string; readonly reason: string };
   readonly summary: {

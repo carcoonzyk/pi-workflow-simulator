@@ -151,7 +151,7 @@ function duplicateClassification(index, identity, where) {
 export function loadRegistry({ registryDir }) {
   /** @type {object[]} */
   const diagnostics = [];
-  const empty = { manifest: null, contract: [], exceptions: [], baseline: [], reanchors: [] };
+  const empty = { manifest: null, contract: [], exceptions: [], baseline: [], reanchors: [], shards: { declared: [], visited: [] } };
   if (!existsSync(registryDir)) {
     return { ...empty, ok: false, diagnostics: [diagnostic("REGISTRY_MISSING", `ledger directory is missing: ${registryDir}`, { registryDir })] };
   }
@@ -205,7 +205,10 @@ export function loadRegistry({ registryDir }) {
   const baselineRecords = [];
   /** @type {Map<string, object>} */
   const owner = new Map();
+  /** Shards actually visited by the loop below; the completeness proof for "no first-N read". */
+  const visitedShards = new Set();
   for (const shard of declared) {
+    visitedShards.add(shard);
     const shardRead = readJsonl(join(registryDir, shard), shard, validateBaselineRecord);
     if (shardRead.ok === false) {
       diagnostics.push(...shardRead.diagnostics);
@@ -220,6 +223,27 @@ export function loadRegistry({ registryDir }) {
       owner.set(record.identity, record);
       baselineRecords.push(record);
     }
+  }
+
+  // Structural completeness: a declared shard that the loop never reached is a *blind spot*,
+  // not a saving. Without this the diff would silently drop the debt that lives in the
+  // unvisited shard and call the ledger clean (measured: a truncated loop passed all 43
+  // guards). A shard already named by its own read error is not reported twice.
+  const namedShards = new Set();
+  for (const item of diagnostics) {
+    if (typeof item.shard === "string") namedShards.add(item.shard);
+    if (typeof item.label === "string" && item.label.startsWith("baseline/")) namedShards.add(item.label);
+  }
+  for (const shard of declared) {
+    if (visitedShards.has(shard) || namedShards.has(shard)) continue;
+    diagnostics.push(
+      diagnostic("REGISTRY_SHARD_UNREAD", `declared shard was never visited by the loader: ${shard}`, {
+        shard,
+        declared: [...declared].sort(),
+        visited: [...visitedShards].sort(),
+        hint: "every declared shard must be read; a first-N loop hides the debt of the shards it skips",
+      }),
+    );
   }
 
   const contract = manifestContract.ok ? manifestContract.entries : [];
@@ -254,6 +278,7 @@ export function loadRegistry({ registryDir }) {
     exceptions,
     baseline: baselineRecords,
     reanchors: reanchorRecords,
+    shards: { declared: [...declared].sort(), visited: [...visitedShards].sort() },
     diagnostics,
   };
 }

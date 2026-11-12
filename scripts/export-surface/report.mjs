@@ -54,6 +54,9 @@ export function buildReport(input) {
         baseline: input.registry.baseline.length,
         reanchors: input.registry.reanchors.length,
       },
+      // Declared vs visited shards: the report proves the loader read the whole ledger,
+      // not a prefix of it (#89 section 2, "each declared shard must be read").
+      shards: input.registry.shards,
     },
     fingerprint: input.fingerprint,
     diff: input.diff,

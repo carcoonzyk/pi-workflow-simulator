@@ -29,6 +29,7 @@ export const ERROR_CODES = Object.freeze({
   REGISTRY_SHARD_MISSING: { summary: "the manifest declares a baseline shard that does not exist" },
   REGISTRY_SHARD_EXTRA: { summary: "a baseline shard exists that the manifest does not declare" },
   REGISTRY_SHARD_DUPLICATE: { summary: "the manifest declares the same baseline shard twice" },
+  REGISTRY_SHARD_UNREAD: { summary: "a declared baseline shard was never visited by the loader (first-N read)" },
   REGISTRY_BROAD_GLOB: { summary: "a ledger entry uses a glob/prefix instead of one exact identity" },
   REGISTRY_DUPLICATE_CLASSIFICATION: { summary: "one identity is classified more than once" },
   REGISTRY_EXCEPTION_INCOMPLETE: { summary: "an exception lacks owner, reason, evidence, review trigger or profile" },

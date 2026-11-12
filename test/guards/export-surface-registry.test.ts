@@ -13,7 +13,7 @@ import {
   writeProject,
   writeReplay,
 } from "../fixtures/export-surface/harness.ts";
-import { contractEntry, exceptionEntry, writeRegistry } from "../fixtures/export-surface/ledger.ts";
+import { baselineLine, contractEntry, exceptionEntry, writeRegistry } from "../fixtures/export-surface/ledger.ts";
 
 /**
  * Registry teeth (pi-workflow-simulator#91; ADR #89 sections 2-3, teeth 5-6).
@@ -133,6 +133,36 @@ test("a shard the manifest does not declare is REGISTRY_SHARD_EXTRA, because it 
   const extra = diagnosticsFor(reportOut, "REGISTRY_SHARD_EXTRA");
   assert.equal(extra.length, 1);
   assert.equal(extra[0]?.shard, "baseline/99-unlisted.jsonl");
+});
+
+test("a debt in the last declared shard is seen, so a first-N shard read cannot pass", () => {
+  // #89 section 2: every declared shard must be read ("禁止只扫前 N"). A stale debt that
+  // lives in the *last* shard is exactly what a truncated read loop swallows: the debt
+  // stops being reported and the guard claims the ledger is clean.
+  const { root, replayDir } = prepare("last-shard-stale", []);
+  writeRegistry(root, {
+    shards: ["baseline/01-core.jsonl", "baseline/02-cleanup.jsonl"],
+    shardLines: {
+      "baseline/01-core.jsonl": [],
+      "baseline/02-cleanup.jsonl": [baselineLine(DIGEST)],
+    },
+  });
+  const reportOut = expectReport(run({ root, replayDir }));
+  assert.deepEqual(codes(reportOut), ["STALE_BASELINE"], "the debt in the last shard must be reported");
+  const stale = diagnosticsFor(reportOut, "STALE_BASELINE")[0];
+  assert.equal(stale?.identity, DIGEST);
+  assert.ok(
+    stale?.where?.startsWith("baseline/02-cleanup.jsonl:"),
+    `the diagnostic must point at the last shard, got ${String(stale?.where)}`,
+  );
+  // Structural proof, independent of what the shard happens to contain: the loader visited
+  // every declared shard. A truncated loop fails here even when the skipped shard is empty.
+  assert.deepEqual(reportOut.registry.shards.declared, ["baseline/01-core.jsonl", "baseline/02-cleanup.jsonl"]);
+  assert.deepEqual(
+    reportOut.registry.shards.visited,
+    reportOut.registry.shards.declared,
+    "every declared shard must be visited by the loader",
+  );
 });
 
 test("a shard the manifest declares but that is absent is REGISTRY_SHARD_MISSING", () => {
