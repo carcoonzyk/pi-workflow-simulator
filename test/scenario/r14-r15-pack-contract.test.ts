@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync
 import { dirname, join } from "node:path";
 import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
-import { CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teethControlOf, type MigrationLeg } from "./r14-r15-pack.ts";
+import { CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teethControlOf, witnessTarget, type MigrationLeg } from "./r14-r15-pack.ts";
 import { PROVENANCE_DIRECTORY, RE_ANCHORED_LEGS, carrierProvenance, readProvenance } from "./r14-r15-pack-provenance.ts";
 
 /**
@@ -139,6 +139,19 @@ test("every carrier's review pointer names the provenance decision", () => {
     // construction comment for its review).
     assert.equal(review?.["issue"], provenance.decision.issue, leg.caseName + ": reviewRef.issue must be the decision that governs this carrier");
     assert.equal(review?.["comment"], provenance.decision.comment, leg.caseName + ": reviewRef.comment must be the decision comment the provenance metadata cites");
+  }
+});
+
+test("every witness inherits the evidence pointer of the carrier that names it", () => {
+  for (const leg of LEGS) {
+    const provenance = carrierProvenance(leg);
+    const target = witnessTarget(leg);
+    const witness = JSON.parse(readFileSync(target.path, "utf8")) as { readonly reviewRef?: Record<string, unknown> };
+    // A witness is the carrier's own evidence artifact, not an independent voice: it
+    // must cite the same decision, so a re-anchor cannot leave a witness pointing at
+    // a construction comment while its carrier points at the decision (C1-BRIEF N2).
+    assert.equal(witness.reviewRef?.["issue"], provenance.decision.issue, leg.caseName + ": the witness cites a different decision issue than its carrier");
+    assert.equal(witness.reviewRef?.["comment"], provenance.decision.comment, leg.caseName + ": the witness cites a different decision comment than its carrier");
   }
 });
 
