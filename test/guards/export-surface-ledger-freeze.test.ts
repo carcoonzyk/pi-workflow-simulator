@@ -35,6 +35,10 @@ interface Manifest {
   readonly inputs: Readonly<Record<string, string>>;
   readonly baselineShards: readonly string[];
   readonly vendorParity: readonly { modulePrefix: string; evidence: readonly string[]; reviewTrigger: string }[];
+  /** The freeze's own signature over the actionable baseline ("only shrink" needs an upper bound). */
+  readonly baselinePopulation?: { readonly count: number; readonly digest: string };
+  /** When the baseline is re-reviewed: per-record triggers would be 575 copies of one sentence. */
+  readonly baselineReview?: { readonly owner: string; readonly reviewTrigger: string };
 }
 
 function readJson<T>(file: string): T {
@@ -45,12 +49,48 @@ function baselineRecords(): Record_[] {
   const manifest = readJson<Manifest>("manifest.json");
   const records: Record_[] = [];
   for (const shard of manifest.baselineShards) {
-    for (const line of readFileSync(join(REGISTRY, shard), "utf8").split("\n")) {
+    // Same named refusal as the live control: a vanished shard must be reported with its
+    // path, not as a raw ENOENT from a helper.
+    const file = join(REGISTRY, shard);
+    assert.ok(existsSync(file), `the manifest declares a shard that is not on disk: ${shard}`);
+    for (const line of readFileSync(file, "utf8").split("\n")) {
       if (line.trim().length === 0) continue;
       records.push(JSON.parse(line) as Record_);
     }
   }
   return records;
+}
+
+/**
+ * The frozen-population digest, recomputed here from the committed lines instead of
+ * importing the guard's implementation: two independent readers of the same formula.
+ * Order of the fields is the contract documented next to the production function.
+ */
+function populationDigest(records: readonly Record_[]): string {
+  const lines = records
+    .map((record) => [record.identity, record.classification ?? "", [...(record.profiles ?? [])].sort().join("+"), record.owner ?? ""].join("|"))
+    .sort();
+  return sha256(lines.join("\n"));
+}
+
+/**
+ * Every export a package.json script reaches through a *string* import. knip cannot see
+ * these: the module path lives inside `-e "..."`, so the census reports the export as
+ * unused even though the repository's own scripts call it. #87 D3/D4 make them precise
+ * exceptions; deriving the sites from package.json keeps that claim data-driven instead of
+ * a hand-maintained identity list.
+ */
+function scriptCallSites(): string[] {
+  const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as { scripts?: Record<string, string> };
+  const sites: string[] = [];
+  for (const script of Object.values(pkg.scripts ?? {})) {
+    for (const match of script.matchAll(/await import\('\.\/([^']+)'\);\s*\w+\.(\w+)/gu)) {
+      const module = match[1] ?? "";
+      const symbol = match[2] ?? "";
+      if (module.length > 0 && symbol.length > 0) sites.push(`exports:${module}#${symbol}`);
+    }
+  }
+  return [...new Set(sites)];
 }
 
 function duplicatesOf(identities: readonly string[]): string[] {
@@ -117,10 +157,15 @@ test("the manifest binds every census input and the digests still describe this 
   assert.deepEqual(drifted, [], "the ledger describes a population this tree no longer produces");
 });
 
-test("the frozen ledger holds no exception, no unclassified record and no laundered reanchor", () => {
+test("the frozen ledger holds only complete exceptions, no unclassified record and no laundered reanchor", () => {
   const exceptions = readJson<{ entries: Record_[] }>("exceptions.json").entries;
   const baseline = baselineRecords();
-  assert.deepEqual(exceptions.map((entry) => entry.identity), [], "no dynamic entry or fixture finding exists in this population");
+  // An exception ledger is a first-class category (ADR #89 section 2, #87 D4), so it may
+  // hold entries; what it may not hold is an incomplete entry that would act as a whitelist.
+  const incompleteExceptions = exceptions
+    .filter((entry) => !entry.owner || !entry.reason || !entry.reviewTrigger || (entry.evidence ?? []).length === 0 || (entry.profiles ?? []).length === 0)
+    .map((entry) => entry.identity);
+  assert.deepEqual(incompleteExceptions, [], "an exception needs owner, reason, evidence, review trigger and profile(s)");
 
   const unclassified = baseline.filter((record) => record.classification !== "actionable").map((record) => record.identity);
   assert.deepEqual(unclassified, [], "actionable=0 cannot be reached by relabelling a record");
@@ -141,6 +186,38 @@ test("the frozen ledger holds no exception, no unclassified record and no launde
   const frozen = new Set(baseline.map((record) => record.identity));
   assert.deepEqual(claims.map((claim) => claim.from).filter((identity) => !frozen.has(identity)), [], "a claim must move a frozen record");
   assert.deepEqual(claims.map((claim) => claim.to).filter((identity) => frozen.has(identity)), [], "a claim target must not already be frozen debt");
+});
+
+test("the frozen baseline is signed, and the signature describes exactly the lines on disk", () => {
+  const manifest = readJson<Manifest>("manifest.json");
+  const baseline = baselineRecords();
+  const signed = manifest.baselinePopulation;
+  assert.ok(signed !== undefined, "the manifest must sign the actionable population; without an upper bound a new debt line is indistinguishable from frozen debt");
+  assert.equal(signed?.count, baseline.length, "the signed count must equal the frozen line count");
+  assert.equal(signed?.digest, populationDigest(baseline), "the signed digest must describe the frozen lines");
+  const review = manifest.baselineReview;
+  assert.ok(review !== undefined, "the freeze must state when the baseline is re-reviewed");
+  assert.ok((review?.reviewTrigger ?? "").trim().length > 0, "the baseline review trigger must not be empty");
+});
+
+test("script-level dynamic imports are audited exceptions, never frozen debt", () => {
+  const exceptions = readJson<{ entries: Record_[] }>("exceptions.json").entries;
+  const declared = new Set(exceptions.map((entry) => entry.identity));
+  const debt = baselineRecords();
+  const sites = scriptCallSites();
+  assert.ok(sites.length > 0, "the repository must actually reach an export through a script-level dynamic import, otherwise this guard is vacuous");
+
+  const problems: string[] = [];
+  for (const identity of sites) {
+    if (!declared.has(identity)) problems.push(`${identity}: reached by a package.json script but not audited as an exception`);
+  }
+  // The barrel and the module that declares the symbol are the same runtime contract, and
+  // knip reports both, so neither may sit in the debt pool.
+  const symbols = new Set(sites.map((identity) => identity.slice(identity.indexOf("#") + 1)));
+  for (const record of debt) {
+    if (symbols.has(record.identity.slice(record.identity.indexOf("#") + 1))) problems.push(`${record.identity}: runtime entry frozen as actionable debt`);
+  }
+  assert.deepEqual(problems, [], "a script-level dynamic import is a runtime contract, not dead code");
 });
 
 test("fixture and scaffold debts are frozen as debt instead of being excused as fixtures", () => {

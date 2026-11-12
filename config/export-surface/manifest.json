@@ -37,11 +37,19 @@
       "modulePrefix": "src/vendor/pi-subagents/",
       "evidence": [
         "docs/decisions/ADR-001-vendoring.md:23 decision 1: vendored files are copied verbatim (bytes are the audit property)",
-        "docs/decisions/ADR-001-vendoring.md:61 decision 3: authored code is bounded to outside src/vendor/pi-subagents/**",
+        "docs/decisions/ADR-001-vendoring.md:29 decision 3: authored code is bounded to outside src/vendor/pi-subagents/**",
         "src/vendor/manifest.ts:17 VENDOR_TREE_DIR = \"src/vendor/pi-subagents\"",
         "src/vendor/manifest/*.json: one provenance entry per vendored file, reconciled in both directions by test/guards/vendor-manifest.test.ts"
       ],
       "reviewTrigger": "upstream pi-subagents version/commit or the vendored tree manifest changes (ADR-001 upgrade procedure)"
     }
-  ]
+  ],
+  "baselinePopulation": {
+    "count": 575,
+    "digest": "22d7a9321b5b2bdc5ef52c225874369a9498eb1c10acc4a6cc6c0294742dffd8"
+  },
+  "baselineReview": {
+    "owner": "carcoonzyk",
+    "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
+  }
 }

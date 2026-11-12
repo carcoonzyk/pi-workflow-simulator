@@ -47,7 +47,11 @@ function baselineRecords(): FrozenRecord[] {
   const manifest = readJson<{ baselineShards: readonly string[] }>("manifest.json");
   const records: FrozenRecord[] = [];
   for (const shard of manifest.baselineShards) {
-    const text = readFileSync(join(REGISTRY, shard), "utf8");
+    // A shard the manifest declares but the tree lacks is a named refusal, not a raw
+    // ENOENT from a helper: the failure has to say which shard vanished.
+    const file = join(REGISTRY, shard);
+    assert.ok(existsSync(file), `the manifest declares a shard that is not on disk: ${shard}`);
+    const text = readFileSync(file, "utf8");
     for (const line of text.split("\n")) {
       if (line.trim().length === 0) continue;
       records.push(JSON.parse(line) as FrozenRecord);
@@ -106,7 +110,11 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
   assert.equal(report.summary.actionable, report.registry.counts.baseline);
   const vendor = findings.filter((finding) => finding.classification === "vendor-parity").length;
   const publicContract = report.registry.counts.publicContract ?? -1;
-  assert.equal(report.summary.legal, publicContract + vendor);
+  const exceptions = report.registry.counts.exceptions ?? -1;
+  // Exceptions are a legal category (ADR #89 section 2), so the legal total must include
+  // them; otherwise a correctly audited dynamic entry makes this control fail while the
+  // entry itself stays green, which is a guard defect rather than a finding.
+  assert.equal(report.summary.legal, publicContract + vendor + exceptions);
   assert.equal(
     report.summary.actionable + report.summary.legal,
     findings.length,
@@ -118,6 +126,19 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
   // ledger may only report the same size before and after.
   assert.equal(report.registry.reanchor?.baselineBefore, report.registry.counts.baseline);
   assert.equal(report.registry.reanchor?.baselineAfter, report.registry.counts.baseline);
+
+  // The freeze signs the actionable population: an unsigned baseline has no upper bound, so
+  // appending a brand-new debt line would be indistinguishable from frozen debt (#89 §4).
+  const signature = report.registry.baseline?.signed;
+  assert.ok(signature !== undefined && signature !== null, "the manifest must sign the actionable baseline population");
+  assert.equal(signature?.count, report.registry.counts.baseline);
+  const anchor = report.registry.baseline?.anchor;
+  assert.ok(anchor !== undefined, "the report must state whether the baseline was compared with its committed copy");
+  assert.ok(["ok", "bootstrap", "unavailable"].includes(anchor?.status ?? ""), `unexpected baseline anchor status: ${anchor?.status ?? "missing"}`);
+  assert.deepEqual(anchor?.added, [], "no identity may be added to the frozen baseline without a reviewed re-sign");
+  if (existsSync(join(REPO_ROOT, ".git"))) {
+    assert.equal(anchor?.status, "ok", "in a git checkout the frozen baseline must be anchored to its committed copy");
+  }
 });
 
 test("every baseline line still matches a live finding with exactly the reviewed profiles", () => {

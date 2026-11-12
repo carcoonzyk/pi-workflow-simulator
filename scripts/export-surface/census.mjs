@@ -141,6 +141,9 @@ export function collectCensus({ root, knipBin, replayDir }) {
       profile,
       status: "measured",
       source: measured.source,
+      // The argv is evidence, not decoration: the report must let a reader see that both
+      // profiles were really asked for the governed kinds (#88 D2, #89 section 1).
+      argv: censusArgs(profile),
       exitCode: measured.exitCode,
       findings: normalised.findings.length,
       ignoredKinds: normalised.ignoredKinds,

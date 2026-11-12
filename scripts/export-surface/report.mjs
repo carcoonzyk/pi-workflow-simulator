@@ -6,8 +6,10 @@
  * "first N" slice: a reader must be able to tell "nothing else was found" from
  * "nothing else was printed".
  *
- * The report is deliberately timestamp-free so two runs over the same inputs are
- * byte-identical (gate:repeat / "连续两次运行输出与退出结果一致").
+ * The report is deliberately timestamp-free so two runs over the same inputs agree. They
+ * are not byte-identical: `census.runs[*].rawSha256` records the raw knip stdout, whose
+ * byte order is unstable. Reproducibility is defined on the sorted population digest and
+ * the diagnostics, which is what gate:repeat and the guards compare.
  */
 import { ERROR_CODES, countByCode, sortDiagnostics } from "./errors.mjs";
 import { GOVERNED_KINDS, PROFILES } from "./identity.mjs";
@@ -60,6 +62,9 @@ export function buildReport(input) {
       // Post-reanchor accounting: "the ledger may only shrink" is only checkable when the
       // size after the moves is observable (#89 section 4, reanchor is quantity-neutral).
       reanchor: input.reanchor,
+      // Signed freeze + committed-copy anchor: proves the actionable population has an
+      // upper bound and that a same-change append cannot pass unnoticed (#89 section 4).
+      baseline: input.baseline,
     },
     fingerprint: input.fingerprint,
     diff: input.diff,

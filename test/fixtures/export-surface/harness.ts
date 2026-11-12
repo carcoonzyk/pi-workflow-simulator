@@ -98,6 +98,17 @@ export interface Report {
     readonly shards: { readonly declared: readonly string[]; readonly visited: readonly string[] };
     /** Post-reanchor sizes: proves a reanchor moved a record instead of growing the ledger. */
     readonly reanchor: { readonly baselineBefore: number; readonly baselineAfter: number; readonly applied: number } | null;
+    /** Signed freeze + committed-copy anchor: proves the ledger may only shrink (#89 section 4). */
+    readonly baseline?: {
+      readonly signed: { readonly count: number; readonly digest: string } | null;
+      readonly actual: { readonly count: number; readonly digest: string };
+      readonly anchor: {
+        readonly status: string;
+        readonly ref: string | null;
+        readonly added: readonly string[];
+        readonly removed: readonly string[];
+      };
+    } | null;
   };
   readonly fingerprint: { readonly ok: boolean };
   readonly diff: { readonly status: string; readonly reason: string };

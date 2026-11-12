@@ -95,6 +95,8 @@ const MANIFEST_KEYS = [
   "commandFingerprint",
   "inputs",
   "baselineShards",
+  "baselinePopulation",
+  "baselineReview",
   "vendorParity",
 ];
 
@@ -158,9 +160,51 @@ export function validateManifest(value) {
       }
     }
   }
+  if (value.baselinePopulation !== undefined) diagnostics.push(...validateBaselinePopulation(value.baselinePopulation));
+  if (value.baselineReview !== undefined) diagnostics.push(...validateBaselineReview(value.baselineReview));
   if (value.vendorParity !== undefined) diagnostics.push(...validateVendorParity(value.vendorParity));
   if (diagnostics.length > 0) return { ok: false, diagnostics };
   return { ok: true, manifest: value };
+}
+
+/**
+ * The signed freeze: the count and digest of the actionable lines. Without it the ledger
+ * has no upper bound, so a new finding could be frozen as debt by writing one line
+ * (ADR #89 section 4: "new finding, even added in the same change, still fails").
+ *
+ * @param {unknown} value
+ * @returns {object[]}
+ */
+function validateBaselinePopulation(value) {
+  const where = "manifest.baselinePopulation";
+  if (!isPlainObject(value)) return [diagnostic("REGISTRY_SCHEMA_INVALID", `${where} must be an object`, { where })];
+  const diagnostics = rejectUnknownKeys(["count", "digest"], value, where);
+  if (!Number.isInteger(value.count) || value.count < 0) {
+    diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.count must be a non-negative integer`, { where, count: value.count }));
+  }
+  if (!isHexDigest(value.digest)) {
+    diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.digest must be a sha256 digest`, { where }));
+  }
+  return diagnostics;
+}
+
+/**
+ * When the baseline is re-reviewed. A per-record trigger would be 575 copies of one
+ * sentence, so the freeze states it once and the guard requires it.
+ *
+ * @param {unknown} value
+ * @returns {object[]}
+ */
+function validateBaselineReview(value) {
+  const where = "manifest.baselineReview";
+  if (!isPlainObject(value)) return [diagnostic("REGISTRY_SCHEMA_INVALID", `${where} must be an object`, { where })];
+  const diagnostics = rejectUnknownKeys(["owner", "reviewTrigger"], value, where);
+  for (const key of ["owner", "reviewTrigger"]) {
+    if (!isNonEmptyString(value[key])) {
+      diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.${key} is required`, { where, key }));
+    }
+  }
+  return diagnostics;
 }
 
 /**
