@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-fail-then-repair-pass",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-fail-then-repair-pass.scenario.json",
+  "witnessSha256": "ca3404c170060b7c604bdb548962698d7ed935597cd43d1a9f13649f47d297d4",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "lane-ends-pass"
+  ],
+  "declaredFailedChecks": [
+    "lane-ends-pass"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

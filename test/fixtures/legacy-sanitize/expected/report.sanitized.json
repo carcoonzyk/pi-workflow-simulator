@@ -1,0 +1,138 @@
+{
+  "sanitized": true,
+  "sanitizedReportVersion": 1,
+  "sourceReportSchemaVersion": 1,
+  "sourceReportSha256": "42048619337a35df8dedffdd9fe60b6d2e505064deac3cc23300343989d1a775",
+  "scenario": {
+    "path": "[removed: local-path-basename, was demo-scenario.ts]",
+    "contractVersion": 1
+  },
+  "target": {
+    "path": "[removed: local-path-basename, was demo-target.js]",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "runtime": {
+    "name": "pi-workflow-simulator",
+    "version": "0.1.0",
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    }
+  },
+  "preflight": {
+    "status": "ok",
+    "cwd": "[removed: local-path]",
+    "agentScope": "both",
+    "agentsDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "agents": [
+      {
+        "name": "worker",
+        "source": "project",
+        "path": "[removed: local-path]"
+      }
+    ],
+    "spawnBudget": {
+      "limit": 8,
+      "required": 2
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    "args": {},
+    "target": {
+      "path": "[removed: local-path-basename, was target.defect.js]",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "scenario": {
+      "path": "[removed: local-path-basename, was scenario.ts]",
+      "contractVersion": 1
+    },
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    },
+    "errors": []
+  },
+  "calls": [
+    {
+      "callId": "call-1",
+      "key": "104-w1",
+      "occurrence": 1,
+      "params": {
+        "agent": "worker",
+        "task": "[removed: free-text-task, 47 chars]"
+      },
+      "openedAt": 1,
+      "settledAt": 2,
+      "outcome": "fulfilled",
+      "reused": false,
+      "result": {
+        "ok": true,
+        "output": "WORKER_DELIVERY"
+      }
+    },
+    {
+      "callId": "call-2",
+      "key": "104-r1",
+      "occurrence": 1,
+      "params": {
+        "agent": "reviewer",
+        "task": "[removed: free-text-task, 46 chars]"
+      },
+      "openedAt": 3,
+      "settledAt": 4,
+      "outcome": "fulfilled",
+      "reused": false,
+      "result": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "index": 0,
+      "kind": "resolve",
+      "targets": [
+        "104-w1@1"
+      ],
+      "at": 2
+    }
+  ],
+  "checks": [
+    {
+      "name": "public-result",
+      "status": "passed"
+    },
+    {
+      "name": "retry-carries-current-worker-output",
+      "status": "failed",
+      "message": "reviewer task does not carry the worker output"
+    }
+  ],
+  "execution": {
+    "outcome": "completed",
+    "failureKind": null,
+    "partial": true
+  },
+  "verdict": "VIOLATION",
+  "expectation": {
+    "matched": true,
+    "expectedVerdict": "VIOLATION",
+    "failedChecks": [
+      "retry-carries-current-worker-output"
+    ]
+  },
+  "artifacts": {
+    "reportPath": "[removed: local-path]",
+    "tracePath": "[removed: local-path]",
+    "summaryPath": "[removed: local-path]"
+  },
+  "removedFieldCount": 11
+}

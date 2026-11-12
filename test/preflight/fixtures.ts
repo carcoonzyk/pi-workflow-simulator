@@ -9,6 +9,7 @@
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
 import { renderAgentFile, type FrontmatterField } from "../agents/fixtures.ts";
 
@@ -47,10 +48,16 @@ export interface PreflightFixture {
   readonly projectAgentsDir: string;
   /** Current digest of the target file bytes. */
   digest(): string;
-  /** A scenario definition with the fixture's target/args; override any field. */
-  definition(overrides?: Record<string, unknown>): Record<string, unknown>;
-  /** The module namespace a caller would have imported, default export included. */
-  module(overrides?: Record<string, unknown>): { default: Record<string, unknown> };
+  /**
+   * A scenario definition with the fixture's target/args; override any field.
+   *
+   * The override seam survives the hard cutover (pi-workflow-simulator#68) because
+   * negative controls still need to hand a *broken* value to the preflight. What
+   * changed is who answers for the shape: the type, plus the A1 JSON schema for the
+   * only runtime input - the retired `defineScenario` checker went with the module
+   * loader it existed for.
+   */
+  definition(overrides?: Record<string, unknown>): ScenarioDefinition;
   writeTarget(content: string): string;
   dispose(): void;
 }
@@ -95,7 +102,7 @@ export function makePreflightFixture(options: PreflightFixtureOptions = {}): Pre
     projectAgentsDir,
     digest,
     definition(overrides = {}) {
-      return {
+      const value = {
         target: { path: "../fixtures/target.js", sha256: digest() },
         args: {},
         results: [],
@@ -103,9 +110,10 @@ export function makePreflightFixture(options: PreflightFixtureOptions = {}): Pre
         expect: { verdict: "PASS" },
         ...overrides,
       };
-    },
-    module(overrides = {}) {
-      return { default: this.definition(overrides) };
+      // SAFETY: the literal above is a well-formed ScenarioDefinition; `overrides`
+      // exists so a negative control can break exactly one field, and those controls
+      // are type-checked here / schema-checked in test/scenario/json/schema.test.ts.
+      return value as unknown as ScenarioDefinition;
     },
     writeTarget(content) {
       writeFileSync(targetPath, content);

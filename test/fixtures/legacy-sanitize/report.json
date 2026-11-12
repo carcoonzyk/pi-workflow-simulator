@@ -1,0 +1,134 @@
+{
+  "reportSchemaVersion": 1,
+  "scenario": {
+    "path": "/mnt/tmp/pws-c5-legacy/scenarios/demo-scenario.ts",
+    "contractVersion": 1
+  },
+  "target": {
+    "path": "/mnt/tmp/pws-c5-legacy/targets/demo-target.js",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "runtime": {
+    "name": "pi-workflow-simulator",
+    "version": "0.1.0",
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    }
+  },
+  "preflight": {
+    "status": "ok",
+    "cwd": "/mnt/tmp/pi-workflow-simulator-work",
+    "agentScope": "both",
+    "agentsDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "agents": [
+      {
+        "name": "worker",
+        "source": "project",
+        "path": "/mnt/tmp/agents/worker.md"
+      }
+    ],
+    "spawnBudget": {
+      "limit": 8,
+      "required": 2
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    "args": {},
+    "target": {
+      "path": "/mnt/tmp/target.defect.js",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "scenario": {
+      "path": "/mnt/tmp/scenario.ts",
+      "contractVersion": 1
+    },
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    },
+    "errors": []
+  },
+  "calls": [
+    {
+      "callId": "call-1",
+      "key": "104-w1",
+      "occurrence": 1,
+      "params": {
+        "agent": "worker",
+        "task": "SENTINEL_TASK_TEXT_9f2c1b: implement the ticket"
+      },
+      "openedAt": 1,
+      "settledAt": 2,
+      "outcome": "fulfilled",
+      "reused": false,
+      "result": {
+        "ok": true,
+        "output": "WORKER_DELIVERY"
+      }
+    },
+    {
+      "callId": "call-2",
+      "key": "104-r1",
+      "occurrence": 1,
+      "params": {
+        "agent": "reviewer",
+        "task": "SENTINEL_TASK_TEXT_9f2c1b: review the delivery"
+      },
+      "openedAt": 3,
+      "settledAt": 4,
+      "outcome": "fulfilled",
+      "reused": false,
+      "result": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "index": 0,
+      "kind": "resolve",
+      "targets": [
+        "104-w1@1"
+      ],
+      "at": 2
+    }
+  ],
+  "checks": [
+    {
+      "name": "public-result",
+      "status": "passed"
+    },
+    {
+      "name": "retry-carries-current-worker-output",
+      "status": "failed",
+      "message": "reviewer task does not carry the worker output"
+    }
+  ],
+  "execution": {
+    "outcome": "completed",
+    "failureKind": null,
+    "partial": true
+  },
+  "verdict": "VIOLATION",
+  "expectation": {
+    "matched": true,
+    "expectedVerdict": "VIOLATION",
+    "failedChecks": [
+      "retry-carries-current-worker-output"
+    ]
+  },
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-c5-legacy/artifacts/runs/demo-scenario/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/run-1/report.json",
+    "tracePath": "/mnt/tmp/pws-c5-legacy/artifacts/runs/demo-scenario/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/run-1/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-c5-legacy/artifacts/runs/demo-scenario/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/run-1/summary.md"
+  }
+}

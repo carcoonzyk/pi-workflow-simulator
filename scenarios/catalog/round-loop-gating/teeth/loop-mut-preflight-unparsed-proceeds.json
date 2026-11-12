@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-preflight-unparsed-proceeds",
+  "caseName": "preflight-unparsed-proceeds",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-preflight-unparsed-proceeds.scenario.json",
+  "witnessSha256": "8effdef773246ad8e4eb912fd48a709b9600a8abe1c23d8a7805296ced22efc9",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "an-unparsed-read-only-preflight-is-advisory-not-fatal/preflight-state"
+  ],
+  "declaredFailedChecks": [
+    "an-unparsed-read-only-preflight-is-advisory-not-fatal/preflight-state"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

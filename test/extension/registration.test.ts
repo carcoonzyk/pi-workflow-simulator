@@ -10,7 +10,7 @@ import piWorkflowSimulatorExtension, {
   type SimulatorToolDefinition,
 } from "../../src/extension/index.ts";
 import { SIMULATION_OUTCOME_CATEGORIES } from "../../src/report/index.ts";
-import { DEMO_PASS_SCENARIO, DEMO_UNSUPPORTED_SCENARIO, makeDeliveryFixture } from "../cli/fixtures/index.ts";
+import { makeExitLegs, type ExitLegFixture } from "../cli/json-legs.ts";
 
 /**
  * The registration probe (pi-workflow-simulator#20 item 3).
@@ -34,11 +34,15 @@ function fakeHost(): Registered {
   return registered;
 }
 
-test("the factory registers exactly simulate_workflow with exposure codemode", () => {
+test("the factory registers exactly the two codemode tools", () => {
   assert.equal(EXTENSION_NAME, "pi-workflow-simulator");
   const { tools } = fakeHost();
-  assert.equal(tools.length, 1);
-  const [tool] = tools;
+  assert.deepEqual(
+    tools.map((tool) => tool.name),
+    ["simulate_workflow", "validate_workflow_scenario"],
+    "one tool runs, one validates; nothing else is registered",
+  );
+  const tool = tools[0];
   assert.ok(tool);
   assert.equal(tool.name, SIMULATE_WORKFLOW_TOOL_NAME);
   assert.equal(tool.name, "simulate_workflow");
@@ -46,10 +50,14 @@ test("the factory registers exactly simulate_workflow with exposure codemode", (
   assert.equal(tool.namespace?.name, "pi-workflow-simulator");
   assert.deepEqual(tool.annotations, { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false });
 
-  // The parameter schema is the wired contract: one absolute scenario path, optional cwd.
+  // The parameter schema is the wired contract: one *selector* (scenario XOR catalogId)
+  // plus an optional pack case and cwd. Exclusivity cannot live in the schema (the
+  // package pins a schema without oneOf/anyOf at the top level), so it is enforced by
+  // readToolRequest and measured behaviourally below.
   const parameters = tool.parameters as { readonly required?: readonly string[]; readonly properties?: Record<string, unknown> };
-  assert.deepEqual(parameters.required, ["scenario"]);
-  assert.deepEqual(Object.keys(parameters.properties ?? {}).sort(), ["context", "scenario"]);
+  assert.deepEqual(parameters.required, [], "either selector satisfies the schema; the handler enforces exactly one");
+  assert.deepEqual(Object.keys(parameters.properties ?? {}).sort(), ["case", "catalogId", "context", "scenario"]);
+  assert.equal(tools[1]?.exposure, "codemode", "validate is discoverable on demand too");
 
   // The structured payload a Codemode script receives is declared, not implied.
   const output = tool.outputSchema as { readonly required?: readonly string[] };
@@ -90,15 +98,28 @@ test("the output schema is derived from the shared category and payload lists", 
  * this fixture's own discovery environment injected: a probe that read the real
  * `~/.pi` would measure the machine instead of the code.
  */
-function executableTool(fixture: ReturnType<typeof makeDeliveryFixture>): SimulatorToolDefinition {
-  return createSimulateWorkflowTool({ env: fixture.env, homeDir: fixture.homeDir });
+function executableTool(legs: ExitLegFixture): SimulatorToolDefinition {
+  return createSimulateWorkflowTool({ env: {}, homeDir: legs.fixture.base.homeDir, packageRoot: legs.fixture.packageRoot });
+}
+
+/** The five exit-code legs, as JSON drafts (pi-workflow-simulator#68). */
+function legPathOf(legs: ExitLegFixture, id: string): string {
+  const leg = legs.legs.find((entry) => entry.id === id);
+  if (leg === undefined) throw new Error("no leg " + id);
+  return leg.scenarioPath;
 }
 
 test("the handler runs a real scenario and returns the judgement plus real paths", async () => {
-  const fixture = makeDeliveryFixture();
+  const fixture = makeExitLegs();
   try {
     const tool = executableTool(fixture);
-    const result = await tool.execute("call-1", { scenario: DEMO_PASS_SCENARIO, context: { cwd: fixture.cwd } }, undefined, undefined, undefined);
+    const result = await tool.execute(
+      "call-1",
+      { scenario: legPathOf(fixture, "exit-0"), context: { cwd: fixture.fixture.base.cwd } },
+      undefined,
+      undefined,
+      undefined,
+    );
     const structured = result.structuredContent as {
       readonly outcomeCategory: string;
       readonly exitCode: number;
@@ -114,6 +135,8 @@ test("the handler runs a real scenario and returns the judgement plus real paths
     }
     assert.equal(result.isError, false);
     assert.match(result.content[0]?.text ?? "", /expectation-matched/u);
+    const identity = (result.structuredContent as { scenarioIdentity: { sourceKind: string } }).scenarioIdentity;
+    assert.equal(identity.sourceKind, "draft", "the tool reports the same v2 identity the CLI does");
     assert.equal(result.details["reportPath"], structured.artifacts.reportPath);
   } finally {
     fixture.dispose();
@@ -121,7 +144,7 @@ test("the handler runs a real scenario and returns the judgement plus real paths
 });
 
 test("a malformed call is refused before anything runs", async () => {
-  const fixture = makeDeliveryFixture();
+  const fixture = makeExitLegs();
   try {
     const tool = executableTool(fixture);
     // Structural problems are a structured `usage-error` outcome (P2-1): the tool
@@ -134,40 +157,52 @@ test("a malformed call is refused before anything runs", async () => {
         readonly outcomeCategory: string;
         readonly exitCode: number;
         readonly verdict: unknown;
-        readonly scenarioPath: unknown;
+        readonly scenarioIdentity: unknown;
         readonly artifacts: unknown;
       };
       assert.equal(body.outcomeCategory, "usage-error", JSON.stringify(params));
       assert.equal(body.exitCode, 2, JSON.stringify(params));
       assert.equal(body.verdict, null, JSON.stringify(params));
-      assert.equal(body.scenarioPath, null, JSON.stringify(params));
+      assert.equal(body.scenarioIdentity, null, JSON.stringify(params));
       assert.equal(body.artifacts, null, JSON.stringify(params));
       assert.equal(result.isError, true, JSON.stringify(params));
       assert.match(result.content[0]?.text ?? "", /usage error \(exit 2\)/u, JSON.stringify(params));
     }
-    assert.equal(existsSync(join(fixture.cwd, "artifacts")), false, "a usage error writes no evidence directory");
-    // Path problems are the loader's, and they are a preflight refusal (exit 2):
-    // no simulation started, so there is no verdict to throw about.
-    for (const scenario of ["relative/scenario.ts", "pi-subagents", `${fixture.root}/missing.ts`]) {
-      const result = await tool.execute("call-2b", { scenario, context: { cwd: fixture.cwd } }, undefined, undefined, undefined);
+    assert.equal(existsSync(join(fixture.fixture.base.cwd, "artifacts")), false, "a usage error writes no evidence directory");
+    // Path problems are the resolver's and the format gate's, and both are a
+    // preflight refusal (exit 2): no simulation started, so there is no verdict to
+    // throw about. A `.ts` path is the retired-format refusal by name (#68).
+    const root = fixture.fixture.root;
+    for (const scenario of ["relative/scenario.ts", "pi-subagents", `${root}/missing.ts`]) {
+      const result = await tool.execute("call-2b", { scenario, context: { cwd: fixture.fixture.base.cwd } }, undefined, undefined, undefined);
       const body = result.structuredContent as { readonly outcomeCategory: string; readonly exitCode: number; readonly artifacts: unknown };
       assert.equal(body.outcomeCategory, "preflight-refused", scenario);
       assert.equal(body.exitCode, 2, scenario);
       assert.equal(body.artifacts, null, scenario);
       assert.equal(result.isError, true, scenario);
     }
+    const retired = await tool.execute(
+      "call-2c",
+      { scenario: legPathOf(fixture, "exit-2"), context: { cwd: fixture.fixture.base.cwd } },
+      undefined,
+      undefined,
+      undefined,
+    );
+    const retiredBody = retired.structuredContent as { readonly outcomeCategory: string; readonly message: string };
+    assert.equal(retiredBody.outcomeCategory, "preflight-refused");
+    assert.match(retiredBody.message, /scenario\.unsupported-format/u, "a retired suffix is refused by name through the tool too");
   } finally {
     fixture.dispose();
   }
 });
 
 test("an UNSUPPORTED run is a successful tool call, a report failure is not", async () => {
-  const supported = makeDeliveryFixture();
-  const blocked = makeDeliveryFixture();
+  const supported = makeExitLegs();
+  const blocked = makeExitLegs();
   try {
     const unsupported = await executableTool(supported).execute(
       "call-3",
-      { scenario: DEMO_UNSUPPORTED_SCENARIO, context: { cwd: supported.cwd } },
+      { scenario: legPathOf(supported, "exit-3"), context: { cwd: supported.fixture.base.cwd } },
       undefined,
       undefined,
       undefined,
@@ -177,10 +212,11 @@ test("an UNSUPPORTED run is a successful tool call, a report failure is not", as
     assert.equal(unsupportedBody.verdict, "UNSUPPORTED");
     assert.equal(unsupported.isError, false, "a modelled refusal is not a tool failure");
 
-    blocked.blockArtifactsInside(blocked.cwd);
+    // A file where the artifacts root must be a directory: the write cannot land.
+    blocked.fixture.base.writeRaw("work/project/artifacts", "not a directory\n");
     const failed = await executableTool(blocked).execute(
       "call-4",
-      { scenario: DEMO_PASS_SCENARIO, context: { cwd: blocked.cwd } },
+      { scenario: legPathOf(blocked, "exit-0"), context: { cwd: blocked.fixture.base.cwd } },
       undefined,
       undefined,
       undefined,

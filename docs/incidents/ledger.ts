@@ -30,7 +30,12 @@
  */
 import { join, relative, sep } from "node:path";
 import { ARTIFACTS_SUBDIR, reportLayout } from "../../src/report/layout.ts";
+import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
+import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
+import type { JsonScenarioIdentityV2 } from "../../src/scenario/json/types.ts";
 import type { LedgerLeg } from "./types.ts";
+import { INCIDENTS } from "./entries/index.ts";
+import { R9_R13_LEGS } from "./entries/r9-r13.ts";
 
 /** Repository root, derived from this module's own location (never `process.cwd()`). */
 export const REPO_ROOT = join(import.meta.dirname, "..", "..");
@@ -45,8 +50,45 @@ export function evidenceRunId(leg: LedgerLeg): string {
   return `evidence-${leg.id}`;
 }
 
-/** Absolute `report.json` path of one leg, composed by the production layout rule. */
+/** True when the leg's scenario is a migrated JSON carrier (#63). */
+export function isJsonLeg(leg: LedgerLeg): boolean {
+  return leg.scenarioPath.endsWith(".scenario.json") || leg.scenarioPath.endsWith(".pack.json");
+}
+
+/**
+ * The identity of one migrated leg, derived by the same compiler `validate` and
+ * `run` call. A leg that no longer compiles is a named failure here rather than a
+ * silent `undefined` in the layout.
+ */
+function identityOf(leg: LedgerLeg): JsonScenarioIdentityV2 {
+  const compiled = compileScenarioCase({
+    path: join(REPO_ROOT, leg.scenarioPath),
+    ...(leg.caseName === undefined ? {} : { case: leg.caseName }),
+  });
+  if (compiled.status !== "compiled") {
+    throw new Error(
+      leg.id + ": the ledger names " + leg.scenarioPath + (leg.caseName === undefined ? "" : " case " + leg.caseName) +
+        ", which no longer compiles (" + compiled.status + "); fix docs/incidents/entries/",
+    );
+  }
+  return compiled.scenario.identity;
+}
+
+/**
+ * Absolute `report.json` path of one leg, composed by the production layout rule
+ * of the report version that leg produces: JSON carriers land under ReportV2's
+ * five-segment layout, and the legacy TS path (should any leg still use it) keeps
+ * ReportV1's three-segment one.
+ */
 export function reportPathOf(leg: LedgerLeg): string {
+  if (isJsonLeg(leg)) {
+    return reportLayoutV2({
+      root: artifactsRoot(),
+      identity: identityOf(leg),
+      targetDigest: leg.targetSha256,
+      runId: evidenceRunId(leg),
+    }).reportPath;
+  }
   return reportLayout({
     root: artifactsRoot(),
     scenarioPath: join(REPO_ROOT, leg.scenarioPath),
@@ -60,5 +102,16 @@ export function relativeReportPath(leg: LedgerLeg): string {
   return relative(REPO_ROOT, reportPathOf(leg)).split(sep).join("/");
 }
 
-export { ALL_LEGS, INCIDENTS } from "./entries/index.ts";
+/**
+ * Every leg the ledger validates: the incident corpus (R1-R8) first, then the published
+ * carrier legs of R9-R13 that the JSON migration added (pi-workflow-simulator#67).
+ *
+ * The two lists are kept apart on purpose. `INCIDENTS` is the corpus batch - its identity and
+ * order are asserted by the ledger gate - while a migrated carrier leg is evidence that a
+ * published document still describes the bytes it names. Merging them would make "a new
+ * carrier landed" look like "a new incident was discovered".
+ */
+export const ALL_LEGS: readonly LedgerLeg[] = [...INCIDENTS.flatMap((incident) => incident.legs), ...R9_R13_LEGS];
+
+export { INCIDENTS };
 export type { LedgerIncident, LedgerLeg, LegKind } from "./types.ts";

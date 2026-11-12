@@ -148,7 +148,7 @@ const IMPORT_SIDE_EFFECT = /^import\s*["']([^"']+)["']/u;
  * third-party code is not vendored, so an unlocked package name in a header would
  * be an unrecorded dependency.
  */
-export const LOCKED_DEPENDENCIES: readonly string[] = ["acorn"];
+export const LOCKED_DEPENDENCIES: readonly string[] = ["acorn", "ajv", "jsonc-parser"];
 
 /**
  * The closed set of Node builtins a declared header may name, spelled verbatim.

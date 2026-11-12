@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { dirname, isAbsolute, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
+import { packageRootOf } from "../scenario/compile/path.ts";
 import { sha256Bytes } from "../vendor/manifest.ts";
 
 /**
@@ -33,9 +34,25 @@ export interface ReadTarget {
   readonly script: string;
 }
 
-/** `target.path` is resolved against the scenario file's directory (design #3). */
+/**
+ * Resolves `target.path` to the file the run will read.
+ *
+ * A package-root-relative POSIX path (W9/oracle ruling, #38 comment 9655) resolves
+ * against the package root when the scenario lives under one of the three profile
+ * directories; an absolute path is returned unchanged; anything else keeps the
+ * scenario-file-relative rule design #3 defined for the retired TS scenario
+ * modules under scenarios/.
+ *
+ * The preflight and the validate command both call this, so a relative target can
+ * never mean two different files depending on which entry point read it.
+ * Containment, realpath and the regular-file check live in the compile-time
+ * resolver (`scenario/compile/path.ts`); this function owns the shared spelling.
+ */
 export function resolveTargetPath(scenarioPath: string, targetPath: string): string {
-  return isAbsolute(targetPath) ? targetPath : resolve(dirname(scenarioPath), targetPath);
+  if (isAbsolute(targetPath)) return targetPath;
+  const packageRoot = packageRootOf(scenarioPath);
+  if (packageRoot === null) return resolve(dirname(scenarioPath), targetPath);
+  return resolve(join(packageRoot, targetPath.split("/").join(sep)));
 }
 
 export function readTarget(targetPath: string): ReadTarget {

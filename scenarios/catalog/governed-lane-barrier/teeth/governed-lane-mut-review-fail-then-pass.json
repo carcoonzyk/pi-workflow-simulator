@@ -1,0 +1,15 @@
+{
+  "reference": "governed-lane-barrier/governed-lane-mut-review-fail-then-pass",
+  "caseName": "review-fail-then-pass",
+  "carrier": "governed-lane",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-review-fail-then-pass.scenario.json",
+  "witnessSha256": "1d465d2196b5b5af67a349fab8f532eac69186d4e99a8ed5d1766b99cf0fc810",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "fix-worker-receives-the-reviewer-text-verbatim"
+  ],
+  "declaredFailedChecks": [
+    "fix-worker-receives-the-reviewer-text-verbatim"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

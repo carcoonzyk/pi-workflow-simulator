@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-negated-contradiction",
+  "caseName": "negated-contradiction",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-negated-contradiction.scenario.json",
+  "witnessSha256": "c0de431b1f6b528e6395f569bc2157d13c44db9ccbe7efd6ecd24bc8c3e006fe",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-loop-continues-one-more-round/run-status"
+  ],
+  "declaredFailedChecks": [
+    "the-loop-continues-one-more-round/run-status"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

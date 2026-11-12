@@ -1,8 +1,0 @@
-{
-  "//": "场景目录的编辑器/类型解析用配置：根 tsconfig 只 include src/test，场景不进构建门禁。",
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "noUncheckedIndexedAccess": false
-  },
-  "include": ["**/*.ts"]
-}

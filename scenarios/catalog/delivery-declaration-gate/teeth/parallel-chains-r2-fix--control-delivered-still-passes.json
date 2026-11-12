@@ -1,0 +1,22 @@
+{
+  "reference": "delivery-declaration-gate/witness-delivered-gate-broken",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/delivery-declaration-gate/witnesses/witness-delivered-gate-broken.scenario.json",
+  "witnessSha256": "bc5cbd0a4a4bf25e90a9ac5138b4a3ae148a4df701542f01a025eb46d2ce5352",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "delivered-ticket-still-counted-as-passed",
+    "delivered-ticket-still-counted-as-passed/no-failures",
+    "delivered-ticket-still-counted-as-passed/ok",
+    "delivered-ticket-still-counted-as-passed/stage",
+    "reviewer-declares-ticket-delivered"
+  ],
+  "declaredFailedChecks": [
+    "delivered-ticket-still-counted-as-passed",
+    "delivered-ticket-still-counted-as-passed/no-failures",
+    "delivered-ticket-still-counted-as-passed/ok",
+    "delivered-ticket-still-counted-as-passed/stage",
+    "reviewer-declares-ticket-delivered"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

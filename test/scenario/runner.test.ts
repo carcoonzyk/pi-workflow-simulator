@@ -26,7 +26,7 @@ test("a failed preflight refuses the run instead of producing a verdict", async 
   const harness = scenarioHarness();
   try {
     harness.fixture.writeTarget('const a = await runs.run("a", { agent: "worker", task: "seen" });\nreturn a.output;');
-    const staleModule = harness.fixture.module({
+    const staleModule = harness.fixture.definition({
       results: [{ when: { key: "a" }, return: delivered("OUT") }],
       expect: { verdict: "PASS" },
     });
@@ -39,7 +39,7 @@ test("a failed preflight refuses the run instead of producing a verdict", async 
         cwd: harness.fixture.cwd,
         homeDir: harness.fixture.homeDir,
         env: harness.fixture.env,
-        scenarioModule: staleModule,
+        definition: staleModule,
       }),
       (error: unknown) => {
         assert.ok(error instanceof PreflightRefusedError, "a refused preflight is not a verdict");

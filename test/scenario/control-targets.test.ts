@@ -22,8 +22,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { delivered, scenarioHarness } from "./fixtures.ts";
 import { createLaunchEngine, prepareScenarioData } from "../../src/scenario/index.ts";
-import { simulate } from "../../src/cli/simulation.ts";
-import { R5_COMPLETED_LANE, R5_INTERRUPTED_LANE } from "../../scenarios/r5/definition.ts";
+import { simulateJson } from "../../src/cli/json-simulation.ts";
+// The R5 lane keys are part of the published carrier
+// (scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json); the legacy
+// TypeScript definition that used to export them is gone (#63).
+const R5_COMPLETED_LANE = "lane-a";
+const R5_INTERRUPTED_LANE = "lane-b";
 import { renderAgentFile } from "../agents/fixtures.ts";
 
 const SIGNAL = new AbortController().signal;
@@ -152,9 +156,19 @@ test("every R5 leg lands a report whose control record names the pending launch"
       );
     }
 
+    // The R5 legs are published catalog cases now (#63); the regression is about the
+    // control record the production pipeline writes, so it runs them the same way the
+    // CLI does.
+    const R5_CARRIERS: Readonly<Record<string, string>> = {
+      "stop-ledger": "interrupt-ledger.pack.json",
+      "timeout-ledger": "interrupt-ledger.pack.json",
+      "stop-no-ledger": "interrupt-no-ledger.pack.json",
+      "timeout-no-ledger": "interrupt-no-ledger.pack.json",
+    };
     for (const leg of R5_LEGS) {
-      const outcome = await simulate({
-        scenarioPath: join(REPO_ROOT, "scenarios", "r5", `${leg}.ts`),
+      const outcome = await simulateJson({
+        scenarioPath: join(REPO_ROOT, "scenarios", "catalog", "interrupted-run-ledger", R5_CARRIERS[leg] as string),
+        caseName: leg,
         cwd: project,
         homeDir,
         env: {},

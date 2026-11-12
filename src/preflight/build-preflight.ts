@@ -39,7 +39,6 @@ import { SCENARIO_CONTRACT_VERSION, type ScenarioDefinition } from "../contracts
 import { agentsDigest, discoverAgentCatalog, type AgentCatalog } from "../agents/index.ts";
 import { normalizeWorkflowArgs } from "../vendor/pi-subagents/index.ts";
 import { COMPATIBILITY_SOURCE, lockCompatibilitySource } from "./compatibility.ts";
-import { readScenarioDefinition } from "./scenario-module.ts";
 import { readTarget, resolveTargetPath } from "./target.ts";
 import { validateForPreflight } from "./static-validation.ts";
 
@@ -49,11 +48,17 @@ export interface BuildPreflightInput {
   /** Explicit run cwd. Omitting it is a named `cwd` failure, never a shell fallback. */
   readonly cwd?: string;
   /**
-   * The scenario module namespace, already imported by the caller. A3 performs no
-   * runtime module loading (a dynamic specifier is a banned shape here, and B0
-   * owns scenario loading); `defineScenario` validates the shape instead.
+   * The scenario definition to preflight.
+   *
+   * It is a typed value, not a module namespace: since the hard cutover
+   * (pi-workflow-simulator#68) the only runtime producer is the JSON compiler
+   * (`compileCaseDocument`), which cannot emit a value outside `ScenarioDefinition`.
+   * The retired `defineScenario` shape checker went with the module loader it served;
+   * what replaces it is the type (compile time) plus the A1 schema (the only runtime
+   * input), and `test/guards/no-legacy-scenario-path.test.ts` pins that there is no
+   * second producer.
    */
-  readonly scenarioModule?: unknown;
+  readonly definition: ScenarioDefinition;
   /** Agent-discovery environment; defaults to `process.env`. Tests pass an empty object. */
   readonly env?: Readonly<Record<string, string | undefined>>;
   /** Home directory for user agent definitions; defaults to `os.homedir()`. */
@@ -233,12 +238,15 @@ export function buildPreflight(input: BuildPreflightInput): PreflightResult {
   }
   const scenarioPath = resolve(cwd, input.scenarioPath);
 
-  let definition: ScenarioDefinition;
-  try {
-    definition = readScenarioDefinition(input.scenarioModule);
-  } catch (error) {
-    return refuse(cwd, scenarioPath, [{ kind: "scenario", message: messageOf(error) }]);
+  // Presence only: a caller that reached here without a definition has a programming
+  // error, and it must be a named refusal rather than a TypeError from inside the
+  // target reader. Shape is not re-validated - the type and the A1 schema own that.
+  if (input.definition === undefined || input.definition === null) {
+    return refuse(cwd, scenarioPath, [
+      { kind: "scenario", message: "no scenario definition was supplied: the preflight cannot assemble an identity for a run that has nothing to simulate" },
+    ]);
   }
+  const definition = input.definition;
 
   const targetStage = loadTarget(scenarioPath, definition);
   const argsStage = loadArgs(definition.args);

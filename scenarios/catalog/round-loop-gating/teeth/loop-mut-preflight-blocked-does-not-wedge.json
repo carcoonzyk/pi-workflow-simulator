@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-preflight-blocked-does-not-wedge",
+  "caseName": "preflight-blocked-does-not-wedge",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-preflight-blocked-does-not-wedge.scenario.json",
+  "witnessSha256": "3899199b622df76a75f54fea546c9ab869ea99a69e97d7cf536d35863d370c56",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "a-blocked-read-only-preflight-still-dispatches-the-lanes/preflight-state"
+  ],
+  "declaredFailedChecks": [
+    "a-blocked-read-only-preflight-still-dispatches-the-lanes/preflight-state"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

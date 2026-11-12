@@ -20,7 +20,7 @@ import {
 	tracedHostSurfaceCapability,
 	unsupportedCapability,
 } from "./capabilities.ts";
-import { createLaunchBridge, toErrorShape, type KernelLaunch } from "./launch-bridge.ts";
+import { createLaunchBridge, toErrorShape, type HarnessTrailerMode, type KernelLaunch } from "./launch-bridge.ts";
 import { TraceProjector, type SimulationTraceEvent, type TraceCallRecord, type TraceRawCallRecord } from "./trace.ts";
 
 /** Console entry shape is the kernel's own; the simulator does not re-declare it. */
@@ -31,6 +31,12 @@ export type KernelStatus = NonNullable<RunWorkflowScriptOptions["status"]>;
 export interface SimulationKernelOptions {
 	/** Workflow script body, executed verbatim (never rewritten, never pre-processed). */
 	readonly script: string;
+	/**
+	 * Host-return modelling (pi-workflow-simulator#33 case 2). `host` (the default) appends
+	 * the `Output saved to:` line the real host writes for an output-bound agent; `off`
+	 * reproduces the pre-#33 simulator so a scenario can demonstrate the false green.
+	 */
+	readonly harnessTrailer?: HarnessTrailerMode;
 	/** Normalized workflow args exposed as the sandbox `args` global. */
 	readonly args?: Readonly<Record<string, unknown>>;
 	/** The only executable capability the simulator injects. Required. */
@@ -123,7 +129,11 @@ export function createSimulationKernel(options: SimulationKernelOptions): Simula
 			for (const capability of scanUnmodelledAsyncCapabilities(script)) ledger.record(capability);
 
 			const projector = new TraceProjector(options.onTrace);
-			const bridge = createLaunchBridge(launch, projector);
+			const bridge = createLaunchBridge(
+				launch,
+				projector,
+				options.harnessTrailer === undefined ? {} : { harnessTrailer: options.harnessTrailer },
+			);
 
 			let seenTrace = 0;
 			const onTrace = (entries: WorkflowScriptTraceEntry[]): void => {

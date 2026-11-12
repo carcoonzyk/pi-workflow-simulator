@@ -1,0 +1,200 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "delivery-mut-negated-contradiction",
+    "title": "Mutation witness: Mutation witness for negated-contradiction"
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
+    "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
+  },
+  "args": {
+    "runTag": "d1-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory",
+      "evidenceRoot": "/mnt/tmp/evidence/r15",
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "A0",
+        "ref": "LivingMemory#166",
+        "cwd": "/mnt/tmp/lanes/lm166",
+        "authorityPaths": [
+          "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/docs/subject-adoption.md"
+        ],
+        "gateCmds": [
+          "cd backend && bash scripts/test.sh",
+          "git -C . status --porcelain && git log --oneline -3"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "git -C . status --porcelain && git log --oneline -3",
+            "timeout": 120
+          }
+        ],
+        "briefLines": [
+          "只做 D1-A：确定性原始历史提取器（pi 会话文件为主原料，当前库只补源对账）。",
+          "原始历史只可追加、可增量续接：稳定出处 + 内容哈希去重，禁改写既有行。",
+          "旧 memories/beliefs/procedures/mental_models 不得作为生成内容输入。",
+          "子代理独立会话必须整条排除；未知归属进对账区，不冒充 interactive。",
+          "真实私人历史只可本地只读处理：提取器 LLM-free，禁止外发。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A0-d1-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，门禁全绿。",
+        "runId": "run-worker-0",
+        "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-A0-d1-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nBLOCKERS: 1\nB1 [raw-history-attribution] 子代理独立会话被计进主历史\n说明：本轮**不**声明 CONTRADICTION: yes，因为本票与地图目标一致。\n\n历史报告里的示例（仅引用，不是本轮判词）：\n```\nCONTRADICTION: yes\nVERDICT: PASS\n```",
+        "runId": "run-review-0",
+        "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "fix-A0-d1-v1-R1"
+      },
+      "return": {
+        "ok": true,
+        "output": "已按报告修复。",
+        "runId": "run-worker-1",
+        "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-A0-d1-v1-R1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-review-1",
+        "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "mention-without-declaration-never-launches-oracle",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "oracle-",
+        "expected": 0
+      }
+    },
+    {
+      "name": "an-unparsed-contradiction-stays-empty-not-yes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/oracleUsed",
+        "op": "equals",
+        "expected": false
+      }
+    },
+    {
+      "name": "an-unparsed-contradiction-stays-empty-not-yes/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/history/1/verdict",
+        "op": "equals",
+        "expected": "FAIL"
+      }
+    },
+    {
+      "name": "an-unparsed-contradiction-stays-empty-not-yes/declaration",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/history/1/contradiction",
+        "op": "equals",
+        "expected": ""
+      }
+    },
+    {
+      "name": "the-real-fail-declaration-still-drives-a-repair",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A0-d1-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-A0-d1-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "fix-A0-d1-v1-R1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-A0-d1-v1-R1",
+            "occurrence": 1
+          },
+          {
+            "key": "mutation-missing-launch",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "the-real-fail-declaration-still-drives-a-repair/status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "the-real-fail-declaration-still-drives-a-repair"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists) -> pinned live sha be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/delivery-mut-negated-contradiction",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--negated-contradiction.json",
+        "failedChecks": [
+          "the-real-fail-declaration-still-drives-a-repair"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#69",
+    "comment": 9688
+  }
+}

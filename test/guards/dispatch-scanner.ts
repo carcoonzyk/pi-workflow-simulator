@@ -78,7 +78,10 @@ export interface ScenarioLoaderSite {
 }
 
 export const SCENARIO_LOADER_SITES: readonly ScenarioLoaderSite[] = [
-  { file: "src/cli/load-scenario.ts", declaration: "loadScenarioModule", parameter: "path" },
+  // Empty on purpose since pi-workflow-simulator#68: the scenario-module loader was
+  // deleted (its ESM cache was defect #36), so there is no legitimate runtime
+  // specifier left. The list stays so that re-introducing one has to widen a named,
+  // reviewed declaration instead of slipping past the scanner.
 ];
 
 /** Specifiers that would let authored code reach a real process or the upstream extension. */

@@ -3,7 +3,7 @@
  *
  * It does two things the unit suites deliberately never do:
  *
- * 1. it runs the committed scenario modules from `scenarios/e2e/**` through
+ * 1. it runs the committed scenario modules from `test/scenarios/**` through
  *    `runScenario`, so a leg is the same artifact a user runs;
  * 2. it spawns the real `bin/pi-workflow-simulator.mjs`, so the exit-code contract is
  *    measured on the process boundary instead of on a returned number.
@@ -26,8 +26,8 @@ import { renderAgentFile } from "../agents/fixtures.ts";
 const TMP_BASE = "/mnt/tmp";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** `<repo>/scenarios/e2e`: where every end-to-end leg and target lives. */
-export const E2E_SCENARIO_ROOT = join(ROOT, "scenarios", "e2e");
+/** `<repo>/test/scenarios`: where every end-to-end leg and target lives. */
+export const E2E_SCENARIO_ROOT = join(ROOT, "test", "scenarios");
 export const SIMULATOR_BIN = join(ROOT, "bin", "pi-workflow-simulator.mjs");
 
 /** Agent names the e2e targets name literally; the preflight's check is static. */
@@ -87,7 +87,7 @@ export async function runLeg(file: string, definition: ScenarioDefinition): Prom
       cwd: fixture.cwd,
       homeDir: fixture.homeDir,
       env: fixture.env,
-      scenarioModule: { default: definition },
+      definition,
       watchdogMs: 8_000,
     });
   } finally {

@@ -9,9 +9,18 @@ dist/
 # Simulation run artifacts (design: artifacts/runs/<scenario-id>/<target-digest>/<run-id>/)
 artifacts/runs/
 
+# Draft / candidate atomic-write fragments (lifecycle #40 section 2; ticket #60 ruling 1).
+# The draft bodies and their content-sha revisions ARE authored evidence and stay
+# tracked - a reviewer and the promotion lane must see the exact bytes. Only the
+# fragments the writer stages next to them are disposable:
+#   <name>.scenario.json.<12 hex>.tmp               current-file staging
+#   revisions/<name>.<sha>.scenario.json.<hex>.tmp  revision staging
+scenarios/drafts/**/*.scenario.json.*.tmp
+scenarios/candidates/**/*.scenario.json.*.tmp
+
 *.log
 # Raw gate/evidence logs are committed on purpose: docs/evidence/** quotes them verbatim.
 !docs/evidence/**/*.log
 
-# Local workflow harness instances (not shipped; see .pi/workflows/README.md)
+# 施工编排载体（本机实例域，不进仓；纪律见地图 #37 Notes）
 .pi/workflows/

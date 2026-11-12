@@ -160,6 +160,20 @@ export class TraceProjector {
 		this.rawRecords.push({ callId: `raw-${this.rawSequence}`, key, reused: false, refused: true, params });
 	}
 
+	/** The simulator refused an admitted raw call (the launch-shape gate): keep the attempt,
+	 *  mark it `refused`. A no-op when the key has no unbound call, so a retried key never
+	 *  gets its fresh call marked by the earlier refusal. */
+	refusePendingLaunch(key: string): void {
+		const pending = this.unboundRawCalls.get(key);
+		const callId = pending?.[0];
+		if (pending === undefined || callId === undefined) return;
+		this.unboundRawCalls.set(key, pending.slice(1));
+		const index = this.rawRecords.findIndex((record) => record.callId === callId);
+		const existing = this.rawRecords[index];
+		if (existing === undefined) throw new Error(`unknown raw call ${callId} in the trace projector`);
+		this.rawRecords[index] = { ...existing, refused: true };
+	}
+
 	open(input: { callId: string; key: string; occurrence: number; params: Readonly<Record<string, unknown>> }): void {
 		if (this.records.has(input.callId)) throw new Error(`duplicate callId ${input.callId} in the trace projector`);
 		const seq = this.nextSeq();

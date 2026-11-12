@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-worker-false-shape",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-worker-false-shape.scenario.json",
+  "witnessSha256": "259cfe182edfcf17fc09eeb504e60f55b3667c795b1b37fd4d988c3328635192",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-failure-reason-is-recorded-not-swallowed"
+  ],
+  "declaredFailedChecks": [
+    "the-failure-reason-is-recorded-not-swallowed"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

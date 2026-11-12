@@ -1,0 +1,297 @@
+{
+  "contractVersion": 2,
+  "target": {
+    "path": "scenarios/catalog/review-loop-budget/targets/bounded-review.js",
+    "sha256": "848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0"
+  },
+  "args": {
+    "ticket": "bounded",
+    "cwd": "/mnt/tmp/pi-workflow-simulator/pcs",
+    "task": "R8 施工任务：本场景只读 target 自己的循环与报告，不派真实子代理。",
+    "maxRounds": 3
+  },
+  "meta": {
+    "family": "review-loop-budget",
+    "carrier": "bounded-review",
+    "title": "R8: the bounded review loop stops at its cap and keeps every round",
+    "source": {
+      "kind": "incident",
+      "issues": [
+        "pi-workflow-simulator#63"
+      ],
+      "note": "review-loop-budget migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+    },
+    "reviewRef": {
+      "issue": "pi-workflow-simulator#63",
+      "comment": 9663
+    }
+  },
+  "cases": [
+    {
+      "name": "fix-bounded-rounds-exhausted",
+      "title": "the loop stops at the declared cap",
+      "results": [
+        {
+          "when": {
+            "key": "bounded-w1"
+          },
+          "return": {
+            "ok": true,
+            "output": "R8 round 1 delivery"
+          }
+        },
+        {
+          "when": {
+            "key": "bounded-r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL"
+          }
+        },
+        {
+          "when": {
+            "key": "bounded-w2"
+          },
+          "return": {
+            "ok": true,
+            "output": "R8 round 2 delivery"
+          }
+        },
+        {
+          "when": {
+            "key": "bounded-r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL"
+          }
+        },
+        {
+          "when": {
+            "key": "bounded-w3"
+          },
+          "return": {
+            "ok": true,
+            "output": "R8 round 3 delivery"
+          }
+        },
+        {
+          "when": {
+            "key": "bounded-r3"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "review-prompt-carries-executable-budget",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "bounded-r1"
+            },
+            "source": "task",
+            "contains": [
+              "git cat-file -e",
+              "到点必判",
+              "LIE:"
+            ],
+            "wildcards": [
+              "*最多*2*次*"
+            ]
+          }
+        },
+        {
+          "name": "rounds-stop-at-the-cap/verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/verdict",
+            "op": "equals",
+            "expected": "ROUNDS_EXHAUSTED"
+          }
+        },
+        {
+          "name": "rounds-stop-at-the-cap/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/rounds",
+            "op": "equals",
+            "expected": 3
+          }
+        },
+        {
+          "name": "rounds-stop-at-the-cap/last",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lastFail",
+            "op": "equals",
+            "expected": "VERDICT: FAIL"
+          }
+        },
+        {
+          "name": "every-round-is-evidenced/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/evidence/0/round",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "every-round-is-evidenced/last",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/evidence/2/round",
+            "op": "equals",
+            "expected": 3
+          }
+        },
+        {
+          "name": "every-round-is-evidenced/sequence",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "bounded-w1"
+              },
+              {
+                "key": "bounded-r1"
+              },
+              {
+                "key": "bounded-w2"
+              },
+              {
+                "key": "bounded-r2"
+              },
+              {
+                "key": "bounded-w3"
+              },
+              {
+                "key": "bounded-r3"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "review-loop-budget/witness-prompt-budget-missing",
+            "report": "scenarios/catalog/review-loop-budget/teeth/bounded-review--fix-bounded-rounds-exhausted.json",
+            "failedChecks": [
+              "review-prompt-carries-executable-budget"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "control-pass-first-round",
+      "title": "a first-round PASS costs one round",
+      "results": [
+        {
+          "when": {
+            "key": "bounded-w1"
+          },
+          "return": {
+            "ok": true,
+            "output": "R8 round 1 delivery"
+          }
+        },
+        {
+          "when": {
+            "key": "bounded-r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "review-prompt-carries-executable-budget",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "bounded-r1"
+            },
+            "source": "task",
+            "contains": [
+              "git cat-file -e",
+              "到点必判",
+              "LIE:"
+            ],
+            "wildcards": [
+              "*最多*2*次*"
+            ]
+          }
+        },
+        {
+          "name": "pass-only-costs-one-round/ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "pass-only-costs-one-round/verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "pass-only-costs-one-round/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/rounds",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "pass-only-costs-one-round/sequence",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "bounded-w1"
+              },
+              {
+                "key": "bounded-r1"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "review-loop-budget/witness-prompt-budget-missing",
+            "report": "scenarios/catalog/review-loop-budget/teeth/bounded-review--control-pass-first-round.json",
+            "failedChecks": [
+              "review-prompt-carries-executable-budget"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "delivery",
+  "documents": [
+    "scenarios/catalog/workflow-verdict-routing/delivery.pack.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
+    "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
+  },
+  "authoring": {
+    "sha256": "6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4",
+    "recordedBy": "ts-module",
+    "recoverable": false,
+    "evidence": "the authoring bytes are gone: .pi/workflows is untracked and no copy exists; only the legacy TS module still records the digest"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#69",
+    "comment": 9688
+  }
+}

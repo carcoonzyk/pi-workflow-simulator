@@ -22,6 +22,8 @@
  */
 import type { ReportArtifacts } from "../contracts/report.ts";
 import { SIMULATION_VERDICTS, type SimulationVerdict } from "../contracts/verdict.ts";
+import type { ValidationIssue } from "../scenario/json/issues.ts";
+import type { JsonScenarioIdentityV2 } from "../scenario/json/types.ts";
 
 export const SIMULATION_OUTCOME_CATEGORIES = [
   "expectation-matched",
@@ -73,8 +75,21 @@ export interface SimulationOutcome {
   readonly verdict: SimulationVerdict | null;
   /** Null when no verdict was produced; the reproduction comparison is never invented. */
   readonly expectationMatched: boolean | null;
-  readonly scenarioPath: string | null;
-  readonly targetPath: string | null;
+  /**
+   * The one content identity a run reports (identity #42, delivery contract #45
+   * section 2). The retired `scenarioPath`/`targetPath` duplicates are gone with the
+   * legacy module path (pi-workflow-simulator#68 item 3, #44 Resolution section 1):
+   * two channels for the same fact are two facts waiting to disagree, and the
+   * identity object already carries the path the run really read.
+   */
+  readonly scenarioIdentity: JsonScenarioIdentityV2 | null;
+  /**
+   * Document-level refusals in A1's vocabulary: invalid bytes, an unknown predicate,
+   * a stale catalog entry. A preflight *environment* refusal (cwd, agent discovery,
+   * target read) keeps its own `kind` in `message`, exactly as the legacy path does;
+   * it is not a scenario issue and is not dressed up as one.
+   */
+  readonly issues: readonly ValidationIssue[];
   /** Real, stat-verified artifact paths; null when nothing was written. */
   readonly artifacts: ReportArtifacts | null;
   readonly failedChecks: readonly string[];
@@ -130,8 +145,33 @@ export function usageOutcome(message: string): SimulationOutcome {
     exitCode: exitCodeFor("usage-error"),
     verdict: null,
     expectationMatched: null,
-    scenarioPath: null,
-    targetPath: null,
+    scenarioIdentity: null,
+    issues: [],
+    artifacts: null,
+    failedChecks: [],
+    faultCodes: [],
+    checks: { passed: 0, failed: 0, error: 0 },
+    calls: 0,
+    message,
+  };
+}
+
+/**
+ * A refusal that happened *before* any simulation: the input was refused by name.
+ *
+ * It is the exit-2 shape every refusal shares (a usage error, an unsupported
+ * format, a document the loader refused), so the four surfaces that produce one -
+ * CLI `run`, CLI `validate`, both Codemode tools - cannot disagree about what "no
+ * verdict was produced" looks like.
+ */
+export function refusedOutcome(issues: readonly ValidationIssue[], message: string): SimulationOutcome {
+  return {
+    outcomeCategory: "preflight-refused",
+    exitCode: exitCodeFor("preflight-refused"),
+    verdict: null,
+    expectationMatched: null,
+    scenarioIdentity: null,
+    issues,
     artifacts: null,
     failedChecks: [],
     faultCodes: [],

@@ -1,0 +1,14 @@
+{
+  "reference": "verdict-line-authority/witness-review-text-not-the-table-entry",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/verdict-line-authority/witnesses/witness-review-text-not-the-table-entry.scenario.json",
+  "witnessSha256": "06e40c8fcbb7b02f51e491681752937262e26871396e38480955f522eb247af5",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "review-text-is-the-declared-table-entry"
+  ],
+  "declaredFailedChecks": [
+    "review-text-is-the-declared-table-entry"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

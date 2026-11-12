@@ -167,13 +167,20 @@ const KERNEL_BOUND_AUTHORED = [
   // kernel-free and stay in the strict program above.
   "src/scenario/index.ts",
   "src/scenario/projection.ts",
+  // Lane A3 (pi-workflow-simulator#52): the run entry calls the existing runner,
+  // so it binds the kernel and cannot be strictly compiled; the compile half above
+  // (src/scenario/compile/**) stays kernel-free and is listed in the strict include.
+  "src/scenario/run-json-case.ts",
   "src/scenario/runner.ts",
   // Lane B2 (pi-workflow-simulator#20): the delivery surfaces reach the kernel
   // through the runner, so neither can be strictly compiled; the report builders,
   // the argument parser, the loader and the structural host types are kernel-free
   // and are listed in the strict include above.
   "src/cli/index.ts",
-  "src/cli/simulation.ts",
+  // Lane A4 (#53): the single JSON simulation entry calls the A3 runner, so it binds
+  // the kernel and cannot be strictly compiled; the dispatch and validate halves are
+  // kernel-free and listed in the strict include above.
+  "src/cli/json-simulation.ts",
   "src/extension/index.ts",
   "src/extension/tool.ts",
   "src/index.ts",
@@ -226,11 +233,16 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/agents/frontmatter.ts",
     "src/agents/ordering.ts",
     "src/agents/spawn-budget.ts",
+    // Lane A4 (pi-workflow-simulator#53): the catalog index, its resolution and its
+    // cross-check read contracts and the A1 loader only - no vendored byte.
+    "src/catalog/**/*.ts",
     // Lane B5 (pi-workflow-simulator#22): the shared predicates are kernel-free
     // (they only read CallProjection), so they join the strictly compiled surface.
     "src/checks/predicates.ts",
     "src/cli/args.ts",
-    "src/cli/load-scenario.ts",
+    // Lane A4 (#53): the selector resolver and the extension dispatcher read the
+    // catalog index and contracts only.
+    "src/cli/json-request.ts",
     // Lane C2 (pi-workflow-simulator#25): the offline `sanitize` export imports no
     // vendored byte (contracts + node:fs/path/crypto only), so it is kernel-free.
     "src/cli/sanitize.ts",
@@ -238,12 +250,34 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     // and the four modules behind it import the same kernel-free set, so the whole
     // sanitize directory is strict-compiled instead of a single pinned file.
     "src/cli/sanitize/**/*.ts",
+    // Lane A4 (#53): the extension dispatch and the validate command are kernel-free;
+    // json-simulation.ts is the one module that binds the kernel and is named below.
+    "src/cli/source-kind.ts",
+    "src/cli/validate.ts",
     "src/contracts/**/*.ts",
+    // Lane B3 (pi-workflow-simulator#62): the read-only duplicate analysis reads the
+    // A1 loader and the A3 compile layer only - no vendored byte - so it is
+    // strictly compiled instead of drifting out of the program.
+    "src/dedupe/**/*.ts",
+    // Lane B1 (pi-workflow-simulator#60): the author-side draft writer reads the
+    // filesystem and nothing else - no vendored byte, no simulator module - so it is
+    // strictly compiled instead of drifting out of the program.
+    "src/drafts/**/*.ts",
+    "src/extension/request.ts",
+    "src/extension/schemas.ts",
     "src/extension/types.ts",
+    "src/extension/validate-tool.ts",
     "src/kernel/capabilities.ts",
     "src/kernel/trace.ts",
+    // Lane B2 (pi-workflow-simulator#61): the promotion gate reads the catalog, the
+    // JSON loaders and node:fs only; the simulator is reached through an injected
+    // runner, so the whole lane stays kernel-free and is strictly compiled.
+    "src/lifecycle/**/*.ts",
+    // Lane A2 (pi-workflow-simulator#50): the versioned predicate registry reads
+    // only contracts + the shared CallProjection helpers, so it stays kernel-free
+    // and joins the strictly compiled surface instead of drifting out of it.
+    "src/predicates/**/*.ts",
     "src/preflight/compatibility.ts",
-    "src/preflight/scenario-module.ts",
     "src/preflight/target.ts",
     "src/report/build.ts",
     "src/report/index.ts",
@@ -251,11 +285,21 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/report/outcome.ts",
     "src/report/summary.ts",
     "src/report/trace-file.ts",
+    // Lane A4 (#53): ReportV2 keeps the same kernel-free split the V1 builders have.
+    "src/report/v2/**/*.ts",
     "src/report/write.ts",
     "src/scenario/checks.ts",
+    // Lane A3 (pi-workflow-simulator#52): the compile layer reads contracts, the
+    // A1 JSON loader and the A2 predicate registry only - no vendored byte - so the
+    // whole directory is strict-compiled instead of a single pinned file.
+    "src/scenario/compile/**/*.ts",
     "src/scenario/control.ts",
     "src/scenario/data.ts",
     "src/scenario/errors.ts",
+    // Lane A1 (pi-workflow-simulator#51): the strict JSON loader imports contracts
+    // plus ajv/jsonc-parser only - no vendored byte - so the whole directory is
+    // strict-compiled instead of a single pinned file.
+    "src/scenario/json/**/*.ts",
     "src/scenario/launch-engine.ts",
     "src/scenario/table.ts",
     "src/scenario/types.ts",
@@ -301,16 +345,14 @@ test("the census scanner counts type-only edges and ignores prose", () => {
   );
   const proseOnly = '// import type { Kernel } from "../../src/vendor/pi-subagents/index.ts";\nconst note = "import { x } from \\"./vendor.ts\\"";\nexport const x = 1;\n';
   assert.deepEqual(moduleSpecifiers(proseOnly, "probe.ts"), [], "a comment or string that mentions an import is not an edge");
-  // Lane B2 (pi-workflow-simulator#20): the declared scenario loader is the one
-  // specifier the census cannot resolve, and it is skipped only in that exact shape.
-  // The same source elsewhere, or a computed specifier there, stays an audit hole.
+  // Lane B2's declared loader exemption retired with the loader itself
+  // (pi-workflow-simulator#68): there is no file whose runtime specifier is skipped
+  // any more, so the *same* shape is now an audit hole wherever it appears. These
+  // two controls prove the exemption is really gone instead of silently widened.
   const loaderShape = 'export async function loadScenarioModule(path: string) {\n  return await import(path);\n}\n';
-  assert.deepEqual(moduleSpecifiers(loaderShape, "src/cli/load-scenario.ts"), [], "the declared loader site has no import edge");
-  assert.throws(
-    () => moduleSpecifiers(loaderShape, "src/cli/other.ts"),
-    /not a static string/u,
-    "the same shape in another file is still an unauditable specifier",
-  );
+  for (const file of ["src/cli/load-scenario.ts", "src/cli/other.ts"]) {
+    assert.throws(() => moduleSpecifiers(loaderShape, file), /not a static string/u, file + ": no site is exempt any more");
+  }
   assert.throws(
     () =>
       moduleSpecifiers(
@@ -318,7 +360,7 @@ test("the census scanner counts type-only edges and ignores prose", () => {
         "src/cli/load-scenario.ts",
       ),
     /not a static string/u,
-    "a computed specifier is not exempted even at the declared site",
+    "a computed specifier is refused everywhere",
   );
 });
 

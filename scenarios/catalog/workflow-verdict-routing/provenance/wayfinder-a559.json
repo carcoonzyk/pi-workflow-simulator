@@ -1,0 +1,21 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "wayfinder-a559",
+  "documents": [
+    "scenarios/catalog/workflow-verdict-routing/wayfinder-a559.scenario.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+  },
+  "authoring": {
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb",
+    "recordedBy": "pinned",
+    "recoverable": true,
+    "evidence": "main 17b8cd0:scenarios/r14-wayfinder-loop/a559-clean-pass.ts is the leg the adding commit 17b8cd0 carries, and that commit's scenarios/r14-wayfinder-loop/definition.ts already pinned 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb; git diff 17b8cd0 72ef780~1 over the leg is empty, so the authoring bytes are the pinned bytes and no earlier digest exists to re-anchor (contract #44 section Q5)"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  }
+}

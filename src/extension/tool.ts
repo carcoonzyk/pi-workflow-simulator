@@ -1,106 +1,59 @@
 /**
- * The `simulate_workflow` Codemode tool (lane B2, pi-workflow-simulator#20 item 3;
- * design #7 section 2).
+ * The simulate_workflow Codemode tool (lane B2 + lane A4, #20/#53).
  *
- * ```js
- * const result = await tools.simulate_workflow({ scenario: "/abs/scenario.ts" });
- * ```
+ * Discovery is on demand: exposure "codemode" keeps it out of the model's tool list
+ * and reachable through searchTools / describeTool.
  *
- * Discovery is on demand: `exposure: "codemode"` keeps it out of the model's tool
- * list and reachable through `searchTools` / `describeTool`, exactly as design #7
- * section 2 requires.
+ * The tool is an adapter over the *same* entry the CLI uses: `simulateJson`, the only
+ * pipeline there is (the legacy module path retired in pi-workflow-simulator#68). It
+ * owns no pipeline, no report and no verdict, which is why "same input, same verdict,
+ * same identity" holds between the two surfaces without either one re-implementing
+ * the rule - including the refusal of a retired input suffix, which is the same
+ * `scenario.unsupported-format` issue the CLI produces.
  *
- * The result is deliberately *not* the trajectory. A caller receives the outcome
- * category, the verdict, the failed check names, the artifact paths and the counts;
- * the events themselves stay in `trace.jsonl`, and the call params stay in
- * `report.json`. Returning them here would put an entire run into a model context
- * and invite the caller to quote evidence that belongs in a file.
+ * The result is deliberately *not* the trajectory: a caller receives the outcome
+ * category, the verdict, the failed check names, the identity, the located issues
+ * and the artifact paths. Events stay in trace.jsonl and call params stay in
+ * report.json.
  *
- * There is no `validation` argument and none is accepted: the preflight runs inside
- * the pipeline, so a caller cannot hand the simulator a validation transcript
- * (design #7 section 2, "不接 validation 转述").
- *
- * A malformed call is a `usage-error` outcome (exit 2) with `isError: true`, not an
- * exception: the same category the CLI reports for bad arguments, produced by a
- * value instead of an error, so the schema below never advertises a category this
- * surface cannot return.
+ * There is no "validation" argument and none is accepted: the preflight runs inside
+ * the pipeline, so a caller cannot hand the simulator a validation transcript.
  */
-import { isAbsolute } from "node:path";
-import { isNonEmptyString, isRecord } from "../contracts/primitives.ts";
-import { SIMULATION_OUTCOME_CATEGORIES, describeOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
-import { simulate } from "../cli/simulation.ts";
+import { describeOutcome, refusedOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
+import { simulateJson } from "../cli/json-simulation.ts";
+import { sourceKindOf, unsupportedFormatIssue } from "../cli/source-kind.ts";
+import { readToolRequest, type ToolRequest } from "./request.ts";
+import {
+  OUTCOME_FIELD_SCHEMAS,
+  SELECTOR_PARAMETERS,
+  STRUCTURED_OUTCOME_FIELDS,
+  closedOutputSchema,
+  type StructuredOutcomeField,
+} from "./schemas.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
 export const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
 
-export type ToolRequest =
-  | { readonly ok: true; readonly scenarioPath: string; readonly cwd: string | null }
-  | { readonly ok: false; readonly message: string };
+export { readToolRequest };
+export type { ToolRequest } from "./request.ts";
+// Re-exported from the schema module so the surface that always had it keeps it.
+export { STRUCTURED_OUTCOME_FIELDS } from "./schemas.ts";
 
 /**
- * Run-context seam.
+ * The structured payload a Codemode script receives (matches the outputSchema).
  *
- * Production registers the tool with no overrides: the host runs it in the user's
- * real environment, and the CLI defaults to the same process environment, so both
- * surfaces discover the same agent catalog. A test injects `env`/`homeDir` because a
- * probe that quietly read the developer's `~/.pi` would pass or fail for a reason
- * the test never declared.
+ * The payload and its schema are both derived from STRUCTURED_OUTCOME_FIELDS, so a
+ * field added to one side without the other is a type error instead of a host-side
+ * rejection of structuredContent in production.
  */
-export interface SimulateWorkflowToolOptions {
-  readonly env?: Readonly<Record<string, string | undefined>>;
-  readonly homeDir?: string;
-}
-
-/** Argument validation; the module path itself is validated again by the loader. */
-export function readToolRequest(params: unknown): ToolRequest {
-  if (!isRecord(params)) return { ok: false, message: "simulate_workflow expects an object with a `scenario` field" };
-  const scenario = params["scenario"];
-  if (!isNonEmptyString(scenario)) return { ok: false, message: "`scenario` must be a non-empty absolute path to a scenario module" };
-  const context = params["context"];
-  if (context === undefined || context === null) return { ok: true, scenarioPath: scenario, cwd: null };
-  if (!isRecord(context)) return { ok: false, message: "`context` must be an object when present" };
-  const cwd = context["cwd"];
-  if (cwd === undefined) return { ok: true, scenarioPath: scenario, cwd: null };
-  if (!isNonEmptyString(cwd) || !isAbsolute(cwd)) {
-    return { ok: false, message: `context.cwd must be an absolute path, got ${JSON.stringify(cwd)}` };
-  }
-  return { ok: true, scenarioPath: scenario, cwd };
-}
-
-/**
- * The structured payload's fields, in one place.
- *
- * The payload and its outputSchema are both derived from this list, so the two can
- * no longer be hand-written copies of the same key set: a field added to one side
- * without the other is a type error here instead of a host-side rejection of
- * structuredContent in production.
- */
-export const STRUCTURED_OUTCOME_FIELDS = [
-  "outcomeCategory",
-  "exitCode",
-  "verdict",
-  "expectationMatched",
-  "scenarioPath",
-  "targetPath",
-  "failedChecks",
-  "faultCodes",
-  "checks",
-  "calls",
-  "artifacts",
-  "message",
-] as const;
-
-type StructuredOutcomeField = (typeof STRUCTURED_OUTCOME_FIELDS)[number];
-
-/** The structured payload a Codemode script receives (matches the outputSchema). */
 export function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<StructuredOutcomeField, unknown>> {
   return {
     outcomeCategory: outcome.outcomeCategory,
     exitCode: outcome.exitCode,
     verdict: outcome.verdict,
     expectationMatched: outcome.expectationMatched,
-    scenarioPath: outcome.scenarioPath,
-    targetPath: outcome.targetPath,
+    scenarioIdentity: outcome.scenarioIdentity === null ? null : { ...outcome.scenarioIdentity },
+    issues: outcome.issues.map((issue) => ({ ...issue })),
     failedChecks: [...outcome.failedChecks],
     faultCodes: [...outcome.faultCodes],
     checks: { ...outcome.checks },
@@ -117,79 +70,12 @@ export function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<S
   };
 }
 
-const NULLABLE_STRING = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
-
-const ARTIFACTS_SCHEMA = {
-  anyOf: [
-    {
-      type: "object",
-      additionalProperties: false,
-      required: ["reportPath", "tracePath", "summaryPath"],
-      properties: { reportPath: { type: "string" }, tracePath: { type: "string" }, summaryPath: { type: "string" } },
-    },
-    { type: "null" },
-  ],
-} as const;
-
-const PARAMETERS = {
-  type: "object",
-  additionalProperties: false,
-  required: ["scenario"],
-  properties: {
-    scenario: {
-      type: "string",
-      description: "Absolute path to the scenario module (.ts/.js/.mjs). Relative paths and package names are refused.",
-    },
-    context: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        cwd: {
-          type: "string",
-          description: "Explicit absolute run cwd used for agent discovery. Defaults to the scenario's own context.cwd; the shell cwd is never used.",
-        },
-      },
-    },
-  },
-} as const;
-
-/** One schema per field, keyed by the same list the payload is built from. */
-const FIELD_SCHEMAS: Readonly<Record<StructuredOutcomeField, unknown>> = {
-  // The enum is the shared category list itself, never a copy: report/outcome.ts is
-  // the only place the category vocabulary is written down.
-  outcomeCategory: { type: "string", enum: [...SIMULATION_OUTCOME_CATEGORIES] },
-  exitCode: { type: "number" },
-  verdict: NULLABLE_STRING,
-  expectationMatched: { anyOf: [{ type: "boolean" }, { type: "null" }] },
-  scenarioPath: NULLABLE_STRING,
-  targetPath: NULLABLE_STRING,
-  failedChecks: { type: "array", items: { type: "string" } },
-  faultCodes: { type: "array", items: { type: "string" } },
-  checks: {
-    type: "object",
-    additionalProperties: false,
-    required: ["passed", "failed", "error"],
-    properties: { passed: { type: "number" }, failed: { type: "number" }, error: { type: "number" } },
-  },
-  calls: { type: "number" },
-  artifacts: ARTIFACTS_SCHEMA,
-  message: { type: "string" },
-};
-
-const OUTPUT_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: [...STRUCTURED_OUTCOME_FIELDS],
-  properties: FIELD_SCHEMAS,
-} as const;
-
 const DESCRIPTION = [
   "Replays one unmodified pi-subagents workflow script against a trusted incident scenario with a Fake Launch,",
-  "then writes report.json + trace.jsonl + summary.md under artifacts/runs/<scenario-id>/<target-digest>/<run-id>/",
+  "writes report.json + trace.jsonl + summary.md under artifacts/runs/<sourceKind>/<scenario-ref>/<scenarioSha>/<targetSha>/<run-id>/",
   "and returns the structured outcome. It never dispatches a real sub-agent, model, tool or worktree, never",
   "fixes the workflow and never uploads anything.",
-  "`scenario` must be an absolute path to a .ts/.js/.mjs scenario module; `context.cwd` is the explicit run cwd",
-  "used for agent discovery (defaults to the scenario's own context.cwd, never the shell cwd).",
+  "Give exactly one of scenario (absolute path) or catalogId (<family>/<name>); case selects one case of a pack.",
   "Exit codes: 0 expectation matched, 1 not matched, 2 preflight refused, 3 UNSUPPORTED, 4 SIMULATION_ERROR or report failure.",
 ].join(" ");
 
@@ -200,20 +86,18 @@ const METADATA: ToolMetadata = {
   name: SIMULATE_WORKFLOW_TOOL_NAME,
   label: "Simulate workflow",
   description: DESCRIPTION,
-  parameters: PARAMETERS,
-  outputSchema: OUTPUT_SCHEMA,
+  // Selector exclusivity is enforced by readToolRequest, not by a schema oneOf: a
+  // host-side schema mismatch surfaces as an unstructured tool failure, while a
+  // usage-error outcome is the same vocabulary the CLI uses for a bad call.
+  parameters: SELECTOR_PARAMETERS,
+  outputSchema: closedOutputSchema(STRUCTURED_OUTCOME_FIELDS, OUTCOME_FIELD_SCHEMAS),
   exposure: "codemode",
   namespace: {
     name: "pi-workflow-simulator",
     aliases: ["workflow-simulator", "pi_workflow_simulator"],
     description: "Replay unmodified pi-subagents workflow scripts against trusted incident scenarios.",
   },
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: false,
-  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 };
 
 /**
@@ -231,15 +115,46 @@ function usageResult(message: string): ToolResult {
   };
 }
 
-async function runTool(options: SimulateWorkflowToolOptions, params: unknown): Promise<ToolResult> {
-  const request = readToolRequest(params);
-  if (!request.ok) return usageResult(request.message);
-  const outcome = await simulate({
-    scenarioPath: request.scenarioPath,
+/**
+ * Run-context seam: production registers the tool with no overrides, so the host's
+ * real environment is used; a test injects env/homeDir/packageRoot because a probe
+ * that quietly read the developer's ~/.pi would pass or fail for a reason the test
+ * never declared.
+ */
+export interface SimulateWorkflowToolOptions {
+  readonly env?: Readonly<Record<string, string | undefined>>;
+  readonly homeDir?: string;
+  readonly packageRoot?: string;
+}
+
+/** The run-context fields both pipelines accept. */
+function contextOf(options: SimulateWorkflowToolOptions, request: ToolRequest) {
+  return {
     ...(request.cwd === null ? {} : { cwd: request.cwd }),
     ...(options.env === undefined ? {} : { env: options.env }),
     ...(options.homeDir === undefined ? {} : { homeDir: options.homeDir }),
-  });
+  };
+}
+
+async function runTool(options: SimulateWorkflowToolOptions, params: unknown): Promise<ToolResult> {
+  const read = readToolRequest(params, SIMULATE_WORKFLOW_TOOL_NAME);
+  if (!read.ok) return usageResult(read.message);
+  const { scenarioPath, catalogId, caseName } = read.request;
+  let outcome: SimulationOutcome;
+  if (scenarioPath !== null && sourceKindOf(scenarioPath) !== "json") {
+    // Same refusal the CLI gives, before anything is read: the retired suffixes are
+    // not scenarios, and a Codemode caller must not get a weaker answer than a shell.
+    const issue = unsupportedFormatIssue(scenarioPath);
+    outcome = refusedOutcome([issue], issue.message);
+  } else {
+    outcome = await simulateJson({
+      ...contextOf(options, read.request),
+      ...(scenarioPath === null ? {} : { scenarioPath }),
+      ...(catalogId === null ? {} : { catalogId }),
+      ...(caseName === null ? {} : { caseName }),
+      ...(options.packageRoot === undefined ? {} : { packageRoot: options.packageRoot }),
+    });
+  }
   return {
     content: [{ type: "text", text: describeOutcome(outcome) }],
     details: {

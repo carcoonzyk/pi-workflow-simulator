@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-fail-then-pass",
+  "caseName": "fail-then-pass",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fail-then-pass.scenario.json",
+  "witnessSha256": "c29fb94fdeb4ecd62866abb2c7650e0268c8f6d195afbefbccc6201b804ba389",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "round-2-worker-receives-the-reviewer-text-verbatim"
+  ],
+  "declaredFailedChecks": [
+    "round-2-worker-receives-the-reviewer-text-verbatim"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

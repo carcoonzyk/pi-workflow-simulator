@@ -1,0 +1,141 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "delivery-mut-worker-throws",
+    "title": "Mutation witness: Mutation witness for worker-throws"
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
+    "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
+  },
+  "args": {
+    "runTag": "d1-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory",
+      "evidenceRoot": "/mnt/tmp/evidence/r15",
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "A0",
+        "ref": "LivingMemory#166",
+        "cwd": "/mnt/tmp/lanes/lm166",
+        "authorityPaths": [
+          "/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/docs/subject-adoption.md"
+        ],
+        "gateCmds": [
+          "cd backend && bash scripts/test.sh",
+          "git -C . status --porcelain && git log --oneline -3"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "git -C . status --porcelain && git log --oneline -3",
+            "timeout": 120
+          }
+        ],
+        "briefLines": [
+          "只做 D1-A：确定性原始历史提取器（pi 会话文件为主原料，当前库只补源对账）。",
+          "原始历史只可追加、可增量续接：稳定出处 + 内容哈希去重，禁改写既有行。",
+          "旧 memories/beliefs/procedures/mental_models 不得作为生成内容输入。",
+          "子代理独立会话必须整条排除；未知归属进对账区，不冒充 interactive。",
+          "真实私人历史只可本地只读处理：提取器 LLM-free，禁止外发。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A0-d1-v1-R0"
+      },
+      "throw": {
+        "name": "WorkflowChildError",
+        "message": "gate failed: 3 tests red"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "a-throwing-worker-is-a-named-failure",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "WORKER_FAILED"
+      }
+    },
+    {
+      "name": "no-review-no-oracle-after-a-dead-worker",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A0-d1-v1-R0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-review-no-oracle-after-a-dead-worker/no-review",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-",
+        "expected": 0
+      }
+    },
+    {
+      "name": "no-review-no-oracle-after-a-dead-worker/no-oracle",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "oracle-",
+        "expected": 0
+      }
+    },
+    {
+      "name": "the-run-returns-a-report-instead-of-throwing-out",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": {
+          "mutated": true
+        }
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "the-run-returns-a-report-instead-of-throwing-out"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists) -> pinned live sha be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/delivery-mut-worker-throws",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--worker-throws.json",
+        "failedChecks": [
+          "the-run-returns-a-report-instead-of-throwing-out"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#69",
+    "comment": 9688
+  }
+}

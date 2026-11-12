@@ -1,0 +1,182 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "worker-fails-barrier-mut-worker-fails-barrier",
+    "title": "Mutation witness for worker-fails-barrier"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#32"
+    ],
+    "note": "Reproduces pi-workflow-simulator#32: a child failure is a throw, and a carrier that models it as {ok:false} would leave this barrier dead code. The retry bound and the serial barrier are asserted on the same run."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "pgclean-barrier-probe",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "W0",
+        "ref": "Aether#536",
+        "cwd": "/mnt/tmp/lanes/governed-lane",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib usage::tests",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib usage::tests::mutation_tests_02 -- --nocapture",
+            "timeout": 900
+          }
+        ],
+        "reviewChecks": [
+          "records 路径不再发出 DELETE FROM usage；usage 行数与结算快照数在清理前后逐项不变",
+          "usage_http_audits / usage_routing_snapshots 按 log_cutoff 减少，preview 计数与执行同源",
+          "新迁移把 usage_settlement_snapshots_request_id_fkey 由 CASCADE 改为 RESTRICT，历史 migration 未被改写"
+        ],
+        "workerBriefExtra": "先读 Wayfinder、Aether#536 全部评论（含 Host ADR）与 #533；先证明旧 records 级联风险，再最小迁移。"
+      },
+      {
+        "key": "W1",
+        "ref": "Aether#538",
+        "cwd": "/mnt/tmp/lanes/aether-538",
+        "gateCmds": [
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewChecks": [
+          "容量策略与租约底座"
+        ],
+        "workerBriefExtra": "W1 只有在 W0 绿之后才允许被派发。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-W0-pgclean-barrier-probe"
+      },
+      "throw": {
+        "name": "Error",
+        "message": "provider exploded before the first gate"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "retries-are-bounded-to-two-launches",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-W0-pgclean-barrier-probe",
+            "occurrence": 1
+          },
+          {
+            "key": "work-W0-pgclean-barrier-probe-r2",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": false
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/stoppedAt",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/stoppedAt/stage",
+        "op": "equals",
+        "expected": "worker"
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/no-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "notEquals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "the-next-lane-is-never-launched/no-w1-key",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "W1",
+        "expected": 0
+      }
+    },
+    {
+      "name": "the-next-lane-is-never-launched/no-w1-ticket",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "Aether#538",
+        "expected": 0
+      }
+    },
+    {
+      "name": "no-review-is-spent-on-a-dead-worker",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "retries-are-bounded-to-two-launches"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/worker-fails-barrier-mut-worker-fails-barrier",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/worker-fails-barrier-mut-worker-fails-barrier.json",
+        "failedChecks": [
+          "retries-are-bounded-to-two-launches"
+        ]
+      }
+    ]
+  }
+}

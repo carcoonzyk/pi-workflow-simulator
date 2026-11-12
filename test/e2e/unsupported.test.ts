@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { UNSUPPORTED_CHECK_NAME } from "../../scenarios/e2e/unsupported/definition.ts";
+import { UNSUPPORTED_CHECK_NAME } from "../scenarios/unsupported/definition.ts";
 import { runLeg } from "./harness.ts";
 import { UNSUPPORTED_LEGS } from "./registry.ts";
 

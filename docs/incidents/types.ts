@@ -20,8 +20,10 @@ export type LegKind = "defect" | "fix" | "control" | "capability" | "negative-co
 export interface LedgerLeg {
   readonly id: string;
   readonly kind: LegKind;
-  /** Repo-relative POSIX path of the committed scenario module. */
+  /** Repo-relative POSIX path of the committed scenario document (a catalog carrier). */
   readonly scenarioPath: string;
+  /** Pack case name; absent for a single-scenario document (#63 migration). */
+  readonly caseName?: string;
   /** Repo-relative POSIX path of the exact bytes the scenario simulates. */
   readonly targetPath: string;
   readonly targetSha256: string;

@@ -1,0 +1,14 @@
+{
+  "reference": "retry-context-continuity/witness-reviewer-context-missing",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/retry-context-continuity/witnesses/witness-reviewer-context-missing.scenario.json",
+  "witnessSha256": "f94e552612fab0f2eb449c1cdab58a4e6320dc1240280b7356c9666a248fe3a5",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "retry-carries-current-worker-output"
+  ],
+  "declaredFailedChecks": [
+    "retry-carries-current-worker-output"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

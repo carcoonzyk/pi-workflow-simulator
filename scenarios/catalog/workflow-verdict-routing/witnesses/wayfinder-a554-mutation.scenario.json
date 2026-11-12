@@ -1,0 +1,225 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "wayfinder-a554-mutation",
+    "title": "Mutation witness: Aether#554 clean pass"
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+  },
+  "args": {
+    "runTag": "pgclean-w2b-a554-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 2,
+      "evidenceRoot": "/mnt/tmp/tmp/a554"
+    },
+    "lanes": [
+      {
+        "key": "B0",
+        "ref": "Aether#554",
+        "cwd": "/mnt/tmp/lanes/aether-554",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture",
+            "timeout": 900
+          }
+        ],
+        "reviewChecks": [
+          "shadow 零删除",
+          "enabled=false 零派发",
+          "rollback 下一轮零派发",
+          "旧手动入口走同一 service"
+        ],
+        "workerBriefExtra": [
+          "先读 Aether#554 正文全文 + 评论 9425（一手调用链） + #548/#549 的收口评论 + #534 决议。",
+          "测试过滤词钉死：gateway 面 -p aether-gateway --lib usage_cleanup；租约/游标面 -p aether-data-postgres --lib storage_task。",
+          "本票只做：自动路径收口 + 灰度闸（enabled / mode=shadow|enforce / batchLimit / maxBytesPerRun / rollback）+ 旧开关兼容 + 旧手动入口委托同一 service。",
+          "禁止：做前端（#555）、物理回收/分区（#539）、改 #548 的租约/游标/预览不变量、把 records_deleted 复用成行删除数。",
+          "收口点一手事实：system_routes.rs:855 → maintenance/runtime/runners.rs:319 → run_manual_usage_cleanup_once 直接删观测投影、不取租约不消费预览。",
+          "灰度闸必须是后端强制：enabled=false ⇒ 零派发；mode=shadow ⇒ 零删除；rollback ⇒ 下一轮零派发且不暴力杀在飞任务。",
+          "workers.rs 864 行已超 800：新逻辑下沉同级模块（新文件 <500 行）。",
+          "新增 Rust 测试会改 scripts/guards/test_ledger.env：只许按实测上调并附日志。",
+          "收尾必须在 Aether#554 留 OneDev 评论（命令原文 + rc + 关键输出行 + 生产入口 + 红/绿断言 + diffstat + 残余风险）。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-B0-pgclean-w2b-a554-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成。",
+        "runId": "run-554-w0",
+        "outputReference": "/mnt/tmp/tmp/a554/B0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-B0-pgclean-w2b-a554-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-554-r0",
+        "outputReference": "/mnt/tmp/tmp/a554/B0/reports/review-round-0.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "a554-dispatches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-B0-pgclean-w2b-a554-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-B0-pgclean-w2b-a554-v1-R0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-carries-ticket-lane-gates-and-the-call-chain",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-B0-pgclean-w2b-a554-v1-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#554",
+          "/mnt/tmp/lanes/aether-554",
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "runners.rs:319",
+          "shadow",
+          "rollback",
+          "records_deleted"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-both-filter-domains",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-B0-pgclean-w2b-a554-v1-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup -- --nocapture",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture"
+        ]
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped/output/work",
+      "predicate": "launch.param@1",
+      "with": {
+        "selector": {
+          "key": "work-B0-pgclean-w2b-a554-v1-R0"
+        },
+        "path": "/output",
+        "op": "equals",
+        "expected": "/mnt/tmp/tmp/a554/B0/reports/work-round-0.md"
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped/output/review",
+      "predicate": "launch.param@1",
+      "with": {
+        "selector": {
+          "key": "review-B0-pgclean-w2b-a554-v1-R0"
+        },
+        "path": "/output",
+        "op": "equals",
+        "expected": "/mnt/tmp/tmp/a554/B0/reports/review-round-0.md"
+      }
+    },
+    {
+      "name": "lane-ends-pass-without-a-repair-round",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": {
+          "mutated": true
+        }
+      }
+    },
+    {
+      "name": "lane-ends-pass-without-a-repair-round/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "lane-ends-pass-without-a-repair-round"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732) -> pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a554-mutation",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a554--a554-clean-pass.json",
+        "failedChecks": [
+          "lane-ends-pass-without-a-repair-round"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#69",
+    "comment": 9688
+  }
+}

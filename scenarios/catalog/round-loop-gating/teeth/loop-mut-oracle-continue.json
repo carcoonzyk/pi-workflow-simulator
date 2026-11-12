@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-oracle-continue",
+  "caseName": "oracle-continue",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-oracle-continue.scenario.json",
+  "witnessSha256": "b2d51cfc0aa65bcb606e7e6c13ccfd5b128f1a40671ac6468587df10d67e9050",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "ruling-reaches-the-next-writer"
+  ],
+  "declaredFailedChecks": [
+    "ruling-reaches-the-next-writer"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

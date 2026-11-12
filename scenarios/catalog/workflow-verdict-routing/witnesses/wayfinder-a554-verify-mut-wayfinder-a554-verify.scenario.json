@@ -1,0 +1,190 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "wayfinder-a554-verify-mut-wayfinder-a554-verify",
+    "title": "Mutation witness for wayfinder-a554-verify: the brief check is tightened with one matcher the dispatched task cannot carry"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "authored against the pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb and the pinned live sha are the same digest). Frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#64. Provenance, including both digests, is recorded machine-readably in provenance/wayfinder-a554-verify.json."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+  },
+  "args": {
+    "runTag": "pgclean-w2b-a554-verify",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 0,
+      "evidenceRoot": "/mnt/tmp/tmp/a554v"
+    },
+    "lanes": [
+      {
+        "key": "B0",
+        "ref": "Aether#554",
+        "cwd": "/mnt/tmp/lanes/aether-554",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture",
+            "timeout": 900
+          }
+        ],
+        "reviewChecks": [
+          "本轮无代码改动",
+          "第二遍 Compiling=0",
+          "B1 判别力仍在",
+          "未放宽断言/台账"
+        ],
+        "workerBriefExtra": "这是 **verify-only 轮**：上一轮 reviewer 已在 HEAD 5f46fba76 判 PASS（报告指针 /mnt/tmp/tmp/a554r3/B0/reports/review-round-0.md），机器判 INCOHERENT 是载体判据缺陷（Aether#558，已修并合流）。\n本轮**禁止任何源码 / 测试 / 台账改动**（`git status --porcelain` 必须 0 行；不得新增 commit，除非只是把 /mnt/tmp 证据写进评论）。\n你要做的只有四件：(1) 复核 HEAD 与 lane 完整性（diff 只含本票范围）；(2) 逐条重跑票面门禁 + 两遍全量 test.sh test（第二遍 Compiling=0）+ run_all；(3) 把五件套证据落 /mnt/tmp/tmp/a554v/gate/；(4) 在 Aether#554 留一条收尾评论（命令原文 + rc + 关键输出行 + Compiling 计数 + run_all 三元组 + 残余风险）。\n若真发现必须改代码的问题：**停下**，在 Aether#554 写评论点名，不要在本 lane 内改，也不要为了让门禁变绿而放宽任何东西。\n审查者会对同一 HEAD 做定向实测 + 证据验伪；报告里请写明本轮无代码改动、HEAD 与上一轮相同。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-B0-pgclean-w2b-a554-verify-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "复验完成，无代码改动。",
+        "runId": "run-554v-w0",
+        "outputReference": "/mnt/tmp/tmp/a554v/B0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-B0-pgclean-w2b-a554-verify-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-554v-r0",
+        "outputReference": "/mnt/tmp/tmp/a554v/B0/reports/review-round-0.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "verify-round-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-B0-pgclean-w2b-a554-verify-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-B0-pgclean-w2b-a554-verify-R0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "brief-forbids-code-changes-and-carries-the-prior-pass-pointer",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-B0-pgclean-w2b-a554-verify-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#554",
+          "/mnt/tmp/lanes/aether-554",
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup",
+          "/mnt/tmp/tmp/a554r3/B0/reports/review-round-0.md",
+          "verify-only",
+          "禁止任何源码",
+          "Aether#558",
+          "MUTATION-NOT-IN-BRIEF"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-sees-the-no-op-round-clauses",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-B0-pgclean-w2b-a554-verify-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup -- --nocapture",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture",
+          "无代码改动"
+        ]
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "lane-ends-pass-with-zero-repair-rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-ends-pass-with-zero-repair-rounds/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "brief-forbids-code-changes-and-carries-the-prior-pass-pointer"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a554-verify-mut-wayfinder-a554-verify",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a554-verify--wayfinder-a554-verify.json",
+        "failedChecks": [
+          "brief-forbids-code-changes-and-carries-the-prior-pass-pointer"
+        ]
+      }
+    ]
+  }
+}

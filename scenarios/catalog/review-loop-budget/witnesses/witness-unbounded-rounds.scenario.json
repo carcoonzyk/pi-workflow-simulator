@@ -1,0 +1,127 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "review-loop-budget",
+    "name": "witness-unbounded-rounds",
+    "title": "The unbounded review loop has no verdict: the world runs out of rounds, not a timer"
+  },
+  "target": {
+    "path": "scenarios/catalog/review-loop-budget/targets/unbounded-review.js",
+    "sha256": "f16346158b656a243dc4f55c49539e30cc06bd01626809ecc869f398f9e02161"
+  },
+  "args": {
+    "ticket": "u",
+    "cwd": "/mnt/tmp/pi-workflow-simulator/pcs",
+    "task": "R8 无界形态"
+  },
+  "results": [
+    {
+      "when": {
+        "key": "u-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "round 1"
+      }
+    },
+    {
+      "when": {
+        "key": "u-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL"
+      }
+    },
+    {
+      "when": {
+        "key": "u-w2"
+      },
+      "return": {
+        "ok": true,
+        "output": "round 2"
+      }
+    },
+    {
+      "when": {
+        "key": "u-r2"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL"
+      }
+    },
+    {
+      "when": {
+        "key": "u-w3"
+      },
+      "return": {
+        "ok": true,
+        "output": "round 3"
+      }
+    },
+    {
+      "when": {
+        "key": "u-r3"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "the-unbounded-loop-really-runs-its-funded-rounds",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "u-w1"
+        },
+        "source": "task",
+        "contains": [
+          "第 1 轮施工"
+        ]
+      }
+    },
+    {
+      "name": "the-unbounded-loop-really-runs-its-funded-rounds/last-round",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "u-w3"
+        },
+        "later": {
+          "key": "u-r3"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "SIMULATION_ERROR",
+    "failedChecks": []
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "review-loop-budget migrated from the TypeScript legs under pi-workflow-simulator#63; this witness keeps the frozen unbounded target as R8's exhaustion exhibit."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "review-loop-budget/witness-prompt-budget-missing",
+        "report": "scenarios/catalog/review-loop-budget/teeth/bounded-review--fix-bounded-rounds-exhausted.json",
+        "failedChecks": [
+          "review-prompt-carries-executable-budget"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9670
+  }
+}

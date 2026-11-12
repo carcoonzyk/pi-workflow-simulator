@@ -1,0 +1,2322 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating",
+    "carrier": "loop",
+    "title": "LivingMemory P5 W5 round loop (LivingMemory#163/#160): machine blocks, round-state carriage and stall identity",
+    "source": {
+      "kind": "incident",
+      "issues": [
+        "pi-workflow-simulator#31",
+        "pi-workflow-simulator#34"
+      ],
+      "note": "authored against the pinned live sha e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha and the pinned live sha are the same digest). The module was frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#67; provenance, including the authoring digest and the source path /absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-p5-w5-loop.js, is recorded machine-readably in provenance/loop.json. pi-workflow-simulator#31 is reproduced by negated-contradiction, block-not-last, fake-pass and verdict-frontmatter; #34 by stall, where the blocker content - not the printed position id - is the identity."
+    },
+    "reviewRef": {
+      "issue": "pi-workflow-simulator#67",
+      "comment": 9707
+    }
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
+    "sha256": "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4"
+  },
+  "args": {
+    "maxRounds": 3,
+    "preflight": {
+      "cwd": "/mnt/tmp/lanes/lm163"
+    },
+    "lanes": [
+      {
+        "id": "163",
+        "ticket": "LivingMemory#163",
+        "cwd": "/mnt/tmp/lanes/lm163",
+        "branch": "lane/lm163",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-163.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/163",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-163",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test && bash scripts/test.sh e2e"
+      },
+      {
+        "id": "160",
+        "ticket": "LivingMemory#160",
+        "cwd": "/mnt/tmp/lanes/lm160",
+        "branch": "lane/lm160",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-160.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/160",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test"
+      }
+    ],
+    "integrate": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "branch": "lane/p5-w5-integrate",
+      "order": [
+        "163",
+        "160"
+      ],
+      "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh test",
+      "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/integrate"
+    },
+    "audit": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "reportPath": "/mnt/tmp/lanes/lm-p5-w5/reports/audit.md"
+    }
+  },
+  "cases": [
+    {
+      "name": "clean-pass",
+      "title": "Preflight READY, both lanes PASS on round 1, merge, combined audit",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "## 复核\n凭证与变异反证均成立。\n=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "launch-order-is-preflight-lane163-lane160-merge-audit",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "launch-order-is-preflight-lane163-lane160-merge-audit/audit-after-merge",
+          "predicate": "launch.before@1",
+          "with": {
+            "earlier": {
+              "key": "integrate",
+              "occurrence": 1
+            },
+            "later": {
+              "key": "audit",
+              "occurrence": 1
+            }
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/lane-163-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/lane-163-rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/lane-163-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/lane-160-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/1/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/lane-160-rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/1/rounds",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/lane-160-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/1/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "both-lanes-reviewed-pass/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        },
+        {
+          "name": "no-oracle-on-a-clean-run/no-oracle-launch",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle",
+            "expected": 0
+          }
+        },
+        {
+          "name": "no-oracle-on-a-clean-run/lane-163",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/oracleUsed",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "no-oracle-on-a-clean-run/lane-160",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/1/oracleUsed",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "worker-brief-is-the-ticket-and-the-brief-file",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "163.worker.r1",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "LivingMemory#163",
+              "/mnt/tmp/lanes/lm-p5-w5/brief-163.md",
+              "wayfinder/SKILL.md",
+              "/mnt/tmp/lanes/lm-p5-w5/evidence/163",
+              "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test && bash scripts/test.sh e2e",
+              "第 1/3 轮"
+            ]
+          }
+        },
+        {
+          "name": "merge-message-carries-the-ticket",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "integrate",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "LivingMemory#163",
+              "LivingMemory#160"
+            ]
+          }
+        },
+        {
+          "name": "audit-sees-both-final-review-reports",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "audit",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "lane-163-review.md",
+              "lane-160-review.md"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-clean-pass",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-clean-pass.json",
+            "failedChecks": [
+              "worker-brief-is-the-ticket-and-the-brief-file"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "block-not-last",
+      "title": "A verdict followed by prose is INVALID, so the lane is sent back",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: docs/subject-carrier.md:46 — 措辞仍写「借一枚真的」（改成「某个 client 的载体」）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ===\n\n补充说明：以上为第 1 轮结论，下一轮只看新增 diff。\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (2.0 KB, 40 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "trailing-prose-invalidates-the-block/round-1-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history/0/verdict",
+            "op": "equals",
+            "expected": "INVALID"
+          }
+        },
+        {
+          "name": "trailing-prose-invalidates-the-block/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "trailing-prose-invalidates-the-block/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-block-not-last",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-block-not-last.json",
+            "failedChecks": [
+              "trailing-prose-invalidates-the-block/round-1-verdict"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fail-then-pass",
+      "title": "Round-1 FAIL is carried verbatim into the round-2 writer",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "## 复核\n启动期接线已落地，但反向用例只覆盖了 stored!=runtime。\n=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/main.rs:120 — 缺 fail-closed 反向用例（补 config!=stored 的定向断言）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "one-repair-round-then-merge",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "round-2-worker-receives-the-reviewer-text-verbatim",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "163.worker.r2",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "backend/src/main.rs:120 — 缺 fail-closed 反向用例（补 config!=stored 的定向断言）",
+              "只覆盖了 stored!=runtime"
+            ]
+          }
+        },
+        {
+          "name": "lane-history-remembers-the-fail/history-length",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history",
+            "op": "length",
+            "expected": 2
+          }
+        },
+        {
+          "name": "lane-history-remembers-the-fail/round-1-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history/0/verdict",
+            "op": "equals",
+            "expected": "FAIL"
+          }
+        },
+        {
+          "name": "lane-history-remembers-the-fail/round-2-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history/1/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "lane-history-remembers-the-fail/blockers-cleared",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/blockers",
+            "op": "equals",
+            "expected": 0
+          }
+        },
+        {
+          "name": "lane-history-remembers-the-fail/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        },
+        {
+          "name": "a-failed-round-does-not-convene-an-oracle/no-oracle-launch",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle",
+            "expected": 0
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-fail-then-pass",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-fail-then-pass.json",
+            "failedChecks": [
+              "round-2-worker-receives-the-reviewer-text-verbatim"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fake-pass",
+      "title": "VERDICT: PASS with blockers is an illegal block, not a pass",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 1\nB1: backend/src/main.rs:64 — override 之后没有回到 fail-closed（拆回默认路径）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "incoherent-block-is-not-a-verdict/round-1-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history/0/verdict",
+            "op": "equals",
+            "expected": "INVALID"
+          }
+        },
+        {
+          "name": "incoherent-block-is-not-a-verdict/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "incoherent-block-is-not-a-verdict/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-fake-pass",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-fake-pass.json",
+            "failedChecks": [
+              "incoherent-block-is-not-a-verdict/round-1-verdict"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "harness-trailer",
+      "title": "The host's output trailer does not invalidate the decision block",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ===\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/main.rs:64 — 缺「override 未设 ⇒ 拒绝」的定向用例（补一条）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ===\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ===\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ===\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ===\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ===\nOutput saved to: /absolute/project/.pi/agent/sessions/x/subagent-artifacts/y/context.md (5.7 KB, 68 lines). Read this file if needed."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "the-harness-trailer-does-not-invalidate-the-block/nine-launches",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-harness-trailer-does-not-invalidate-the-block/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "the-harness-trailer-does-not-invalidate-the-block/lane-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "the-harness-trailer-does-not-invalidate-the-block/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-harness-trailer",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-harness-trailer.json",
+            "failedChecks": [
+              "the-harness-trailer-does-not-invalidate-the-block/run-status"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "integration-state-line",
+      "title": "A line-level STATE=OK merge report unlocks the combined audit",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "# P5 W5 合流报告\n\nPRE=560ed4fbb8e6e143a3b146861f8256fdf70c996f → POST=343f81512a6ad9bf0765ea451bcfbd376aef4a78\n\n## 合流（声明顺序，--no-ff）\n1. `32c6ab6` merge lane/163 —— 无冲突，30 files +3193 −129。\n2. `343f815` merge lane/160 —— 无冲突，33 files +5846 −1。\n\n## 门禁（一次完整跑完）\nfmt rc=0 · clippy rc=0（0 warning）· test 142 targets / 698 passed / 0 failed / 156 ignored · e2e 34 / 85 / 0\n\n## 裁决与残余风险\nSTATE=OK。未回滚、未 push、未触主仓；集成树即证据，git status 干净。"
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a-state-line-is-enough-to-unlock-the-audit/seven-launches",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "a-state-line-is-enough-to-unlock-the-audit/state",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/integration/state",
+            "op": "equals",
+            "expected": "OK"
+          }
+        },
+        {
+          "name": "a-state-line-is-enough-to-unlock-the-audit/source",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/integration/source",
+            "op": "equals",
+            "expected": "state-line"
+          }
+        },
+        {
+          "name": "a-state-line-is-enough-to-unlock-the-audit/post",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/integration/post",
+            "op": "equals",
+            "expected": "343f81512a6ad9bf0765ea451bcfbd376aef4a78"
+          }
+        },
+        {
+          "name": "a-state-line-is-enough-to-unlock-the-audit/lane-163-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "a-state-line-is-enough-to-unlock-the-audit/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-integration-state-line",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-integration-state-line.json",
+            "failedChecks": [
+              "a-state-line-is-enough-to-unlock-the-audit/post"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "negated-contradiction",
+      "title": "A negated map-contradiction mention never convenes an oracle",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "## 复核\n- 无 MAP_CONTRADICTION: YES：本票与地图、与 #162 的决议一致。\n- 也不需要 oracle：`=== LANE VERDICT ===` 块外的一切都只是散文。\n=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/tests/carrier_guard_test.rs:41 — 缺 stored!=runtime 的定向断言（补一条）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a-negated-mention-never-convenes-an-oracle/no-oracle-launch",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle",
+            "expected": 0
+          }
+        },
+        {
+          "name": "a-negated-mention-never-convenes-an-oracle/lane-163-oracle",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/oracleUsed",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "the-loop-continues-one-more-round/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "the-loop-continues-one-more-round/lane-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "the-loop-continues-one-more-round/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-negated-contradiction",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-negated-contradiction.json",
+            "failedChecks": [
+              "the-loop-continues-one-more-round/run-status"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "oracle-continue",
+      "title": "CONTINUE: YES carries the ruling into the next writer",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/storage/subject.rs:337 — 重复登记语义二选一未裁定（需地图裁决）\nMAP_CONTRADICTION: YES\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "oracle.163.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "裁决：采用 UPSERT { _key: event_id }，并把「已存在=正常」写进调用方契约。\n\n=== ORACLE RULING ===\nCONTINUE: YES\n=== END ORACLE RULING ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "ruling-reaches-the-next-writer/launch-order",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "oracle.163.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "ruling-reaches-the-next-writer",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "163.worker.r2",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "UPSERT",
+              "oracle 对地图矛盾的裁决",
+              "裁决：采用 UPSERT { _key: event_id }，并把「已存在=正常」写进调用方契约。"
+            ]
+          }
+        },
+        {
+          "name": "continue-yes-unlocks-exactly-one-more-round/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "continue-yes-unlocks-exactly-one-more-round/oracle-used",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/oracleUsed",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "continue-yes-unlocks-exactly-one-more-round/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-oracle-continue",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-oracle-continue.json",
+            "failedChecks": [
+              "ruling-reaches-the-next-writer"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "oracle-stop",
+      "title": "CONTINUE: NO blocks the lane and skips the merge",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "## 地图矛盾\n票面 §3 允许 UPSERT 或「先查后写」，但 #162 r2 的勘误把「折行」判为假声明：两种实现给出的\n「重复登记」语义相反，施工方无法自证该择哪一个。\n=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/storage/subject.rs:337 — 票面要求二选一，但两者对「已存在」语义不同（需裁定）\nMAP_CONTRADICTION: YES\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "oracle.163.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "裁决：按票面 §3 走 UPSERT；被否决选项：先查后写（多一次读-写窗口）。\n\n=== ORACLE RULING ===\nCONTINUE: NO\n=== END ORACLE RULING ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "the-oracle-is-convened-exactly-once/oracle-receives-the-contradiction",
+          "predicate": "launch.text@1",
+          "with": {
+            "selector": {
+              "key": "oracle.163.r1",
+              "occurrence": 1
+            },
+            "source": "task",
+            "contains": [
+              "语义相反"
+            ]
+          }
+        },
+        {
+          "name": "the-oracle-is-convened-exactly-once/one-oracle-per-lane",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "oracle.163.r2",
+            "expected": 0
+          }
+        },
+        {
+          "name": "continue-no-stops-the-lane/no-round-two",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "163.worker.r2",
+            "expected": 0
+          }
+        },
+        {
+          "name": "continue-no-stops-the-lane/lane-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "BLOCKED_CONTRADICTION"
+          }
+        },
+        {
+          "name": "continue-no-stops-the-lane/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "BLOCKED"
+          }
+        },
+        {
+          "name": "no-merge-after-a-blocked-contradiction/no-integrate",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "integrate",
+            "expected": 0
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-oracle-stop",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-oracle-stop.json",
+            "failedChecks": [
+              "the-oracle-is-convened-exactly-once/oracle-receives-the-contradiction"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "preflight-blocked-does-not-wedge",
+      "title": "A read-only preflight that answers BLOCKED is advisory",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: BLOCKED\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: 两 Lane HEAD 不相同（45bfbcd != e55c0fd）；其余项全绿\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a-blocked-read-only-preflight-still-dispatches-the-lanes/preflight-state",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/preflight/state",
+            "op": "equals",
+            "expected": "BLOCKED"
+          }
+        },
+        {
+          "name": "a-blocked-read-only-preflight-still-dispatches-the-lanes/preflight-advisory",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/preflight/advisory",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "a-blocked-read-only-preflight-still-dispatches-the-lanes/seven-launches",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "a-blocked-read-only-preflight-still-dispatches-the-lanes/lane-163-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "a-blocked-read-only-preflight-still-dispatches-the-lanes/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-preflight-blocked-does-not-wedge",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-preflight-blocked-does-not-wedge.json",
+            "failedChecks": [
+              "a-blocked-read-only-preflight-still-dispatches-the-lanes/preflight-state"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "preflight-unparsed-proceeds",
+      "title": "A preflight with no machine block is advisory, not fatal",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "## 预检\n\n三条工作树 porcelain 全空、分支正确、共同基线 560ed4f；snapdb 在跑、instance.env 在位、LM_P5_THAW 未设。\n\n结论：可以开工。"
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "an-unparsed-read-only-preflight-is-advisory-not-fatal/preflight-state",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/preflight/state",
+            "op": "equals",
+            "expected": "ADVISORY_UNPARSED"
+          }
+        },
+        {
+          "name": "an-unparsed-read-only-preflight-is-advisory-not-fatal/preflight-advisory",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/preflight/advisory",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "an-unparsed-read-only-preflight-is-advisory-not-fatal/lane-163-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "an-unparsed-read-only-preflight-is-advisory-not-fatal/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-preflight-unparsed-proceeds",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-preflight-unparsed-proceeds.json",
+            "failedChecks": [
+              "an-unparsed-read-only-preflight-is-advisory-not-fatal/preflight-state"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "stall",
+      "title": "An identical blocker set twice stops the lane before round 3",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/server.rs:88 — status 面没有降级原因（加字段并断言可读）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/server.rs:88 — status 面没有降级原因（加字段并断言可读）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "identical-blocker-set-breaks-before-round-three/no-round-three",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "163.worker.r3",
+            "expected": 0
+          }
+        },
+        {
+          "name": "identical-blocker-set-breaks-before-round-three/lane-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "STALLED"
+          }
+        },
+        {
+          "name": "identical-blocker-set-breaks-before-round-three/lane-rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "the-independent-lane-still-runs/mid-run-order",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-independent-lane-still-runs/lane-160-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/1/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "no-merge-while-a-lane-is-blocked/no-integrate",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "integrate",
+            "expected": 0
+          }
+        },
+        {
+          "name": "no-merge-while-a-lane-is-blocked/no-audit",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "audit",
+            "expected": 0
+          }
+        },
+        {
+          "name": "no-merge-while-a-lane-is-blocked/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "BLOCKED"
+          }
+        },
+        {
+          "name": "integration-was-not-even-attempted",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/integration/attempted",
+            "op": "equals",
+            "expected": false
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-stall",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-stall.json",
+            "failedChecks": [
+              "identical-blocker-set-breaks-before-round-three/no-round-three",
+              "identical-blocker-set-breaks-before-round-three/lane-rounds",
+              "the-independent-lane-still-runs/mid-run-order"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "verdict-frontmatter",
+      "title": "The reviewer's native YAML frontmatter decides the lane",
+      "results": [
+        {
+          "when": {
+            "key": "preflight"
+          },
+          "return": {
+            "ok": true,
+            "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "---\nrole: reviewer\nreview_mode: per_ticket\nverdict: FAIL\nblockers_count: 2\ncheating_detected: false\nintent_aligned: true\n---\n\n# 复核\n\nVERDICT: FAIL\n\n阻断：① 缺 fail-closed 反向用例；② 降级状态不可查询。"
+          }
+        },
+        {
+          "when": {
+            "key": "163.worker.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "163.reviewer.r2"
+          },
+          "return": {
+            "ok": true,
+            "output": "---\nrole: reviewer\nreview_mode: per_ticket\nverdict: PASS\nblockers_count: 0\ncheating_detected: false\nintent_aligned: true\n---\n\n# 复核\n\nVERDICT: PASS\n\n两条阻断均已收口。"
+          }
+        },
+        {
+          "when": {
+            "key": "160.worker.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+          }
+        },
+        {
+          "when": {
+            "key": "160.reviewer.r1"
+          },
+          "return": {
+            "ok": true,
+            "output": "---\nrole: reviewer\nreview_mode: per_ticket\nverdict: PASS\nblockers_count: 0\ncheating_detected: false\nintent_aligned: true\n---\n"
+          }
+        },
+        {
+          "when": {
+            "key": "integrate"
+          },
+          "return": {
+            "ok": true,
+            "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+          }
+        },
+        {
+          "when": {
+            "key": "audit"
+          },
+          "return": {
+            "ok": true,
+            "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "the-native-frontmatter-decides-the-lane/launch-order",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "preflight",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "163.worker.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "163.reviewer.r2",
+                "occurrence": 1
+              },
+              {
+                "key": "160.worker.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "160.reviewer.r1",
+                "occurrence": 1
+              },
+              {
+                "key": "integrate",
+                "occurrence": 1
+              },
+              {
+                "key": "audit",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-native-frontmatter-decides-the-lane/history-length",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history",
+            "op": "length",
+            "expected": 2
+          }
+        },
+        {
+          "name": "the-native-frontmatter-decides-the-lane/round-1-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history/0/verdict",
+            "op": "equals",
+            "expected": "FAIL"
+          }
+        },
+        {
+          "name": "the-native-frontmatter-decides-the-lane/round-2-verdict",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/history/1/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "the-native-frontmatter-decides-the-lane/lane-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/status",
+            "op": "equals",
+            "expected": "REVIEWED_PASS"
+          }
+        },
+        {
+          "name": "the-native-frontmatter-decides-the-lane/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/rounds",
+            "op": "equals",
+            "expected": 2
+          }
+        },
+        {
+          "name": "the-native-frontmatter-decides-the-lane/run-status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/status",
+            "op": "equals",
+            "expected": "DELIVERED"
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "round-loop-gating/loop-mut-verdict-frontmatter",
+            "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-verdict-frontmatter.json",
+            "failedChecks": [
+              "the-native-frontmatter-decides-the-lane/round-1-verdict"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

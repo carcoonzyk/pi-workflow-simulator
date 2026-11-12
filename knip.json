@@ -3,10 +3,15 @@
   "entry": [
     "src/index.ts",
     "src/extension/index.ts",
+    "src/catalog/index.ts",
+    "src/drafts/index.ts",
+    "src/report/v2/index.ts",
     "test/**/*.test.ts",
-    "scenarios/**/*.{ts,js,mjs}",
+    "scenarios/catalog/**/targets/*.js",
+    "test/scenarios/**/*.{ts,js}",
     "tools/regenerate-evidence.mjs",
-    "docs/evidence/B/*.mjs"
+    "docs/evidence/B/*.mjs",
+    "scripts/legacy/*.mjs"
   ],
   "ignoreDependencies": ["@earendil-works/pi-coding-agent"],
   "ignoreBinaries": ["biome"],
