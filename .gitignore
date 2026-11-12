@@ -12,3 +12,6 @@ artifacts/runs/
 *.log
 # Raw gate/evidence logs are committed on purpose: docs/evidence/** quotes them verbatim.
 !docs/evidence/**/*.log
+
+# Local workflow harness instances (not shipped; see .pi/workflows/README.md)
+.pi/workflows/
