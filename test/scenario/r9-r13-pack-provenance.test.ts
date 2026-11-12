@@ -75,11 +75,11 @@ const R9_R13_PIN: ProvenancePin = {
 const PROVENANCE_PINS: Readonly<Record<string, ProvenancePin>> = {
   "clean-pass-4": {
     decision: { issue: "pi-workflow-simulator#80", comment: 9808 },
-    migration: { issue: "pi-workflow-simulator#81", comment: 9835 },
+    migration: { issue: "pi-workflow-simulator#81", comment: 9837 },
   },
   "clean-pass-5": {
     decision: { issue: "pi-workflow-simulator#80", comment: 9808 },
-    migration: { issue: "pi-workflow-simulator#81", comment: 9835 },
+    migration: { issue: "pi-workflow-simulator#81", comment: 9837 },
   },
 };
 

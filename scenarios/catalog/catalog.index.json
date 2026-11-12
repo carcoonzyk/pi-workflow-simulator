@@ -197,25 +197,25 @@
     {
       "reference": "governed-lane-barrier/clean-pass-4",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass-4.scenario.json",
-      "sha256": "0c9fa6743decf28d47b7ce726f0417c6d01960fe1858b13bfcbb968714131318",
+      "sha256": "ea7e0df838d31279789987fb2cc452d1f8f5f17e35825413b6000dbbe77decc5",
       "case": "clean-pass-4"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-4-mut-clean-pass-4",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-4-mut-clean-pass-4.scenario.json",
-      "sha256": "fe18a2fb6ce7d8fc53031a019c279d63ff28aadbb2654c7f95dbb4c70f0c7fbb",
+      "sha256": "060a9192a1e43168859679b06b2b88c025d2b8dd9bc980004dd28f48746f2b67",
       "case": "clean-pass-4-mut-clean-pass-4"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-5",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass-5.scenario.json",
-      "sha256": "b610166a83e489ccf2d8bd0ce07b898a02390636bf5be8eb9f4447d13e45dcb3",
+      "sha256": "59b1141d803ec80e3e05c488dd44e748c99d80016d4aaba01f369559d088b55f",
       "case": "clean-pass-5"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-5-mut-clean-pass-5",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-5-mut-clean-pass-5.scenario.json",
-      "sha256": "ce5c322d6395c1fa3f80c735803a04cb07c1b295ff9478ae74306f148e5beaf0",
+      "sha256": "bee87e7e82fe5c4c7559f0f44f5093d786b7ee577493203f0fff9a942e79034d",
       "case": "clean-pass-5-mut-clean-pass-5"
     },
     {

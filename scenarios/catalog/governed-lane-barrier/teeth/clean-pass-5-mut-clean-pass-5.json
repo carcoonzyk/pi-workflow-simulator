@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "clean-pass-5",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-5-mut-clean-pass-5.scenario.json",
-  "witnessSha256": "ce5c322d6395c1fa3f80c735803a04cb07c1b295ff9478ae74306f148e5beaf0",
+  "witnessSha256": "bee87e7e82fe5c4c7559f0f44f5093d786b7ee577493203f0fff9a942e79034d",
   "verdict": "VIOLATION",
   "failedChecks": [
     "brief-carries-the-prescription"

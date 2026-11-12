@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "clean-pass-4",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-4-mut-clean-pass-4.scenario.json",
-  "witnessSha256": "fe18a2fb6ce7d8fc53031a019c279d63ff28aadbb2654c7f95dbb4c70f0c7fbb",
+  "witnessSha256": "060a9192a1e43168859679b06b2b88c025d2b8dd9bc980004dd28f48746f2b67",
   "verdict": "VIOLATION",
   "failedChecks": [
     "brief-names-the-defect-and-the-prescription"
