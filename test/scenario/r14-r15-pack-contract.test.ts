@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync
 import { dirname, join } from "node:path";
 import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
-import { CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, packagePath, teethControlOf, witnessTarget, type MigrationLeg } from "./r14-r15-pack.ts";
+import { ALL_LEGS, CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, packagePath, teethControlOf, witnessTarget, type MigrationLeg } from "./r14-r15-pack.ts";
 import { PROVENANCE_DIRECTORY, RE_ANCHORED_LEGS, carrierProvenance, readProvenance } from "./r14-r15-pack-provenance.ts";
 
 /**
@@ -201,7 +201,9 @@ test("selector closure: a pack needs a case, a single scenario refuses one", () 
 });
 
 test("every migrated case is reachable through the published catalog index", () => {
-  for (const leg of LEGS) {
+  // Domain = every published case of this family, the two late R15 legs (#75) included:
+  // a case that does not resolve is a case no consumer can run.
+  for (const leg of ALL_LEGS) {
     const catalogId = "workflow-verdict-routing/" + leg.carrier + (leg.isPack ? "--" + leg.caseName : "");
     const resolved = resolveCatalogReference({ packageRoot: PACKAGE_ROOT, catalogId });
     assert.equal(resolved.ok, true, catalogId + " does not resolve: " + JSON.stringify(resolved));
@@ -211,8 +213,22 @@ test("every migrated case is reachable through the published catalog index", () 
   }
 });
 
+test("the R15 census covers every case the delivery pack publishes", () => {
+  // Two-way reconciliation of the census list against the document: a case that ships
+  // without an entry here is a case no teeth guard reruns (and a stale entry names a
+  // case that no longer exists). The a552 pack is deliberately outside this check: its
+  // `report-missing` leg is not an R14 migration leg and is guarded by
+  // `report-missing-carrier.test.ts` (see SOURCE.md).
+  const leg = legOf("delivery", "clean-pass");
+  const published = ((carrierDocument(leg)["cases"] as { readonly name: string }[]) ?? []).map((entry) => entry.name).sort();
+  const censused = ALL_LEGS.filter((entry) => entry.carrier === "delivery")
+    .map((entry) => entry.caseName)
+    .sort();
+  assert.deepEqual(censused, published, "the R15 census list and the published cases must be the same set");
+});
+
 test("every published case names a teeth control with a non-empty declared failure set", () => {
-  for (const leg of LEGS) {
+  for (const leg of ALL_LEGS) {
     const control = teethControlOf(leg);
     assert.notEqual(control.failedChecks.length, 0, leg.caseName + ": a control that declares no failure cannot prove one");
     assert.equal(new Set(control.failedChecks).size, control.failedChecks.length, leg.caseName + ": a failing check may be named once");

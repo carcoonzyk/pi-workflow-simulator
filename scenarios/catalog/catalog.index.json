@@ -761,79 +761,91 @@
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "capped"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "clean-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
+      "case": "declared-blockers-still-repair"
+    },
+    {
+      "reference": "workflow-verdict-routing/delivery",
+      "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
+      "case": "declared-zero-blockers-keeps-pass"
+    },
+    {
+      "reference": "workflow-verdict-routing/delivery",
+      "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "fail-then-repair-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "harness-trailer"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "negated-contradiction"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "oracle-ruling-carried"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "oracle-stop"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "p2-item-is-not-a-finding"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "slug-change-continues"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "stall-identity"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "task-shape-and-paths"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "worker-false-shape"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "932ea974bf3d6470d37df1ecb10fbbf31b094e572c82f0c80fe4c0177abcd741",
+      "sha256": "bdaa6fd1cc4eae77440fbfb32ed395c5045189abc8cb1a42d8ed50c0b2f0c417",
       "case": "worker-throws"
     },
     {
@@ -847,6 +859,18 @@
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-clean-pass.scenario.json",
       "sha256": "39e30651be4b0a410511b8a7bd57fa896ad71a275d72404f16044ca3ac18c786",
       "case": "delivery-mut-clean-pass"
+    },
+    {
+      "reference": "workflow-verdict-routing/delivery-mut-declared-blockers-still-repair",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-blockers-still-repair.scenario.json",
+      "sha256": "1dfa61d75a0f5699342afdf5200f71215b1c8478d6bcca676a273048df9489db",
+      "case": "delivery-mut-declared-blockers-still-repair"
+    },
+    {
+      "reference": "workflow-verdict-routing/delivery-mut-declared-zero-blockers",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-zero-blockers.scenario.json",
+      "sha256": "bbfdebf0e58f1942770ed268e7692e1783044121b846e29a3372f7e414ae71b5",
+      "case": "delivery-mut-declared-zero-blockers"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-fail-then-repair-pass",

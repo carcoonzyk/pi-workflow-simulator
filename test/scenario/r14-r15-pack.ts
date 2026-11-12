@@ -114,6 +114,68 @@ export interface MigrationLeg extends LegSpec {
 /** The 30 runnable legs C1 migrated, as the published selections they became. */
 export const LEGS: readonly MigrationLeg[] = SPECS.map((spec) => ({ ...spec, docPath: join(CATALOG_ROOT, spec.document) }));
 
+/**
+ * The two late R15 legs (pi-workflow-simulator#75, anchor corrected in review round 1).
+ *
+ * `main` grew them after the feature branch point and #68 deleted the TypeScript tree
+ * they lived in, so they had no catalog case at all. Their authoring anchors are **not**
+ * the same, which the first version of this table got wrong by labelling both `pinned`:
+ *
+ * - `declared-zero-blockers-keeps-pass` was ADDED by `a0dd87d`, whose `definition.ts`
+ *   still pinned `8baa5bdf…`; `db168ba` is what moved the pin to the shipped `be697301…`.
+ *   It is therefore a re-anchored leg (recorded in the carrier `source.note` under #69),
+ *   and its authoring bytes are unrecoverable (`.pi/workflows` is untracked) - the same
+ *   class as the 13 C1 R15 legs, whose digest this carrier's provenance document holds.
+ * - `declared-blockers-still-repair` was ADDED by `db168ba`, which already pinned
+ *   `be697301…`, so it is authored-at-pinned and has no separate authoring anchor.
+ *
+ * The anchor is a frozen digest per leg, read from `main <sha>:…/definition.ts:21`, and
+ * the `authoredAt` label is **derived** from it - a hand-written label is what let the
+ * first version skip the re-anchor in every guard that reads it. The carrier's
+ * `provenance/delivery.json` is per carrier and describes the 13 C1 legs, so
+ * `carrierProvenance()` does not describe these; `test/scenario/r14-r15-late-leg-anchors.test.ts`
+ * owns them, and the population constants live in `r14-r15-pack-provenance.ts`.
+ *
+ * 两条 leg 的事实来自 git 历史（一手）：`git log --diff-filter=A -- <leg>.ts` 分别是
+ * `a0dd87d` / `db168ba`，对应 commit 的 `definition.ts:21` 分别钉 `8baa5bdf…` / `be697301…`。
+ */
+export interface LateLegSpec {
+  readonly caseName: string;
+  /** The digest the commit that ADDED this leg pinned; read from its `definition.ts:21`. */
+  readonly authoringSha256: string;
+  /** Where that digest was read from; the authoring bytes themselves are gone. */
+  readonly authoringEvidence: string;
+}
+
+export const LATE_SPECS: readonly LateLegSpec[] = [
+  {
+    caseName: "declared-blockers-still-repair",
+    authoringSha256: "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e",
+    authoringEvidence: "main db168ba:scenarios/r15-delivery/definition.ts:21",
+  },
+  {
+    caseName: "declared-zero-blockers-keeps-pass",
+    authoringSha256: "8baa5bdf50b71aaf78419f7d0193b8443005c9bda39b1250bb087b3b148fb3db",
+    authoringEvidence: "main a0dd87d:scenarios/r15-delivery/definition.ts:21",
+  },
+];
+
+/** The digest the published carrier pins; the label below is derived against this value. */
+export const LM_PINNED_SHA256 = "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e";
+
+/** One late leg: the frozen anchor plus the label derived from it (never hand-written). */
+export interface LateLeg extends MigrationLeg, LateLegSpec {}
+
+export const LATE_LEGS: readonly LateLeg[] = LATE_SPECS.map((spec) => ({
+  ...LM,
+  ...spec,
+  authoredAt: spec.authoringSha256 === LM_PINNED_SHA256 ? "pinned" : "ts-module",
+  docPath: join(CATALOG_ROOT, LM.document),
+}));
+
+/** Every leg this family publishes a case for: the 30 migrated legs plus the 2 late ones. */
+export const ALL_LEGS: readonly MigrationLeg[] = [...LEGS, ...LATE_LEGS];
+
 /** The 8 carriers, in first-seen order. */
 export const CARRIERS: readonly string[] = [...new Set(LEGS.map((leg) => leg.carrier))];
 

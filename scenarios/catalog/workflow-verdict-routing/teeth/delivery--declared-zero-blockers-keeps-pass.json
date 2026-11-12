@@ -1,0 +1,16 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-declared-zero-blockers",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-zero-blockers.scenario.json",
+  "witnessSha256": "bbfdebf0e58f1942770ed268e7692e1783044121b846e29a3372f7e414ae71b5",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "an-anchored-zero-count-keeps-the-pass",
+    "an-anchored-zero-count-keeps-the-pass/no-repair-round"
+  ],
+  "declaredFailedChecks": [
+    "an-anchored-zero-count-keeps-the-pass",
+    "an-anchored-zero-count-keeps-the-pass/no-repair-round"
+  ],
+  "decisionRef": "pi-workflow-simulator#75"
+}

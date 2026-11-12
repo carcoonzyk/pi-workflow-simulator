@@ -1,0 +1,18 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-declared-blockers-still-repair",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-blockers-still-repair.scenario.json",
+  "witnessSha256": "1dfa61d75a0f5699342afdf5200f71215b1c8478d6bcca676a273048df9489db",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "no-repair-round-is-ever-dispatched",
+    "the-lane-ends-pass-after-the-repair",
+    "the-lane-ends-pass-after-the-repair/rounds"
+  ],
+  "declaredFailedChecks": [
+    "no-repair-round-is-ever-dispatched",
+    "the-lane-ends-pass-after-the-repair",
+    "the-lane-ends-pass-after-the-repair/rounds"
+  ],
+  "decisionRef": "pi-workflow-simulator#75"
+}
