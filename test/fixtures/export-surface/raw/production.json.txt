@@ -1,0 +1,99 @@
+{
+ "issues": [
+  {
+   "file": "src/cli/sanitize.ts",
+   "exports": [
+    {
+     "name": "LEGACY_REPORT_V1_SCRIPT",
+     "line": 28,
+     "col": 10,
+     "pos": 1507
+    },
+    {
+     "name": "REMOVED_FIELDS_FILE",
+     "line": 28,
+     "col": 35,
+     "pos": 1532
+    },
+    {
+     "name": "SANITIZED_REPORT_FILE",
+     "line": 28,
+     "col": 56,
+     "pos": 1553
+    },
+    {
+     "name": "SANITIZE_USAGE_TEXT",
+     "line": 30,
+     "col": 10,
+     "pos": 1615
+    },
+    {
+     "name": "parseSanitizeArgs",
+     "line": 30,
+     "col": 31,
+     "pos": 1636
+    },
+    {
+     "name": "runSanitizeCli",
+     "line": 33,
+     "col": 10,
+     "pos": 1774
+    }
+   ],
+   "types": [
+    {
+     "name": "ParsedSanitize",
+     "line": 31,
+     "col": 15,
+     "pos": 1700
+    },
+    {
+     "name": "SanitizeCommand",
+     "line": 31,
+     "col": 31,
+     "pos": 1716
+    },
+    {
+     "name": "SanitizeIo",
+     "line": 34,
+     "col": 15,
+     "pos": 1845
+    },
+    {
+     "name": "SanitizeResult",
+     "line": 34,
+     "col": 27,
+     "pos": 1857
+    }
+   ]
+  },
+  {
+   "file": "src/agents/digest.ts",
+   "exports": [
+    {
+     "name": "canonicalAgentDigestInput",
+     "line": 46,
+     "col": 17,
+     "pos": 2123
+    }
+   ]
+  },
+  {
+   "file": "src/contracts/launch.ts",
+   "types": [
+    {
+     "name": "LaunchRefusal",
+     "line": 90,
+     "col": 18,
+     "pos": 3757
+    },
+    {
+     "name": "LaunchAdapter",
+     "line": 99,
+     "col": 18,
+     "pos": 4056
+    }
+   ]
+  }
+ ]
+}

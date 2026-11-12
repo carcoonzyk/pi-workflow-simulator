@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+/**
+ * `check:exports` guard entry — the only public surface of the export-governance
+ * kernel (pi-workflow-simulator#91; mechanism ADR #89).
+ *
+ * Deliberately thin: argument parsing, orchestration and exit status only. Everything
+ * that decides something lives in `scripts/export-surface/*.mjs`, so the decisions are
+ * testable without a subprocess and this file stays a map of the pipeline.
+ *
+ * Exit status: 0 = clean, 1 = at least one diagnostic, 2 = usage error.
+ *
+ * #91 scope note: this ticket builds the kernel and proves the teeth. It does not
+ * freeze a baseline, does not wire `check:deep`, and does not clean production exports;
+ * a repository without `config/export-surface` therefore reports REGISTRY_MISSING
+ * rather than pretending to be clean.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+import { classifyFindings, resolveContractSurface } from "./export-surface/classify.mjs";
+import { collectCensus, deriveCommandFingerprint, detectKnipVersion } from "./export-surface/census.mjs";
+import { diffFindings } from "./export-surface/diff.mjs";
+import { applyReanchors } from "./export-surface/reanchor.mjs";
+import { diagnostic } from "./export-surface/errors.mjs";
+import { compareFingerprints, fingerprintInputs } from "./export-surface/fingerprint.mjs";
+import { loadRegistry } from "./export-surface/registry.mjs";
+import { buildReport, formatConsole } from "./export-surface/report.mjs";
+
+const USAGE = `usage: node scripts/check-export-surface.mjs [options]
+
+  --root <dir>            repository root to measure (default: cwd)
+  --registry <dir>        ledger directory (default: <root>/config/export-surface)
+  --report <file>         machine report path (default: <root>/artifacts/runs/export-surface/report.json)
+  --knip-bin <path>       knip executable (default: <root>/node_modules/.bin/knip)
+  --knip-version <semver> trust this version instead of asking the binary (diagnostics/replay)
+  --replay <dir>          read <dir>/default.json and <dir>/production.json instead of running knip
+  --help                  print this text`;
+
+const VALUE_FLAGS = new Set(["root", "registry", "report", "knip-bin", "knip-version", "replay"]);
+
+/** Inputs a ledger must bind for the census to be pinned at all. */
+const REQUIRED_BINDS = ["package.json", "knip.json"];
+
+/**
+ * @param {readonly string[]} argv
+ */
+function parseArgs(argv) {
+  /** @type {Record<string, string>} */
+  const options = {};
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index];
+    if (token === "--help" || token === "-h") return { ok: true, help: true, options };
+    if (!token.startsWith("--")) return { ok: false, message: `unexpected argument: ${token}` };
+    const name = token.slice(2);
+    if (!VALUE_FLAGS.has(name)) return { ok: false, message: `unknown option: ${token}` };
+    const value = argv[index + 1];
+    if (value === undefined || value.startsWith("--")) return { ok: false, message: `option ${token} needs a value` };
+    options[name] = value;
+    index += 1;
+  }
+  return { ok: true, help: false, options };
+}
+
+/**
+ * @param {Record<string, string>} options
+ */
+function residency(options) {
+  const root = resolve(options.root ?? process.cwd());
+  return {
+    root,
+    registryDir: resolve(options.registry ?? join(root, "config", "export-surface")),
+    reportPath: resolve(options.report ?? join(root, "artifacts", "runs", "export-surface", "report.json")),
+    knipBin: resolve(options["knip-bin"] ?? join(root, "node_modules", ".bin", "knip")),
+    replayDir: options.replay === undefined ? undefined : resolve(options.replay),
+    knipVersionOverride: options["knip-version"],
+  };
+}
+
+/**
+ * @param {Record<string, string>} options
+ */
+function run(options) {
+  const where = residency(options);
+  /** @type {object[]} */
+  const diagnostics = [];
+
+  let knipVersion = null;
+  let knipVersionSource = "unavailable";
+  if (where.knipVersionOverride !== undefined) {
+    knipVersion = where.knipVersionOverride;
+    knipVersionSource = "override";
+  } else {
+    const detected = detectKnipVersion({ root: where.root, knipBin: where.knipBin });
+    if (detected.ok) {
+      knipVersion = detected.version;
+      knipVersionSource = "detected";
+    } else {
+      diagnostics.push(detected.diagnostic);
+    }
+  }
+
+  const census = collectCensus({ root: where.root, knipBin: where.knipBin, replayDir: where.replayDir });
+  diagnostics.push(...census.diagnostics);
+
+  const registry = loadRegistry({ registryDir: where.registryDir });
+  diagnostics.push(...registry.diagnostics);
+
+  let fingerprint = { ok: false, reason: "no ledger manifest" };
+  if (registry.manifest !== null) {
+    const declared = registry.manifest.inputs;
+    // The manifest must bind the two files that decide what is scanned at all; a ledger
+    // that forgot them would classify a population it never fingerprinted.
+    const unbound = REQUIRED_BINDS.filter((file) => declared[file] === undefined);
+    if (unbound.length > 0) {
+      for (const file of unbound) {
+        diagnostics.push(
+          diagnostic("CENSUS_INPUT_CHANGED", `ledger manifest does not bind \`${file}\`, so the census is unpinned`, {
+            input: file,
+            bound: Object.keys(declared).sort(),
+          }),
+        );
+      }
+    }
+    const measured = fingerprintInputs({ root: where.root, files: Object.keys(declared) });
+    if (measured.ok === false) {
+      diagnostics.push(...measured.diagnostics);
+      fingerprint = { ok: false, reason: "declared inputs are not measurable" };
+    } else {
+      const mismatches = compareFingerprints({
+        declared,
+        actual: measured.digests,
+        declaredKnipVersion: registry.manifest.knipVersion,
+        actualKnipVersion: knipVersion ?? "unknown",
+        declaredCommandFingerprint: registry.manifest.commandFingerprint,
+        actualCommandFingerprint: deriveCommandFingerprint(),
+      });
+      diagnostics.push(...mismatches);
+      fingerprint = { ok: mismatches.length === 0 && unbound.length === 0, declared, actual: measured.digests };
+    }
+  }
+
+  const surface = resolveContractSurface({ root: where.root });
+  if (surface.ok === false) diagnostics.push(...surface.diagnostics);
+
+  const censusTrustworthy = !census.diagnostics.some((item) => item.code.startsWith("CENSUS_"));
+  const diffReady = censusTrustworthy && registry.ok && fingerprint.ok && surface.ok;
+  let assignments = new Map();
+  let diff = { status: "skipped", reason: "" };
+  let counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0 };
+  if (diffReady) {
+    const reanchored = applyReanchors({ reanchors: registry.reanchors, baseline: registry.baseline, findings: census.findings });
+    diagnostics.push(...reanchored.diagnostics);
+    assignments = classifyFindings({
+      findings: census.findings,
+      contract: registry.contract,
+      exceptions: registry.exceptions,
+      baseline: reanchored.records,
+      vendorParity: registry.manifest.vendorParity ?? [],
+      surface,
+    });
+    const compared = diffFindings({
+      assignments,
+      baseline: reanchored.records,
+      exceptions: registry.exceptions,
+      reanchorInvolved: reanchored.involved,
+    });
+    diagnostics.push(...compared.diagnostics);
+    counts = compared.counts;
+    diff = { status: "applied", reason: "" };
+  } else {
+    diff = { status: "skipped", reason: skipReason({ censusTrustworthy, registry, fingerprint, surface }) };
+  }
+
+  const report = buildReport({
+    root: where.root,
+    registryDir: where.registryDir,
+    reportPath: where.reportPath,
+    knipVersion,
+    knipVersionSource,
+    censusSource: where.replayDir === undefined ? "live" : "replay",
+    profiles: census.profiles,
+    findings: census.findings,
+    assignments,
+    registry,
+    fingerprint,
+    diff,
+    counts,
+    diagnostics,
+  });
+
+  const written = writeReport(where.reportPath, report);
+  process.stdout.write(`${formatConsole(report)}\n`);
+  if (!written) return 1;
+  return report.summary.diagnosticsTotal === 0 ? 0 : 1;
+}
+
+/**
+ * @param {{ censusTrustworthy: boolean, registry: object, fingerprint: object, surface: object }} state
+ */
+function skipReason(state) {
+  if (!state.censusTrustworthy) return "the census is not trustworthy (see CENSUS_* diagnostics)";
+  if (!state.registry.ok) return "the ledger is invalid or missing (see REGISTRY_* diagnostics)";
+  if (!state.fingerprint.ok) return "input fingerprints do not match the ledger manifest";
+  return "the published contract surface could not be resolved";
+}
+
+/**
+ * @param {string} file
+ * @param {object} report
+ */
+/**
+ * A guard whose report cannot be written has not delivered its evidence, so that is a
+ * failure even when the population itself was clean.
+ *
+ * @param {string} file
+ * @param {object} report
+ * @returns {boolean}
+ */
+function writeReport(file, report) {
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
+    return true;
+  } catch (error) {
+    process.stderr.write(
+      `export-surface: cannot write the machine report to ${file}: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    return false;
+  }
+}
+
+const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (invokedDirectly) {
+  const parsed = parseArgs(process.argv.slice(2));
+  if (parsed.ok === false) {
+    process.stderr.write(`export-surface: ${parsed.message}\n\n${USAGE}\n`);
+    process.exitCode = 2;
+  } else if (parsed.help) {
+    process.stdout.write(`${USAGE}\n`);
+    process.exitCode = 0;
+  } else {
+    process.exitCode = run(parsed.options);
+  }
+}

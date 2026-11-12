@@ -1,0 +1,5 @@
+import { usedHelper } from "./alpha/deep/nest/used.ts";
+import type { UsedShape } from "./alpha/deep/nest/types.ts";
+import "./contracts/index.ts";
+
+export const main = (shape: UsedShape): string => `${usedHelper()}${shape.a}`;

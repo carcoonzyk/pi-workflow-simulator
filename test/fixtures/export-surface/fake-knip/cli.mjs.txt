@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+/**
+ * Fake knip for the guard's orchestration teeth (pi-workflow-simulator#91).
+ *
+ * It answers `--version`, records every invocation, and then replays whatever the
+ * scenario file says for the profile it was asked for. That is what lets a test prove
+ * the *entry* runs both profiles and never short-circuits - the property lives in the
+ * entry's loop, not in knip.
+ *
+ * Environment:
+ *   PWS_FAKE_KNIP_SPEC  JSON spec file: { version, profiles: { default: {...}, production: {...} } }
+ *   PWS_FAKE_KNIP_LOG   file that receives one line per invocation
+ * Run.stderr / run.stdout are written verbatim; run.exitCode defaults to 0.
+ */
+import { appendFileSync, readFileSync } from "node:fs";
+
+const argv = process.argv.slice(2);
+const spec = JSON.parse(readFileSync(process.env.PWS_FAKE_KNIP_SPEC ?? "", "utf8"));
+
+if (argv.includes("--version")) {
+  process.stdout.write(`${spec.version ?? "6.44.2"}\n`);
+  process.exit(0);
+}
+
+const profile = argv.includes("--production") ? "production" : "default";
+if (process.env.PWS_FAKE_KNIP_LOG !== undefined) {
+  appendFileSync(process.env.PWS_FAKE_KNIP_LOG, `${profile} ${argv.join(" ")}\n`);
+}
+
+const run = spec.profiles?.[profile] ?? {};
+if (typeof run.stderr === "string" && run.stderr.length > 0) process.stderr.write(run.stderr);
+if (typeof run.stdout === "string") process.stdout.write(run.stdout);
+process.exit(typeof run.exitCode === "number" ? run.exitCode : 0);

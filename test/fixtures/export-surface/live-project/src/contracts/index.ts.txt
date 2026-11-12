@@ -1,0 +1,2 @@
+export { shapeVersion } from "./shape.ts";
+export type { ContractShape } from "./shape.ts";
