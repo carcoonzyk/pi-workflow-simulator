@@ -8,7 +8,7 @@ JSON v2 契约（contract #38/#42/#43/#45）。旧 TS 模块**原样保留**，�
 
 | 文档 | 载体 | case 数 | 目标脚本 | 作者时刻锚 |
 | --- | --- | --- | --- | --- |
-| `wayfinder-a552.pack.json` | wayfinder-a552 | 11 | Aether `.pi/workflows/wayfinder-loop.js` | `6dd0d016…`（re-anchor） |
+| `wayfinder-a552.pack.json` | wayfinder-a552 | 12 | Aether `.pi/workflows/wayfinder-loop.js` | `6dd0d016…`（re-anchor） |
 | `wayfinder-a554.scenario.json` | wayfinder-a554 | 1（单场景） | 同上 | `6dd0d016…`（re-anchor） |
 | `wayfinder-a554-r3-converge.scenario.json` | wayfinder-a554-r3-converge | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a554-verify.scenario.json` | wayfinder-a554-verify | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
@@ -72,6 +72,29 @@ re-anchor 都另开明确证据决策，不做自动 codemod」与 #69 裁决（
 其中两条腿是**行为级缺陷复现**（`kind = defect-reproduction`）：`wayfinder-a552` 的
 stall-identity（重复机制被判 PASS）与 `delivery` 的 capped（封顶轮被判 PASS）；
 其余 28 条是断言变异（`kind = mutation`，精确红在被变异的那条检查）。
+
+### `wayfinder-a552` 的第 12 条 case：`report-missing`（#30 第三条关单条件，C6c）
+
+`report-missing` **不属于 R14 迁移腿**，也**没有 TS 对应物**：R14/R15 的 TypeScript 模块与其差分
+已在 C5（pi-workflow-simulator#68）删除，因此它的「缺陷/修复差分」是 JSON 契约内、同一轨迹的两半：
+
+| 文档 | 主张 | 现行 target 实测 |
+| --- | --- | --- |
+| case `report-missing` | 缺报告是**独立拒绝原因**（`REPORT_MISSING` / `report-missing`） | `PASS`（9 条检查全过，零 `fix-` 派发） |
+| `witnesses/wayfinder-a552-mut-report-missing.scenario.json`（同 target、同 `results`） | 缺报告只是「判词解析失败」（`REVIEW_UNPARSED` / `verdict-unparsed`） | `VIOLATION`，精确红在 `missing-report-is-treated-as-an-unparsed-verdict/{status,rejection}` |
+
+- 轨迹：reviewer 被绑定在 `review-round-0.md`，但它的回执 `outputReference` 指向
+  `review-round-1.md`；lane 停在 `REPORT_MISSING`/`report-missing`、`verdict: "UNKNOWN"`、
+  `rounds: 0`，后续零派发。
+- 回执：`teeth/wayfinder-a552--report-missing.json`，由真实 rerun 写入
+  （reference / caseName / witnessSha256 / verdict / 实测失败集 / 声明失败集）。
+- 守卫：`test/scenario/report-missing-carrier.test.ts`（5 test）重跑上述两份文档并逐项核对回执；
+  **不是** `test/scenario/r14-r15-pack-teeth.test.ts` —— 后者按迁移表只跑 30 条 R14/R15 腿，
+  新增的这条腿不在那张表里，硬塞进去会让「30 条迁移腿」这个事实失真。
+- 这条腿只在 launch 边界保真时才可达：
+  `src/kernel/launch-bridge.ts` `toKernelResult()` 曾把 `artifactPaths` 写死 `[]` 并丢弃
+  `outputReference`，使两个 carrier 的 `REPORT_MISSING` 分支成为死代码。修复记录见
+  `docs/evidence/C/projection-fidelity.md`。
 
 ## 其它守卫
 

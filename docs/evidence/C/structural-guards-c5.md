@@ -63,9 +63,12 @@ guard (`AUTHORING_LIVINGMEMORY_SHA256`) precisely because the metadata can no lo
 against a module; (ii) the frozen result table in `docs/evidence/C/r14-r15-migration.md` §2;
 (iii) the current-byte behavioural replay for all 30 legs in `test/scenario/catalog-corpus-replay.test.ts`.
 
-**What is lost.** If someone rewrites the frozen `6dd0d016…` fixture bytes, nothing reds. Before C5,
-`r14-r15-pack-authoring.test.ts` re-ran the legs against those bytes. This is stated here rather than
-papered over.
+**What is lost.** Rewriting the frozen `6dd0d016…` fixture bytes is still caught — the provenance
+guard recomputes the fixture digest and compares it with `authoring.sha256`
+(`test/scenario/r14-r15-pack-provenance.ts:151-153`). What is lost is the **behavioural** replay of
+those bytes: before C5, `r14-r15-pack-authoring.test.ts` re-ran the legs against them. So a fixture
+whose *bytes* are unchanged but whose *semantics* moved (a target change that the case happens not
+to notice) no longer reds through that path. This is stated here rather than papered over.
 
 ## 3. #36: the ESM cache is closed by absence, not by a cache-buster
 

@@ -50,6 +50,19 @@ export interface LaunchFault {
 export interface LaunchChildResult {
   readonly ok: boolean;
   readonly output: string;
+  /**
+   * Where the host saved this child's result, in the host's own words
+   * (`WorkflowScriptChildResult["outputReference"]`). Absent when the run reported
+   * no file; it is never derived from `params.output`, because the whole point of a
+   * report-binding criterion is to compare what was bound with what came back.
+   */
+  readonly outputReference?: string;
+  /**
+   * Files the child runtime produced (`WorkflowScriptChildResult["artifactPaths"]`).
+   * Absent means "the child reported no file", which the kernel sees as an empty
+   * list - not as "unknown, so assume the bound path".
+   */
+  readonly artifactPaths?: readonly string[];
   readonly error?: string;
   /** Set when the kernel reports an explicit async launch (`state: "running"`). */
   readonly state?: "running";
