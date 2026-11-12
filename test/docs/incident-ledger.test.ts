@@ -1,7 +1,7 @@
 /**
  * The incident ledger gate (C1, pi-workflow-simulator#24).
  *
- * Five things are machine-checked, because five things can be true in prose while
+ * Six things are machine-checked, because six things can be true in prose while
  * being false in the repository:
  *
  * 1. **coverage** - every leg names a **published catalog document** (and every one
@@ -19,7 +19,13 @@
  *    missing report is **regenerated here** and then verified; if regeneration is
  *    impossible the case fails with the command that fixes it. It never skips;
  * 5. **pages** - `docs/incidents/*.md` are exactly what the ledger renders, so prose
- *    cannot drift from data.
+ *    cannot drift from data;
+ * 6. **census** - the ledger and the two authored tables it is built from (the R1-R8
+ *    migration map and the R9-R13 carrier table) carry the same legs on both keys:
+ *    `id` (no repeats, and the id the table keys the leg by) and `(document, case)`
+ *    (pi-workflow-simulator#73). The reverse direction is what the document *path*
+ *    census could not see: a repeated id, a dropped pack case and a leg repointed at
+ *    another case of the same document all leave the path set equal.
  *
  * The declared evidence is never derived from a report: a report that disagrees
  * fails this test instead of silently becoming the new baseline.
@@ -41,7 +47,10 @@ import {
   ensureEvidence,
   renderDocs,
 } from "../../docs/incidents/regenerate.ts";
+import { MIGRATED_LEGS } from "../../docs/incidents/entries/migrated.ts";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
+import { LEG_ROWS } from "../scenario/r9-r13-pack.ts";
+import { censusLegs, selectionOf, type CensusLeg, type LegCensus } from "./leg-census.ts";
 import { definitionOf } from "./scenario-modules.ts";
 
 /** The one directory a leg's scenario may live in after the #63 migration. */
@@ -183,4 +192,95 @@ test("the committed pages are exactly the ledger's rendering", () => {
     .filter((name) => name.endsWith(".md"))
     .sort();
   assert.deepEqual(committed, docs.map((doc) => basename(doc.path)).sort(), "a stale or orphaned page is still committed under docs/incidents");
+});
+
+/** The ledger reduced to the census keys: the id it carries and the selection it names. */
+function ledgerCensusRows(): CensusLeg[] {
+  return ALL_LEGS.map((leg) => ({ id: leg.id, document: leg.scenarioPath, caseName: leg.caseName ?? null }));
+}
+
+/**
+ * The two authored tables the ledger is built from, reduced to the same keys: the R1-R8
+ * migration map (whose key stem *is* the leg id, so the id half is compared there) and
+ * the R9-R13 carrier table (a selection with no id: its `carrier` is not the ledger id).
+ * Nothing is re-typed here - both halves are read from the tables themselves.
+ */
+function tableCensusRows(): CensusLeg[] {
+  return [
+    ...Object.entries(MIGRATED_LEGS).map(([legacyPath, row]) => ({
+      id: basename(legacyPath, ".ts"),
+      document: row.document,
+      caseName: row.caseName,
+    })),
+    ...LEG_ROWS.map((row) => ({ id: null, document: row.document, caseName: row.caseName })),
+  ];
+}
+
+/** Sorted document paths of one side: exactly what the path-set census compared, and no more. */
+function documentsOf(legs: readonly CensusLeg[]): readonly string[] {
+  return [...new Set(legs.map((leg) => leg.document))].sort();
+}
+
+/** Every array a settled census must return empty, so a control can pin its starting point. */
+function gapsOf(census: LegCensus): readonly unknown[] {
+  return [census.duplicateIds, census.duplicateSelections, census.missing, census.orphans, census.mismatchedIds];
+}
+
+test("the ledger and the two authored tables cover the same legs, by id and by selection", (t) => {
+  const census = censusLegs(ledgerCensusRows(), tableCensusRows());
+  t.diagnostic(
+    "ledger " + String(census.selections.ledger) + " legs, tables " + String(census.selections.table) +
+      " rows, " + String(census.idChecked) + " ids compared",
+  );
+  assert.deepEqual(census.duplicateIds, [], "an id is carried twice: " + JSON.stringify(census.duplicateIds));
+  assert.deepEqual(census.duplicateSelections, [], "a selection is claimed twice: " + JSON.stringify(census.duplicateSelections));
+  assert.deepEqual(census.missing, [], "the tables claim selections no ledger leg covers: " + census.missing.join(", "));
+  assert.deepEqual(census.orphans, [], "the ledger carries legs no authored table claims: " + census.orphans.join(", "));
+  assert.deepEqual(census.mismatchedIds, [], "a leg's id is not the id its table keys it by: " + JSON.stringify(census.mismatchedIds));
+  assert.equal(
+    census.idChecked,
+    Object.keys(MIGRATED_LEGS).length,
+    "every migration-map row must join a ledger leg, or the id half of the census compares nothing",
+  );
+});
+
+test("positive control: a repeated id, a fabricated leg and a renamed table row are each named", () => {
+  const ledger = ledgerCensusRows();
+  const table = tableCensusRows();
+  const settled = censusLegs(ledger, table);
+  assert.deepEqual(gapsOf(settled), [[], [], [], [], []], "the control proves nothing unless the tree it starts from is settled");
+
+  // (a) An id another leg already carries, with every selection left unique: only the id
+  // key can see this, and it must name the repeated id *and* the leg it was taken from.
+  const repeated = ledger.map((leg, index) => (index === 1 ? { ...leg, id: ledger[0]!.id } : leg));
+  const byId = censusLegs(repeated, table);
+  assert.deepEqual(byId.duplicateIds, [{ side: "ledger", key: ledger[0]!.id, count: 2 }], "a repeated id must be named with the side that repeated it");
+  assert.deepEqual(byId.duplicateSelections, [], "the control must not also repeat a selection, or the id half is untested");
+  assert.equal(byId.idChecked, settled.idChecked, "the control must not change which legs carry a table id");
+  assert.deepEqual(byId.missing, [], "the control must not drop a selection");
+  assert.deepEqual(byId.orphans, [], "the control must not invent a selection");
+  assert.deepEqual(
+    byId.mismatchedIds,
+    [{ selection: selectionOf(ledger[1]!), ledgerId: ledger[0]!.id, tableId: ledger[1]!.id }],
+    "a relabelled leg must be named against the id its table keys it by",
+  );
+
+  // (b) A fabricated leg: a document the ledger already names, a case no table row claims.
+  const victim = ledger[0]!;
+  const fabricated: CensusLeg[] = [...ledger, { id: "fabricated-leg", document: victim.document, caseName: "fabricated-case" }];
+  const bySelection = censusLegs(fabricated, table);
+  assert.deepEqual(bySelection.orphans, [victim.document + "#fabricated-case"], "a fabricated leg must be named by its selection");
+  assert.deepEqual(bySelection.missing, [], "a fabricated leg claims nothing the tables also claim");
+  assert.deepEqual(bySelection.duplicateIds, [], "a fabricated leg must not be reported as an id collision");
+  assert.deepEqual(documentsOf(fabricated), documentsOf(ledger), "the document path set is unchanged, so a path-set census could not have seen this");
+
+  // (c) The other direction: a table row that keeps its document and changes only its case.
+  const renamedRow = LEG_ROWS[LEG_ROWS.length - 1]!;
+  const renamed = table.map((row) =>
+    row.document === renamedRow.document && row.caseName === renamedRow.caseName ? { ...row, caseName: "renamed-case" } : row,
+  );
+  const byTable = censusLegs(ledger, renamed);
+  assert.deepEqual(byTable.missing, [renamedRow.document + "#renamed-case"], "a table row naming a selection the ledger does not carry must be named");
+  assert.deepEqual(byTable.orphans, [renamedRow.document + "#" + (renamedRow.caseName ?? "")], "the ledger leg that row stopped covering must be named too");
+  assert.deepEqual(documentsOf(renamed), documentsOf(table), "the document path set is unchanged, so a path-set census could not have seen this either");
 });
