@@ -30,7 +30,7 @@ export type FieldOp = (typeof FIELD_OPS)[number];
 
 /** Ops that compare against a declared `expected` value; `length` needs a count. */
 export const EXPECTED_OPS = ["equals", "notEquals", "length"] as const;
-export type ExpectedOp = (typeof EXPECTED_OPS)[number];
+type ExpectedOp = (typeof EXPECTED_OPS)[number];
 
 /**
  * The expectation half of a {@link FieldAssertion}.

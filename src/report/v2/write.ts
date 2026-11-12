@@ -26,7 +26,7 @@ import { readTraceSequences, renderTraceLines } from "../trace-file.ts";
 import type { ReportV2 } from "./types.ts";
 import { validateReportV2 } from "./validate.ts";
 
-export type ReportWriteStageV2 = "check" | "mkdir" | "write" | "readback" | "stat";
+type ReportWriteStageV2 = "check" | "mkdir" | "write" | "readback" | "stat";
 
 export class ReportWriteErrorV2 extends Error {
   readonly stage: ReportWriteStageV2;

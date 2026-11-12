@@ -67,7 +67,7 @@ function violationsOf(text: string, params: LaunchTextParams): readonly string[]
   return violations;
 }
 
-export const LAUNCH_TEXT_SPEC = {
+const LAUNCH_TEXT_SPEC = {
   name: "launch.text",
   version: 1,
   summary: "literal/wildcard text assertions over a launch task or output",

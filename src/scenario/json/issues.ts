@@ -8,11 +8,11 @@
  * vocabulary rather than a stack trace. A JSON pointer (`""` = document root) is
  * the addressing unit; offsets are UTF-16 code units into the decoded text.
  */
-export const VALIDATION_ISSUE_KINDS = ["io", "encoding", "syntax", "schema", "semantic"] as const;
-export type ValidationIssueKind = (typeof VALIDATION_ISSUE_KINDS)[number];
+const VALIDATION_ISSUE_KINDS = ["io", "encoding", "syntax", "schema", "semantic"] as const;
+type ValidationIssueKind = (typeof VALIDATION_ISSUE_KINDS)[number];
 
 /** Closed vocabulary of A1 refusal codes; each one names a distinct broken rule. */
-export const JSON_SCENARIO_ISSUE_CODES = [
+const JSON_SCENARIO_ISSUE_CODES = [
   "invalid-path",
   "unreadable-source",
   // Not a document defect: the *input format* is retired (pi-workflow-simulator#68).
@@ -111,7 +111,7 @@ export function validationIssue(
 }
 
 /** Escapes one JSON pointer segment (RFC 6901). */
-export function pointerSegment(key: string | number): string {
+function pointerSegment(key: string | number): string {
   return String(key).replaceAll("~", "~0").replaceAll("/", "~1");
 }
 

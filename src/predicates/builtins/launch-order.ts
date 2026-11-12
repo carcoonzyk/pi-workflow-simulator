@@ -69,7 +69,7 @@ function countTarget(params: LaunchCountParams): string {
   return `key '${params.key}'${occurrence}`;
 }
 
-export const LAUNCH_SEQUENCE_SPEC = {
+const LAUNCH_SEQUENCE_SPEC = {
   name: "launch.sequence",
   version: 1,
   summary: "the exact order of actual launches, compared as key@occurrence",
@@ -96,7 +96,7 @@ export const LAUNCH_SEQUENCE_SPEC = {
   },
 } satisfies PredicateSpecOf<"launch.sequence@1">;
 
-export const LAUNCH_COUNT_SPEC = {
+const LAUNCH_COUNT_SPEC = {
   name: "launch.count",
   version: 1,
   summary: "how many actual launches one key or key prefix produced; reuse is not a launch",
@@ -120,7 +120,7 @@ export const LAUNCH_COUNT_SPEC = {
   },
 } satisfies PredicateSpecOf<"launch.count@1">;
 
-export const LAUNCH_BEFORE_SPEC = {
+const LAUNCH_BEFORE_SPEC = {
   name: "launch.before",
   version: 1,
   summary: "the earlier launch settled before the later one opened",

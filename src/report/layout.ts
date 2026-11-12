@@ -77,7 +77,7 @@ export function newRunId(now: Date = new Date(), suffix: string = randomUUID().s
   return `${stamp}-${suffix}`;
 }
 
-export interface ReportLayoutInput {
+interface ReportLayoutInput {
   /** Absolute artifacts root (`<cwd>/artifacts/runs` unless a caller overrides it). */
   readonly root: string;
   readonly scenarioPath: string;

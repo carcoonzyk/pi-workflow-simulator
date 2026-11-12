@@ -30,7 +30,7 @@ import { scenarioRefSlug, type ReportLayoutV2 } from "./layout.ts";
 import type { ReportCheckV2, ReportInputV2, ReportV2 } from "./types.ts";
 
 /** This simulator's own identity; the version is pinned to package.json by a test. */
-export const RUNTIME_IDENTITY_V2 = { name: "pi-workflow-simulator", version: "0.1.0" } as const;
+const RUNTIME_IDENTITY_V2 = { name: "pi-workflow-simulator", version: "0.1.0" } as const;
 
 /** A report that cannot be built is a report failure, never a verdict. */
 export class ReportContractErrorV2 extends Error {
@@ -44,7 +44,7 @@ export class ReportContractErrorV2 extends Error {
 }
 
 /** Runtime identity: this simulator plus the assertion implementation it judged with. */
-export function reportRuntimeV2(preflight: PreflightResult) {
+function reportRuntimeV2(preflight: PreflightResult) {
   return {
     name: RUNTIME_IDENTITY_V2.name,
     version: RUNTIME_IDENTITY_V2.version,

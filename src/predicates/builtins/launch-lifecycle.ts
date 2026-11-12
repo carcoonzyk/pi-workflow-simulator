@@ -50,7 +50,7 @@ function joined(problems: readonly string[], locator: CheckLocator): PredicateVe
   return problems.length === 0 ? { ok: true } : { ok: false, message: problems.join("; "), locator };
 }
 
-export const LAUNCH_LIFECYCLE_SPEC = {
+const LAUNCH_LIFECYCLE_SPEC = {
   name: "launch.lifecycle",
   version: 1,
   summary: "one actual launch reports the declared outcome, settlement event and own-result presence",
@@ -88,7 +88,7 @@ export const LAUNCH_LIFECYCLE_SPEC = {
   },
 } satisfies PredicateSpecOf<"launch.lifecycle@1">;
 
-export const LAUNCH_RESULT_SPEC = {
+const LAUNCH_RESULT_SPEC = {
   name: "launch.result",
   version: 1,
   summary: "a FieldAssertion whose root is the complete child result a launch produced",

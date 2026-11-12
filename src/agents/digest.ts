@@ -43,7 +43,7 @@ export function agentsDigest(entries: readonly AgentDigestEntry[]): string {
 }
 
 /** The canonical JSON string that {@link agentsDigest} hashes (exported for reports and audit). */
-export function canonicalAgentDigestInput(entries: readonly AgentDigestEntry[]): string {
+function canonicalAgentDigestInput(entries: readonly AgentDigestEntry[]): string {
   const sorted = [...entries].sort(
     (left, right) =>
       compareText(left.name, right.name) ||

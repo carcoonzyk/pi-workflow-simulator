@@ -78,4 +78,3 @@ export const PARTICIPANTS_SCHEMA: SchemaNode = {
 };
 
 export const TEXT_ARRAY_SCHEMA: SchemaNode = TEXT_ARRAY;
-export const JSON_VALUE_SCHEMA: SchemaNode = JSON_VALUE;

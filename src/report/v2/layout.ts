@@ -24,9 +24,6 @@ import { isAbsolute, join } from "node:path";
 import type { JsonScenarioIdentityV2 } from "../../scenario/json/types.ts";
 import { newRunId } from "../layout.ts";
 
-/** Project-relative default artifacts directory; `.gitignore` ignores it. */
-export const V2_ARTIFACTS_SUBDIR = "artifacts/runs";
-
 /** The three files of one run, by role (the same names ReportV1 uses). */
 export const V2_ARTIFACT_FILE_NAMES = {
   report: "report.json",

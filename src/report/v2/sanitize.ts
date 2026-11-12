@@ -25,7 +25,7 @@ import type { ReportCheckV2, ReportRuntimeV2, ReportV2 } from "./types.ts";
 export const SANITIZED_REPORT_V2_VERSION = 2;
 
 /** The scenario identity a shared copy keeps: never the `path`. */
-export interface SanitizedScenarioIdentityV2 {
+interface SanitizedScenarioIdentityV2 {
   readonly contractVersion: JsonScenarioIdentityV2["contractVersion"];
   readonly sha256: string;
   readonly sourceKind: JsonScenarioSourceKind;
@@ -33,7 +33,7 @@ export interface SanitizedScenarioIdentityV2 {
 }
 
 /** Preflight with every local path removed; the evidence that is not a path stays. */
-export interface SanitizedPreflightV2 {
+interface SanitizedPreflightV2 {
   readonly status: "ok" | "failed";
   readonly agentScope: string;
   readonly agentsDigest: string;
@@ -65,7 +65,7 @@ export interface SanitizedReportV2 {
 }
 
 export const SANITIZE_V2_POLICIES = ["local-path", "free-text-task"] as const;
-export type SanitizeV2Policy = (typeof SANITIZE_V2_POLICIES)[number];
+type SanitizeV2Policy = (typeof SANITIZE_V2_POLICIES)[number];
 
 /** One deleted fact, recorded so a reader can audit the policy that fired. */
 export interface SanitizeRemovalV2 {

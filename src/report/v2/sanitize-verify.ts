@@ -30,7 +30,7 @@ function owns(value: unknown, key: string): boolean {
 }
 
 /** Every string leaf that still looks like a local absolute path. */
-export function absoluteLeavesV2(value: unknown, path = "", found: string[] = []): string[] {
+function absoluteLeavesV2(value: unknown, path = "", found: string[] = []): string[] {
   if (typeof value === "string") {
     if (value.startsWith("/")) found.push(path === "" ? "(root)" : path);
     return found;
@@ -46,7 +46,7 @@ export function absoluteLeavesV2(value: unknown, path = "", found: string[] = []
 }
 
 /** The facts the document no longer carries, in the order the writer records them. */
-export function observedDeletions(value: unknown): readonly string[] {
+function observedDeletions(value: unknown): readonly string[] {
   const removed: string[] = [];
   if (!isRecord(value)) return removed;
   const scenario = value["scenario"];

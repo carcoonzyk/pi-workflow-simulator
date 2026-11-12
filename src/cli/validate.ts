@@ -44,7 +44,7 @@ export interface ValidateRequest {
   readonly packageRoot?: string | undefined;
 }
 
-export interface ValidateIo {
+interface ValidateIo {
   readonly write: (text: string) => void;
   readonly writeError: (text: string) => void;
 }
@@ -89,7 +89,7 @@ function targetIssues(scenarioPath: string, target: JsonScenarioTarget): readonl
  * exit-4 branch. Without a seam there, "an internal fault is exit 4 and not a
  * located refusal" would be unmeasurable.
  */
-export type ScenarioCompiler = typeof compileScenarioCase;
+type ScenarioCompiler = typeof compileScenarioCase;
 
 export function validateScenario(request: ValidateRequest, compile: ScenarioCompiler = compileScenarioCase): ValidationOutcome {
   try {
@@ -135,7 +135,7 @@ export function validateScenario(request: ValidateRequest, compile: ScenarioComp
 }
 
 /** Human rendering; every value is already in the structured outcome. */
-export function renderValidationOutcome(outcome: ValidationOutcome): string {
+function renderValidationOutcome(outcome: ValidationOutcome): string {
   const lines = [`status: ${outcome.status} (exit ${outcome.exitCode})`];
   if (outcome.scenarioIdentity !== null) {
     const identity = outcome.scenarioIdentity;

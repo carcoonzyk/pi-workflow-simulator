@@ -15,8 +15,8 @@
  * positional scenario and `--catalog-id`. Both given, or neither, is a usage error
  * (exit 2) rather than a guess about which one the caller meant.
  */
-export const COMMAND_NAMES = ["run", "validate"] as const;
-export type CommandName = (typeof COMMAND_NAMES)[number];
+const COMMAND_NAMES = ["run", "validate"] as const;
+type CommandName = (typeof COMMAND_NAMES)[number];
 
 export interface SelectorCommand {
   readonly kind: CommandName;
@@ -28,14 +28,14 @@ export interface SelectorCommand {
   readonly json: boolean;
 }
 
-export type RunCommand = SelectorCommand & { readonly kind: "run" };
+type RunCommand = SelectorCommand & { readonly kind: "run" };
 export type ValidateCommand = SelectorCommand & { readonly kind: "validate" };
 
-export interface HelpCommand {
+interface HelpCommand {
   readonly kind: "help";
 }
 
-export interface UsageProblem {
+interface UsageProblem {
   readonly kind: "usage-error";
   readonly message: string;
 }

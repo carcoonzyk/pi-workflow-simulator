@@ -22,11 +22,8 @@ import type { ExtensionApi } from "./types.ts";
 /** Stable extension identity, used by the registration test and by the package manifest. */
 export const EXTENSION_NAME = "pi-workflow-simulator";
 
-/** Every tool this package registers, in registration order. */
-export const REGISTERED_TOOL_NAMES = ["simulate_workflow", "validate_workflow_scenario"] as const;
-
 /** Registers the simulator's tools; separated from the default export so it can be re-run. */
-export function registerWorkflowSimulatorTools(pi: ExtensionApi): void {
+function registerWorkflowSimulatorTools(pi: ExtensionApi): void {
   pi.registerTool(SIMULATE_WORKFLOW_TOOL);
   pi.registerTool(VALIDATE_WORKFLOW_SCENARIO_TOOL);
 }

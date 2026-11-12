@@ -51,12 +51,12 @@ export function childPath(parent: string, key: string): string {
   return parent === "" ? key : `${parent}.${key}`;
 }
 
-export function indexPath(parent: string, index: number): string {
+function indexPath(parent: string, index: number): string {
   return `${parent}[${index}]`;
 }
 
 /** True for values JSON itself can carry; `expected` accepts exactly these. */
-export function isJsonValue(value: unknown): boolean {
+function isJsonValue(value: unknown): boolean {
   if (value === null || typeof value === "string" || typeof value === "boolean") return true;
   if (typeof value === "number") return Number.isFinite(value);
   if (Array.isArray(value)) return value.every(isJsonValue);
