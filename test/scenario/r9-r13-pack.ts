@@ -3,7 +3,9 @@
  * TypeScript-free by C5, pi-workflow-simulator#68 item 5).
  *
  * C0 froze the authored input as 27 TypeScript files; C3 migrated their 25 runnable
- * legs into 12 carrier documents. **The TypeScript side is now gone** (C5 deleted
+ * legs into 12 carrier documents. R16/R17 (`pi-workflow-simulator#81`) appended two more
+ * single-scenario carriers from `docs/evidence/retired-scenarios/`, so the table carries
+ * 27 legs over 14 documents - the count the census pins. **The TypeScript side is now gone** (C5 deleted
  * `scenarios/r9`, `r10-aether536`, `r11-aether549`, `r12-aether548`, `r13-aether553`),
  * so this file no longer loads a module, re-binds a digest or compares two runs. What
  * it keeps is the half that is still checkable against published bytes:
@@ -66,7 +68,7 @@ const r9Cases = ["clean-pass", "block-not-last", "fail-then-pass", "fake-pass", 
 const single = (carrier: string, document: string): CarrierRow => ({ carrier, caseName: null, document });
 const packCase = (carrier: string, caseName: string, document: string): CarrierRow => ({ carrier, caseName, document });
 
-/** The 25 runnable legs C0 froze, as the published selections they became. */
+/** The 27 runnable legs: C0's 25 frozen legs, then R16/R17's two clean-pass carriers (#81). */
 export const LEG_ROWS: readonly CarrierRow[] = [
   ...r9Cases.map((name): CarrierRow => packCase("loop", name, PACK9)),
   single("loop-resume-rounds", RESUME),
@@ -81,9 +83,11 @@ export const LEG_ROWS: readonly CarrierRow[] = [
   single("hardening-r1", AE + "hardening-r1.scenario.json"),
   single("resume-guard-r2", AE + "resume-guard-r2.scenario.json"),
   single("worker-fails-barrier-2", AE + "worker-fails-barrier-2.scenario.json"),
+  single("clean-pass-4", AE + "clean-pass-4.scenario.json"),
+  single("clean-pass-5", AE + "clean-pass-5.scenario.json"),
 ];
 
-/** The 12 carriers, in first-seen order. */
+/** The 14 carriers, in first-seen order. */
 export const CARRIERS: readonly string[] = [...new Set(LEG_ROWS.map((row) => row.carrier))];
 
 /** The documents this table claims, deduplicated and sorted: the expectation list. */

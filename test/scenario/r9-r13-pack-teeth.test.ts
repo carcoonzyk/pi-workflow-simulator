@@ -75,8 +75,8 @@ test("every receipt on disk belongs to the control that names it, and records a 
     witnesses.add(witness.path);
     receipts.add(receiptPath);
   }
-  assert.equal(witnesses.size, 25, "one witness per leg: a shared witness would let one case vouch for another");
-  assert.equal(receipts.size, 25, "one receipt per leg");
+  assert.equal(witnesses.size, 27, "one witness per leg: a shared witness would let one case vouch for another");
+  assert.equal(receipts.size, 27, "one receipt per leg");
 });
 
 test("every witness is a published catalog document, never a draft or a candidate", () => {

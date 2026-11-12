@@ -1,0 +1,15 @@
+{
+  "reference": "governed-lane-barrier/clean-pass-5-mut-clean-pass-5",
+  "caseName": null,
+  "carrier": "clean-pass-5",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-5-mut-clean-pass-5.scenario.json",
+  "witnessSha256": "bee87e7e82fe5c4c7559f0f44f5093d786b7ee577493203f0fff9a942e79034d",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-carries-the-prescription"
+  ],
+  "declaredFailedChecks": [
+    "brief-carries-the-prescription"
+  ],
+  "decisionRef": "pi-workflow-simulator#81"
+}
