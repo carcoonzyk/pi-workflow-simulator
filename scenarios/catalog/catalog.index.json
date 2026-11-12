@@ -171,6 +171,12 @@
       "case": "witness-prompt-budget-missing"
     },
     {
+      "reference": "review-loop-budget/witness-unbounded-rounds",
+      "path": "scenarios/catalog/review-loop-budget/witnesses/witness-unbounded-rounds.scenario.json",
+      "sha256": "924e2bdbc37811859d67d061428f72a180d3ecab6396d2d9a35cf35174b77f2b",
+      "case": "witness-unbounded-rounds"
+    },
+    {
       "reference": "verdict-line-authority/pipeline-lanes-defect",
       "path": "scenarios/catalog/verdict-line-authority/pipeline-lanes-defect.scenario.json",
       "sha256": "149550b1605f422e05d30149d042592d3b779d749453a5280efb707d0852769f",
