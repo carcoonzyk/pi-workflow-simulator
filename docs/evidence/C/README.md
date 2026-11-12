@@ -2,7 +2,7 @@
 
 - Lane：`/mnt/tmp/lanes/pws-C2`，分支 `lane/pws-C2`，单写者
 - 权威指令：`#38` comment 9655（路径契约）与 `#39` comment 9661（谓词准入），冲突处以更晚的 9661 为准
-- 差分的机器可读账本：`legs-r1-r8.json`（23 行；每行 leg / doc / case / TS verdict+failedChecks / JSON verdict+failedChecks+execution）
+- 差分的机器可读账本：`legs-r1-r8.json`（**27 行**；每行 leg / doc / case / TS verdict+failedChecks / JSON verdict+failedChecks+execution）
 - 常驻守卫：`test/scenario/catalog-legs.test.ts`（账本比对 + 回执可达性 + 产品 teeth 重跑 + probe 5 反证）
 
 ## 1. 27 条腿 → 18 个载体
@@ -22,10 +22,10 @@
 
 ## 2. 差分结论
 
-`legs-r1-r8.json` 的 23 行（R5 的四条腿在本轮之前已迁移，未重复入账）在迁移时由**同一 cwd/home 的两次真实运行**产出：
+`legs-r1-r8.json` 的 27 行（含 R5 的四条腿：它们在审查第 2 轮由 `git show d53e176` 重导入账）在迁移时由**同一 cwd/home 的两次真实运行**产出：
 旧 TS 一列取各腿 `expect`（并已实测复现），JSON 一列取 catalog case 的实际 verdict / failedChecks。
 断言口径：JSON 失败名按 `<ts 名>[/<aspect>]` 折回 TS 名后，集合必须与 TS 逐字相等；`verdict` 必须相等。
-结果：**23/23 全等，0 mismatch**。
+结果：**27/27 全等，0 mismatch**。
 
 ## 3. 五类专项谓词的精准红
 

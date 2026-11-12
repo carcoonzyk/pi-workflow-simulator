@@ -337,8 +337,9 @@ npm run catalog:check   # 校验已提交索引仍描述这些字节
 
 ## 11. ReportV2：身份、目录与 sanitizeV2
 
-JSON 运行写 **ReportV2**（`src/report/v2/*`），legacy TS 仍写 ReportV1；两者 `reportSchemaVersion` 不同，
-任一校验器都拒绝另一版。
+新运行**只**写 **ReportV2**（`src/report/v2/*`）：自 `pi-workflow-simulator#68` 的硬切换起，`.ts`/`.js`/`.mjs` 输入一律
+exit 2 + `scenario.unsupported-format`，不存在会写 ReportV1 的运行路径。旧的 ReportV1 只是**历史证据格式**，
+由 `scripts/legacy/sanitize-report-v1.mjs` 独立清洗；两个 `reportSchemaVersion` 不同，任一校验器都拒绝另一版。
 
 ### 身份五元组
 
