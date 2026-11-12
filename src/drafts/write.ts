@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { sha256OfBytes } from "./digest.ts";
+import { NODE_FS_IO, type DraftIo } from "./io.ts";
 import { draftRevisionPath, ensureDraftDirectories, inspectFileEntry, resolveDraftLocation, stagingPathFor } from "./layout.ts";
 import { granted, isMissing, messageOf, refusal, refused } from "./result.ts";
 import type { DraftLocation, DraftPaths, DraftRefusal, DraftResult, DraftWriteReceipt, DraftWriteResult } from "./types.ts";
@@ -13,10 +13,12 @@ import type { DraftLocation, DraftPaths, DraftRefusal, DraftResult, DraftWriteRe
  * 1. derive and validate every path (layout.ts owns that);
  * 2. refuse a symlinked or non-regular current file;
  * 3. identical bytes are a **no-op** - not even the mtime moves;
- * 4. archive the previous bytes as `revisions/<name>.<oldSha>.scenario.json` with
- *    an `open wx` on that final name (an archive is never overwritten, and there is
- *    no staging window for a rival to slip through) *before* touching current, so
- *    an interruption leaves the old current readable next to its archive;
+ * 4. archive the previous bytes as `revisions/<name>.<oldSha>.scenario.json` by
+ *    staging the complete bytes next to it and publishing the final name with a
+ *    no-clobber `link` *before* touching current, so an interruption leaves the old
+ *    current readable and either a complete archive or only an inert `.tmp`;
+ *    a rival that publishes first wins the name and its bytes are verified, never
+ *    overwritten (ticket #72: a reader must never see a half-written archive);
  * 5. stage the new bytes next to the target and `rename` them into place - one
  *    atomic step, so a reader sees the old document or the new one, never a mix;
  * 6. re-read the file and compare digests: the receipt is a measurement, not a hope.
@@ -29,31 +31,9 @@ function notWritten(value: DraftRefusal): DraftWriteResult {
   return { ok: false, refusal: value };
 }
 
-function stageAtomically(target: string, bytes: Uint8Array): DraftResult<string> {
-  const temporary = stagingPathFor(target, randomBytes(6).toString("hex"));
+function readBytesIfPresent(io: DraftIo, path: string): DraftResult<Uint8Array | null> {
   try {
-    writeFileSync(temporary, bytes, { flag: "wx" });
-  } catch (error) {
-    return refused(refusal("io-failure", `cannot stage ${temporary}: ${messageOf(error)}`, temporary));
-  }
-  try {
-    renameSync(temporary, target);
-  } catch (error) {
-    // The fragment is inert - nothing reads a `.tmp` - so a failed cleanup must not
-    // replace the rename failure that actually explains the refusal.
-    try {
-      unlinkSync(temporary);
-    } catch {
-      /* the fragment stays on disk; the rename error is what gets reported */
-    }
-    return refused(refusal("io-failure", `cannot replace ${target} with its staged bytes: ${messageOf(error)}`, target));
-  }
-  return granted(target);
-}
-
-function readBytesIfPresent(path: string): DraftResult<Uint8Array | null> {
-  try {
-    return granted(readFileSync(path));
+    return granted(io.readFile(path));
   } catch (error) {
     if (isMissing(error)) return granted(null);
     return refused(refusal("io-failure", `cannot read ${path}: ${messageOf(error)}`, path));
@@ -72,45 +52,89 @@ function verifyArchive(path: string, bytes: Uint8Array, checksum: string): Draft
   return granted(path);
 }
 
+/** Stages one fragment; the bytes are complete in it before any final name exists. */
+function stageFragment(io: DraftIo, target: string, bytes: Uint8Array): DraftResult<string> {
+  const temporary = stagingPathFor(target, randomBytes(6).toString("hex"));
+  try {
+    io.writeFileExclusive(temporary, bytes);
+    return granted(temporary);
+  } catch (error) {
+    return refused(refusal("io-failure", `cannot stage ${temporary}: ${messageOf(error)}`, temporary));
+  }
+}
+
+/**
+ * Removes one staged fragment. The fragment is inert - nothing addresses it - so a
+ * failed cleanup must not replace the outcome that actually explains the write; the
+ * fragment is exactly what an interrupted writer is allowed to leave behind.
+ */
+function discardFragment(io: DraftIo, path: string): void {
+  try {
+    io.unlink(path);
+  } catch {
+    /* the fragment stays on disk; the archive (or its refusal) is what counts */
+  }
+}
+
+/** Stages the new current bytes and swaps them in with one atomic rename. */
+function stageAtomically(io: DraftIo, target: string, bytes: Uint8Array): DraftResult<string> {
+  const staged = stageFragment(io, target, bytes);
+  if (!staged.ok) return staged;
+  try {
+    io.rename(staged.value, target);
+  } catch (error) {
+    discardFragment(io, staged.value);
+    return refused(refusal("io-failure", `cannot replace ${target} with its staged bytes: ${messageOf(error)}`, target));
+  }
+  return granted(target);
+}
+
 /**
  * Archives one previous byte identity; archiving the same sha twice is a no-op.
  *
- * The write is an `open wx` on the **final** name, not a staged rename: a
- * revision's name *is* its digest, so the file is either created by whoever got
- * there first or already present and simply verified. That removes the
- * check-then-rename window in which a concurrent writer's archive could be
- * silently replaced, and it is the literal "open wx 永不覆盖" of lifecycle #40
- * section 2. Losing the race (`EEXIST`) is not an error: the winner stored the
- * same bytes, and they are verified before they are trusted.
+ * A revision's name *is* its digest, which is what makes the archive evidence. The
+ * bytes are therefore staged to a fragment first and the **final** name is
+ * published with `link` - a hard link is atomic and refuses to clobber, so the
+ * final name exists only as a link to complete bytes (ticket #72; C6 reproduced the
+ * old `open(wx)` then `write` window at 2/360 children). Losing the race
+ * (`EEXIST`) is not an error: the winner published the same bytes, and they are
+ * verified before they are trusted.
  */
-function archiveRevision(paths: DraftPaths, previous: Uint8Array, checksum: string): DraftResult<string> {
+function archiveRevision(io: DraftIo, paths: DraftPaths, previous: Uint8Array, checksum: string): DraftResult<string> {
   const target = draftRevisionPath(paths, checksum);
   if (!target.ok) return target;
   const blocked = inspectFileEntry(target.value, "the archived revision");
   if (blocked !== null) return refused(blocked);
-  const existing = readBytesIfPresent(target.value);
+  const existing = readBytesIfPresent(io, target.value);
   if (!existing.ok) return existing;
   if (existing.value !== null) return verifyArchive(target.value, existing.value, checksum);
 
+  const staged = stageFragment(io, target.value, previous);
+  if (!staged.ok) return staged;
   try {
-    writeFileSync(target.value, previous, { flag: "wx" });
-    return target;
+    io.link(staged.value, target.value);
   } catch (error) {
+    discardFragment(io, staged.value);
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
-      return refused(refusal("io-failure", `cannot archive ${target.value}: ${messageOf(error)}`, target.value));
+      return refused(refusal("io-failure", `cannot publish the archive ${target.value}: ${messageOf(error)}`, target.value));
     }
-    // Another writer created this exact archive between the read above and this
-    // open; the bytes on disk are the ones that decide, not who won.
-    const raced = readBytesIfPresent(target.value);
+    // Another writer published this exact archive between the read above and this
+    // link; the bytes on disk are the ones that decide, not who won. They are
+    // complete because the winner published them the same way.
+    const raced = readBytesIfPresent(io, target.value);
     if (!raced.ok) return raced;
     if (raced.value === null) {
-      return refused(refusal("io-failure", `the archive ${target.value} vanished between its creation and its verification`, target.value));
+      return refused(refusal("io-failure", `the archive ${target.value} vanished between its publication and its verification`, target.value));
     }
     return verifyArchive(target.value, raced.value, checksum);
   }
+  // The name now refers to complete bytes; the remaining hard link to the same
+  // inode is disposable, and an interrupted cleanup leaves only an inert fragment.
+  discardFragment(io, staged.value);
+  return granted(target.value);
 }
 
-export function writeDraftScenario(location: DraftLocation, bytes: Uint8Array): DraftWriteResult {
+export function writeDraftScenario(location: DraftLocation, bytes: Uint8Array, io: DraftIo = NODE_FS_IO): DraftWriteResult {
   if (!(bytes instanceof Uint8Array)) {
     return notWritten(refusal("io-failure", `draft bytes must be a Uint8Array, got ${typeof bytes}`));
   }
@@ -122,7 +146,7 @@ export function writeDraftScenario(location: DraftLocation, bytes: Uint8Array): 
   const blocked = inspectFileEntry(paths.value.currentPath, "the current draft");
   if (blocked !== null) return notWritten(blocked);
 
-  const previous = readBytesIfPresent(paths.value.currentPath);
+  const previous = readBytesIfPresent(io, paths.value.currentPath);
   if (!previous.ok) return previous;
   const nextSha256 = sha256OfBytes(bytes);
   const previousSha256 = previous.value === null ? null : sha256OfBytes(previous.value);
@@ -135,15 +159,15 @@ export function writeDraftScenario(location: DraftLocation, bytes: Uint8Array): 
 
   let revisionPath: string | null = null;
   if (previous.value !== null && previousSha256 !== null) {
-    const archived = archiveRevision(paths.value, previous.value, previousSha256);
+    const archived = archiveRevision(io, paths.value, previous.value, previousSha256);
     if (!archived.ok) return archived;
     revisionPath = archived.value;
   }
 
-  const staged = stageAtomically(paths.value.currentPath, bytes);
+  const staged = stageAtomically(io, paths.value.currentPath, bytes);
   if (!staged.ok) return staged;
 
-  const written = readBytesIfPresent(paths.value.currentPath);
+  const written = readBytesIfPresent(io, paths.value.currentPath);
   if (!written.ok) return written;
   const onDisk = written.value === null ? "" : sha256OfBytes(written.value);
   if (onDisk !== nextSha256) {
