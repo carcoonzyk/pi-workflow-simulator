@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-capped",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-capped.scenario.json",
-  "witnessSha256": "af99c1fb60be747d51ad360df01d398dab1fae953d55266116404dfa6d50fa87",
+  "witnessSha256": "32e89f41d5dbce4ee6bd78b0810d631e7dfa08475eb2d4c074e9297f031d8a91",
   "verdict": "VIOLATION",
   "failedChecks": [
     "distinct-mechanisms-never-stall-but-the-cap-still-binds",

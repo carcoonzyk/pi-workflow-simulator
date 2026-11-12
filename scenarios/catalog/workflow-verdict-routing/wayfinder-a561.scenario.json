@@ -1,0 +1,196 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "wayfinder-a561",
+    "title": "Aether#561 observation-body partitioning drill: filter domain, migration anchor, forbidden scope"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "authored against the pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb and the pinned live sha are the same digest). Frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#64. Provenance, including both digests, is recorded machine-readably in provenance/wayfinder-a561.json."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+  },
+  "args": {
+    "runTag": "pgclean-w3a-a561-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 2,
+      "evidenceRoot": "/mnt/tmp/tmp/a561"
+    },
+    "lanes": [
+      {
+        "key": "D0",
+        "ref": "Aether#561",
+        "cwd": "/mnt/tmp/lanes/aether-561",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_partition",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_partition -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/guards/file_size_budget_guard.sh --check",
+            "timeout": 300
+          }
+        ],
+        "reviewChecks": [
+          "回填一致性",
+          "切换锁",
+          "过期分区",
+          "回滚",
+          "分账",
+          "未碰生产"
+        ],
+        "workerBriefExtra": "先读 Aether#561 正文全文 + 父票 Aether#539 + 人类授权评论 9355（隔离环境可做分区全流程与回滚演练；生产写操作仍禁止）+ #532 决议。\n测试过滤词钉死 storage_partition：新测试必须命中 `-p aether-data-postgres --lib storage_partition`。\n硬事实（宿主实测）：\n  · 迁移锚 `crates/aether-data/runtime/src/lifecycle/migrate/tests.rs:1504` 的 SIGNED_UP_MIGRATION_COUNT = 70，新增迁移必须同票 +N（#536 装的就是这个锚）。\n  · 现有迁移最新到 20261112000000_*；新迁移按既有命名规范顺延，禁改历史迁移。\n  · 观测 Body 表是 usage_body_blobs（约 139GB 含 TOAST）；候选驱动必须走 usage 的 (user_id, created_at, id)，禁全表扫 blobs。\n必须交付的演练（隔离库，脚本与报告落 /mnt/tmp/tmp/a561/drill/）：分区键、唯一约束含分区键、读写路由、回填一致性（行数 + 有序 md5 相等）、切换锁级别与锁等待采样、过期分区 DETACH/DROP 后不再接受新写入（越界写必须落默认分区，不得丢）、回滚路径且回滚后读写行为与分区前一致。\n每步记录：耗时、pg_locks 采样、pg_total_relation_size（表/TOAST/索引）、pg_database_size、文件系统占用；逻辑删除量与物理释放必须分账（复用 #536/#549 的 logical_bytes / PhysicalRelease::NotMeasured）。\n禁止：碰生产库；自动 DROP/DETACH；pg_repack（归 #563）；90% 写入保护（归 #562）；改 #548 租约/游标/预览不变量；改 #554 灰度闸语义。\n尺寸：新增逻辑下沉同级模块（新文件 <500 行）；被改文件不得超 frozen；file_size 三台账只允许同次单调核销。\n新增 Rust 测试会改 scripts/guards/test_ledger.env：按实测上调并附日志。\n证据落 /mnt/tmp/tmp/a561/gate/（五件套）；收尾在 Aether#561 留 OneDev 评论（命令原文 + rc + 关键输出行 + 演练报告摘要 + 回滚演练结果 + git diff --stat 与 wc -l + 残余风险）。\n把本轮真实 args 写进 .pi/workflows/aether-528-pgclean/561.args.json。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-D0-pgclean-w3a-a561-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "分区演进与演练完成。",
+        "runId": "run-561-w0",
+        "outputReference": "/mnt/tmp/tmp/a561/D0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-D0-pgclean-w3a-a561-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-561-r0",
+        "outputReference": "/mnt/tmp/tmp/a561/D0/reports/review-round-0.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "a561-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-D0-pgclean-w3a-a561-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-D0-pgclean-w3a-a561-v1-R0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "brief-pins-the-filter-domain-migration-anchor-and-forbidden-scope",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-D0-pgclean-w3a-a561-v1-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#561",
+          "/mnt/tmp/lanes/aether-561",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_partition",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "storage_partition",
+          "SIGNED_UP_MIGRATION_COUNT",
+          "usage_body_blobs",
+          "pg_total_relation_size",
+          "回滚",
+          "默认分区",
+          "pg_repack",
+          "9355"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-the-drill-clauses",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-D0-pgclean-w3a-a561-v1-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_partition -- --nocapture",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "回填一致性",
+          "切换锁",
+          "回滚",
+          "分账"
+        ]
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "lane-ends-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-ends-pass/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a561-mut-wayfinder-a561",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a561--wayfinder-a561.json",
+        "failedChecks": [
+          "brief-pins-the-filter-domain-migration-anchor-and-forbidden-scope"
+        ]
+      }
+    ]
+  }
+}

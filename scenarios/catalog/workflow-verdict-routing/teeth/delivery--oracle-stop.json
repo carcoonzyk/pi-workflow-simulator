@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-oracle-stop",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-oracle-stop.scenario.json",
-  "witnessSha256": "5e82a8523ba7437830b1f67e6543652ddcb7d9a6aba9fdb34d43061a2dd1fe4d",
+  "witnessSha256": "4d824b29d978ff290123935ea1f22a79a16fc27f0edf918e46481de80823b0db",
   "verdict": "VIOLATION",
   "failedChecks": [
     "stop-is-a-named-status-not-a-bare-failure"

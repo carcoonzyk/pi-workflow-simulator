@@ -126,7 +126,7 @@ test("every published teeth control is resolvable through the product locator", 
   await runEveryWitness();
 });
 
-test("the promotion teeth gate reruns all 25 controls and matches every declared set", async () => {
+test("the promotion teeth gate reruns every published control and matches every declared set", async () => {
   const root = makeRunRoot();
   try {
     const gate = await checkTeeth({
@@ -148,8 +148,7 @@ test("the promotion teeth gate reruns all 25 controls and matches every declared
     });
     assert.equal(gate.ok, true, "the teeth gate refused: " + JSON.stringify(gate));
     if (!gate.ok) return;
-    assert.equal(gate.value.length, LEGS.length, "the gate must rerun one control per published case");
-    for (const rerun of gate.value) {
+    assert.equal(gate.value.length, LEGS.length, "the gate must rerun one control per published case");    for (const rerun of gate.value) {
       assert.equal(rerun.sha256Before, rerun.sha256After, "a teeth rerun must be a read: " + rerun.reference);
       assert.notEqual(rerun.failedChecks.length, 0, "a witness that fails nothing proves nothing: " + rerun.reference);
     }

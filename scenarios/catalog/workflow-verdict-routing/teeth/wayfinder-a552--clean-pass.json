@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-clean-pass",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-clean-pass.scenario.json",
-  "witnessSha256": "6e1a6d498d4f5038074c8d9469047ae753e240ee40f811d55fe5befc5e689bf8",
+  "witnessSha256": "7cc6c4250cf1ce6a6c0a70fc8e0307486a0c754bbeea57623155889d16db8f1f",
   "verdict": "VIOLATION",
   "failedChecks": [
     "every-dispatch-is-well-shaped"

@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-oracle-stop",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-oracle-stop.scenario.json",
-  "witnessSha256": "73fbe2a80e80970fefb530c2ea077ff21dbca102ee6d65d160b5c3e527fd9b90",
+  "witnessSha256": "edec280f1721bf447a96a4afad73238a32cd8b1e784846655a876523a17b6d90",
   "verdict": "VIOLATION",
   "failedChecks": [
     "stop-is-a-named-status-not-a-bare-failure"

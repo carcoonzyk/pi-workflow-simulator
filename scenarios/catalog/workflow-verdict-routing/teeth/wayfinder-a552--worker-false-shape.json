@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-false-shape.scenario.json",
-  "witnessSha256": "11c9147c59cc81debfab8f48f6bfa75036e51e91204fef8dec51fabd09d709e3",
+  "witnessSha256": "b7d5e4ef7eb31786c406c8f8cfaa054451349b0f3714311dcb159120bd01f824",
   "verdict": "VIOLATION",
   "failedChecks": [
     "no-downstream-launch-on-a-dead-worker"

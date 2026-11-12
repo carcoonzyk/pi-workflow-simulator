@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
-import { LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teethControlOf, type MigrationLeg } from "./r14-r15-pack.ts";
+import { CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teethControlOf, type MigrationLeg } from "./r14-r15-pack.ts";
+import { PROVENANCE_DIRECTORY, RE_ANCHORED_LEGS, carrierProvenance, readProvenance } from "./r14-r15-pack-provenance.ts";
 
 /**
  * R14/R15 pack contract guards (lane C1, pi-workflow-simulator#64).
@@ -13,9 +14,12 @@ import { LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teet
  *
  * - **no silent assertion loss**: dropping one check from a published case leaves a
  *   document that still compiles, so only the migration census can see it;
- * - **no silent re-anchor**: a carrier whose target digest differs from the legacy
- *   module must record the authoring-time digest, the digest it pinned, and the
- *   evidence decision that allowed the re-anchor (contract #44 section Q5);
+ * - **no silent re-anchor**: a carrier whose pinned digest differs from the digest it
+ *   was authored against must record both digests as machine-readable provenance
+ *   metadata, cite the evidence decision that allowed the re-anchor (contract #44
+ *   section Q5) and repeat both digests in its source note;
+ * - **provenance coverage**: every published carrier in the family is described by
+ *   exactly one provenance document, so a new carrier cannot ship undated;
  * - **selector closure**: a case may not override the pack's target/args/context, a
  *   single scenario may not be given a case, a pack may not run without one;
  * - **catalog reachability**: every migrated case resolves through the published
@@ -65,22 +69,77 @@ test("dropping one assertion still compiles, so the census is what catches it", 
   }
 });
 
-test("a carrier may not re-anchor its target without recording the decision", () => {
-  let reAnchored = 0;
+/** The source block of a carrier: inside `meta` for a pack, at the root for a single scenario. */
+function sourceOf(leg: MigrationLeg): Record<string, unknown> | undefined {
+  const document = carrierDocument(leg);
+  return (leg.isPack ? (document["meta"] as Record<string, unknown>)["source"] : document["source"]) as Record<string, unknown> | undefined;
+}
+
+test("a carrier may not re-anchor its target without recording the decision", (t) => {
+  const reAnchored: string[] = [];
   for (const leg of LEGS) {
-    const document = carrierDocument(leg);
-    const meta = document["meta"] as Record<string, unknown>;
-    const source = (leg.isPack ? meta["source"] : document["source"]) as Record<string, unknown> | undefined;
-    const note = typeof source?.["note"] === "string" ? (source["note"] as string) : "";
+    // The authoring digest comes from the carrier's metadata, and that read is itself
+    // cross-checked: the table's `authoredAt` expectation, the frozen authoring bytes
+    // (or the legacy module, or the pinned asset) and the carrier's target binding all
+    // have to agree before the re-anchor count below means anything.
+    const provenance = carrierProvenance(leg);
     const pinned = carrierTarget(leg).sha256;
-    const authoring = leg.definition.target.sha256;
-    if (pinned === authoring) continue;
-    reAnchored += 1;
-    assert.match(note, new RegExp(authoring, "u"), leg.caseName + ": the carrier re-anchored without recording the authoring-time digest " + authoring);
-    assert.ok(note.includes(pinned), leg.caseName + ": the note must name the digest it pinned instead (" + pinned + ")");
-    assert.match(note, /pi-workflow-simulator#[1-9][0-9]*/u, leg.caseName + ": the re-anchor must cite the evidence decision that allowed it");
+    // Both digests are printed for every leg, not only for the re-anchored ones: a
+    // silent re-anchor is only visible when authoring and pinned are shown together.
+    t.diagnostic(
+      leg.carrier + "--" + leg.caseName + " authoring=" + provenance.authoring.sha256 + " pinned=" + pinned + " recordedBy=" + provenance.authoring.recordedBy,
+    );
+    if (provenance.authoring.sha256 === pinned) continue;
+    reAnchored.push(leg.carrier + "--" + leg.caseName);
+    assert.match(provenance.decision.issue, /^pi-workflow-simulator#[1-9][0-9]*$/u, leg.caseName + ": the re-anchor must cite the evidence decision that allowed it");
+    assert.ok(provenance.decision.comment >= 1, leg.caseName + ": the decision must name the comment that carries the resolution");
+    const note = sourceOf(leg)?.["note"];
+    assert.equal(typeof note === "string" && note.length > 0, true, leg.caseName + ": the carrier re-anchored without recording it in its source note");
+    assert.match(note as string, new RegExp(provenance.authoring.sha256, "u"), leg.caseName + ": the note must name the authoring-time digest " + provenance.authoring.sha256);
+    assert.ok((note as string).includes(pinned), leg.caseName + ": the note must name the digest it pinned instead (" + pinned + ")");
+    assert.match(note as string, /pi-workflow-simulator#[1-9][0-9]*/u, leg.caseName + ": the re-anchor must cite the evidence decision that allowed it");
   }
-  assert.equal(reAnchored, LEGS.length, "every migrated leg is re-anchored; a leg that is not would mean this guard silently stopped checking");
+  const expected = LEGS.filter((leg) => leg.authoredAt !== "pinned")
+    .map((leg) => leg.carrier + "--" + leg.caseName)
+    .sort();
+  assert.deepEqual(reAnchored.sort(), expected, "the re-anchored population must be exactly the legs the table records as re-anchored");
+  assert.equal(
+    reAnchored.length,
+    RE_ANCHORED_LEGS,
+    "re-anchored legs = 12 carried R14 legs (6dd0d016->7cde1786) + 13 R15 legs (6d1af38f->be697301); a smaller count means the guard stopped reading authoring digests",
+  );
+});
+
+test("every published carrier is described by exactly one provenance document", () => {
+  const published = readdirSync(CATALOG_ROOT).filter((name) => name.endsWith(".scenario.json") || name.endsWith(".pack.json"));
+  assert.ok(published.length > 0, "the family must publish carrier documents");
+  const described = new Map<string, string>();
+  for (const file of readdirSync(PROVENANCE_DIRECTORY).filter((name) => name.endsWith(".json"))) {
+    const provenance = readProvenance(file.slice(0, -".json".length));
+    for (const document of provenance.documents) {
+      assert.equal(described.has(document), false, document + " is described by two provenance documents");
+      described.set(document, provenance.carrier);
+    }
+  }
+  const missing = published.filter((name) => !described.has("scenarios/catalog/workflow-verdict-routing/" + name)).sort();
+  assert.deepEqual(missing, [], "these carriers publish no provenance metadata");
+  const orphans = [...described.keys()].filter((document) => !published.some((name) => document === "scenarios/catalog/workflow-verdict-routing/" + name)).sort();
+  assert.deepEqual(orphans, [], "provenance metadata names documents that are not published carriers");
+});
+
+test("every carrier's review pointer names the provenance decision", () => {
+  for (const leg of LEGS) {
+    const provenance = carrierProvenance(leg);
+    const meta = carrierDocument(leg)["meta"] as Record<string, unknown>;
+    const evidence = leg.isPack ? meta : (carrierDocument(leg) as Record<string, unknown>);
+    const review = evidence["reviewRef"] as Record<string, unknown> | undefined;
+    // Contract #38 section 5: reviewRef is an evidence pointer, not a self-attestation.
+    // Binding it to the decision the provenance metadata cites keeps the two pointers
+    // from drifting apart (a carrier cannot cite one decision for its anchor and a
+    // construction comment for its review).
+    assert.equal(review?.["issue"], provenance.decision.issue, leg.caseName + ": reviewRef.issue must be the decision that governs this carrier");
+    assert.equal(review?.["comment"], provenance.decision.comment, leg.caseName + ": reviewRef.comment must be the decision comment the provenance metadata cites");
+  }
 });
 
 test("a case may not override the pack's target, args or context", () => {

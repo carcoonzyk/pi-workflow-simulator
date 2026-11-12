@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge.scenario.json",
+  "witnessSha256": "04b6c426c6951f142fec205b4b18b587a5127c0a8f893edb4377e141b645b999",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-carries-the-report-pointer-and-the-exact-prescription"
+  ],
+  "declaredFailedChecks": [
+    "brief-carries-the-report-pointer-and-the-exact-prescription"
+  ],
+  "decisionRef": "pi-workflow-simulator#71"
+}
