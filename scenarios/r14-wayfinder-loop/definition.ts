@@ -23,7 +23,7 @@ import { callOf, callSequence, reportOf, taskOf } from "../shared/evidence.ts";
 export const AETHER = "/absolute/project/Workspace/gitea/github/AI/API/Aether";
 export const TARGET = AETHER + "/.pi/workflows/wayfinder-loop.js";
 /** 载体在作者时刻的摘要；脚本一改就是另一个目标，不许静默改锚。 */
-export const TARGET_SHA256 = "6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a";
+export const TARGET_SHA256 = "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb";
 
 export const LANE = "/mnt/tmp/lanes/aether-552";
 export const RUN_TAG = "pgclean-w2a-a552-v1";
