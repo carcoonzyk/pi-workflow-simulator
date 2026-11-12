@@ -1,0 +1,16 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-report-missing",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-report-missing.scenario.json",
+  "witnessSha256": "a263ed61e016169f8a5e10dd56150e9ad9540f0420af8896abee0af2bfde65b2",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "missing-report-is-treated-as-an-unparsed-verdict/rejection",
+    "missing-report-is-treated-as-an-unparsed-verdict/status"
+  ],
+  "declaredFailedChecks": [
+    "missing-report-is-treated-as-an-unparsed-verdict/rejection",
+    "missing-report-is-treated-as-an-unparsed-verdict/status"
+  ],
+  "decisionRef": "pi-workflow-simulator#66"
+}

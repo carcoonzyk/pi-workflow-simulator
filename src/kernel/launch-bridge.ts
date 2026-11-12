@@ -162,13 +162,22 @@ function withHarnessTrailer(result: LaunchChildResult, params: Readonly<Record<s
 	return { ...result, output: appendHarnessTrailer(result.output, binding) };
 }
 
-/** The kernel's child result, built only from the projection the adapter may return. */
+/**
+ * The kernel's child result, built only from the projection the adapter may return.
+ *
+ * Identity is the kernel's (it owns `key`), and so is the *absence* convention: a child
+ * that reported no reference keeps no reference, and one that reported no produced file
+ * reports an empty list. The two reference fields are carried through untouched, because
+ * a workflow's report-binding criterion compares them with the path it bound - a boundary
+ * that drops them makes that comparison unfalsifiable (pi-workflow-simulator#66 B1).
+ */
 function toKernelResult(key: string, result: LaunchChildResult): WorkflowScriptChildResult {
 	return {
 		key,
 		ok: result.ok,
 		output: result.output,
-		artifactPaths: [],
+		artifactPaths: result.artifactPaths === undefined ? [] : [...result.artifactPaths],
+		...(result.outputReference === undefined ? {} : { outputReference: result.outputReference }),
 		...(result.error === undefined ? {} : { error: result.error }),
 		...(result.state === undefined ? {} : { state: result.state }),
 		...(result.runId === undefined ? {} : { runId: result.runId }),

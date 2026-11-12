@@ -156,7 +156,7 @@ Two measurements on identical page bytes:
 The test also carries a synthetic positive control over the same page *shapes* (built from the real
 pages in `/mnt/tmp`), so a future narrowing of the domain reds a test, not just a probe.
 
-**B1, #30's third closing condition (blocked, needs an `src/**` decision).** #30 (comment 9499)
+**B1, #30's third closing condition (diagnosed in C6b, closed in C6c).** #30 (comment 9499)
 closes only when an independent `report-missing` case exists. The case cannot be made to pass,
 because the branch it must exercise is unreachable by construction:
 
@@ -175,9 +175,16 @@ Measured: with the case written exactly as the acceptance brief specifies (revie
 launches `fix-A0-…-R1`; instrumenting a `/mnt/tmp` copy of the target shows `rec.outputReference
 === ""` inside `reportMissing()` while the trace's raw child result carries the path; replaying the
 published `reportMissing()` in isolation returns the named message for those same inputs, so the
-target's logic is correct and it is the simulator that never feeds it the field. Fixing that is
-additive (declare + project the two fields) but it is `src/**`, which this lane's file domain
-excludes - so B1 is reported, not closed.
+target's logic is correct and it is the simulator that never feeds it the field.
+
+**Resolution (C6c).** The fix was authorised for exactly two files and is additive, not a mode:
+`LaunchChildResult` declares `outputReference?: string` / `artifactPaths?: readonly string[]`, and
+`toKernelResult()` carries them through (an absent reference stays absent, `artifactPaths` is `[]`
+only when the child reported none). No target byte moved and no schema changed. The leg is now a
+published case, `workflow-verdict-routing/wayfinder-a552--report-missing` (nine checks), with
+a same-trajectory witness that collapses the two refusal reasons and therefore reds on the current
+target; the receipt is a real rerun. Full record, including the reason this is not a legacy switch:
+[projection-fidelity.md](projection-fidelity.md).
 
 ## 9. Verify it yourself
 
