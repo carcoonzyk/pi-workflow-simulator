@@ -16,7 +16,7 @@ import {
  * Census of the end-to-end leg domain (pi-workflow-simulator#23; WCN D2/D3).
  *
  * The registry is the single place a leg becomes part of the gate, so "which authored
- * modules under `scenarios/e2e/**` are registered" has to be reconciled in both
+ * modules under `test/scenarios/**` are registered" has to be reconciled in both
  * directions instead of trusted:
  *
  * - the domain is the tree, walked here at any depth, not a list re-typed next to the
@@ -54,14 +54,14 @@ function censusFindings(registered: readonly string[], authored: readonly string
   const known = new Set(registered);
   const present = new Set(authored);
   const missing = authored.filter((file) => !known.has(file)).map((file) => `${file}: unregistered leg module`);
-  const stale = registered.filter((file) => !present.has(file)).map((file) => `${file}: registered but not under scenarios/e2e`);
+  const stale = registered.filter((file) => !present.has(file)).map((file) => `${file}: registered but not under test/scenarios`);
   return [...missing, ...stale].sort();
 }
 
 const LEGS: readonly Leg[] = [...OUTCOME_LEGS, MISMATCH_LEG, ...UNSUPPORTED_LEGS, ...ERROR_LEGS, REPEAT_KEY_CONTROL];
 const REGISTERED = LEGS.map((leg) => leg.file).sort();
 
-test("every authored module under scenarios/e2e is registered exactly once", () => {
+test("every authored module under test/scenarios is registered exactly once", () => {
   assert.equal(new Set(REGISTERED).size, REGISTERED.length, "a leg registered twice would run twice");
   assert.deepEqual(
     censusFindings(REGISTERED, authoredModules(E2E_SCENARIO_ROOT)),
@@ -78,7 +78,7 @@ test("the domain is the tree, not a list: a leg at any depth and a stale row are
   assert.deepEqual(missing, ["unsupported/timer.ts: unregistered leg module"], "dropping a row must be red, not silent");
 
   const stale = censusFindings([...REGISTERED, "r7/ghost.ts"], authored);
-  assert.deepEqual(stale, ["r7/ghost.ts: registered but not under scenarios/e2e"], "a row with no file is stale");
+  assert.deepEqual(stale, ["r7/ghost.ts: registered but not under test/scenarios"], "a row with no file is stale");
 
   const deeper = `${"r7/nested".replace("r7", "future")}/leg.ts`;
   assert.deepEqual(

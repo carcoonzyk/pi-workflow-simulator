@@ -7,7 +7,8 @@
     "src/drafts/index.ts",
     "src/report/v2/index.ts",
     "test/**/*.test.ts",
-    "scenarios/**/*.{ts,js,mjs}",
+    "scenarios/catalog/**/targets/*.js",
+    "test/scenarios/**/*.{ts,js}",
     "tools/regenerate-evidence.mjs",
     "docs/evidence/B/*.mjs",
     "scripts/legacy/*.mjs"

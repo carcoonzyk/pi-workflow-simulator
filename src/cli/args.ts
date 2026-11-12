@@ -43,9 +43,9 @@ export interface UsageProblem {
 export type ParsedCli = RunCommand | ValidateCommand | HelpCommand | UsageProblem;
 
 export const USAGE_TEXT = [
-  "usage: pi-workflow-simulator run <absolute-scenario.ts> [--cwd <absolute-dir>] [--json]",
+  "usage: pi-workflow-simulator run <absolute .scenario.json|.pack.json> [--cwd <absolute-dir>] [--json]",
   "       pi-workflow-simulator run --catalog-id <family>/<name> [--case <case>] [--cwd <absolute-dir>] [--json]",
-  "       pi-workflow-simulator validate <absolute-scenario> [--cwd <absolute-dir>] [--json]",
+  "       pi-workflow-simulator validate <absolute .scenario.json|.pack.json> [--cwd <absolute-dir>] [--json]",
   "       pi-workflow-simulator validate --catalog-id <family>/<name> [--case <case>] [--json]",
   "",
   "  run <scenario>      simulate one scenario and write its report artifacts",
@@ -56,7 +56,9 @@ export const USAGE_TEXT = [
   "  --cwd <dir>         explicit absolute run cwd (agent discovery); never the shell directory",
   "  --json              print the structured outcome instead of a human summary",
   "",
-  "  .scenario.json / .pack.json use the JSON v2 pipeline; .ts/.js/.mjs keep the legacy module path.",
+  "  .scenario.json / .pack.json are the only inputs this build reads; any other suffix",
+  "  (.ts/.js/.mjs/.yaml, a bare .json, none) is refused with exit 2 and the named code",
+  "  scenario.unsupported-format: there is no default branch and no module fallback.",
   "",
   "exit codes: run 0 expectation matched, 1 not matched, 2 preflight refused, 3 UNSUPPORTED, 4 SIMULATION_ERROR or report failure;",
   "            validate 0 valid, 2 refused (usage or invalid scenario), 4 validator fault",

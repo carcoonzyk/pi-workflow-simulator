@@ -76,8 +76,8 @@ const CONSUMERS: readonly ConsumerSite[] = [
 
   // B6 end-to-end legs (pi-workflow-simulator#23): the outcome and table legs read
   // one actual launch by key through the shared predicate instead of a local find.
-  { predicate: "launch", file: "scenarios/e2e/errors/definition.ts" },
-  { predicate: "launch", file: "scenarios/e2e/outcomes/definition.ts" },
+  { predicate: "launch", file: "test/scenarios/errors/definition.ts" },
+  { predicate: "launch", file: "test/scenarios/outcomes/definition.ts" },
 
   // The registry reads the module namespace (`Object.keys`) to prove the export
   // list, and the fixture table imports every predicate by name plus the namespace.
@@ -203,7 +203,7 @@ test("backward: every registered site really imports and uses the predicate", ()
  * (pi-workflow-simulator#63).
  *
  * They are still exported by `src/checks/predicates.ts`, which the remaining
- * TypeScript scenarios (`scenarios/e2e/**`) and the legacy harness use; retiring the
+ * TypeScript scenarios (`test/scenarios/**`) and the legacy harness use; retiring the
  * module itself is the hard-switch ticket's call, not this one's. Naming them here
  * keeps the "an unused predicate is a rule bank in waiting" rule alive instead of
  * deleting it: the list is enumerated, each entry names its owner, and the reverse
@@ -212,13 +212,21 @@ test("backward: every registered site really imports and uses the predicate", ()
  */
 const RETIRED_PREDICATES: readonly string[] = ["before", "calls", "overlaps", "pending", "sameCwd", "sharedWrites", "taskText"];
 
+/**
+ * Where authored scenarios live. pi-workflow-simulator#66 moved the end-to-end
+ * fixture tree from `scenarios/e2e/**` to `test/scenarios/**` (the corpus directory
+ * now holds only drafts, candidates and the catalog), so "a scenario consumes this
+ * predicate" is spelled with one named domain instead of the literal `scenarios/`.
+ */
+const SCENARIO_DOMAIN = "test/scenarios/";
+
 test("total: every exported predicate has a production consumer, or is a named retirement", () => {
-  const consumed = [...new Set(CONSUMERS.filter((row) => row.file.startsWith("scenarios/")).map((row) => row.predicate))].sort();
+  const consumed = [...new Set(CONSUMERS.filter((row) => row.file.startsWith(SCENARIO_DOMAIN)).map((row) => row.predicate))].sort();
   const live = EXPORTED.filter((name) => !RETIRED_PREDICATES.includes(name));
   assert.deepEqual(consumed, live, "every shared predicate must be used by a scenario; an unused one is a rule bank in waiting");
   for (const retired of RETIRED_PREDICATES) {
     assert.equal(
-      CONSUMERS.some((row) => row.predicate === retired && row.file.startsWith("scenarios/")),
+      CONSUMERS.some((row) => row.predicate === retired && row.file.startsWith(SCENARIO_DOMAIN)),
       false,
       retired + " is declared retired but a scenario consumes it again: remove it from RETIRED_PREDICATES",
     );

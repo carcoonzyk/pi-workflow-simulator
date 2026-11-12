@@ -91,10 +91,22 @@ test("help is a first-class command", () => {
   for (const argv of [["--help"], ["-h"], ["help"]]) {
     assert.deepEqual(parseCliArgs(argv), { kind: "help" }, argv.join(" "));
   }
-  assert.match(USAGE_TEXT, /pi-workflow-simulator run <absolute-scenario\.ts>/u);
-  assert.match(USAGE_TEXT, /pi-workflow-simulator validate <absolute-scenario>/u);
+  // pi-workflow-simulator#66 A1: the usage block is the first thing a caller reads, so
+  // it has to state the rule the dispatch actually enforces - the two JSON suffixes are
+  // the only inputs, every other suffix is a named exit-2 refusal. A usage line that
+  // still advertises the retired module path is a documented path the product does not
+  // have, which is exactly the drift this assertion pins.
+  assert.match(USAGE_TEXT, /pi-workflow-simulator run <absolute \.scenario\.json\|\.pack\.json>/u);
+  assert.match(USAGE_TEXT, /pi-workflow-simulator validate <absolute \.scenario\.json\|\.pack\.json>/u);
   assert.match(USAGE_TEXT, /--catalog-id/u);
   assert.match(USAGE_TEXT, /--case/u);
+  assert.match(USAGE_TEXT, /scenario\.unsupported-format/u, "the usage block must name the refusal a non-JSON suffix gets");
+  assert.equal(USAGE_TEXT.includes("legacy module path"), false, "the retired module path must not be advertised as a usable input");
+  assert.equal(
+    USAGE_TEXT.split("\n").some((line) => /<absolute-scenario\.ts>/u.test(line)),
+    false,
+    "no usage line may present a .ts scenario as an input",
+  );
 });
 
 test("every malformed command line is a named usage error, never a silent run", () => {

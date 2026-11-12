@@ -96,7 +96,7 @@ process.stdout.write(
   JSON.stringify(
     result.ok
       ? { ok: true, mode: result.receipt.mode, sha256: result.receipt.sha256 }
-      : { ok: false, code: result.refusal.code },
+      : { ok: false, code: result.refusal.code, message: result.refusal.message },
   ) + "\\n",
 );
 process.exitCode = result.ok ? 0 : 3;
@@ -145,7 +145,20 @@ export function runChildWriters(fixture: DraftRootFixture, jobs: readonly ChildW
   return Promise.all(started);
 }
 
-/** One child's structured answer; a refusal is data, so the caller can name the code. */
-export function childAnswer(result: ChildWriterResult): { readonly ok: boolean; readonly mode?: string; readonly sha256?: string; readonly code?: string } {
-  return JSON.parse(result.stdout) as { readonly ok: boolean; readonly mode?: string; readonly sha256?: string; readonly code?: string };
+/**
+ * One child's structured answer; a refusal is data, so the caller can name the code
+ * *and* the reason. The message matters (pi-workflow-simulator#70 instance 2): a
+ * concurrent writer may legitimately lose a race and be refused, and the test has to
+ * be able to tell that named refusal from a crash or an unnamed one.
+ */
+export interface ChildWriterAnswer {
+  readonly ok: boolean;
+  readonly mode?: string;
+  readonly sha256?: string;
+  readonly code?: string;
+  readonly message?: string;
+}
+
+export function childAnswer(result: ChildWriterResult): ChildWriterAnswer {
+  return JSON.parse(result.stdout) as ChildWriterAnswer;
 }

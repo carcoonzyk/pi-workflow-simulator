@@ -1,46 +1,46 @@
 /**
  * The end-to-end leg registry (pi-workflow-simulator#23).
  *
- * Every entry is a *committed* scenario module under `scenarios/e2e/**`; the metadata
+ * Every entry is a *committed* scenario module under `test/scenarios/**`; the metadata
  * next to it (the fault code, the expected capability triples) is imported from the
  * leg itself, not re-typed here. A leg whose declaration and whose report disagree
  * therefore fails the test instead of quietly measuring a second copy of the
  * expectation.
  */
 import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
-import type { ErrorCase } from "../../scenarios/e2e/errors/definition.ts";
-import type { UnsupportedLegSpec } from "../../scenarios/e2e/unsupported/definition.ts";
+import type { ErrorCase } from "../scenarios/errors/definition.ts";
+import type { UnsupportedLegSpec } from "../scenarios/unsupported/definition.ts";
 
-import okFalse from "../../scenarios/e2e/outcomes/ok-false.ts";
-import throwsOutcome from "../../scenarios/e2e/outcomes/throws.ts";
-import timeout from "../../scenarios/e2e/outcomes/timeout.ts";
-import mismatch from "../../scenarios/e2e/outcomes/mismatch.ts";
+import okFalse from "../scenarios/outcomes/ok-false.ts";
+import throwsOutcome from "../scenarios/outcomes/throws.ts";
+import timeout from "../scenarios/outcomes/timeout.ts";
+import mismatch from "../scenarios/outcomes/mismatch.ts";
 
-import { spec as lanesSpec } from "../../scenarios/e2e/unsupported/lanes.ts";
-import { spec as hostSpec } from "../../scenarios/e2e/unsupported/host.ts";
-import { spec as statusSpec } from "../../scenarios/e2e/unsupported/status.ts";
-import { spec as steerSpec } from "../../scenarios/e2e/unsupported/steer.ts";
-import { spec as missionStateSpec } from "../../scenarios/e2e/unsupported/mission-state.ts";
-import { spec as timerSpec } from "../../scenarios/e2e/unsupported/timer.ts";
-import { spec as crossProcessResumeSpec } from "../../scenarios/e2e/unsupported/cross-process-resume.ts";
-import { spec as realFactsSpec } from "../../scenarios/e2e/unsupported/real-facts.ts";
-import lanesLeg from "../../scenarios/e2e/unsupported/lanes.ts";
-import hostLeg from "../../scenarios/e2e/unsupported/host.ts";
-import statusLeg from "../../scenarios/e2e/unsupported/status.ts";
-import steerLeg from "../../scenarios/e2e/unsupported/steer.ts";
-import missionStateLeg from "../../scenarios/e2e/unsupported/mission-state.ts";
-import timerLeg from "../../scenarios/e2e/unsupported/timer.ts";
-import crossProcessResumeLeg from "../../scenarios/e2e/unsupported/cross-process-resume.ts";
-import realFactsLeg from "../../scenarios/e2e/unsupported/real-facts.ts";
+import { spec as lanesSpec } from "../scenarios/unsupported/lanes.ts";
+import { spec as hostSpec } from "../scenarios/unsupported/host.ts";
+import { spec as statusSpec } from "../scenarios/unsupported/status.ts";
+import { spec as steerSpec } from "../scenarios/unsupported/steer.ts";
+import { spec as missionStateSpec } from "../scenarios/unsupported/mission-state.ts";
+import { spec as timerSpec } from "../scenarios/unsupported/timer.ts";
+import { spec as crossProcessResumeSpec } from "../scenarios/unsupported/cross-process-resume.ts";
+import { spec as realFactsSpec } from "../scenarios/unsupported/real-facts.ts";
+import lanesLeg from "../scenarios/unsupported/lanes.ts";
+import hostLeg from "../scenarios/unsupported/host.ts";
+import statusLeg from "../scenarios/unsupported/status.ts";
+import steerLeg from "../scenarios/unsupported/steer.ts";
+import missionStateLeg from "../scenarios/unsupported/mission-state.ts";
+import timerLeg from "../scenarios/unsupported/timer.ts";
+import crossProcessResumeLeg from "../scenarios/unsupported/cross-process-resume.ts";
+import realFactsLeg from "../scenarios/unsupported/real-facts.ts";
 
-import unknownCall from "../../scenarios/e2e/errors/unknown-call.ts";
-import unconsumedEntry from "../../scenarios/e2e/errors/unconsumed-entry.ts";
-import duplicateEntry from "../../scenarios/e2e/errors/duplicate-entry.ts";
-import repeatKeyControl from "../../scenarios/e2e/errors/repeat-key-control.ts";
+import unknownCall from "../scenarios/errors/unknown-call.ts";
+import unconsumedEntry from "../scenarios/errors/unconsumed-entry.ts";
+import duplicateEntry from "../scenarios/errors/duplicate-entry.ts";
+import repeatKeyControl from "../scenarios/errors/repeat-key-control.ts";
 
 export interface Leg {
   readonly id: string;
-  /** Repository-relative (to `scenarios/e2e/`) module path. */
+  /** Repository-relative (to `test/scenarios/`) module path. */
   readonly file: string;
   readonly definition: ScenarioDefinition;
 }
