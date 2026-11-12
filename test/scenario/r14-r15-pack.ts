@@ -114,6 +114,24 @@ export interface MigrationLeg extends LegSpec {
 /** The 30 runnable legs C1 migrated, as the published selections they became. */
 export const LEGS: readonly MigrationLeg[] = SPECS.map((spec) => ({ ...spec, docPath: join(CATALOG_ROOT, spec.document) }));
 
+/**
+ * The two late R15 legs (pi-workflow-simulator#75).
+ *
+ * `main` grew them after the feature branch point (`db168ba`) and #68 deleted the
+ * TypeScript tree they lived in, so they had no catalog case at all. They are the
+ * same carrier document as `LEGS`' R15 entries but a **different authoring anchor**:
+ * `db168ba`'s `definition.ts` already pinned `be697301…`, so these two were authored
+ * against the bytes the carrier pins and are **not** part of #69's 25 re-anchored
+ * legs. Their carrier's `provenance/delivery.json` documents the C1
+ * authoring anchor (13 legs at `6d1af38f…`), so `carrierProvenance()` - whose
+ * `recordedBy` cross-check is per carrier - does not describe them; the guard that
+ * names them is `test/scenario/late-legs.test.ts`.
+ */
+const LATE: readonly LegSpec[] = ["declared-blockers-still-repair", "declared-zero-blockers-keeps-pass"].map((name) => ({ ...LM, caseName: name, authoredAt: "pinned" as const }));
+
+/** Every leg this family publishes a case for: the 30 migrated legs plus the 2 late ones. */
+export const ALL_LEGS: readonly MigrationLeg[] = [...LEGS, ...LATE.map((spec) => ({ ...spec, docPath: join(CATALOG_ROOT, spec.document) }))];
+
 /** The 8 carriers, in first-seen order. */
 export const CARRIERS: readonly string[] = [...new Set(LEGS.map((leg) => leg.carrier))];
 

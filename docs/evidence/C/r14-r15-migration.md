@@ -16,7 +16,7 @@
 | `wayfinder-a555.scenario.json` | wayfinder-a555 | 1 | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a561.scenario.json` | wayfinder-a561 | 1 | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a562.scenario.json` | wayfinder-a562 | 1 | 同上 | `7cde1786…`（= pinned） |
-| `delivery.pack.json` | delivery | 13 | LivingMemory `lm-delivery-loop.js` | `6d1af38f…` → `be697301…` |
+| `delivery.pack.json` | delivery | 13（+2 条 late 腿见 §7，#75） | LivingMemory `lm-delivery-loop.js` | `6d1af38f…` → `be697301…` |
 
 - **17 条 R14 腿共享同一 Aether 目标**，其中 12 条既有腿的作者时刻摘要与 pinned 不同；5 条 `a5xx` 腿
   （#71 冻结）直接以 pinned 字节为作者时刻锚，不涉及 re-anchor。**13 条 R15 腿**的作者时刻字节不可恢复。
@@ -101,3 +101,65 @@ npm pack --dry-run --json    # 531 entries；负清单 0 命中
 ```
 
 宿主证据树：`S2/C1b/evidence/**`（每条命令一份五件套：cmd / stdout-stderr / rc / t0 / t1）。
+
+## 7. 两条 late R15 腿：从 main `db168ba` 补迁移（pi-workflow-simulator#75）
+
+### 7.1 为什么需要补迁
+
+硬切换（#68）删除了 `scenarios/r15-delivery` 的 TS 树，但 `main` 在 feature 分支基点之后
+又长了 3 条 r15 腿（`a0dd87d`、`db168ba`）。其中 `n-item-is-not-a-finding` 的行为已被 catalog 的
+`p2-item-is-not-a-finding` 覆盖；另两条**没有任何 catalog case**，直接 merge main 会把它们静默丢掉，
+且它们的判据没有任何机器守卫——正是「静默丢失场景」。
+
+- TS 源（只读、不回写）：`db168ba:scenarios/r15-delivery/{declared-zero-blockers-keeps-pass,
+declared-blockers-still-repair}.ts`；同 commit 的 `definition.ts` 已把 `TARGET_SHA256` 钉为 `be697301…`。
+- 因此这两条腿的**作者锚 = 钉住锚**，不进 #69 的 25 条 re-anchor 人口，
+  `provenance/delivery.json` 不需改动（它记录的是 C1 那 13 条腿的 `6d1af38f…`）；
+  `RE_ANCHORED_LEGS` 仍是 25。
+
+### 7.2 TS 断言 → JSON check 映射（逐条）
+
+| TS 腿 | TS 断言（`defineScenario.checks`） | JSON case | JSON check / predicate |
+| --- | --- | --- | --- |
+| `declared-zero-blockers-keeps-pass` | （`leg()` 的隐式轨迹，无 TS 名） | 同名 case | `exactly-work-then-review` / `launch.sequence@1`（work@1 → review@1） |
+| 同上 | `an-anchored-zero-count-keeps-the-pass`（`statusOf(context) === "PASS"` 且 `report.ok === true`） | 同上 | `an-anchored-zero-count-keeps-the-pass` / `result.field@1` `/results/0/status == PASS`；`.../rounds` `/results/0/rounds == 0`；`.../no-repair-round` / `launch.count@1` `keyPrefix fix == 0` |
+| `declared-blockers-still-repair` | `a-declared-but-unparsed-blocker-is-still-repairable`（`assert.deepEqual` 调用序列 `[work0, review0, fix1, review1]`） | 同名 case | `a-declared-but-unparsed-blocker-is-still-repairable` / `launch.sequence@1`（同一 4 键序列） |
+| 同上 | `the-lane-ends-pass-after-the-repair`（`statusOf(context) === "PASS"`） | 同上 | `the-lane-ends-pass-after-the-repair` / `result.field@1` `/results/0/status == PASS`；`.../rounds` `/results/0/rounds == 1` |
+
+- `report.ok === true` 这条 TS 断言在 JSON 侧**未**单列一条 check：现行 target `targets/lm-delivery-loop.js:627`
+  是 `r.ok = r.status === STATUS.PASS`、`:633` 是 `ok: allOk`，单 lane 场景下 `/ok` 与
+  `/results/0/status` 同源同值，再写一条只是同一事实的第二处陈述。此处如实记录差异，不声称等强。
+- 回执原文（db168ba authored 字节）逐字进 `results[].return.output`，不是转述。
+
+### 7.3 见证与回执
+
+| case | 见证（同 target / 同 args / 同 results） | 缺陷语义 | 现行 target 实测 |
+| --- | --- | --- | --- |
+| `declared-zero-blockers-keeps-pass` | `witnesses/delivery-mut-declared-zero-blockers.scenario.json` | 忽略行首 `BLOCKERS: 0`，把 `P2-1`/`N1` 观察项当缺陷 ⇒ 推翻 PASS 并进修复轮（`status notEquals PASS` + `keyPrefix fix == 1`） | `VIOLATION`，红 `an-anchored-zero-count-keeps-the-pass`、`an-anchored-zero-count-keeps-the-pass/no-repair-round` |
+| `declared-blockers-still-repair` | `witnesses/delivery-mut-declared-blockers-still-repair.scenario.json` | 计数与可解析缺陷不一致时硬停 `REVIEW_INCOHERENT`、零修复轮（`status == REVIEW_INCOHERENT`、`rounds == 0`、`keyPrefix fix == 0`） | `VIOLATION`，红 `the-lane-ends-pass-after-the-repair`、`.../rounds`、`no-repair-round-is-ever-dispatched` |
+
+回执 `teeth/delivery--<case>.json` 由真实 rerun 写入（`witnessSha256` 取见证当前字节；
+`failedChecks == declaredFailedChecks == 实测集合`；`decisionRef = pi-workflow-simulator#75`，与
+`report-missing` 用 #66 同形）。
+
+### 7.4 census
+
+- `r14-r15-pack.ts` 的 `ALL_LEGS` = `LEGS`（30 条 C1 腿）+ 2 条 late 腿；teeth 的「每 case 一条见证 /
+  回执」与 contract 的「每 case 有 teeth」「每 case 经 catalog index 可达」断言按 **32** 条运行
+  （gate 诊断行：`teeth census: 32 controls rerun over 32 published cases`）。
+- `r14-r15-pack-contract.test.ts` 新增「census 名单 == `delivery.pack.json` 发布的 case
+  集合」双向对账：新 case 不进 census 名单会以「the R15 census list and the published cases must be the
+  same set」变红。
+- `catalog-corpus-replay.test.ts` 按树遍历，因此自动重放两条新 case（日志行
+  `✔ replays its own expectation: workflow-verdict-routing/delivery--declared-zero-blockers-keeps-pass`）。
+- 专门守卫 `test/scenario/late-legs.test.ts`（6 test）按名字钉住两条腿：删掉 case 会以
+  「must publish the late leg …」具名变红（corpus replay 无法发现腿被删除）。
+
+### 7.5 复核命令（本票）
+
+```bash
+npm run gate                 # 1011 tests / 1011 pass / 0 fail / 0 skipped / 0 todo
+npm run catalog:check        # 156 rows over 109 documents
+npm run catalog:index        # 重建（改载体/回执后先跑）
+npm pack --dry-run --json    # 607 entries（基线 603 + 新增 2 见证 + 2 回执）；负清单 0 命中
+```

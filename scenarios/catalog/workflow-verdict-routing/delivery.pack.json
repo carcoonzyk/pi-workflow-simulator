@@ -341,6 +341,205 @@
       }
     },
     {
+      "name": "declared-blockers-still-repair",
+      "title": "Carrier case declared-blockers-still-repair",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nCONTRADICTION: no\nrole: reviewer\nblockers_count: 1\nwarnings_count: 4\n\nP1 [db-name-salt-wiring] 库名盐只覆盖一个夹具模块，2 个已注册 e2e 目标仍 pid 裸拼库名。",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "fix-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "已按报告修复。",
+            "runId": "run-worker-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/fix-round-1.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R1"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-1",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a-declared-but-unparsed-blocker-is-still-repairable",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "fix-A0-d1-v1-R1",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R1",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-lane-ends-pass-after-the-repair",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "the-lane-ends-pass-after-the-repair/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rounds",
+            "op": "equals",
+            "expected": 1
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mut-declared-blockers-still-repair",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--declared-blockers-still-repair.json",
+            "failedChecks": [
+              "no-repair-round-is-ever-dispatched",
+              "the-lane-ends-pass-after-the-repair",
+              "the-lane-ends-pass-after-the-repair/rounds"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "declared-zero-blockers-keeps-pass",
+      "title": "Carrier case declared-zero-blockers-keeps-pass",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no\nBLOCKERS: 0\n\nP2-1 [mutation-restore-receipt-missing] 观察项。\nN1 [assembler-equivalence-self-referential] 观察项。",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "exactly-work-then-review",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "an-anchored-zero-count-keeps-the-pass",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "an-anchored-zero-count-keeps-the-pass/rounds",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rounds",
+            "op": "equals",
+            "expected": 0
+          }
+        },
+        {
+          "name": "an-anchored-zero-count-keeps-the-pass/no-repair-round",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "fix",
+            "expected": 0
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "mutation",
+            "scenario": "workflow-verdict-routing/delivery-mut-declared-zero-blockers",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--declared-zero-blockers-keeps-pass.json",
+            "failedChecks": [
+              "an-anchored-zero-count-keeps-the-pass",
+              "an-anchored-zero-count-keeps-the-pass/no-repair-round"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "fail-then-repair-pass",
       "title": "Carrier case fail-then-repair-pass",
       "results": [

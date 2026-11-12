@@ -6,7 +6,7 @@ import type { DocumentTeeth, TeethTarget } from "../../src/lifecycle/types.ts";
 import type { JsonScenarioTeeth } from "../../src/scenario/json/types.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import {
-  LEGS,
+  ALL_LEGS,
   caseOf,
   failedChecksOf,
   makeRunRoot,
@@ -28,7 +28,9 @@ import {
  *
  * 1. every published teeth control is resolved by the product locator
  *    (scenarios/catalog + scenarios/candidates) - the same scan checkTeeth uses, so
- *    a control that no consumer can resolve fails here first;
+ *    a control that no consumer can resolve fails here first; `ALL_LEGS` is the
+ *    published population: C1's 30 migrated legs plus the two late R15 legs #75
+ *    back-filled from main `db168ba` (they are not re-anchored, see r14-r15-pack.ts);
  * 2. checkTeeth reruns all of them and compares each observed failure set with the
  *    declared one (a teeth run is a read; the gate also hashes the file before and
  *    after);
@@ -40,7 +42,7 @@ import {
  */
 
 function legOf(carrier: string, caseName: string): MigrationLeg {
-  const found = LEGS.find((leg) => leg.carrier === carrier && leg.caseName === caseName);
+  const found = ALL_LEGS.find((leg) => leg.carrier === carrier && leg.caseName === caseName);
   if (found === undefined) throw new Error("no leg " + carrier + "/" + caseName);
   return found;
 }
@@ -63,7 +65,7 @@ const DEFECTS: readonly { readonly leg: MigrationLeg; readonly carrier: string; 
 
 /** Every document's teeth blocks, in the shape checkTeeth consumes. */
 function publishedTeeth(): readonly DocumentTeeth[] {
-  return LEGS.map((leg) => ({ caseName: leg.isPack ? leg.caseName : null, teeth: caseOf(leg)["teeth"] as JsonScenarioTeeth }));
+  return ALL_LEGS.map((leg) => ({ caseName: leg.isPack ? leg.caseName : null, teeth: caseOf(leg)["teeth"] as JsonScenarioTeeth }));
 }
 
 /** One witness rerun, keyed by the reference the published control names. */
@@ -81,7 +83,7 @@ async function runEveryWitness(): Promise<Map<string, WitnessRun>> {
   const runs = new Map<string, WitnessRun>();
   const root = makeRunRoot();
   try {
-    for (const leg of LEGS) {
+    for (const leg of ALL_LEGS) {
       const target = witnessTarget(leg);
       const outcome = await runJsonScenarioCase({
         path: target.path,
@@ -103,7 +105,7 @@ async function runEveryWitness(): Promise<Map<string, WitnessRun>> {
 test("every published teeth control is resolvable through the product locator", async () => {
   const locate = productLocator();
   const seen = new Set<string>();
-  for (const leg of LEGS) {
+  for (const leg of ALL_LEGS) {
     const control = teethControlOf(leg);
     const target = locate(control.scenario);
     assert.notEqual(
@@ -115,11 +117,11 @@ test("every published teeth control is resolvable through the product locator", 
     assert.equal(seen.has(control.scenario), false, "two cases cannot share one witness reference: " + control.scenario);
     seen.add(control.scenario);
   }
-  assert.equal(seen.size, LEGS.length, "one witness per published case");
+  assert.equal(seen.size, ALL_LEGS.length, "one witness per published case");
   await runEveryWitness();
 });
 
-test("the promotion teeth gate reruns every published control and matches every declared set", async () => {
+test("the promotion teeth gate reruns every published control and matches every declared set", async (t) => {
   const root = makeRunRoot();
   try {
     const gate = await checkTeeth({
@@ -141,7 +143,8 @@ test("the promotion teeth gate reruns every published control and matches every 
     });
     assert.equal(gate.ok, true, "the teeth gate refused: " + JSON.stringify(gate));
     if (!gate.ok) return;
-    assert.equal(gate.value.length, LEGS.length, "the gate must rerun one control per published case");    for (const rerun of gate.value) {
+    assert.equal(gate.value.length, ALL_LEGS.length, "the gate must rerun one control per published case");
+    t.diagnostic("teeth census: " + gate.value.length + " controls rerun over " + ALL_LEGS.length + " published cases (30 C1 legs + 2 late R15 legs)");    for (const rerun of gate.value) {
       assert.equal(rerun.sha256Before, rerun.sha256After, "a teeth rerun must be a read: " + rerun.reference);
       assert.notEqual(rerun.failedChecks.length, 0, "a witness that fails nothing proves nothing: " + rerun.reference);
     }
@@ -152,7 +155,7 @@ test("the promotion teeth gate reruns every published control and matches every 
 
 test("every published teeth report pointer is a real receipt of its own rerun", async () => {
   const runs = await runEveryWitness();
-  for (const leg of LEGS) {
+  for (const leg of ALL_LEGS) {
     const control = teethControlOf(leg);
     const reportPath = packagePath(control.report);
     assert.equal(existsSync(reportPath), true, "the published control points at a report that does not exist: " + control.report);

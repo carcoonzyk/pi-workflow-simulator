@@ -15,7 +15,7 @@ JSON v2 契约（contract #38/#42/#43/#45）。旧 TS 模块**原样保留**，�
 | `wayfinder-a555.scenario.json` | wayfinder-a555 | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a561.scenario.json` | wayfinder-a561 | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a562.scenario.json` | wayfinder-a562 | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
-| `delivery.pack.json` | delivery | 13 | LivingMemory `.pi/workflows/lm-delivery-loop.js` | `6d1af38f…`（re-anchor） |
+| `delivery.pack.json` | delivery | 15（13 C1 + 2 late #75） | LivingMemory `.pi/workflows/lm-delivery-loop.js` | `6d1af38f…`（re-anchor）/ 两条 late 腿作者锚 = pinned `be697301…` |
 
 `cases.minItems = 2` 不允许单 case pack，且 a554 系与 a555/a561/a562 的 `args`（runTag /
 lane / cwd / evidenceRoot / reviewRounds）互不相同，因此按 contract #43 §1「每 carrier 一份
@@ -27,7 +27,9 @@ family `workflow-verdict-routing` 只描述失效机制（判据路由 / 派生�
 ## 目标锚与作者时刻摘要（re-anchor 决策）
 
 25 条腿（12 条既有 R14 + 13 条 R15）的**作者时刻锚**与**现行钉住锚**不同；5 条 a5xx 腿
-（#71 冻结）直接以现行字节为作者时刻锚，不涉及 re-anchor。按 contract #44 §Q5「任何
+（#71 冻结）直接以现行字节为作者时刻锚，不涉及 re-anchor。R15 的另外 2 条 late 腿（#75 从 main
+`db168ba` 补迁，见下节）在 `db168ba` 的 `definition.ts` 里已经钉 `be697301…`，因此作者锚 = 钉住锚，
+**不属于**这 25 条 re-anchor 人口——`provenance/delivery.json` 记录的仍是 C1 的 13 条腿。按 contract #44 §Q5「任何
 re-anchor 都另开明确证据决策，不做自动 codemod」与 #69 裁决（评论 9688「分级保全」）：
 
 - **作者时刻摘要是一等机器可读字段**，落在 `provenance/<carrier>.json`：`authoring.sha256`
@@ -64,14 +66,16 @@ re-anchor 都另开明确证据决策，不做自动 codemod」与 #69 裁决（
   locator（scenarios/catalog ∪ scenarios/candidates）解析**，因此 checkTeeth 能真的重跑；
 - 每个见证自身的 `teeth.controls[0]` 是自指（指向自己），声明「重跑我必然红在这些断言」——
   与产品 promotion 夹具的见证形状同构；
-- 30 条 rerun 回执提交在 `teeth/<carrier>--<case>.json`（reference / caseName / witnessPath /
-  witnessSha256 / verdict / failedChecks / declaredFailedChecks / decisionRef），随包发布；
-- `test/scenario/r14-r15-pack-teeth.test.ts` 用真实 `checkTeeth` 重跑全部 30 条，逐条核对
+- **32 条** rerun 回执（30 条 C1 迁移腿 + 2 条 late R15 腿）提交在 `teeth/<carrier>--<case>.json`
+  （reference / caseName / witnessPath / witnessSha256 / verdict / failedChecks /
+  declaredFailedChecks / decisionRef），随包发布；
+- `test/scenario/r14-r15-pack-teeth.test.ts` 用真实 `checkTeeth` 重跑全部 **32** 条（其 census 名单是
+  `r14-r15-pack.ts` 的 `ALL_LEGS` = 30 条 C1 腿 + 2 条 late 腿），逐条核对
   「实测失败集合 == 声明集合」，并核对每条回执与其自身 rerun 逐项一致（回执过期即红）。
 
 其中两条腿是**行为级缺陷复现**（`kind = defect-reproduction`）：`wayfinder-a552` 的
 stall-identity（重复机制被判 PASS）与 `delivery` 的 capped（封顶轮被判 PASS）；
-其余 28 条是断言变异（`kind = mutation`，精确红在被变异的那条检查）。
+其余 30 条是断言变异（`kind = mutation`，精确红在被变异的那条检查）。
 
 ### `wayfinder-a552` 的第 12 条 case：`report-missing`（#30 第三条关单条件，C6c）
 
@@ -96,6 +100,31 @@ stall-identity（重复机制被判 PASS）与 `delivery` 的 capped（封顶轮
   `outputReference`，使两个 carrier 的 `REPORT_MISSING` 分支成为死代码。修复记录见
   `docs/evidence/C/projection-fidelity.md`。
 
+### `delivery` 的两条 late R15 腿（pi-workflow-simulator#75）
+
+`main` 在 feature 分支基点之后又长了 3 条 r15 腿（`a0dd87d`、`db168ba`）。其中
+`n-item-is-not-a-finding` 的行为已被 catalog 的 `p2-item-is-not-a-finding` 覆盖；另外两条
+**没有任何 catalog case**，直接 merge main 会把它们静默丢掉（#75 的现象）：
+
+| 文档 | 轨迹 | 现行 target 实测 |
+| --- | --- | --- |
+| case `declared-zero-blockers-keeps-pass` | `VERDICT: PASS` + 行首 `BLOCKERS: 0` + 仅 `P2-1`/`N1` 观察项 | `PASS`、`rounds 0`、只派 work→review |
+| `witnesses/delivery-mut-declared-zero-blockers.scenario.json`（同 target/args/results） | 缺陷版：忽略锚定的零计数，把观察项当缺陷、把 PASS 推进修复轮 | `VIOLATION`，精确红在 `an-anchored-zero-count-keeps-the-pass` 与 `.../no-repair-round` |
+| case `declared-blockers-still-repair` | `VERDICT: FAIL` + `blockers_count: 1` + 阻断项写成 `P1 [slug]`（无 `B` 前缀） | `PASS`、`rounds 1`、派 work→review→fix→review（只记 countMismatch，不硬停 INCOHERENT） |
+| `witnesses/delivery-mut-declared-blockers-still-repair.scenario.json` | 缺陷版：计数不一致直接硬停 INCOHERENT、零修复轮 | `VIOLATION`，精确红在 `the-lane-ends-pass-after-the-repair`、`.../rounds`、`no-repair-round-is-ever-dispatched` |
+
+- 作者字节：`db168ba:scenarios/r15-delivery/{declared-zero-blockers-keeps-pass,
+declared-blockers-still-repair}.ts`（main 上的 authored 字节）；该 TS 树已由 #68 退役，**只读、不回写**。
+  两条腿的作者锚就是 pinned `be697301…`，所以它们不是 #69 的 re-anchor 人口（见上节）。
+- 回执 `teeth/delivery--<case>.json` 由真实 rerun 生成，`decisionRef` 指向
+  `pi-workflow-simulator#75`（迁移票；与 `report-missing` 用 #66 同形）。
+- 守卫：`test/scenario/late-legs.test.ts`（6 test：公开断言 / 两条腿的真实行为 /
+  见证的缺陷主张 / 回执是真实 rerun / catalog index 可达）。删掉任一条 case 会以
+  「must publish the late leg …」具名变红——tree-walking 的 corpus replay 无法发现「腿被删掉」。
+- census：`r14-r15-pack.ts` 的 `ALL_LEGS` = 30 条 C1 腿 + 这 2 条 late 腿，teeth 与 contract 测试的
+  「每 case 一条见证/回执、每 case 可达」断言按 32 条运行；`r14-r15-pack-contract.test.ts` 另有
+  「census 名单 == pack 发布的 case 集合」的双向对账，`catalog-corpus-replay.test.ts` 自动重放新 case。
+
 ## 其它守卫
 
 - 迁移表的目录对账：两个 carrier 目录的 `*.ts`（除共享 `definition.ts`）必须与迁移表逐文件
@@ -114,4 +143,5 @@ stall-identity（重复机制被判 PASS）与 `delivery` 的 capped（封顶轮
 - #71 冻结的五条新载体及其 5 条见证 → pi-workflow-simulator#71 评论 9694（冻结与验收口径）。
 
 本批字节的 fresh-review 通过记录在 pi-workflow-simulator#64 的评论上（评审后分配评论 id）；
-评审通过后如需再更新指针，必须同时重算 `catalog.index.json` 与 30 份回执的 `witnessSha256`。
+两条 late R15 腿（#75）的判定记录在 pi-workflow-simulator#75 上。
+评审通过后如需再更新指针，必须同时重算 `catalog.index.json` 与 32 份回执的 `witnessSha256`。
