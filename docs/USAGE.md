@@ -14,14 +14,19 @@
 
 ```bash
 # 进程入口（bin/pi-workflow-simulator.mjs → src/cli/index.ts:main）
-pi-workflow-simulator run /abs/scenarios/r1/defect-retry-loses-context.ts --cwd /abs/project
+pi-workflow-simulator run --catalog-id round-loop-gating/loop--clean-pass --cwd /abs/project
+pi-workflow-simulator validate scenarios/catalog/round-loop-gating/loop.pack.json --case stall
 ```
+
+> **历史**：v0.1 的 `.ts` 场景模块（`scenarios/rN/*.ts`）已冻结为历史证据，生产文档不再以它们为入口；
+> 现行交付全部是 JSON v2 载体（§10）。legacy 模块加载器仍在代码里直到硬切换票删除它，
+> 但任何新场景/新载体都只能写成 `.scenario.json` / `.pack.json`。
 
 ```js
 // Codemode 入口：按需发现，不常驻模型工具面（exposure = "codemode"）
 const [match] = await searchTools({ query: "simulate workflow" });
 await describeTool({ name: match.name });          // simulate_workflow
-const result = await tools.simulate_workflow({ scenario: "/abs/scenarios/r1/defect-retry-loses-context.ts" });
+const result = await tools.simulate_workflow({ catalogId: "round-loop-gating/loop--clean-pass" });
 result.outcomeCategory;   // "expectation-matched" | ... ；不要解析自然语言
 result.artifacts;         // { reportPath, tracePath, summaryPath } 或 null
 ```
@@ -29,9 +34,13 @@ result.artifacts;         // { reportPath, tracePath, summaryPath } 或 null
 Codemode 工具**不接受** `validation` 之类的校验转述（`src/extension/tool.ts` 的参数 schema 里没有这个字段）：
 前置校验在管线内部跑，调用方无法把一份"校验通过"的声明塞进来。
 
-## 2. 场景形状
+## 2. 场景形状（TS 模块形态 = 历史；现行见 §10）
 
-一个场景是一个模块，**默认导出**一份定义（`src/contracts/scenario.ts` 的 `ScenarioDefinition`）：
+> **历史**：本节描述的是 v0.1 的 TS 场景模块（默认导出一份 `ScenarioDefinition`）。
+> R1-R8 与 R9-R13 的 TS 模块都已冻结为**历史证据**（用于差分与溯源），生产交付是
+> §10 的 JSON v2 载体。读这一节只为理解差分与历史报告列里那些字段；不要按它写新场景。
+
+一个历史 TS 场景是一个模块，**默认导出**一份定义（`src/contracts/scenario.ts` 的 `ScenarioDefinition`）：
 
 ```ts
 import { defineScenario } from "../src/preflight/index.ts";
@@ -69,13 +78,18 @@ export default defineScenario({
 | `return` 与 `throw` 二选一，顺序无意义；`fault.kind` 只是场景索引标签 | `src/contracts/scenario.ts` `ResultEntry` |
 | `checks` 拿到的是只读证据 `{ result, calls }`，不能改运行时 | `src/contracts/scenario.ts` `CheckContext` |
 
-现成范例：`scenarios/e2e/outcomes/*`（三形态执行边界）、`scenarios/e2e/unsupported/*`（能力边界）、
-`scenarios/r1..r6`（事故场景）、`scenarios/fixtures/*`（真实事故脚本冻结副本 + `SOURCE.md`）。
+现成范例：`scenarios/catalog/round-loop-gating/*`（R9：机器声明块 / 轮次携带 / 熔断）、
+`scenarios/catalog/governed-lane-barrier/*`（R10-R13：串行屏障 / 有界修复轮 / 派发形状）、
+`scenarios/catalog/**` 其余八族（R1-R8，`docs/incidents/` 逐条渲染）。
+历史 TS 模块只剩 `scenarios/r9..r15`，仅被差分与溯源读取。
 
 ## 3. CLI 与退出码
 
 ```bash
-pi-workflow-simulator run <绝对场景路径> [--cwd <绝对目录>] [--json]
+pi-workflow-simulator validate <绝对 .scenario.json|.pack.json> [--case <case>] [--json]
+pi-workflow-simulator validate --catalog-id <family>/<name|carrier--case> [--json]
+pi-workflow-simulator run <绝对 .scenario.json|.pack.json> [--case <case>] [--cwd <绝对目录>] [--json]
+pi-workflow-simulator run --catalog-id <family>/<name|carrier--case> [--cwd <绝对目录>] [--json]
 pi-workflow-simulator sanitize <绝对 report.json> --out <绝对目录>     # 见 §7
 pi-workflow-simulator --help
 ```
@@ -438,3 +452,40 @@ npm run catalog:check -- --root /abs/promotion-worktree
 （`test/catalog/release-assets.test.ts` 的正负两向）和用**同一份 manifest** 搭的 staged 包
 （证明 `scenarios/catalog` 一旦有内容就随包发布）。`test/extension/pack-manifest.test.ts`
 对同一事实另有一条独立断言。
+
+## 13. R9-R13 载体（pi-workflow-simulator#67）
+
+R9-R13 的 27 个 authored `.ts` 文件（C0 冻结提交 `13229c7` + R10 的共享定义）已迁成 **12 份载体 /
+25 条 case**，全部落在两个新族里。归族判据是契约 #43 §3：family 只描述失效机制，carrier 只描述
+逻辑目标载体，只有同 family+carrier+targetSha+相同 args 才同 pack。
+
+| 族 | carrier | case | 目标脚本（包根相对） | 机制 |
+| --- | --- | --- | --- | --- |
+| `round-loop-gating` | `loop`（pack） | 13 | `scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js` | 有界轮次循环靠机器可读声明块（fenced block / YAML frontmatter / `STATE=` 行）判读 |
+| `round-loop-gating` | `loop-resume-rounds` | 1 | 同上 | 续跑：判词按**文件路径**移交，报告路径单源派生 |
+| `governed-lane-barrier` | `governed-lane`（pack） | 2 | `scenarios/catalog/governed-lane-barrier/targets/governed-lane.js` | lane 串行硬屏障 + 有界修复轮 |
+| `governed-lane-barrier` | `clean-pass-r1` / `worker-fails-barrier` | 1 / 1 | 同上 | 修复轮 runTag 改名仍两次派发；throw 建模下屏障不失效 |
+| `governed-lane-barrier` | `clean-pass-2` / `clean-pass` / `bounded-rounds-r3` | 1 / 1 / 1 | 同上 | 派发形状：票号/自身 cwd/自身门禁/宿主点名命令 |
+| `governed-lane-barrier` | `clean-pass-3` / `hardening-r1` / `resume-guard-r2` / `worker-fails-barrier-2` | 1 / 1 / 1 / 1 | 同上 | 同上 + 派发不带 `model`；修复项逐条进任务书 |
+
+运行任一条（判定与 §4 同义，产物是 ReportV2）：
+
+```bash
+pi-workflow-simulator run --catalog-id round-loop-gating/loop--stall --cwd /abs/project
+pi-workflow-simulator run --catalog-id governed-lane-barrier/resume-guard-r2 --cwd /abs/project
+```
+
+四件机器可核对的事实（都由 `test/scenario/r9-r13-pack*.ts` 实测，不靠本文声明）：
+
+1. **断言 census 双向**：每个 case 的 JSON check 名 = TS check 名或 `<ts>/<aspect>`；少一条是丢断言，
+   多一条是发明断言。目录对账连两个 `definition.ts` 共享模块一起算，27 个文件不多不少。
+2. **四轴差分**：25 条腿各自双跑（TS 模块 vs JSON case），比较 `execution.outcome`、launch 轨迹
+   （`key@occurrence` + 每个 launch 的 params）、`verdict`、失败集（两侧都显式断言为空）。
+3. **teeth**：每条 case 至少一条控制，指向 `witnesses/` 里已发布的变异见证，回执在 `teeth/`；
+   重生时必须仍是 `VIOLATION` 且失败集精确等于声明集，见证字节在运行前后不变。
+4. **provenance**：每份 carrier 一份 `provenance/<carrier>.json`，`authoring.sha256 == target.sha256`
+   （R9-R13 无 re-anchor，与 R14/R15 的分级保全口径一致），`recordedBy`/`evidence`/决策票可机读。
+
+**历史边界**：`scenarios/r9/`、`scenarios/r10-aether536/`…`scenarios/r13-aether553/` 里的 TS 模块是
+**历史证据**——差分读它们、溯源引用它们，但生产不把 TS 场景当入口。ESM 加载机制本身的退役属硬切换票
+（`pi-workflow-simulator#36` 由 C5 闭合），不是本迁移的一部分。

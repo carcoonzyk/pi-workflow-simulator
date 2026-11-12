@@ -1,0 +1,19 @@
+{
+  "reference": "round-loop-gating/loop-mut-stall",
+  "caseName": "stall",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-stall.scenario.json",
+  "witnessSha256": "c2aaf9066b210ce634df4ad5e7841c3ea42b623916f46d591fa4002f4feaf9e0",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "identical-blocker-set-breaks-before-round-three/lane-rounds",
+    "identical-blocker-set-breaks-before-round-three/no-round-three",
+    "the-independent-lane-still-runs/mid-run-order"
+  ],
+  "declaredFailedChecks": [
+    "identical-blocker-set-breaks-before-round-three/lane-rounds",
+    "identical-blocker-set-breaks-before-round-three/no-round-three",
+    "the-independent-lane-still-runs/mid-run-order"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

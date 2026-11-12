@@ -1,0 +1,175 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "clean-pass-mut-clean-pass",
+    "title": "Mutation witness for clean-pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "authored replay of the Aether#548 (Aether#538-B) dispatch against the real governed-lane carrier; no defect ticket covers this run, so the expected result table is authored evidence."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "pgclean-w1b-a548-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "W0",
+        "ref": "Aether#548",
+        "cwd": "/mnt/tmp/lanes/aether-548",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [],
+        "reviewChecks": [
+          "租约是单语句 CAS + 单调 fence；未过期 owner 不得双持；被接管者的写入必须失败",
+          "游标是 (created_at, id) 键集；重启续跑不重删不跳批；执行消费预览快照而非重算",
+          "审计 actor 与 target 是两个显式字段；自动与手动互斥；顺序消费 CLEANUP_TIER_ORDER_SQL"
+        ],
+        "workerBriefExtra": "先读 Aether#548 正文与 Host ADR（fence CAS 租约、状态/游标、预览快照、actor/target 审计、自动手动互斥）。测试模块名钉死为 storage_task；复用 background_task_runs 承载运行事实，禁第二套引擎；租约获取必须单语句 CAS + fence 单调，禁用整行 upsert 冒充；执行必须消费预览快照；清理顺序必须消费 #549 的 CLEANUP_TIER_ORDER_SQL。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-W0-pgclean-w1b-a548-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Aether#548 施工完成。"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w1b-a548-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "launch-order-is-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-W0-pgclean-w1b-a548-v1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w1b-a548-v1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-pins-module-name-and-adr-hard-points",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-W0-pgclean-w1b-a548-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#548",
+          "/mnt/tmp/lanes/aether-548",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task",
+          "storage_task",
+          "fence",
+          "预览快照",
+          "CLEANUP_TIER_ORDER_SQL"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-host-commands-and-c3",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-W0-pgclean-w1b-a548-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "C3"
+        ]
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "reviewer-gets-host-commands-and-c3"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/clean-pass-mut-clean-pass",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/clean-pass-mut-clean-pass.json",
+        "failedChecks": [
+          "reviewer-gets-host-commands-and-c3"
+        ]
+      }
+    ]
+  }
+}

@@ -20,7 +20,7 @@ import { ALL_LEGS } from "../../docs/incidents/ledger.ts";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CATALOG = join(ROOT, "scenarios", "catalog");
 
-/** The eight migrated families, in corpus order. */
+/** The migrated families, in corpus order: the eight R1-R8 families, then the two R9-R13 carriers. */
 const FAMILIES = [
   "retry-context-continuity",
   "delivery-declaration-gate",
@@ -30,6 +30,10 @@ const FAMILIES = [
   "concurrent-write-discipline",
   "verdict-line-authority",
   "review-loop-budget",
+  // R9-R13 (pi-workflow-simulator#67): adding the family here widens the census to its 12
+  // carriers instead of letting 25 legs name documents nobody claims.
+  "round-loop-gating",
+  "governed-lane-barrier",
 ] as const;
 
 function documentsIn(family: string): readonly string[] {

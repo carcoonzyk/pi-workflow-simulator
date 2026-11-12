@@ -1,0 +1,212 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "governed-lane-mut-clean-pass",
+    "title": "Mutation witness for clean-pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "authored replay of the Aether#536 (W0 pgclean) dispatch against the real governed-lane carrier; no defect ticket was filed for this run, so the expected result table is authored evidence."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "pgclean-w0-a536-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "W0",
+        "ref": "Aether#536",
+        "cwd": "/mnt/tmp/lanes/governed-lane",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib usage::tests",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [],
+        "reviewChecks": [
+          "records 路径不再发出 DELETE FROM usage；usage 行数与结算快照数在清理前后逐项不变",
+          "usage_http_audits / usage_routing_snapshots 按 log_cutoff 减少，preview 计数与执行同源",
+          "新迁移把 usage_settlement_snapshots_request_id_fkey 由 CASCADE 改为 RESTRICT，历史 migration 未被改写"
+        ],
+        "workerBriefExtra": "先读 Wayfinder、Aether#536 全部评论（含 Host ADR）与 #533；先证明旧 records 级联风险，再最小迁移。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-W0-pgclean-w0-a536-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Aether#536 施工完成（第 1 轮）。\n提交: deadbeef\n门禁: test=0 ledger=0 run_all=0\n证据: /mnt/tmp/tmp/a536/gate/"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w0-a536-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nevidence_authentic: true\nintent_aligned: true"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "exactly-one-worker-and-one-review-in-order",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-W0-pgclean-w0-a536-v1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w0-a536-v1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "lane-reports-pass-on-round-zero/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "lane-reports-pass-on-round-zero/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-reports-pass-on-round-zero/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    },
+    {
+      "name": "lane-reports-pass-on-round-zero/stoppedAt",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/stoppedAt",
+        "op": "equals",
+        "expected": null
+      }
+    },
+    {
+      "name": "lane-reports-pass-on-round-zero/cwd",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/cwd",
+        "op": "equals",
+        "expected": "/mnt/tmp/lanes/governed-lane"
+      }
+    },
+    {
+      "name": "run-sums-one-completed-lane/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "run-sums-one-completed-lane/laneCount",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/laneCount",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "run-sums-one-completed-lane/completed",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/completed",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "worker-task-carries-ticket-cwd-and-its-own-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-W0-pgclean-w0-a536-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#536",
+          "/mnt/tmp/lanes/governed-lane",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection",
+          "先读 Wayfinder、Aether#536 全部评论（含 Host ADR）与 #533；先证明旧 records 级联风险，再最小迁移。",
+          "全量门禁唯一执行者"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-carries-rendered-review-commands-and-c3",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-W0-pgclean-w0-a536-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection -- --nocapture",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib usage::tests::mutation_tests_02 -- --nocapture",
+          "timeout 900 bash -lc",
+          "C3",
+          "VERDICT: PASS"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "reviewer-task-carries-rendered-review-commands-and-c3"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/governed-lane-mut-clean-pass",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/governed-lane-mut-clean-pass.json",
+        "failedChecks": [
+          "reviewer-task-carries-rendered-review-commands-and-c3"
+        ]
+      }
+    ]
+  }
+}

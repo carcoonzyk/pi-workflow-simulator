@@ -1,0 +1,192 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "clean-pass-3-mut-clean-pass-3",
+    "title": "Mutation witness for clean-pass-3"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "authored replay of the Aether#553 (wayfinder carrier governance) dispatch against the real governed-lane carrier; no defect ticket covers this run, so the expected result table is authored evidence."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "mapgov-a553-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "G0",
+        "ref": "Aether#553",
+        "cwd": "/mnt/tmp/lanes/aether-553",
+        "gateCmds": [
+          "node tests/orchestration/map_loop_carrier_test.mjs",
+          "bash scripts/guards/map_loop_carrier_guard.sh --check",
+          "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [],
+        "reviewChecks": [
+          "L1 声明行判据：散文提及/否定句/fenced block 内的 VERDICT|CONTRADICTION 均不触发路由；只有行首声明生效",
+          "L2 稳定身份：缺陷身份=id:slug，同 id 换 slug 不算同一缺陷（不 STALLED），同 slug 连续两轮才 STALLED；判定顺序 PASS→STALLED→CAPPED",
+          "L3 路径单源：报告路径由唯一函数派生并作为 output 绑定下发；返回值携带 outputReference；修复轮拿到文件指针；缺报告是独立原因",
+          "L4 屏障：子代理失败 throw 与 {ok:false} 两种形状都归一为命名状态（WORKER_FAILED/REVIEW_FAILED/...），无死分支、无裸失败收场",
+          "L5 task 形状：所有派发经单一 dispatch()，task 非空字符串；数组必须 join；违规零派发",
+          "L7 oracle：仅 CONTRADICTION: yes 触发、每 lane 至多一次、裁决逐字进下一轮写者 payload；STOP=>ORACLE_STOPPED",
+          "未改 .pi/workflows/governed-lane.js（sha256 仍 d3359824…）；任何派发不含 model；planOnly 零派发",
+          "新增守卫已按实测重签 gate_report_expectations.env（禁先改常量），且 map_loop_carrier_guard 在 run_all --list 可见"
+        ],
+        "workerBriefExtra": "先读 Aether#553 正文全文（L1..L12 条款）与 Aether#527 ADR 条款（C1..C6），再动手。\n本票只造工具：新增 .pi/workflows/wayfinder-loop.js + scripts/guards/map_loop_carrier_guard.sh + tests/orchestration/map_loop_carrier_test.mjs，并把 args 配方写进 .pi/workflows/aether-528-pgclean/553.args.json。\n禁止修改 .pi/workflows/governed-lane.js 与 scripts/guards/governed_lane_carrier_guard.sh（#527 锚点必须继续独立通过）。\nharness 必须用真载体 AsyncFunction 求值 + mock runs，断言 L1..L12，并含 >=4 组常驻变异负控，各自必须点名爆红。\nguard 的 --self-check 必须做配对负控：逐条删 REQUIRED 锚点 / 逐条注入 FORBIDDEN 旧文案 / 改成携带 model / 指向不存在载体 / 抽掉 node ⇒ 每种都要点名爆红或 fail-closed rc=2。\n新增守卫无稀缺 requires（node 本机有；缺 node 时 fail-closed rc=2，不 SKIP），所以不进 skippable.txt。\n重签 gate_report_expectations.env：先实测 run_all --list 步数，再把 EXPECTED_GUARD_STEPS 与 PASS 各 +1，并在文件里写清本轮实测推导（禁改写历史累加块）。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-G0-mapgov-a553-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Aether#553 施工完成：载体 + guard + harness + 重签。"
+      }
+    },
+    {
+      "when": {
+        "key": "review-G0-mapgov-a553-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "one-lane-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-G0-mapgov-a553-v1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-G0-mapgov-a553-v1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-carries-ticket-lane-gates-and-boundary",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-G0-mapgov-a553-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#553",
+          "/mnt/tmp/lanes/aether-553",
+          "node tests/orchestration/map_loop_carrier_test.mjs",
+          "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+          "governed-lane.js",
+          "map_loop_carrier_guard.sh",
+          "L1..L12"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-host-commands-and-c3",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-G0-mapgov-a553-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+          "node tests/orchestration/map_loop_carrier_test.mjs",
+          "C3"
+        ]
+      }
+    },
+    {
+      "name": "no-dispatch-carries-a-model-key",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "run-reports-a-green-lane/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "reviewer-gets-host-commands-and-c3"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/clean-pass-3-mut-clean-pass-3",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/clean-pass-3-mut-clean-pass-3.json",
+        "failedChecks": [
+          "reviewer-gets-host-commands-and-c3"
+        ]
+      }
+    ]
+  }
+}

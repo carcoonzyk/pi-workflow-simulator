@@ -1,0 +1,143 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "worker-fails-barrier-2-mut-worker-fails-barrier-2",
+    "title": "Mutation witness for worker-fails-barrier-2"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#32"
+    ],
+    "note": "Reproduces pi-workflow-simulator#32 on the Aether#553 lane: the child failure arrives as a throw, the carrier must still name the barrier, and no reviewer round may be spent on a dead worker."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "mapgov-a553-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "G0",
+        "ref": "Aether#553",
+        "cwd": "/mnt/tmp/lanes/aether-553",
+        "gateCmds": [
+          "node tests/orchestration/map_loop_carrier_test.mjs"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+            "timeout": 300
+          }
+        ],
+        "reviewChecks": [
+          "L1..L12"
+        ],
+        "workerBriefExtra": "先读 Aether#553 正文全文（L1..L12 条款）。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-G0-mapgov-a553-v1"
+      },
+      "throw": {
+        "name": "WorkflowChildError",
+        "message": "provider exploded before the first gate"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "retries-are-bounded-to-two-launches",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-G0-mapgov-a553-v1",
+            "occurrence": 1
+          },
+          {
+            "key": "work-G0-mapgov-a553-v1-r2",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": false
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/stoppedAt",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/stoppedAt/stage",
+        "op": "equals",
+        "expected": "worker"
+      }
+    },
+    {
+      "name": "a-throwing-worker-is-a-failure-not-a-pass/no-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "notEquals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "no-review-is-spent-on-a-dead-worker",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "retries-are-bounded-to-two-launches"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/worker-fails-barrier-2-mut-worker-fails-barrier-2",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/worker-fails-barrier-2-mut-worker-fails-barrier-2.json",
+        "failedChecks": [
+          "retries-are-bounded-to-two-launches"
+        ]
+      }
+    ]
+  }
+}
