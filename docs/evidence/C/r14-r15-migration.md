@@ -175,3 +175,8 @@ npm run catalog:check        # 156 rows over 109 documents
 npm run catalog:index        # 重建（改载体/回执后先跑）
 npm pack --dry-run --json    # 607 entries（基线 603 + 新增 2 见证 + 2 回执）；负清单 0 命中
 ```
+
+> 本节的计数是**#75 轮 1 的实测快照**，不是永久基线：#73 合流后基线 gate 已是 1024 tests，
+> #74 补 `delivery` 的 `report-missing` 腿后现数为 **1031 tests / 158 rows over
+> 110 documents / 611 entries**（#74 的实测见 `docs/evidence/C/projection-fidelity.md` §5.1）。
+> 复跑本节命令时应以当前树为准。
