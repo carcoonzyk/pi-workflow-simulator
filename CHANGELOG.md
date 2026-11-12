@@ -53,12 +53,14 @@
 
 ### Known gap
 
-- `pi-workflow-simulator#30`'s third closing condition (an independent `report-missing` case) is
-  **not** satisfiable in this release: the simulator's child-result projection
-  (`src/kernel/launch-bridge.ts` `toKernelResult`, `src/contracts/launch.ts` `LaunchChildResult`)
-  drops `outputReference` / `artifactPaths`, so the published carriers' `reportMissing()` branch
-  cannot be entered, and the empty-output branch is masked by the harness trailer. Recorded with its
-  measurements in `docs/evidence/C/hard-cutover.md` §8.
+- `pi-workflow-simulator#30`'s third closing condition: **closed in C6c** (`pi-workflow-simulator#66`).
+  The child-result projection now carries `outputReference` / `artifactPaths`
+  (`src/contracts/launch.ts`, `src/kernel/launch-bridge.ts`), so the published carriers'
+  `reportMissing()` path-mismatch branch is reachable; `workflow-verdict-routing/wayfinder-a552`'s
+  `report-missing` case drives it, and its witness fails if `report-missing` is conflated with
+  `verdict-unparsed`. The *empty-output* half of that branch remains masked by the host trailer (an
+  output-bound child always ends with one) and is **not** claimed as covered. Evidence:
+  `docs/evidence/C/projection-fidelity.md`.
 
 ### Removed
 
