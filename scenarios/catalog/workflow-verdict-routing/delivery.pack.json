@@ -13,11 +13,11 @@
         "pi-workflow-simulator#33",
         "pi-workflow-simulator#34"
       ],
-      "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists) -> pinned live sha be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+      "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists; only the legacy TS module still records this digest) -> pinned live sha be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e, hashed from the bytes on disk (contract #42 section 1). The authoring digest is recorded machine-readably in provenance/delivery.json; the note is the second, independent statement of the same two digests."
     },
     "reviewRef": {
-      "issue": "pi-workflow-simulator#64",
-      "comment": 9639
+      "issue": "pi-workflow-simulator#69",
+      "comment": 9688
     }
   },
   "target": {

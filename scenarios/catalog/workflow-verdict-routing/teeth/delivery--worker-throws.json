@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-worker-throws",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-worker-throws.scenario.json",
-  "witnessSha256": "de68419a8c05871dca627587e8c1f8c4afd45c66705763a0c8858fd9c2e1b901",
+  "witnessSha256": "722932ff994d1195a294ea7b267c51017dcae5d4a50297c862467374ae024b7d",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-run-returns-a-report-instead-of-throwing-out"

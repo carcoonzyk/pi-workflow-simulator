@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-throws",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-throws.scenario.json",
-  "witnessSha256": "e243b18d2c938c888e2445a92cea8da34d49280ecf183a7135440a4d0f13a6dd",
+  "witnessSha256": "6dcca8793fa5e2b3a1b97138c5d86fe31dba6e434a65664cf333dfa52293de7e",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-run-returns-a-report-instead-of-throwing-out"

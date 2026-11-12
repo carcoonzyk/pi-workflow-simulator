@@ -1,0 +1,203 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "wayfinder-a562-mut-wayfinder-a562",
+    "title": "Mutation witness for wayfinder-a562: the brief check is tightened with one matcher the dispatched task cannot carry"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "authored against the pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb and the pinned live sha are the same digest). Frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#64. Provenance, including both digests, is recorded machine-readably in provenance/wayfinder-a562.json."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+  },
+  "args": {
+    "runTag": "pgclean-w3b-a562-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 2,
+      "evidenceRoot": "/mnt/tmp/tmp/a562"
+    },
+    "lanes": [
+      {
+        "key": "E0",
+        "ref": "Aether#562",
+        "cwd": "/mnt/tmp/lanes/aether-562",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib storage_maintenance",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-gateway --lib storage_maintenance -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_partition -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/guards/file_size_budget_guard.sh --check",
+            "timeout": 300
+          }
+        ],
+        "reviewChecks": [
+          "VACUUM ANALYZE 覆盖每个分区（pg_stat_user_tables 观测真值断言，不是「代码调了」）",
+          "90% 降级：Body 不落库但 usage 行/计费完整；恢复水位后自动恢复（真跑阈值）",
+          "阈值来源是 #549 的策略（不硬编码、不另建配置）",
+          "临时覆盖拒绝路径：缺权限/过期/无审计 ⇒ 拒绝且零副作用",
+          "降级事件落审计且 overview 可读",
+          "未做 VACUUM FULL/TRUNCATE/pg_repack；未改财务域；未自动 DETACH/DROP；test_ledger 按实测重签"
+        ],
+        "workerBriefExtra": "先读 Aether#562 正文全文 + 父票 #539 + 授权评论 9355 + #561 的收口评论（分区形态已就绪：usage_body_blobs_partitioned + 25 月度分区 + 默认分区）。\n测试过滤词钉死 storage_maintenance（gateway 面）；分区回归用 -p aether-data-postgres --lib storage_partition。新测试必须落在这两个过滤域内。\n本票只做两件事：\n  (1) 常规 VACUUM ANALYZE 覆盖 usage_body_blobs **及其 TOAST**，分区形态下必须**覆盖每个分区**；判据要用 pg_stat_user_tables 的 last_vacuum/last_autovacuum（或等价可观测证据）**真断言**，不能只看「代码里调了 vacuum」。\n  (2) 90% 水位降级：新的详细 Body 持久化被暂停/降级，但 usage 行与计费链路**必须完整**（行为断言：降级期间 usage 行数/金额不变、Body 不落库）；恢复水位后自动恢复。\n水位与阈值来源是 #549 的 storage_cleanup_policies/defaults（60/70/80/90/100，可配），不得硬编码新阈值、不得另建第二套配置。\n临时覆盖（防爆）：高权限 + 限时 + 审计；本票只交付**拒绝路径与审计骨架**（缺权限/过期/无审计 ⇒ 拒绝且零副作用），实际覆盖需单独授权。\n降级事件必须落审计（水位、触发值、窗口、恢复时间），且能被 #552 的 overview 面读到（容量总览要显示降级状态）。\n禁止：VACUUM FULL、TRUNCATE、pg_repack（归 #563）；改财务/钱包/支付/结算/审计；自动 DROP/DETACH 分区；改 #548 租约/游标/预览与 #554 灰度闸语义。\n尺寸：新增逻辑下沉同级模块（新文件 <500 行）；被改文件不得超 frozen；file_size 三台账只许同次单调核销。\n新增 Rust 测试会改 scripts/guards/test_ledger.env：按实测上调并附日志。\n证据落 /mnt/tmp/tmp/a562/gate/（五件套）；收尾在 Aether#562 留 OneDev 评论（命令原文 + rc + 关键输出行 + 生产入口 + 红/绿断言 + diffstat 与 wc -l + 残余风险）。\n把本轮真实 args 写进 .pi/workflows/aether-528-pgclean/562.args.json。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-E0-pgclean-w3b-a562-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "维护覆盖与写入保护完成。",
+        "runId": "run-562-w0",
+        "outputReference": "/mnt/tmp/tmp/a562/E0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-E0-pgclean-w3b-a562-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-562-r0",
+        "outputReference": "/mnt/tmp/tmp/a562/E0/reports/review-round-0.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "a562-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-E0-pgclean-w3b-a562-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-E0-pgclean-w3b-a562-v1-R0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "brief-pins-thresholds-coverage-and-forbidden-scope",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-E0-pgclean-w3b-a562-v1-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#562",
+          "/mnt/tmp/lanes/aether-562",
+          "bash scripts/test.sh -- test -p aether-gateway --lib storage_maintenance",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "storage_maintenance",
+          "pg_stat_user_tables",
+          "90%",
+          "#549",
+          "VACUUM FULL",
+          "pg_repack",
+          "overview",
+          "MUTATION-NOT-IN-BRIEF"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-the-three-commands-and-observability-clause",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-E0-pgclean-w3b-a562-v1-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib storage_maintenance -- --nocapture",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_partition -- --nocapture",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "pg_stat_user_tables",
+          "90% 降级",
+          "审计"
+        ]
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "lane-ends-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-ends-pass/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "brief-pins-thresholds-coverage-and-forbidden-scope"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a562-mut-wayfinder-a562",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a562--wayfinder-a562.json",
+        "failedChecks": [
+          "brief-pins-thresholds-coverage-and-forbidden-scope"
+        ]
+      }
+    ]
+  }
+}

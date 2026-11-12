@@ -1,0 +1,21 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "wayfinder-a561",
+  "documents": [
+    "scenarios/catalog/workflow-verdict-routing/wayfinder-a561.scenario.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+  },
+  "authoring": {
+    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb",
+    "recordedBy": "pinned",
+    "recoverable": true,
+    "evidence": "the leg was authored against the pinned live bytes; no earlier script digest exists for it"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  }
+}

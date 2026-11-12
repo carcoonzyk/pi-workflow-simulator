@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-stall-identity",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-stall-identity.scenario.json",
-  "witnessSha256": "fccd53adaaac3606eec5dca4105106020edeee9ab2205c663518749ecf97064c",
+  "witnessSha256": "016f06c0c2ced53a4edd304b2cb6743bd3d78ab7008f54f581a016491c13f89d",
   "verdict": "VIOLATION",
   "failedChecks": [
     "same-mechanism-twice-is-stalled-not-capped",

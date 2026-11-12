@@ -17,6 +17,7 @@ import {
   targetDigest,
   type MigrationLeg,
 } from "./r14-r15-pack.ts";
+import { carrierProvenance } from "./r14-r15-pack-provenance.ts";
 
 /**
  * R14/R15 pack migration differential (lane C1, pi-workflow-simulator#64).
@@ -30,9 +31,11 @@ import {
  * Two deliberate choices keep that comparison honest:
  *
  * - both sides run against the **same** target identity, the digest the catalog
- *   document pins, taken from the bytes on disk (contract #42 section 1). The TS
- *   modules keep their authoring-time digest and are re-anchored at run time
- *   (contract #44 section Q5 forbids silently rewriting them);
+ *   document pins, taken from the bytes on disk (contract #42 section 1). Twelve R14
+ *   legs and all thirteen R15 legs were authored against a digest the live script has
+ *   left behind; the authoring digest is machine-readable carrier metadata
+ *   (`r14-r15-pack-provenance.ts`) and the historical R14 replay lives in
+ *   `r14-r15-pack-authoring.test.ts`;
  * - the JSON check names encode the decomposition (either the TS check name or
  *   "<ts check>/<aspect>"), so "the same failure set" is computable without a
  *   second mapping table drifting away from the packs.
@@ -66,6 +69,7 @@ test("every carrier pins the frozen catalog asset that holds the TS leg's bytes"
   for (const leg of LEGS) {
     const target = carrierTarget(leg);
     const document = carrierDocument(leg);
+    const provenance = carrierProvenance(leg);
     // W9/oracle ruling: the published target is a catalog asset, never a machine path.
     assert.equal(
       target.path.startsWith("scenarios/catalog/"),
@@ -74,14 +78,16 @@ test("every carrier pins the frozen catalog asset that holds the TS leg's bytes"
     );
     // 1. The pinned digest is the digest of the bytes on disk.
     assert.equal(target.sha256, targetDigest(target), leg.docPath + " pins a digest the bytes no longer have");
-    // 2. The document's own re-anchor note must agree, in both directions: the
-    //    authoring-time digest is the one the legacy TS module still carries, and
-    //    the note's last digest is the live one this document pins. Swapping the
-    //    frozen bytes *and* target.sha256 together therefore still reds here,
-    //    because the prose is a second, independent statement of the same fact.
+    // 2. The provenance metadata and the carrier agree about both digests.
+    assert.equal(provenance.target.sha256, target.sha256, leg.caseName + ": the provenance metadata pins a different digest than the carrier");
+    // 3. The document's own re-anchor note is a second, independent statement of the
+    //    same facts: its first digest is the authoring-time digest the metadata
+    //    records, its last is the live digest both the metadata and the bytes carry.
+    //    Swapping the frozen bytes *and* target.sha256 together therefore still reds
+    //    here, because the prose and the metadata would disagree.
     const digests = noteDigests(document);
     assert.equal(digests.length >= 2, true, leg.docPath + " must record the authoring-time and the pinned digest in its source note");
-    assert.equal(digests[0], leg.definition.target.sha256, leg.caseName + ": the note's first digest must be the legacy TS module's authoring-time digest");
+    assert.equal(digests[0], provenance.authoring.sha256, leg.caseName + ": the note's first digest must be the authoring-time digest the provenance metadata records");
     assert.equal(digests[digests.length - 1], target.sha256, leg.caseName + ": the note's last digest must be the digest the document pins");
   }
 });
@@ -203,6 +209,11 @@ test("the table covers both carriers completely", () => {
   assert.deepEqual([...counts.entries()].sort(), [
     ["wayfinder-a552", 11],
     ["wayfinder-a554", 1],
+    ["wayfinder-a554-r3-converge", 1],
+    ["wayfinder-a554-verify", 1],
+    ["wayfinder-a555", 1],
+    ["wayfinder-a561", 1],
+    ["wayfinder-a562", 1],
     ["delivery", 13],
   ]);
   assert.equal(new Set(LEGS.map((leg: MigrationLeg) => leg.docPath + "#" + leg.caseName)).size, LEGS.length, "one leg per document+case");

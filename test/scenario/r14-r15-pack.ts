@@ -27,14 +27,15 @@
  *
  * ## The target anchor
  *
- * Both carriers were authored against a script digest and both live scripts have
- * moved on since (each carrier's definition.ts still records the authoring-time
- * sha). Contract #44 section Q5 forbids an automatic re-anchor, so the old modules
- * stay byte-identical: the differential runs the TS leg against the **same**
- * target the catalog case pins (the bytes actually on disk, contract #42 section 1)
- * and reports the recorded-vs-live digests instead of rewriting history. The path
- * is identical on both sides, which is the part the contract pins; the re-anchor
- * itself is an explicit evidence decision recorded in the carrier's source note.
+ * Two carriers were authored against a script digest that later moved on, so 25 of
+ * the legs replay against a target whose bytes differ from the ones they were
+ * written against (12 carried R14 legs at 6dd0d016..., pinned at 7cde1786...; 13
+ * R15 legs at 6d1af38f..., pinned at be697301...). Contract #44 section Q5 forbids
+ * an automatic re-anchor, so the old modules stay byte-identical. Where each leg's
+ * authoring digest is recorded lives in `r14-r15-pack-provenance.ts`: as a machine-
+ * readable field of the carrier's own provenance metadata, never as prose the guard
+ * has to scrape. Five further R14 legs (a5xx) were authored against the pinned
+ * bytes, so they are not re-anchored at all.
  */
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -49,14 +50,33 @@ import { runJsonScenarioCase, type RanScenarioCase, type RunJsonScenarioOutcome 
 import { runScenario, type ScenarioRunResult } from "../../src/scenario/index.ts";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SCENARIO_ROOT = join(ROOT, "scenarios");
 export const CATALOG_ROOT = join(SCENARIO_ROOT, "catalog/workflow-verdict-routing");
 export const CANDIDATES_ROOT = join(SCENARIO_ROOT, "candidates");
 /** Carrier directories whose committed .ts files must match the table exactly. */
 export const LEG_DIRECTORIES: readonly string[] = [join(SCENARIO_ROOT, "r14-wayfinder-loop"), join(SCENARIO_ROOT, "r15-delivery")];
 
-export type CarrierName = "wayfinder-a552" | "wayfinder-a554" | "delivery";
+export type CarrierName =
+  | "wayfinder-a552"
+  | "wayfinder-a554"
+  | "wayfinder-a554-r3-converge"
+  | "wayfinder-a554-verify"
+  | "wayfinder-a555"
+  | "wayfinder-a561"
+  | "wayfinder-a562"
+  | "delivery";
+
+/**
+ * Where a leg's authoring-time digest is recorded. It is an expectation of this
+ * table, not a copy of the metadata: the guards compare the carrier's provenance
+ * document against it, so a metadata edit cannot move both sides at once.
+ *
+ * - `frozen-fixture`: the authoring bytes are recoverable and frozen under test/;
+ * - `ts-module`: the legacy module still records the digest, the bytes are gone;
+ * - `pinned`: the leg was authored against the bytes the carrier pins.
+ */
+export type AuthoringRecord = "frozen-fixture" | "ts-module" | "pinned";
 
 interface LegSpec {
   readonly carrier: CarrierName;
@@ -65,10 +85,11 @@ interface LegSpec {
   readonly file: string;
   readonly document: string;
   readonly isPack: boolean;
+  readonly authoredAt: AuthoringRecord;
 }
 
-const A552 = { carrier: "wayfinder-a552", directory: "r14-wayfinder-loop", document: "wayfinder-a552.pack.json", isPack: true } as const;
-const LM = { carrier: "delivery", directory: "r15-delivery", document: "delivery.pack.json", isPack: true } as const;
+const A552 = { carrier: "wayfinder-a552", directory: "r14-wayfinder-loop", document: "wayfinder-a552.pack.json", isPack: true, authoredAt: "frozen-fixture" } as const;
+const LM = { carrier: "delivery", directory: "r15-delivery", document: "delivery.pack.json", isPack: true, authoredAt: "ts-module" } as const;
 
 const SPECS: readonly LegSpec[] = [
   ...["clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...A552, caseName: name, file: name + ".ts" })),
@@ -79,7 +100,26 @@ const SPECS: readonly LegSpec[] = [
     file: "a554-clean-pass.ts",
     document: "wayfinder-a554.scenario.json",
     isPack: false,
+    authoredAt: "frozen-fixture",
   },
+  // The five legs frozen by pi-workflow-simulator#71 (ruling comment 9694). Their
+  // args differ from every other R14 leg, so contract #43 section 1 gives each its
+  // own carrier document: one leg, one shared target/args/context binding.
+  ...([
+    { carrier: "wayfinder-a554-r3-converge", file: "a554-r3-converge.ts" },
+    { carrier: "wayfinder-a554-verify", file: "a554-verify.ts" },
+    { carrier: "wayfinder-a555", file: "a555-clean-pass.ts" },
+    { carrier: "wayfinder-a561", file: "a561-clean-pass.ts" },
+    { carrier: "wayfinder-a562", file: "a562-clean-pass.ts" },
+  ] as const).map((entry) => ({
+    carrier: entry.carrier,
+    caseName: entry.carrier,
+    directory: "r14-wayfinder-loop",
+    file: entry.file,
+    document: entry.carrier + ".scenario.json",
+    isPack: false,
+    authoredAt: "pinned" as const,
+  })),
   ...["capped", "clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "p2-item-is-not-a-finding", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...LM, caseName: name, file: name + ".ts" })),
 ];
 
@@ -236,25 +276,30 @@ export function makeRunRoot(): { root: string; cwd: string; homeDir: string; dis
   return { root, cwd, homeDir, dispose: () => rmSync(root, { recursive: true, force: true }) };
 }
 
-/** Runs the TS leg against the target the carrier pins (the documented re-anchor). */
+/**
+ * Runs the TS leg against a target binding, defaulting to the one the carrier pins.
+ *
+ * The legacy module's own target path is doc-dir relative and predates the
+ * published-asset rule, so the differential always re-binds it to a target this
+ * table resolved: the pinned catalog asset for the current-bytes replay, or the
+ * frozen authoring bytes for the #69 historical differential.
+ */
 export async function runTsLeg(
   leg: MigrationLeg,
-  options: { readonly definition?: ScenarioDefinition; readonly cwd: string; readonly homeDir: string },
+  options: {
+    readonly definition?: ScenarioDefinition;
+    readonly cwd: string;
+    readonly homeDir: string;
+    readonly target?: { readonly path: string; readonly sha256: string };
+  },
 ): Promise<ScenarioRunResult> {
+  const binding = options.target ?? carrierTarget(leg);
   return runScenario({
     scenarioPath: leg.scenarioFile,
     cwd: options.cwd,
     homeDir: options.homeDir,
     env: {},
-    // The legacy module's own target path is doc-dir relative and predates the
-    // published-asset rule; the differential deliberately runs it against the exact
-    // bytes the catalog case pins, resolved the way the product resolves them.
-    scenarioModule: {
-      default: {
-        ...(options.definition ?? leg.definition),
-        target: { ...carrierTarget(leg), path: packagePath(carrierTarget(leg).path) },
-      },
-    },
+    scenarioModule: { default: { ...(options.definition ?? leg.definition), target: { ...binding, path: packagePath(binding.path) } } },
   });
 }
 

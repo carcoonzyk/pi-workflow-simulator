@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a554-verify-mut-wayfinder-a554-verify",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-verify-mut-wayfinder-a554-verify.scenario.json",
+  "witnessSha256": "d0c6b80a075f727cff8866f1cb7cb7538ffebad50210dcc7fc8e289e47cd9ac2",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-forbids-code-changes-and-carries-the-prior-pass-pointer"
+  ],
+  "declaredFailedChecks": [
+    "brief-forbids-code-changes-and-carries-the-prior-pass-pointer"
+  ],
+  "decisionRef": "pi-workflow-simulator#71"
+}
