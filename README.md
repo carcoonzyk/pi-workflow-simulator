@@ -17,9 +17,10 @@ points, the four verdicts, the exit-code table, the UNSUPPORTED boundary, the
 report directory and the draft → catalog authoring guide.
 
 ```bash
-pi-workflow-simulator run /absolute/scenario.ts --cwd /absolute/project [--json]
-pi-workflow-simulator run --catalog-id <family>/<name> [--case <case>] [--cwd /absolute/project]
-pi-workflow-simulator validate /absolute/scenario.json [--json]
+pi-workflow-simulator validate /absolute/scenario.scenario.json [--json]
+pi-workflow-simulator validate --catalog-id <family>/<name> [--case <case>] [--json]
+pi-workflow-simulator run /absolute/scenario.scenario.json --cwd /absolute/project [--json]
+pi-workflow-simulator run --catalog-id <family>/<carrier>--<case> [--cwd /absolute/project] [--json]
 pi-workflow-simulator sanitize /absolute/.../report.json --out /absolute/shared-copy
 pi-workflow-simulator --help
 ```
@@ -49,8 +50,10 @@ The lane ledger and the decisions behind it live on OneDev map
   (`src/predicates/`), and case selection plus compilation
   (`src/scenario/compile/`).
 - One simulation pipeline behind every entry point — CLI `run`/`validate` and the
-  Codemode tools — writing ReportV2 (`src/report/v2/`). Legacy `.ts` scenarios
-  still run through ReportV1 until the hard cutover.
+  Codemode tools — writing ReportV2 (`src/report/v2/`). The `.ts`/`.js`/`.mjs` module
+  loader is **historical**: every published leg is a JSON v2 carrier, and the frozen
+  TypeScript legs are kept as evidence the differential replays, not as an entry point to
+  author against (retiring the loader itself is the hard-cutover ticket, not this one).
 - The author-side draft writer (`src/drafts/`): atomic replace, content-sha
   revisions and a closed vocabulary of refusals.
 - The published catalog (`src/catalog/`): `catalogId` resolution, one index row
@@ -58,9 +61,12 @@ The lane ledger and the decisions behind it live on OneDev map
 - `src/vendor/pi-subagents/**` is a byte-identical vendored kernel measured by
   `test/vendor/vendor-provenance.test.ts`; see [docs/vendor-manifest.md](docs/vendor-manifest.md).
 
-`scenarios/catalog/` holds no document in this tree yet. The index gate is total:
-a published document with no verifying index is a refusal, so the first one to
-land cannot be silently unaddressable.
+`scenarios/catalog/` ships 106 documents in 10 families. The index gate is total: a
+published document with no verifying index is a refusal, so a document cannot land
+unaddressable. The R9-R13 carriers (`round-loop-gating`, `governed-lane-barrier`) were
+migrated by pi-workflow-simulator#67; each one carries a mutation witness under
+`witnesses/` and a real rerun receipt under `teeth/`, and each carrier records its
+authoring digest in `provenance/`.
 
 ## Layout
 

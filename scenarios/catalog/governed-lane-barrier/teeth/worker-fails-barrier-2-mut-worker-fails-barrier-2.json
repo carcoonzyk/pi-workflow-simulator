@@ -1,0 +1,15 @@
+{
+  "reference": "governed-lane-barrier/worker-fails-barrier-2-mut-worker-fails-barrier-2",
+  "caseName": null,
+  "carrier": "worker-fails-barrier-2",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-2-mut-worker-fails-barrier-2.scenario.json",
+  "witnessSha256": "300eca735ade728d87cb5cbffc3c4750ba3a84dda7e57dce00bddc04d50af845",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "retries-are-bounded-to-two-launches"
+  ],
+  "declaredFailedChecks": [
+    "retries-are-bounded-to-two-launches"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

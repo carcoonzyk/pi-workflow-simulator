@@ -1,0 +1,232 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating",
+    "name": "loop-mut-integration-state-line",
+    "title": "Mutation witness for integration-state-line"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "authored against the pinned live sha e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha and the pinned live sha are the same digest). The module was frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#67; provenance, including the authoring digest and the source path /absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-p5-w5-loop.js, is recorded machine-readably in provenance/loop.json. pi-workflow-simulator#31 is reproduced by negated-contradiction, block-not-last, fake-pass and verdict-frontmatter; #34 by stall, where the blocker content - not the printed position id - is the identity."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
+    "sha256": "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4"
+  },
+  "args": {
+    "maxRounds": 3,
+    "preflight": {
+      "cwd": "/mnt/tmp/lanes/lm163"
+    },
+    "lanes": [
+      {
+        "id": "163",
+        "ticket": "LivingMemory#163",
+        "cwd": "/mnt/tmp/lanes/lm163",
+        "branch": "lane/lm163",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-163.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/163",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-163",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test && bash scripts/test.sh e2e"
+      },
+      {
+        "id": "160",
+        "ticket": "LivingMemory#160",
+        "cwd": "/mnt/tmp/lanes/lm160",
+        "branch": "lane/lm160",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-160.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/160",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test"
+      }
+    ],
+    "integrate": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "branch": "lane/p5-w5-integrate",
+      "order": [
+        "163",
+        "160"
+      ],
+      "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh test",
+      "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/integrate"
+    },
+    "audit": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "reportPath": "/mnt/tmp/lanes/lm-p5-w5/reports/audit.md"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "preflight"
+      },
+      "return": {
+        "ok": true,
+        "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "163.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "163.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "160.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "160.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "integrate"
+      },
+      "return": {
+        "ok": true,
+        "output": "# P5 W5 合流报告\n\nPRE=560ed4fbb8e6e143a3b146861f8256fdf70c996f → POST=1111111111111111111111111111111111111111\n\n## 裁决与残余风险\nSTATE=OK。未回滚、未 push。"
+      }
+    },
+    {
+      "when": {
+        "key": "audit"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "a-state-line-is-enough-to-unlock-the-audit/seven-launches",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "preflight",
+            "occurrence": 1
+          },
+          {
+            "key": "163.worker.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "163.reviewer.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "160.worker.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "160.reviewer.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "integrate",
+            "occurrence": 1
+          },
+          {
+            "key": "audit",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "a-state-line-is-enough-to-unlock-the-audit/state",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/integration/state",
+        "op": "equals",
+        "expected": "OK"
+      }
+    },
+    {
+      "name": "a-state-line-is-enough-to-unlock-the-audit/source",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/integration/source",
+        "op": "equals",
+        "expected": "state-line"
+      }
+    },
+    {
+      "name": "a-state-line-is-enough-to-unlock-the-audit/post",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/integration/post",
+        "op": "equals",
+        "expected": "343f81512a6ad9bf0765ea451bcfbd376aef4a78"
+      }
+    },
+    {
+      "name": "a-state-line-is-enough-to-unlock-the-audit/lane-163-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/status",
+        "op": "equals",
+        "expected": "REVIEWED_PASS"
+      }
+    },
+    {
+      "name": "a-state-line-is-enough-to-unlock-the-audit/run-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DELIVERED"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "a-state-line-is-enough-to-unlock-the-audit/post"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating/loop-mut-integration-state-line",
+        "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-integration-state-line.json",
+        "failedChecks": [
+          "a-state-line-is-enough-to-unlock-the-audit/post"
+        ]
+      }
+    ]
+  }
+}

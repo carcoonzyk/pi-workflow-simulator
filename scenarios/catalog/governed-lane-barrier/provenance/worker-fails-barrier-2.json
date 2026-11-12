@@ -1,0 +1,25 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "worker-fails-barrier-2",
+  "documents": [
+    "scenarios/catalog/governed-lane-barrier/worker-fails-barrier-2.scenario.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "authoring": {
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d",
+    "recordedBy": "ts-module",
+    "recoverable": true,
+    "evidence": "Aether governed-lane carrier: .pi/workflows/governed-lane.js (sha256 d3359824…, hashed from the bytes on disk)"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  },
+  "migration": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  }
+}

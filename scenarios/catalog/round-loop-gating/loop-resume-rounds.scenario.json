@@ -1,0 +1,241 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating",
+    "name": "loop-resume-rounds",
+    "title": "R9 resume: the carried review is handed over as a file path and the resumed lane starts at round 4"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30"
+    ],
+    "note": "authored against the pinned live sha e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha and the pinned live sha are the same digest). The module was frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#67; provenance, including the authoring digest and the source path /absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-p5-w5-loop.js, is recorded machine-readably in provenance/loop-resume-rounds.json. pi-workflow-simulator#30 is reproduced here: the previous review travels as a file path, and the merge reads the same derived report path the writer and reviewer were handed."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
+    "sha256": "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4"
+  },
+  "args": {
+    "maxRounds": 1,
+    "preflight": {
+      "cwd": "/mnt/tmp/lanes/lm163"
+    },
+    "lanes": [
+      {
+        "id": "163",
+        "ticket": "LivingMemory#163",
+        "cwd": "/mnt/tmp/lanes/lm163",
+        "branch": "lane/lm163",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-163.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/163",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-163",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test && bash scripts/test.sh e2e",
+        "reviewed": {
+          "reviewPath": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-163-review-r3.md"
+        }
+      },
+      {
+        "id": "160",
+        "ticket": "LivingMemory#160",
+        "cwd": "/mnt/tmp/lanes/lm160",
+        "branch": "lane/lm160",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-160.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/160",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test",
+        "startRound": 4,
+        "carryReviewPath": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160-review-r3.md"
+      }
+    ],
+    "integrate": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "branch": "lane/p5-w5-integrate",
+      "order": [
+        "163",
+        "160"
+      ],
+      "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh test",
+      "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/integrate"
+    },
+    "audit": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "reportPath": "/mnt/tmp/lanes/lm-p5-w5/reports/audit.md"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "preflight"
+      },
+      "return": {
+        "ok": true,
+        "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "160.worker.r4"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r4 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "160.reviewer.r4"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "integrate"
+      },
+      "return": {
+        "ok": true,
+        "output": "合流完成。\n\n=== INTEGRATION ===\nSTATE: OK\nPRE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nPOST: 0000000000000000000000000000000000000163\nE2E_REGISTRY: 32\nGATE: fmt=0 clippy=0 test=0 e2e=0\n=== END INTEGRATION ==="
+      }
+    },
+    {
+      "when": {
+        "key": "audit"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "the-reviewed-lane-is-not-reconstructed/no-163-launch",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "163",
+        "expected": 0
+      }
+    },
+    {
+      "name": "the-reviewed-lane-is-not-reconstructed/lane-163-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/status",
+        "op": "equals",
+        "expected": "REVIEWED_PASS"
+      }
+    },
+    {
+      "name": "the-reviewed-lane-is-not-reconstructed/lane-163-rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    },
+    {
+      "name": "the-resumed-lane-starts-at-round-4-with-the-carried-review",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "preflight",
+            "occurrence": 1
+          },
+          {
+            "key": "160.worker.r4",
+            "occurrence": 1
+          },
+          {
+            "key": "160.reviewer.r4",
+            "occurrence": 1
+          },
+          {
+            "key": "integrate",
+            "occurrence": 1
+          },
+          {
+            "key": "audit",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "the-resumed-lane-starts-at-round-4-with-the-carried-review/worker-gets-the-carried-path",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "160.worker.r4",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160-review-r3.md",
+          "第 4/4 轮"
+        ]
+      }
+    },
+    {
+      "name": "the-resumed-lane-starts-at-round-4-with-the-carried-review/reviewer-gets-the-same-path",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "160.reviewer.r4",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160-review-r3.md"
+        ]
+      }
+    },
+    {
+      "name": "the-resumed-lane-starts-at-round-4-with-the-carried-review/run-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DELIVERED"
+      }
+    },
+    {
+      "name": "the-merge-uses-the-carried-review-as-evidence",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "integrate",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "/mnt/tmp/lanes/lm-p5-w5/reports/lane-163-review-r3.md",
+          "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160-review-r4.md"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating/loop-resume-rounds-mut-loop-resume-rounds",
+        "report": "scenarios/catalog/round-loop-gating/teeth/loop-resume-rounds-mut-loop-resume-rounds.json",
+        "failedChecks": [
+          "the-merge-uses-the-carried-review-as-evidence"
+        ]
+      }
+    ]
+  }
+}

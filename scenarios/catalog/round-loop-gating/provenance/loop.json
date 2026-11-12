@@ -1,0 +1,25 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "loop",
+  "documents": [
+    "scenarios/catalog/round-loop-gating/loop.pack.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
+    "sha256": "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4"
+  },
+  "authoring": {
+    "sha256": "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4",
+    "recordedBy": "ts-module",
+    "recoverable": true,
+    "evidence": "LivingMemory P5 W5 dispatch: .pi/workflows/lm-p5-w5-loop.js (sha256 e1a32e36a…, hashed from the bytes on disk)"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  },
+  "migration": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  }
+}

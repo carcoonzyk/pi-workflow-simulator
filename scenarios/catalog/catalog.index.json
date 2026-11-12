@@ -63,6 +63,138 @@
       "case": "witness-undelivered-counted"
     },
     {
+      "reference": "governed-lane-barrier/governed-lane",
+      "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
+      "sha256": "80d5920504c17f193caf3ffd486cda9d3942f3f59338eff96377ed3188d32fe1",
+      "case": "clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane",
+      "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
+      "sha256": "80d5920504c17f193caf3ffd486cda9d3942f3f59338eff96377ed3188d32fe1",
+      "case": "review-fail-then-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-r1.scenario.json",
+      "sha256": "e95d338f214130e23105933241b008ce6de8797d19b067b60bc78197809a79c9",
+      "case": "clean-pass-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-r1-mut-clean-pass-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-r1-mut-clean-pass-r1.scenario.json",
+      "sha256": "56f86277ff21c86c0c0753c7d049c23e7438456203bb3bb23af205c3e93b2575",
+      "case": "clean-pass-r1-mut-clean-pass-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane-mut-clean-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-clean-pass.scenario.json",
+      "sha256": "c11b103c922ea7dcedf016d914641f6fdbb77ab71d9fc56d697b83d2b5f83b0c",
+      "case": "governed-lane-mut-clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane-mut-review-fail-then-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-review-fail-then-pass.scenario.json",
+      "sha256": "1d465d2196b5b5af67a349fab8f532eac69186d4e99a8ed5d1766b99cf0fc810",
+      "case": "governed-lane-mut-review-fail-then-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier",
+      "path": "scenarios/catalog/governed-lane-barrier/worker-fails-barrier.scenario.json",
+      "sha256": "5749bd6c0d0cbeb55c64d0726fa65718cd93bf87a69a3ecf044a84fec6cb5f99",
+      "case": "worker-fails-barrier"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier-mut-worker-fails-barrier",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-mut-worker-fails-barrier.scenario.json",
+      "sha256": "39103942fd7806b7f8222537f023823b00b2ab1f767387975a81c107f5e650c6",
+      "case": "worker-fails-barrier-mut-worker-fails-barrier"
+    },
+    {
+      "reference": "governed-lane-barrier/bounded-rounds-r3",
+      "path": "scenarios/catalog/governed-lane-barrier/bounded-rounds-r3.scenario.json",
+      "sha256": "05085b09c2a56e12907d10bb5495e4601651ebf3537c03a1a9cce832ab876596",
+      "case": "bounded-rounds-r3"
+    },
+    {
+      "reference": "governed-lane-barrier/bounded-rounds-r3-mut-bounded-rounds-r3",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/bounded-rounds-r3-mut-bounded-rounds-r3.scenario.json",
+      "sha256": "396da25de318da9555ae17b9783d061a40415a8e3610abd1d23b9ee172e42a38",
+      "case": "bounded-rounds-r3-mut-bounded-rounds-r3"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass.scenario.json",
+      "sha256": "7ce3b54d3974b3727d39587056081f3b3a258ab0e7d9a381c93efd3006814302",
+      "case": "clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-mut-clean-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-mut-clean-pass.scenario.json",
+      "sha256": "ce0014b5f1a2b65a039df3e332343f596d5c3e5367ec47896ac98e264ebaec65",
+      "case": "clean-pass-mut-clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-2",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-2.scenario.json",
+      "sha256": "9cc5d50d800ed04002edd40c427a9a2ed6158e7d8b733fec6117c4bc8d990402",
+      "case": "clean-pass-2"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-2-mut-clean-pass-2",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-2-mut-clean-pass-2.scenario.json",
+      "sha256": "dc8fe2823eb5c84e5a37760d446dbeaf670eb7771b71020278d8a74937a30835",
+      "case": "clean-pass-2-mut-clean-pass-2"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-3",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-3.scenario.json",
+      "sha256": "261338d862ebf57be9c8cbd88a4581b556aac9c0b878303c4616fc5c54f11683",
+      "case": "clean-pass-3"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-3-mut-clean-pass-3",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-3-mut-clean-pass-3.scenario.json",
+      "sha256": "31cae9c45d492d791d36b451dcbb3bd5a8c10e8f02195727fd8526616d32df40",
+      "case": "clean-pass-3-mut-clean-pass-3"
+    },
+    {
+      "reference": "governed-lane-barrier/hardening-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/hardening-r1.scenario.json",
+      "sha256": "cce18929ffb5e5601aa9bc5686615abdd559d2021e773e63f9e671bb8fdfb8c7",
+      "case": "hardening-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/hardening-r1-mut-hardening-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/hardening-r1-mut-hardening-r1.scenario.json",
+      "sha256": "85b8bf32d25148e51b95b4db375dcec107bb0d713ec054127d27a14d7d091b68",
+      "case": "hardening-r1-mut-hardening-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/resume-guard-r2",
+      "path": "scenarios/catalog/governed-lane-barrier/resume-guard-r2.scenario.json",
+      "sha256": "03218d47c476f7235f334eeff5f5ab520e3cc6acbabdfad0171b32b244ec0e53",
+      "case": "resume-guard-r2"
+    },
+    {
+      "reference": "governed-lane-barrier/resume-guard-r2-mut-resume-guard-r2",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/resume-guard-r2-mut-resume-guard-r2.scenario.json",
+      "sha256": "144ec56cda49799234bbe947adab1b831b1b730a92f2b98fcd3cd4c2b974b1f6",
+      "case": "resume-guard-r2-mut-resume-guard-r2"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier-2",
+      "path": "scenarios/catalog/governed-lane-barrier/worker-fails-barrier-2.scenario.json",
+      "sha256": "745dc258d166275bb74134e16210d483369fd6ca55f348ff47ca84ea449ff0e1",
+      "case": "worker-fails-barrier-2"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier-2-mut-worker-fails-barrier-2",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-2-mut-worker-fails-barrier-2.scenario.json",
+      "sha256": "300eca735ade728d87cb5cbffc3c4750ba3a84dda7e57dce00bddc04d50af845",
+      "case": "worker-fails-barrier-2-mut-worker-fails-barrier-2"
+    },
+    {
       "reference": "infra-fault-budget/parallel-chains-r3-defect",
       "path": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-defect.pack.json",
       "sha256": "69906847d263b5297ccbb87960d86d61a29b284896ba0574b5523c22efabd947",
@@ -175,6 +307,174 @@
       "path": "scenarios/catalog/review-loop-budget/witnesses/witness-unbounded-rounds.scenario.json",
       "sha256": "924e2bdbc37811859d67d061428f72a180d3ecab6396d2d9a35cf35174b77f2b",
       "case": "witness-unbounded-rounds"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "block-not-last"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "clean-pass"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "fail-then-pass"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "fake-pass"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "harness-trailer"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "integration-state-line"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "negated-contradiction"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "oracle-continue"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "oracle-stop"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "preflight-blocked-does-not-wedge"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "preflight-unparsed-proceeds"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "stall"
+    },
+    {
+      "reference": "round-loop-gating/loop",
+      "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
+      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "case": "verdict-frontmatter"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-block-not-last",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-block-not-last.scenario.json",
+      "sha256": "04a6753278e5dc644ff289bc68644545c52c1d26d3c6986aa8fb0c844686e7d5",
+      "case": "loop-mut-block-not-last"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-clean-pass.scenario.json",
+      "sha256": "7699bbe883bac80d4a0d149ea0e756d24c08c9cb2b9a5a066cbecb55470034be",
+      "case": "loop-mut-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-fail-then-pass",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fail-then-pass.scenario.json",
+      "sha256": "c29fb94fdeb4ecd62866abb2c7650e0268c8f6d195afbefbccc6201b804ba389",
+      "case": "loop-mut-fail-then-pass"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-fake-pass",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fake-pass.scenario.json",
+      "sha256": "a448b45dc02767bfc6ca6a6a36453733c075d4ae9026887c29f976b0773f4f5e",
+      "case": "loop-mut-fake-pass"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-harness-trailer",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-harness-trailer.scenario.json",
+      "sha256": "5a3f9ab968538470ccc06482d3a5c18ca2ccd688e530199e36e8ad9d4d8b1ea8",
+      "case": "loop-mut-harness-trailer"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-integration-state-line",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-integration-state-line.scenario.json",
+      "sha256": "e82075b422678a8c6f5dd7373c568033a697f1b5876b8688f0eca57d389aced6",
+      "case": "loop-mut-integration-state-line"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-negated-contradiction",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-negated-contradiction.scenario.json",
+      "sha256": "c0de431b1f6b528e6395f569bc2157d13c44db9ccbe7efd6ecd24bc8c3e006fe",
+      "case": "loop-mut-negated-contradiction"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-oracle-continue",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-oracle-continue.scenario.json",
+      "sha256": "b2d51cfc0aa65bcb606e7e6c13ccfd5b128f1a40671ac6468587df10d67e9050",
+      "case": "loop-mut-oracle-continue"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-oracle-stop",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-oracle-stop.scenario.json",
+      "sha256": "2b0955b04556fbab82a316cadbebdf3cb6f4f68c20c8c1c2b7ca0b0642b694f6",
+      "case": "loop-mut-oracle-stop"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-preflight-blocked-does-not-wedge",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-preflight-blocked-does-not-wedge.scenario.json",
+      "sha256": "3899199b622df76a75f54fea546c9ab869ea99a69e97d7cf536d35863d370c56",
+      "case": "loop-mut-preflight-blocked-does-not-wedge"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-preflight-unparsed-proceeds",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-preflight-unparsed-proceeds.scenario.json",
+      "sha256": "8effdef773246ad8e4eb912fd48a709b9600a8abe1c23d8a7805296ced22efc9",
+      "case": "loop-mut-preflight-unparsed-proceeds"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-stall",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-stall.scenario.json",
+      "sha256": "c2aaf9066b210ce634df4ad5e7841c3ea42b623916f46d591fa4002f4feaf9e0",
+      "case": "loop-mut-stall"
+    },
+    {
+      "reference": "round-loop-gating/loop-mut-verdict-frontmatter",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-verdict-frontmatter.scenario.json",
+      "sha256": "ae98d876016b2d6f36e710cbfaa8bbe6140b2665696602ce2332d20a1cc0d105",
+      "case": "loop-mut-verdict-frontmatter"
+    },
+    {
+      "reference": "round-loop-gating/loop-resume-rounds",
+      "path": "scenarios/catalog/round-loop-gating/loop-resume-rounds.scenario.json",
+      "sha256": "4dc1631ec192c94e60614450bd6f2a921ecf950c5c05191c3fef9bcb79ee8f4a",
+      "case": "loop-resume-rounds"
+    },
+    {
+      "reference": "round-loop-gating/loop-resume-rounds-mut-loop-resume-rounds",
+      "path": "scenarios/catalog/round-loop-gating/witnesses/loop-resume-rounds-mut-loop-resume-rounds.scenario.json",
+      "sha256": "5c62a0cb30e0f19a87e25dec19caf237dc6ecffcb44b286506331431cd3d6b5e",
+      "case": "loop-resume-rounds-mut-loop-resume-rounds"
     },
     {
       "reference": "verdict-line-authority/pipeline-lanes-defect",
