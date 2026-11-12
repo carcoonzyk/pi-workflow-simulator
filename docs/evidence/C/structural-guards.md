@@ -55,9 +55,9 @@ Driver helpers (`runIncident`, `fixtureDigest`, `fixtureText`, `lineDelta`, `not
 | `fix == applyR3Fix(defect)`, delta `{1,2}` | `catalog-patch-derivation.test.ts:156-157` |
 | out-of-scope lines untouched (ceilings, `PASS_RE`) | `catalog-patch-derivation.test.ts:159` |
 | truncation signatures present | `catalog-patch-derivation.test.ts:161` |
-| control runs the defect target | `catalog-family-identity.test.ts:173` |
+| control runs the defect target | `catalog-family-identity.test.ts:171` |
 | legs share args / assertions / the injected fault | `catalog-family-identity.test.ts:154` |
-| only the continuation differs (business vs infra) | `catalog-family-identity.test.ts:178-190` |
+| only the continuation differs (business vs infra) | `catalog-family-identity.test.ts:177-191` |
 | leg behaviour (rounds spent, resume key, report record) | `catalog-legs.test.ts:81` + `:115` |
 
 ### `test/scenario/r3-r4-wave-gate.test.ts`
@@ -68,7 +68,7 @@ Driver helpers (`runIncident`, `fixtureDigest`, `fixtureText`, `lineDelta`, `not
 | `defect == applyR4Defect(fix)`, delta `{5,2}` | `catalog-patch-derivation.test.ts:169-171` |
 | historical block restored verbatim, fixed statement gone | `catalog-patch-derivation.test.ts:168-173` |
 | legs share args and assertions | `catalog-family-identity.test.ts:197` |
-| defect table is the fix table minus the wave-2 prep | `catalog-family-identity.test.ts:204-212` |
+| defect table is the fix table minus the wave-2 prep | `catalog-family-identity.test.ts:205-212` |
 | defect reds only the later-waves family | `catalog-family-identity.test.ts:214` |
 
 ### `test/scenario/r5-r6-r5-incidents.test.ts`
@@ -77,8 +77,8 @@ Driver helpers (`runIncident`, `fixtureDigest`, `fixtureText`, `lineDelta`, `not
 | --- | --- |
 | every leg declares the digest it simulates | `catalog-legs.test.ts:127` (receipt) + `incident-ledger.test.ts:84` |
 | four legs share args, result table, check set | `catalog-family-identity.test.ts:218` |
-| per ending, ledger / no-ledger differ only in target | `catalog-family-identity.test.ts:227-236` |
-| the missing-ledger red names one mechanism | `catalog-family-identity.test.ts:240` |
+| per ending, ledger / no-ledger differ only in target | `catalog-family-identity.test.ts:231-240` |
+| the missing-ledger red names one mechanism | `catalog-family-identity.test.ts:236-240` |
 | runner evidence identical across the pair | `catalog-legs.test.ts:208` (broken-premise reversal) |
 
 ### `test/scenario/r5-r6-r6-incidents.test.ts`
@@ -87,7 +87,7 @@ Driver helpers (`runIncident`, `fixtureDigest`, `fixtureText`, `lineDelta`, `not
 | --- | --- |
 | every leg declares the digest it simulates | `incident-ledger.test.ts:84` |
 | one declaration / args / results fact set, not four copies | `catalog-family-identity.test.ts:244` |
-| declaration roles (writer/merger/reader, empty writes) | `catalog-family-identity.test.ts:263-286` |
+| declaration roles (writer/merger/reader, empty writes) | `catalog-family-identity.test.ts:261-286` |
 | no-overlap reds only its own check | `catalog-legs.test.ts:81` (parity, four legs) |
 
 ### `test/scenario/r7-verdict-line.test.ts`
@@ -108,7 +108,7 @@ Driver helpers (`runIncident`, `fixtureDigest`, `fixtureText`, `lineDelta`, `not
 | bounded digest `848419a0` | `catalog-r8-prompt-elements.test.ts:113` + `catalog-patch-derivation.test.ts:121` (family legs) |
 | unbounded digest via `R8_UNBOUNDED_TARGET` | `catalog-r8-unbounded.test.ts:88` (witness declares it; bytes hashed) |
 | unbounded form ends `SIMULATION_ERROR` on `unknown-call` | `catalog-r8-unbounded.test.ts:101` |
-| **not** a `watchdog` fault | `catalog-r8-unbounded.test.ts:108` |
+| **not** a `watchdog` fault | `catalog-r8-unbounded.test.ts:109` |
 | the fourth launch is still evidence | `catalog-r8-unbounded.test.ts:119` |
 | each of the four prompt elements has teeth | `catalog-r8-prompt-elements.test.ts:77` |
 | removing the cap makes the loop unbounded again | `catalog-r8-prompt-elements.test.ts:89` |
