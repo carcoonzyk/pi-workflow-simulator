@@ -1,0 +1,15 @@
+{
+  "reference": "governed-lane-barrier/clean-pass-4-mut-clean-pass-4",
+  "caseName": null,
+  "carrier": "clean-pass-4",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-4-mut-clean-pass-4.scenario.json",
+  "witnessSha256": "2b0f7b661ce3cebfa574405a0f6fc4bcaf49b030aef60e3df942eb0146c0f6e8",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-names-the-defect-and-the-prescription"
+  ],
+  "declaredFailedChecks": [
+    "brief-names-the-defect-and-the-prescription"
+  ],
+  "decisionRef": "pi-workflow-simulator#81"
+}

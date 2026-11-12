@@ -1,0 +1,31 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "clean-pass-5",
+  "documents": [
+    "scenarios/catalog/governed-lane-barrier/clean-pass-5.scenario.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "sourceCommit": "17b8cd0",
+  "archivedScenario": {
+    "path": "docs/evidence/retired-scenarios/r17-legacy-558/558-clean-pass.ts.txt",
+    "sha256": "7ea2d1635d19352e60477d572199822630a6776728d610882e08a212aa72b7b3",
+    "note": "The authored replay leg committed at 17b8cd0 and archived byte-for-byte by pi-workflow-simulator#77; its checks are projected one-for-one into the JSON carrier rather than re-authored."
+  },
+  "authoring": {
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d",
+    "recordedBy": "ts-module",
+    "recoverable": true,
+    "evidence": "Aether governed-lane carrier: .pi/workflows/governed-lane.js at 17b8cd0 (sha256 d3359824…), the same bytes the catalog publishes under scenarios/catalog/governed-lane-barrier/targets/, so authoring == pinned and there is no re-anchor."
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#80",
+    "comment": 9808
+  },
+  "migration": {
+    "issue": "pi-workflow-simulator#81",
+    "comment": 9831
+  }
+}

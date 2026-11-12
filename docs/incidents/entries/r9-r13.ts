@@ -6,14 +6,16 @@
  * publication half of the #67 migration: all 25 runnable legs of R9-R13 now live in
  * `scenarios/catalog/**`, so the ledger - which resolves every leg to a published catalog
  * document, regenerates its report and compares the bytes - covers them exactly the way it
- * covers R1-R8. A carrier that stopped compiling, a target whose bytes moved, or a leg whose
+ * covers R1-R8. `pi-workflow-simulator#81` appends the two archived R16/R17 legs (Aether#557
+ * and Aether#558) to the same list: they replay the identical target bytes and are green by
+ * design, so they are capability legs, not a new incident batch. A carrier that stopped compiling, a target whose bytes moved, or a leg whose
  * declaration drifted would red here instead of only in a purpose-built test.
  *
  * The two `definition.ts` modules of the frozen input are **not** rows: they are shared
  * modules with no default export, never simulated (`test/scenario/r9-r13-pack.ts` reconciles
  * every committed file, including those two).
  *
- * All 25 legs are green by design: this corpus replays dispatches that went right, and the
+ * All 27 legs are green by design: this corpus replays dispatches that went right, and the
  * proof that their checks can fail is the per-carrier teeth witness, not a red ledger leg.
  */
 import type { LedgerLeg, LegKind } from "../types.ts";
@@ -84,4 +86,8 @@ export const R9_R13_LEGS: readonly LedgerLeg[] = [
   green("r13-553-hardening-r1", "scenarios/catalog/governed-lane-barrier/hardening-r1.scenario.json", null, TARGET_AETHER),
   green("r13-553-resume-guard-r2", "scenarios/catalog/governed-lane-barrier/resume-guard-r2.scenario.json", null, TARGET_AETHER),
   green("r13-553-worker-fails-barrier", "scenarios/catalog/governed-lane-barrier/worker-fails-barrier-2.scenario.json", null, TARGET_AETHER, "negative-control"),
+  // R16/R17 (pi-workflow-simulator#81): the two archived Aether legs, projected one-for-one into
+  // catalog carriers. Green by design; the mutation witness is what proves their checks can fail.
+  green("r16-a557-clean-pass", "scenarios/catalog/governed-lane-barrier/clean-pass-4.scenario.json", null, TARGET_AETHER),
+  green("r17-a558-clean-pass", "scenarios/catalog/governed-lane-barrier/clean-pass-5.scenario.json", null, TARGET_AETHER),
 ];

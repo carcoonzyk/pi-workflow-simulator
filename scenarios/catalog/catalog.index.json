@@ -195,6 +195,30 @@
       "case": "worker-fails-barrier-2-mut-worker-fails-barrier-2"
     },
     {
+      "reference": "governed-lane-barrier/clean-pass-4",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-4.scenario.json",
+      "sha256": "8d41a5caea34829021f293bbd45b0adbe3aae5bfea00a3a788388b077fd8cb53",
+      "case": "clean-pass-4"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-4-mut-clean-pass-4",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-4-mut-clean-pass-4.scenario.json",
+      "sha256": "2b0f7b661ce3cebfa574405a0f6fc4bcaf49b030aef60e3df942eb0146c0f6e8",
+      "case": "clean-pass-4-mut-clean-pass-4"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-5",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-5.scenario.json",
+      "sha256": "83b6797d39e0e77f8fab6684f0c9318d10fd79194bb4e1c686665ba6e040efb6",
+      "case": "clean-pass-5"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-5-mut-clean-pass-5",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-5-mut-clean-pass-5.scenario.json",
+      "sha256": "16561255c803596d0fad2a7f082b6607ae96fa9afb12bb889a6ac81bd45e2259",
+      "case": "clean-pass-5-mut-clean-pass-5"
+    },
+    {
       "reference": "infra-fault-budget/parallel-chains-r3-defect",
       "path": "scenarios/catalog/infra-fault-budget/parallel-chains-r3-defect.pack.json",
       "sha256": "69906847d263b5297ccbb87960d86d61a29b284896ba0574b5523c22efabd947",

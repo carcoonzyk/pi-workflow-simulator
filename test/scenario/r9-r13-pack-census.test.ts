@@ -9,7 +9,7 @@
  * move is to say so instead of keeping a census over a directory that no longer
  * exists. What is still measured here, against published bytes:
  *
- * 1. **expectation coverage** - the 25 legs are 25 (document, case) selections over 12
+ * 1. **expectation coverage** - the 27 legs are 27 (document, case) selections over 14
  *    carrier documents, each of which the product's own compiler accepts;
  * 2. **two-way reconciliation** - the expectation list and the documents that really
  *    ship in the two families are the same set. A carrier nobody claims is as visible
@@ -23,7 +23,7 @@
  * The retired assertions are listed, with what replaced them, in
  * `docs/evidence/C/structural-guards-c5.md`. The behavioural replacement for the old
  * four-axis differential is `test/scenario/catalog-corpus-replay.test.ts`: every
- * published case (these 25 included) re-runs and must land on its own declared
+ * published case (these 27 included) re-runs and must land on its own declared
  * verdict and failure set.
  */
 import test from "node:test";
@@ -47,10 +47,10 @@ import {
   teethControlOf,
 } from "./r9-r13-pack.ts";
 
-test("the expectation list is 25 legs over 12 carrier documents, and the compiler accepts every case", () => {
-  assert.equal(LEG_ROWS.length, 25, "25 runnable legs");
-  assert.equal(CARRIERS.length, 12, "12 carriers");
-  assert.equal(expectedDocuments().length, 12, "12 distinct carrier documents");
+test("the expectation list is 27 legs over 14 carrier documents, and the compiler accepts every case", () => {
+  assert.equal(LEG_ROWS.length, 27, "27 runnable legs");
+  assert.equal(CARRIERS.length, 14, "14 carriers");
+  assert.equal(expectedDocuments().length, 14, "14 distinct carrier documents");
   for (const row of LEG_ROWS) {
     const compiled = compileScenarioCase({ path: join(ROOT, row.document), ...(row.caseName === null ? {} : { case: row.caseName }) });
     assert.equal(compiled.status, "compiled", row.carrier + "/" + String(row.caseName) + " does not compile: " + JSON.stringify(compiled).slice(0, 300));
@@ -61,7 +61,7 @@ test("the expectation list and the published documents are the same set, both wa
   const result = reconcile(expectedDocuments(), catalogCarrierDocuments());
   assert.deepEqual(result.missing, [], "a published carrier document nobody claims");
   assert.deepEqual(result.orphans, [], "an expectation row naming a document that is not published");
-  assert.equal(catalogCarrierDocuments().length, 12, "the two families publish twelve carriers");
+  assert.equal(catalogCarrierDocuments().length, 14, "the two families publish fourteen carriers");
 });
 
 test("positive control: the reconciliation reports a dropped document and an invented one", () => {

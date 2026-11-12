@@ -32,6 +32,10 @@ const RECONCILIATION: Readonly<Record<string, readonly { carrier: string; caseNa
     { carrier: "worker-fails-barrier-2", caseName: null },
   ],
   "pi-workflow-simulator#34": [{ carrier: "loop", caseName: "stall" }],
+  // R16/R17 (pi-workflow-simulator#81): the two archived Aether legs are incident replays,
+  // so each names its own defect ticket back instead of claiming a synthetic rationale.
+  "Aether#557": [{ carrier: "clean-pass-4", caseName: null }],
+  "Aether#558": [{ carrier: "clean-pass-5", caseName: null }],
 };
 
 /** `meta.source.issues` of the document a carrier lives in (packs keep it in `meta`). */
