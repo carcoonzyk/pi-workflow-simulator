@@ -33,9 +33,9 @@ i.e. the whole review text is scanned, so a PASS that quotes someone else's
 
 `patches.ts` is the single executable source of the patch: it requires both anchors to
 appear exactly once, then inserts `verdictLineOf()` and rewrites the decision to
-`verdictLineOf(text) === "PASS"`. `test/scenario/r7-verdict-line.test.ts` applies the
-patch to `defect/pipeline-lanes.js` and asserts the result is **byte-identical** to
-`fix/pipeline-lanes.js` (SHA-256
+`verdictLineOf(text) === "PASS"`. `test/scenario/catalog-patch-derivation.test.ts`
+applies the patch to the published defect bytes and asserts the result is
+**byte-identical** to `scenarios/catalog/verdict-line-authority/targets/pipeline-lanes-fix.js` (SHA-256
 `2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80`), so the prose here
 cannot drift from the artefact the scenario runs.
 

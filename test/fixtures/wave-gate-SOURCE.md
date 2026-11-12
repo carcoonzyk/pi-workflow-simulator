@@ -106,8 +106,11 @@ read-only fact adapter, which v0.1 does not ship.
 ## 6. Reproduction
 
 ```bash
-node --test test/scenario/r3-r4-wave-gate.test.ts
+node --test test/scenario/catalog-patch-derivation.test.ts
+node --test test/scenario/catalog-legs.test.ts
 ```
 
-Expected: R4 defect → VIOLATION on
-`wrong-denominator-does-not-block-later-waves`; R4 fix → PASS.
+Expected: the derivation guard proves `defect/wave-gate.js` is exactly
+`applyR4Defect(fix/wave-gate.js)` (delta `{5,2}`, historical block verbatim). The parity
+guard pins R4 defect → VIOLATION on `wrong-denominator-does-not-block-later-waves`; R4
+fix → PASS.

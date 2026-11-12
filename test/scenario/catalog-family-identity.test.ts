@@ -176,7 +176,10 @@ test("R3-R4: the infra-budget family shares args, assertions and the injected fa
   assert.notDeepEqual(names(defect), names(fix), "the defect leg's continuation is a different pair of launches");
   // Only the continuation differs, and it is the documented one: the defect spends a
   // business round, the fix re-dispatches the interrupted run.
-  assert.deepEqual(defect.results.slice(1), [defect.results[1], defect.results[2]]);
+  // The two continuations are different launch tables, not one table copied twice: if
+  // the defect leg were handed the fix's continuation, the business round it spends
+  // would disappear and this guard would go quiet.
+  assert.notDeepEqual(defect.results.slice(1), fix.results.slice(1), "the defect and fix continuations must describe different launches");
   assert.deepEqual(
     defect.results.slice(1).map((entry) => entry.when.key),
     ["440-w2", "440-r2"],
@@ -241,7 +244,7 @@ test("R5-R6: the interrupted-ledger family is one fact set, and each ending flip
   }
 });
 
-test("R5-R6: the write-discipline family declares one fact set per leg, not two copies", () => {
+test("R5-R6: the write-discipline family's two checks cannot drift apart", () => {
   const legs = readLegs("concurrent-write-discipline");
   assertAllPublished(legs);
   assert.equal(legs.length, 4, "four legs: same cwd, different cwd, read-only and serial");
@@ -254,8 +257,10 @@ test("R5-R6: the write-discipline family declares one fact set per leg, not two 
     const declared = leg.checks.map((check) => (check.with as { participants?: readonly unknown[] } | undefined)?.participants);
     assert.equal(declared.length, 2);
     assert.ok(declared[0] !== undefined && declared[1] !== undefined, leg.name + ": both checks must declare the participants");
-    // The declaration is *one* value: the two checks name the same array, not a copy.
-    assert.deepEqual(declared[0], declared[1], leg.name + ": the two checks must carry the same declaration, not two copies");
+    // JSON has no shared references, so "one value, not a copy" is not expressible here:
+    // what is expressible - and what actually matters - is that the two declarations
+    // cannot drift apart without this reding.
+    assert.deepEqual(declared[0], declared[1], leg.name + ": both checks must carry the same declaration, so neither can drift");
 
     const declaredKeys = (declared[0] as { key: string }[]).map((entry) => entry.key);
     assert.deepEqual(session.participants.map((entry) => entry.key), declaredKeys, leg.name + ": args must launch exactly the declared participants");
@@ -270,7 +275,7 @@ test("R5-R6: the write-discipline family declares one fact set per leg, not two 
   const shared = declarations.get(firstWriter.name);
   assert.ok(shared !== undefined, "the writer leg must declare its participants");
   for (const leg of writerLegs) {
-    assert.deepEqual(declarations.get(leg.name), shared, leg.name + ": the three writer legs share one declaration fact set");
+    assert.deepEqual(declarations.get(leg.name), shared, leg.name + ": the three writer legs declare the same participants and writes");
   }
   const reader = legs.find((leg) => leg.name.includes("reader"));
   assert.ok(reader !== undefined);

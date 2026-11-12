@@ -25,11 +25,12 @@ production ships, and reds because that prompt carries none of the four elements
 The scenario's result table funds three rounds. The fourth round is a launch the table
 does not describe, which is a runner fault (`unknown-call`) and therefore
 `SIMULATION_ERROR` - the "virtual watchdog": the world runs out of rounds, not a timer.
-`test/scenario/r8-bounded-review.test.ts` asserts exactly that fault code (a `watchdog`
+`test/scenario/catalog-r8-unbounded.test.ts` asserts exactly that fault code (a `watchdog`
 code would mean the simulator really waited, which is what #28 forbids).
 
 ## Boundary
 
 These two files are not upstream history and the ledger says so (`fix`/`control` legs
-against `scenarios/r8/targets/`). They prove the *mechanism* is executable and bounded;
+against `scenarios/catalog/review-loop-budget/targets/`). They prove the *mechanism* is
+executable and bounded;
 they do not claim upstream has adopted it.

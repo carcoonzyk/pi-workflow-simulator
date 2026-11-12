@@ -15,12 +15,11 @@
 | Defect line | 119: the 13-item closed set `INFRA_RE` (see the diff in section 3); no truncation signature |
 | Incidents | `subagent-workflows#20` (B-1, run `a40febef`, sub-runs `440-r2` / `440-r3`); control evidence in the same ticket (B-2: `471-r1` = `503`, `475-r2` = `timed out`) |
 
-**The defect target is the same frozen file lane B3 committed**, i.e.
-`scenarios/fixtures/parallel-chains/defect/parallel-chains.js`, and this lane keeps
-no second copy of those bytes. It is one artefact at one commit; two byte-identical
-copies would be two representations of one fact that can silently drift apart, and
-`test/scenario/r3-r4-truncation.test.ts` pins the digest `e07aa67e…` itself, so R3
-turns red if either lane's copy ever moves. The source repository was not modified
+**The defect target is the same frozen byte-set lane B3 committed**, now published once
+per family that replays it (`scenarios/catalog/*/targets/parallel-chains-defect.js`,
+three byte-identical copies). `test/scenario/catalog-patch-derivation.test.ts` pins the
+digest `e07aa67e…` and asserts the three copies are byte-identical, so they cannot drift
+apart silently and R3 turns red if any copy ever moves. The source repository was not modified
 (it still carries the same three untracked `ops/lm-*.js` files B3 recorded), `flows/`
 was not touched, and `wf build` was not run.
 
@@ -104,9 +103,11 @@ are satisfiable; it is not evidence that `parallel-chains` is fixed.
 ## 6. Reproduction
 
 ```bash
-node --test test/scenario/r3-r4-truncation.test.ts
+node --test test/scenario/catalog-patch-derivation.test.ts
+node --test test/scenario/catalog-legs.test.ts
 ```
 
-Expected: R3 defect → VIOLATION on
-`infra-failure-does-not-consume-a-business-round`; R3 fix → PASS;
-R3 timeout control (defect target) → PASS.
+Expected: the derivation guard proves the published R3 fix is exactly `applyR3Fix` of the
+published defect (delta `{1,2}`, out-of-scope lines untouched). The parity guard pins
+R3 defect → VIOLATION on `infra-failure-does-not-consume-a-business-round`; R3 fix →
+PASS; R3 timeout control (defect target) → PASS.

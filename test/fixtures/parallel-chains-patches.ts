@@ -10,9 +10,10 @@
  * diff itself the single executable fact:
  *
  * - these functions are the one source of the patch, and
- * - `test/scenario/r1-r2-incidents.test.ts` applies them to the frozen defect
- *   bytes and asserts the result is byte-identical to
- *   `fix-r1/parallel-chains.js` / `fix-r2/parallel-chains.js`.
+ * - `test/scenario/catalog-patch-derivation.test.ts` applies them to the published
+ *   defect bytes and asserts the result is byte-identical to the published fixes
+ *   (`scenarios/catalog/retry-context-continuity/targets/parallel-chains-fix-r1.js`
+ *   and `.../delivery-declaration-gate/targets/parallel-chains-fix-r2.js`).
  *
  * A hand-edited fix file therefore cannot drift from the diff a reader is told
  * to expect: editing either side makes the guard red. `SOURCE.md` quotes the

@@ -106,6 +106,37 @@ test("R1-R8 no longer live under scenarios/r*, and shared stays for C3/C5", () =
   assert.equal(existsSync(join(ROOT, "scenarios", "fixtures")), false, "the frozen fixtures moved into the catalog (#38 comment 9655)");
 });
 
+test("the structural-guard audit names every retired test file and harness, and nothing else", () => {
+  // Review round 0 blocker B1: the audit claimed to cover "every deleted test file"
+  // while one retired file (r5-json-migration) had no section at all. A claim about
+  // coverage is only checkable if the covered set is written down, so this census
+  // pins both directions: every retired file has exactly one section, and the audit
+  // does not invent a file that never existed.
+  const audit = readFileSync(join(ROOT, "docs", "evidence", "C", "structural-guards.md"), "utf8");
+  const documented = new Set<string>();
+  for (const line of audit.split("\n")) {
+    if (!line.startsWith("### ")) continue;
+    for (const found of line.matchAll(/`(test\/[^`]+\.ts)`/gu)) documented.add(found[1] as string);
+  }
+  const RETIRED = [
+    "test/scenario/r1-r2-harness.ts",
+    "test/scenario/r1-r2-incidents.test.ts",
+    "test/scenario/r3-r4-harness.ts",
+    "test/scenario/r3-r4-truncation.test.ts",
+    "test/scenario/r3-r4-wave-gate.test.ts",
+    "test/scenario/r5-json-migration.test.ts",
+    "test/scenario/r5-r6-harness.ts",
+    "test/scenario/r5-r6-r5-incidents.test.ts",
+    "test/scenario/r5-r6-r6-incidents.test.ts",
+    "test/scenario/r7-verdict-line.test.ts",
+    "test/scenario/r8-bounded-review.test.ts",
+  ];
+  assert.deepEqual([...documented].sort(), [...RETIRED].sort(), "the audit's per-file sections must be exactly the retired test files");
+  for (const file of RETIRED) {
+    assert.equal(existsSync(join(ROOT, file)), false, file + " is listed as retired but still exists");
+  }
+});
+
 test("no test imports the legacy shared evidence helper any more", () => {
   // Assembled, so this file does not match its own search (the needle must not be a
   // literal the census can find in the census).

@@ -10,9 +10,10 @@
  * one would be the same lie as forging a baseline.
  *
  * So the diff itself is the artefact: this function is the single executable
- * source of the fix, and `test/scenario/r3-r4-truncation.test.ts` applies it to
- * the frozen defect bytes and asserts the result is byte-identical to
- * `fix/parallel-chains.js`. A hand edit on either side makes that guard red.
+ * source of the fix, and `test/scenario/catalog-patch-derivation.test.ts` applies it
+ * to the published defect bytes and asserts the result is byte-identical to
+ * `scenarios/catalog/infra-fault-budget/targets/parallel-chains-fix-truncation.js`.
+ * A hand edit on either side makes that guard red.
  *
  * The chosen signatures are the ticket's own §1 list ("至少覆盖"):
  * `truncated`, `no finish event`, `response was truncated` (subsumed by

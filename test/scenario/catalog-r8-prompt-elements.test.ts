@@ -105,9 +105,19 @@ test("a loop that never short-circuits reds the published one-round pass control
     "control-pass-first-round",
     "fix-bounded-rounds-exhausted",
   );
-  const families = [...new Set(failed(run).map((name) => name.split("/")[0] as string))];
-  assert.deepEqual(families, ["pass-only-costs-one-round"], "a first-round PASS must stop the loop, and the published control says so");
-  assert.ok(failed(run).length > 0, "the mutation must red at least one facet");
+  // Exact-name granularity (the retired test asserted one exact name; the catalog
+  // decomposes that check into four facets, so the exact set of four is the same
+  // claim). A *subset* is not enough: a facet that stops biting would be invisible.
+  assert.deepEqual(
+    [...failed(run)].sort(),
+    [
+      "pass-only-costs-one-round/ok",
+      "pass-only-costs-one-round/rounds",
+      "pass-only-costs-one-round/sequence",
+      "pass-only-costs-one-round/verdict",
+    ],
+    "a first-round PASS must stop the loop: every facet of the published control reds, and nothing else does",
+  );
 });
 
 test("the committed R8 targets are untouched by these mutation runs", () => {

@@ -17,8 +17,9 @@
 
 `defect/parallel-chains.js` is a **byte-identical copy** of the committed artefact:
 no reformatting, no added header, no comment, no injected defect. The copy was made
-with `cp` and re-hashed; `test/scenario/r1-r2-incidents.test.ts` pins the digest, so
-any edit to the frozen file is a test failure instead of a silent new baseline.
+with `cp` and re-hashed; `test/scenario/catalog-patch-derivation.test.ts` pins the digest of
+the published copy, so any edit to the frozen file is a test failure instead of a silent
+new baseline.
 
 Why the `dist` artefact and not `flows/`: per the source repo's README, `dist/x.js`
 is the self-contained single file the host actually launches
@@ -45,8 +46,10 @@ defect by a documented patch.
 ## 3. The fix legs (authored counterfactuals - not upstream history)
 
 `patches.ts` in this directory is the single executable source of both patches.
-`test/scenario/r1-r2-incidents.test.ts` applies it to `defect/parallel-chains.js`
-and asserts the result is **byte-identical** to `fix-r1/parallel-chains.js`
+`test/scenario/catalog-patch-derivation.test.ts` applies it to the published defect bytes
+and asserts the result is **byte-identical** to the published fixes
+(`scenarios/catalog/retry-context-continuity/targets/parallel-chains-fix-r1.js`,
+`scenarios/catalog/delivery-declaration-gate/targets/parallel-chains-fix-r2.js`)
 (SHA-256 `22694ca7d5c9aa03b078417c08e1d9be2fcbf2b913d0ba126c50c67eb7bda624`) and
 `fix-r2/parallel-chains.js` (SHA-256
 `0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8`). A hand edit on
@@ -91,7 +94,7 @@ the launch count stays at two).
 Neither fix leg fixes the other incident (asserted in the guard test), so a green
 leg cannot be explained by collateral repair.
 
-### Positive control for R2 (`scenarios/r2/control.ts`)
+### Positive control for R2 (`delivery-declaration-gate/parallel-chains-r2-fix.pack.json`, case `control-delivered-still-passes`)
 
 An "undelivered is not counted" check is also satisfied by a gate that refuses
 *everything* - a worse regression than the incident. So the R2 fix target additionally
@@ -101,8 +104,9 @@ counted as a control, never as "the fix leg turned green".
 
 ## 4. Scenario input (args and result tables)
 
-The args live in the scenario modules (`scenarios/r1/definition.ts`,
-`scenarios/r2/definition.ts`) and are **reconstructed for this reproduction**, not
+The args live in the published catalog documents (`scenarios/catalog/retry-context-continuity/`
+and `scenarios/catalog/delivery-declaration-gate/`) and are **reconstructed for this
+reproduction**, not
 copied from an incident args file: the incident's own `ops/*.args.json` batches belong
 to other projects, and replaying the 8-ticket / multi-stage plan is out of scope for a
 single-incident scenario. The reconstruction keeps the incident's shape -
@@ -133,10 +137,14 @@ path. Pinning it keeps the recorded task text reproducible.
 ## 6. Reproduction
 
 ```bash
-node --test test/scenario/r1-r2-incidents.test.ts
+node --test test/scenario/catalog-patch-derivation.test.ts
+node --test test/scenario/catalog-legs.test.ts
 ```
 
-Expected: 9 tests green. The four legs #18 asks for are: R1 defect -> VIOLATION on
+Expected: the derivation guard proves each published fix is exactly the patch of the
+published defect (byte equality, line deltas, cross-incident isolation, anchor refusals,
+declared digests). The legs' verdicts are pinned by the parity guard against
+`docs/evidence/C/legs-r1-r8.json`: R1 defect -> VIOLATION on
 `retry-carries-current-worker-output`, R1 fix -> PASS, R2 defect -> VIOLATION on
-`undelivered-not-counted-as-passed`, R2 fix -> PASS; plus the R2 positive control
-(delivered -> PASS), the two byte-provenance guards and the digest/leg-shape guards.
+`undelivered-not-counted-as-passed`, R2 fix -> PASS, plus the R2 positive control
+(delivered -> PASS).
