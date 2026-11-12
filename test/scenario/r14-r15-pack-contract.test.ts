@@ -6,6 +6,7 @@ import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.t
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
 import { ALL_LEGS, CATALOG_ROOT, LEGS, carrierDocument, carrierTarget, caseOf, packagePath, teethControlOf, witnessTarget, type MigrationLeg } from "./r14-r15-pack.ts";
 import { PROVENANCE_DIRECTORY, RE_ANCHORED_LEGS, carrierProvenance, readProvenance } from "./r14-r15-pack-provenance.ts";
+import { REPORT_MISSING_CASE, REPORT_MISSING_LEGS, publishedWitnessOf } from "./report-missing-legs.ts";
 
 /**
  * R14/R15 pack contract guards (lane C1, pi-workflow-simulator#64).
@@ -140,6 +141,16 @@ test("every carrier's review pointer names the provenance decision", () => {
 });
 
 test("every witness inherits the evidence pointer of the carrier that names it", () => {
+  // The `report-missing` legs have no migration row, so this invariant is asserted here
+  // for every carrier that publishes the refusal - the a552 one shipped in #66 without
+  // it, and #74 added the second carrier.
+  for (const leg of REPORT_MISSING_LEGS) {
+    const pack = JSON.parse(readFileSync(packagePath(leg.document), "utf8")) as {
+      readonly meta: { readonly reviewRef?: Record<string, unknown> };
+    };
+    const { witness } = publishedWitnessOf(leg);
+    assert.deepEqual(witness.reviewRef, pack.meta.reviewRef, leg.carrier + ": the report-missing witness must cite the carrier's decision pointer");
+  }
   for (const leg of LEGS) {
     const provenance = carrierProvenance(leg);
     const target = witnessTarget(leg);
@@ -213,18 +224,31 @@ test("every migrated case is reachable through the published catalog index", () 
   }
 });
 
-test("the R15 census covers every case the delivery pack publishes", () => {
-  // Two-way reconciliation of the census list against the document: a case that ships
-  // without an entry here is a case no teeth guard reruns (and a stale entry names a
-  // case that no longer exists). The a552 pack is deliberately outside this check: its
-  // `report-missing` leg is not an R14 migration leg and is guarded by
-  // `report-missing-carrier.test.ts` (see SOURCE.md).
-  const leg = legOf("delivery", "clean-pass");
-  const published = ((carrierDocument(leg)["cases"] as { readonly name: string }[]) ?? []).map((entry) => entry.name).sort();
-  const censused = ALL_LEGS.filter((entry) => entry.carrier === "delivery")
-    .map((entry) => entry.caseName)
-    .sort();
-  assert.deepEqual(censused, published, "the R15 census list and the published cases must be the same set");
+test("every published pack reconciles its cases against the census, in both directions", () => {
+  // Two-way reconciliation of the census list against the documents, walked from the
+  // tree so the domain is every pack the family publishes: a case that ships without an
+  // entry is a case no teeth guard reruns, and a stale entry names a case that no longer
+  // exists. The census is the union of the R14/R15 migration legs (`ALL_LEGS`) and the
+  // `report-missing` legs (#66 a552, #74 delivery). Those are **not**
+  // migration legs - they were authored directly in JSON and have no TypeScript
+  // counterpart - so they live in their own table instead of inflating the migration
+  // census, and either half missing from this union reds by name.
+  const packs = readdirSync(CATALOG_ROOT).filter((name) => name.endsWith(".pack.json")).sort();
+  assert.ok(packs.length >= 2, "the family publishes at least two packs; a census over an empty domain would pass vacuously");
+  for (const pack of packs) {
+    const document = JSON.parse(readFileSync(join(CATALOG_ROOT, pack), "utf8")) as {
+      readonly meta: { readonly carrier: string };
+      readonly cases?: readonly { readonly name: string }[];
+    };
+    const carrier = document.meta.carrier;
+    const published = (document.cases ?? []).map((entry) => entry.name).sort();
+    const censused = [
+      ...ALL_LEGS.filter((entry) => entry.carrier === carrier).map((entry) => entry.caseName),
+      ...REPORT_MISSING_LEGS.filter((entry) => entry.carrier === carrier).map(() => REPORT_MISSING_CASE),
+    ].sort();
+    assert.ok(published.length > 0, carrier + ": a pack with no cases cannot be censused");
+    assert.deepEqual(censused, published, carrier + ": the census list and the published cases must be the same set");
+  }
 });
 
 test("every published case names a teeth control with a non-empty declared failure set", () => {

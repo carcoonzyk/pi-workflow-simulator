@@ -15,7 +15,7 @@ JSON v2 契约（contract #38/#42/#43/#45）。旧 TS 模块**原样保留**，�
 | `wayfinder-a555.scenario.json` | wayfinder-a555 | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a561.scenario.json` | wayfinder-a561 | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
 | `wayfinder-a562.scenario.json` | wayfinder-a562 | 1（单场景） | 同上 | `7cde1786…`（= pinned） |
-| `delivery.pack.json` | delivery | 15（13 C1 + 2 late #75） | LivingMemory `.pi/workflows/lm-delivery-loop.js` | `6d1af38f…`（re-anchor）/ late 腿：`8baa5bdf…`（re-anchor）/ `be697301…`（pinned） |
+| `delivery.pack.json` | delivery | 16（13 C1 + 2 late #75 + 1 report-missing #74） | LivingMemory `.pi/workflows/lm-delivery-loop.js` | `6d1af38f…`（re-anchor）/ late 腿：`8baa5bdf…`（re-anchor）/ `be697301…`（pinned） |
 
 `cases.minItems = 2` 不允许单 case pack，且 a554 系与 a555/a561/a562 的 `args`（runTag /
 lane / cwd / evidenceRoot / reviewRounds）互不相同，因此按 contract #43 §1「每 carrier 一份
@@ -79,35 +79,57 @@ re-anchor 都另开明确证据决策，不做自动 codemod」与 #69 裁决（
   locator（scenarios/catalog ∪ scenarios/candidates）解析**，因此 checkTeeth 能真的重跑；
 - 每个见证自身的 `teeth.controls[0]` 是自指（指向自己），声明「重跑我必然红在这些断言」——
   与产品 promotion 夹具的见证形状同构；
-- **32 条** rerun 回执（30 条 C1 迁移腿 + 2 条 late R15 腿）提交在 `teeth/<carrier>--<case>.json`
+- **32 条**迁移腿 rerun 回执（30 条 C1 迁移腿 + 2 条 late R15 腿）提交在 `teeth/<carrier>--<case>.json`
   （reference / caseName / witnessPath / witnessSha256 / verdict / failedChecks /
   declaredFailedChecks / decisionRef），随包发布；
+- 另有 **2 条** `report-missing` 回执（`wayfinder-a552--report-missing` #66、
+  `delivery--report-missing` #74；`teeth/` 目录共 **34** 条）：它们不在迁移 census
+  里（不是迁移腿），由 `report-missing-carrier.test.ts` 逐载体重跑核对，见下节；
 - `test/scenario/r14-r15-pack-teeth.test.ts` 用真实 `checkTeeth` 重跑全部 **32** 条（其 census 名单是
   `r14-r15-pack.ts` 的 `ALL_LEGS` = 30 条 C1 腿 + 2 条 late 腿），逐条核对
   「实测失败集合 == 声明集合」，并核对每条回执与其自身 rerun 逐项一致（回执过期即红）。
 
-其中两条腿是**行为级缺陷复现**（`kind = defect-reproduction`）：`wayfinder-a552` 的
+其中两条**迁移腿**是**行为级缺陷复现**（`kind = defect-reproduction`）：`wayfinder-a552` 的
 stall-identity（重复机制被判 PASS）与 `delivery` 的 capped（封顶轮被判 PASS）；
-其余 30 条是断言变异（`kind = mutation`，精确红在被变异的那条检查）。
+其余 30 条迁移腿是断言变异（`kind = mutation`，精确红在被变异的那条检查）。两条
+`report-missing` 腿同为 `defect-reproduction`（缺报告被降级成「判词解析失败」），见下节。
 
-### `wayfinder-a552` 的第 12 条 case：`report-missing`（#30 第三条关单条件，C6c）
+### `report-missing` 腿：每 carrier 一条（#30 第三条关单条件；a552 #66 / delivery #74）
 
 `report-missing` **不属于 R14 迁移腿**，也**没有 TS 对应物**：R14/R15 的 TypeScript 模块与其差分
-已在 C5（pi-workflow-simulator#68）删除，因此它的「缺陷/修复差分」是 JSON 契约内、同一轨迹的两半：
+已在 C5（pi-workflow-simulator#68）删除，因此它的「缺陷/修复差分」是 JSON 契约内、同一轨迹的两半。
+pi-workflow-simulator#30 的不变量是**每条 carrier 的拒绝分支都要被执行**：两个已发布 target 各带一个
+`reportMissing()`，所以这条腿按 carrier 各有一条（#66 只做了 a552，C7 轮 1 N1 指出第二条
+carrier 的同名判据改坏也不会红，即 #74）。
 
-| 文档 | 主张 | 现行 target 实测 |
-| --- | --- | --- |
-| case `report-missing` | 缺报告是**独立拒绝原因**（`REPORT_MISSING` / `report-missing`） | `PASS`（9 条检查全过，零 `fix-` 派发） |
-| `witnesses/wayfinder-a552-mut-report-missing.scenario.json`（同 target、同 `results`） | 缺报告只是「判词解析失败」（`REVIEW_UNPARSED` / `verdict-unparsed`） | `VIOLATION`，精确红在 `missing-report-is-treated-as-an-unparsed-verdict/{status,rejection}` |
+| carrier | case（检查数） | 见证 | 回执 | 现行 target 实测 |
+| --- | --- | --- | --- | --- |
+| `wayfinder-a552` | `report-missing`（9，#66） | `witnesses/wayfinder-a552-mut-report-missing.scenario.json` | `teeth/wayfinder-a552--report-missing.json` | case `PASS`；见证 `VIOLATION`，精确红在 `missing-report-is-treated-as-an-unparsed-verdict/{status,rejection}` |
+| `delivery` | `report-missing`（10，#74） | `witnesses/delivery-mut-report-missing.scenario.json` | `teeth/delivery--report-missing.json` | case `PASS`；见证 `VIOLATION`，精确红在 `missing-report-is-treated-as-an-unparsed-verdict/{status,rejection}` |
 
-- 轨迹：reviewer 被绑定在 `review-round-0.md`，但它的回执 `outputReference` 指向
-  `review-round-1.md`；lane 停在 `REPORT_MISSING`/`report-missing`、`verdict: "UNKNOWN"`、
-  `rounds: 0`，后续零派发。
-- 回执：`teeth/wayfinder-a552--report-missing.json`，由真实 rerun 写入
-  （reference / caseName / witnessSha256 / verdict / 实测失败集 / 声明失败集）。
-- 守卫：`test/scenario/report-missing-carrier.test.ts`（5 test）重跑上述两份文档并逐项核对回执；
-  **不是** `test/scenario/r14-r15-pack-teeth.test.ts` —— 后者按迁移表只跑 30 条 R14/R15 腿，
-  新增的这条腿不在那张表里，硬塞进去会让「30 条迁移腿」这个事实失真。
+- 主张：case 断言「缺报告是**独立拒绝原因**」（`REPORT_MISSING` / `report-missing`，且
+  `rejection != verdict-unparsed`）；见证是**同一份 `results`、同一个 target**，只把判据换成
+  「缺报告只是判词解析失败」（`REVIEW_UNPARSED` / `verdict-unparsed`），因此必须红——差分只在
+  判据，不在轨迹。
+- 轨迹（两 carrier 同形）：reviewer 被绑定在 `…/reports/review-round-0.md`，但它的回执
+  `outputReference` 指向 `…/reports/review-round-1.md`；lane 停在
+  `REPORT_MISSING`/`report-missing`、`verdict: "UNKNOWN"`、`rounds: 0`，后续零派发。
+  livingmemory 腿的路径是 `/mnt/tmp/evidence/r15/A0/reports/…`（该 carrier 自己的 `args`），
+  a552 腿是 `/mnt/tmp/tmp/a552/A0/reports/…`。
+- 零下游：case 用 `launch.sequence@1` 把派发**精确钉成** work→review 两条（任何第三条都红），
+  再加 `launch.count@1`（`keyPrefix: "fix"`）== 0；livingmemory 腿另加同一谓词（`keyPrefix:
+  "integrate"`）== 0。
+  该 carrier 的循环今天**没有** integrate 阶段，所以那条零是「未来加了合流阶段也不得在拒绝后开跑」的
+  地雷，不是现行行为的证据；**穷尽性**由 sequence 钉保。
+- 回执由真实 rerun 写入（reference / caseName / witnessSha256 / verdict / 实测失败集 / 声明失败集），
+  `decisionRef` 分别指向 #66 / #74。
+- 守卫：`test/scenario/report-missing-carrier.test.ts`（11 test = 2 carrier × 5 claim + 1 表普查）按
+  `test/scenario/report-missing-legs.ts` 的 census 表逐 carrier 重跑 case 与见证、核对回执、核对
+  catalog index 可达；最后一条**按树遍历**已发布文档，要求「发布 `report-missing` case 的 carrier
+  集合 == census 表」，因此第三个 carrier 再出现同名判据无 case 会具名变红（#74 的缺陷类）。
+  **不是** `test/scenario/r14-r15-pack-teeth.test.ts` —— 后者按迁移表只跑 30 条 R14/R15 腿 +
+  2 条 late 腿，塞进这条腿会让「32 条迁移腿」这个事实失真；`r14-r15-pack-contract.test.ts` 则按
+  `ALL_LEGS ∪ REPORT_MISSING_LEGS` 与每份 pack 的已发布 case 集合**双向对账**。
 - 这条腿只在 launch 边界保真时才可达：
   `src/kernel/launch-bridge.ts` `toKernelResult()` 曾把 `artifactPaths` 写死 `[]` 并丢弃
   `outputReference`，使两个 carrier 的 `REPORT_MISSING` 分支成为死代码。修复记录见

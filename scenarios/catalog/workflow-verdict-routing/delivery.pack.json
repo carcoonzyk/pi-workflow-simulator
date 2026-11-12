@@ -1291,6 +1291,150 @@
       }
     },
     {
+      "name": "report-missing",
+      "title": "Carrier case report-missing: the reviewer receipt points at another round's report",
+      "results": [
+        {
+          "when": {
+            "key": "work-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "施工完成，门禁全绿。",
+            "runId": "run-worker-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/work-round-0.md"
+          }
+        },
+        {
+          "when": {
+            "key": "review-A0-d1-v1-R0"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nCONTRADICTION: no",
+            "runId": "run-review-0",
+            "outputReference": "/mnt/tmp/evidence/r15/A0/reports/review-round-1.md"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "the-bound-path-holds-no-report",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "work-A0-d1-v1-R0",
+                "occurrence": 1
+              },
+              {
+                "key": "review-A0-d1-v1-R0",
+                "occurrence": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "the-review-was-bound-to-this-rounds-path",
+          "predicate": "launch.param@1",
+          "with": {
+            "selector": {
+              "key": "review-A0-d1-v1-R0"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "/mnt/tmp/evidence/r15/A0/reports/review-round-0.md"
+          }
+        },
+        {
+          "name": "a-mismatched-receipt-is-a-named-refusal/status",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/status",
+            "op": "equals",
+            "expected": "REPORT_MISSING"
+          }
+        },
+        {
+          "name": "a-mismatched-receipt-is-a-named-refusal/rejection",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rejection",
+            "op": "equals",
+            "expected": "report-missing"
+          }
+        },
+        {
+          "name": "a-mismatched-receipt-is-a-named-refusal/not-verdict-unparsed",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/rejection",
+            "op": "notEquals",
+            "expected": "verdict-unparsed"
+          }
+        },
+        {
+          "name": "a-mismatched-receipt-is-a-named-refusal/verdict-unknown",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/verdict",
+            "op": "equals",
+            "expected": "UNKNOWN"
+          }
+        },
+        {
+          "name": "a-missing-report-is-not-a-pass/lane-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/results/0/ok",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "a-missing-report-is-not-a-pass/run-ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/ok",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "no-repair-round-is-dispatched",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "fix",
+            "expected": 0
+          }
+        },
+        {
+          "name": "no-integration-phase-is-dispatched",
+          "predicate": "launch.count@1",
+          "with": {
+            "keyPrefix": "integrate",
+            "expected": 0
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "workflow-verdict-routing/delivery-mut-report-missing",
+            "report": "scenarios/catalog/workflow-verdict-routing/teeth/delivery--report-missing.json",
+            "failedChecks": [
+              "missing-report-is-treated-as-an-unparsed-verdict/rejection",
+              "missing-report-is-treated-as-an-unparsed-verdict/status"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "slug-change-continues",
       "title": "Carrier case slug-change-continues",
       "results": [
