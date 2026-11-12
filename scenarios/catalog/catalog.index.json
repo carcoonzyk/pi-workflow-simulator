@@ -735,6 +735,18 @@
       "case": "wayfinder-a555-mut-wayfinder-a555"
     },
     {
+      "reference": "workflow-verdict-routing/wayfinder-a559",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a559.scenario.json",
+      "sha256": "aea6d1d4b434056ce139a9e1608d565a6104e191fec5e2fd163980869f0c8cf9",
+      "case": "wayfinder-a559"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a559-mut-wayfinder-a559",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a559-mut-wayfinder-a559.scenario.json",
+      "sha256": "f444edd0d9c18a86d2543c09eb9a1b09fdaaa4a5c4d9fc5a04a0a71cb6dd7621",
+      "case": "wayfinder-a559-mut-wayfinder-a559"
+    },
+    {
       "reference": "workflow-verdict-routing/wayfinder-a561",
       "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a561.scenario.json",
       "sha256": "3bce620c320919bbf5c832eee5c5799d1a9ab488d0eb74b2928140a9e0a0d874",
@@ -757,6 +769,18 @@
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a562-mut-wayfinder-a562.scenario.json",
       "sha256": "b6493092bb66da52db6ba4b43678a9884a1cba1a367fa254dd294a3d726f85b1",
       "case": "wayfinder-a562-mut-wayfinder-a562"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a563",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a563.scenario.json",
+      "sha256": "6ca647e2069d1f04b3d6ac447613a8a0f65efc9fc41a50cb2648ed02580d6003",
+      "case": "wayfinder-a563"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a563-mut-wayfinder-a563",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a563-mut-wayfinder-a563.scenario.json",
+      "sha256": "91c9e1095221a65d020c3a4acd53295a0a46cacf3eb8d20fc70b0bf2f191cf6d",
+      "case": "wayfinder-a563-mut-wayfinder-a563"
     },
     {
       "reference": "workflow-verdict-routing/delivery",

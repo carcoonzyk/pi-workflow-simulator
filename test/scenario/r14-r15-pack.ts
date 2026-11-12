@@ -18,7 +18,7 @@
  *
  * | retired here | replaced by |
  * | --- | --- |
- * | `runTsLeg` + the 30-leg four-axis differential (`r14-r15-pack-migration.test.ts`) | `test/scenario/catalog-corpus-replay.test.ts`: every published case re-runs and must land on its own declared verdict and failure set - 30 R14/R15 legs included |
+ * | `runTsLeg` + the 30-leg four-axis differential (`r14-r15-pack-migration.test.ts`) | `test/scenario/catalog-corpus-replay.test.ts`: every published case re-runs and must land on its own declared verdict and failure set - every R14/R15 leg included |
  * | the #69 authoring-time replay (`r14-r15-pack-authoring.test.ts`, which re-bound the frozen `6dd0d016…` bytes per leg) | the frozen record (`docs/evidence/C/r14-r15-migration.md` §2: 17/17 legs equal) + the per-carrier `provenance/*.json` `authoring.sha256`/`recoverable` fields, which `r14-r15-pack-provenance.ts` guards. A replay needs the deleted module, so this is a **dropped invariant**, stated in `docs/evidence/C/structural-guards-c5.md` |
  * | `census`/`tsNameOf`/`mappedFailure` (TS assertion ↔ JSON check) | the frozen differential record; the TS names no longer exist to census |
  * | `reconcileDirectory` (TS files ↔ table) | `reconcile()` below (catalog documents ↔ this table) |
@@ -53,6 +53,8 @@ export type CarrierName =
   | "wayfinder-a555"
   | "wayfinder-a561"
   | "wayfinder-a562"
+  | "wayfinder-a559"
+  | "wayfinder-a563"
   | "delivery";
 
 /**
@@ -102,6 +104,18 @@ const SPECS: readonly LegSpec[] = [
     isPack: false,
     authoredAt: "pinned" as const,
   })),
+  // The two late R14 legs (pi-workflow-simulator#76). `main` 17b8cd0 added them on top of
+  // the five above and #68 then deleted the module tree, so a merge of `main` would have
+  // dropped their criteria silently. Both were authored at the pinned digest, so they are
+  // not re-anchored and `RE_ANCHORED_LEGS` does not count them; the frozen statement of
+  // what the retired modules said lives in `test/scenario/late-r14-legs.ts`.
+  ...(["wayfinder-a559", "wayfinder-a563"] as const).map((carrier) => ({
+    carrier,
+    caseName: carrier,
+    document: carrier + ".scenario.json",
+    isPack: false,
+    authoredAt: "pinned" as const,
+  })),
   ...["capped", "clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "p2-item-is-not-a-finding", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...LM, caseName: name })),
 ];
 
@@ -111,7 +125,7 @@ export interface MigrationLeg extends LegSpec {
   readonly docPath: string;
 }
 
-/** The 30 runnable legs C1 migrated, as the published selections they became. */
+/** The runnable legs C1 migrated plus the two late R14 legs of #76, as the published selections they became. */
 export const LEGS: readonly MigrationLeg[] = SPECS.map((spec) => ({ ...spec, docPath: join(CATALOG_ROOT, spec.document) }));
 
 /**
@@ -173,10 +187,10 @@ export const LATE_LEGS: readonly LateLeg[] = LATE_SPECS.map((spec) => ({
   docPath: join(CATALOG_ROOT, LM.document),
 }));
 
-/** Every leg this family publishes a case for: the 30 migrated legs plus the 2 late ones. */
+/** Every leg this family publishes a case for: the table's legs plus the 2 late R15 ones. */
 export const ALL_LEGS: readonly MigrationLeg[] = [...LEGS, ...LATE_LEGS];
 
-/** The 8 carriers, in first-seen order. */
+/** The 10 carriers, in first-seen order. */
 export const CARRIERS: readonly string[] = [...new Set(LEGS.map((leg) => leg.carrier))];
 
 /** The documents this table claims, deduplicated and sorted: the expectation list. */

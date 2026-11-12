@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a559-mut-wayfinder-a559",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a559-mut-wayfinder-a559.scenario.json",
+  "witnessSha256": "f444edd0d9c18a86d2543c09eb9a1b09fdaaa4a5c4d9fc5a04a0a71cb6dd7621",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-pins-the-four-gates-and-the-danger-boundaries"
+  ],
+  "declaredFailedChecks": [
+    "brief-pins-the-four-gates-and-the-danger-boundaries"
+  ],
+  "decisionRef": "pi-workflow-simulator#76"
+}

@@ -58,7 +58,8 @@ export const AUTHORING_LIVINGMEMORY_SHA256 = "6d1af38fd02d4b730f20b5eff856afd5ba
  * them was added under an older pin and is re-anchored too, so the carrier-wide total
  * is `RE_ANCHORED_LEGS_TOTAL`. Keeping the two numbers apart is deliberate: this file's
  * `authoring` block is per carrier (one anchor per carrier document), while a late leg
- * carries its own frozen anchor in the migration table.
+ * carries its own frozen anchor in the migration table. The two late R14 legs of #76
+ * were authored at the pinned digest, so they add nothing to either population.
  */
 export const RE_ANCHORED_LEGS = 25;
 

@@ -30,8 +30,9 @@ import {
  * 1. every published teeth control is resolved by the product locator
  *    (scenarios/catalog + scenarios/candidates) - the same scan checkTeeth uses, so
  *    a control that no consumer can resolve fails here first; `ALL_LEGS` is the
- *    published population: C1's 30 migrated legs plus the two late R15 legs #75
- *    back-filled from main `db168ba` (they are not re-anchored, see r14-r15-pack.ts);
+ *    published population: C1's 30 migrated legs, the two late R15 legs #75
+ *    back-filled from main `db168ba` (they are not re-anchored, see r14-r15-pack.ts)
+ *    and the two late R14 legs #76 back-filled from main `17b8cd0`;
  * 2. checkTeeth reruns all of them and compares each observed failure set with the
  *    declared one (a teeth run is a read; the gate also hashes the file before and
  *    after);
@@ -146,7 +147,7 @@ test("the promotion teeth gate reruns every published control and matches every 
     if (!gate.ok) return;
     assert.equal(gate.value.length, ALL_LEGS.length, "the gate must rerun one control per published case");
     // Derived, not spelled out: a hard-coded "(30 C1 + 2 late)" would keep claiming 30 after
-    // the census grows (review round 0 N4).
+    // the census grows (review round 0 N4), and #76 added two more legs to the table.
     t.diagnostic(
       "teeth census: " +
         gate.value.length +
@@ -154,7 +155,7 @@ test("the promotion teeth gate reruns every published control and matches every 
         ALL_LEGS.length +
         " published cases (" +
         LEGS.length +
-        " C1 legs + " +
+        " legs in the migration table + " +
         (ALL_LEGS.length - LEGS.length) +
         " late R15 legs)",
     );
