@@ -180,3 +180,95 @@ npm pack --dry-run --json    # 607 entries（基线 603 + 新增 2 见证 + 2 �
 > #74 补 `delivery` 的 `report-missing` 腿后现数为 **1031 tests / 158 rows over
 > 110 documents / 611 entries**（#74 的实测见 `docs/evidence/C/projection-fidelity.md` §5.1）。
 > 复跑本节命令时应以当前树为准。
+
+## 8. 两条 late R14 腿：从 main `17b8cd0` 补迁移（pi-workflow-simulator#76）
+
+### 8.1 为什么需要补迁
+
+硬切换（#68）删除了 `scenarios/r14-wayfinder-loop`，而 `main` 在 C0 冻结的五条腿（#71）之后又新增了两条
+r14 腿。它们**没有任何 catalog 对应物**，直接 merge main 会把它们的判据静默丢掉——与 #75 的 late R15 腿同类。
+
+一手事实（可复现，全部在本 lane 里实跑过）：
+
+- 新增 commit：`git log --diff-filter=A --oneline 72ef780 -- scenarios/r14-wayfinder-loop/{a559,a563}-clean-pass.ts`
+  两条都指向 `17b8cd0`（`feat(r14/r16/r17): Aether#528 W2/W3 replay legs …`）。
+- 该 commit 已钉现行字节：`git show 17b8cd0:scenarios/r14-wayfinder-loop/definition.ts` 第 26 行
+  `TARGET_SHA256 = 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb`，与
+  `sha256sum scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js` 相同 ⇒
+  **authored-at-pinned**（`authoring.sha256 === target.sha256`、`recordedBy: "pinned"`、`recoverable: true`）。
+- 作者字节一直未动：`git diff 17b8cd0 72ef780~1 -- scenarios/r14-wayfinder-loop/` 为空。
+- `72ef780`（`chore(cutover)`）把两条腿从 main 删除，commit message 写明「a559/a563 leave main because
+  their behavior is migrated to the catalog under #76」⇒ 证据指针必须写**新增 commit**（`main 17b8cd0:…`），
+  写分支 tip 会指空。
+
+### 8.2 TS 断言 → JSON check 映射（逐条）
+
+两条腿各自成为**独立单场景载体**（`args` 互不相同，contract #43 §1），`target` 仍钉
+`scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js`（`7cde1786…`，字节未变）。
+
+`wayfinder-a559`（Aether#559：注销用户批量观测清理；Aether#559 四条门禁 + 一次性确认令牌 +
+观测/财务域边界 + 复用统一任务底座）——`args`/`results` 逐字取自 `17b8cd0:a559-clean-pass.ts`：
+
+| TS 断言 | JSON check / predicate |
+| --- | --- |
+| `a559-launches-worker-then-reviewer` | 同名 / `launch.sequence@1`（`work-G0-…-R0@1` → `review-G0-…-R0@1`） |
+| `brief-pins-the-four-gates-and-the-danger-boundaries` | 同名 / `launch.text@1`（worker task `contains` 13 条：`Aether#559`、lane cwd、G1–G4 原文、`storage_purge`、`个人信息必须保留`、`一次性`、`digest`、`fence`、`#531`、`#533`） |
+| `reviewer-gets-the-rejection-and-digest-clauses` | 同名 / `launch.text@1`（3 条 `reviewCmds.cmd` 原文 + `digest`/`零删除`/`fence`/`预览快照`） |
+| `every-dispatch-is-well-shaped` | 同名 / `dispatch.shape@1`（task `non-empty-string`、`forbidParams: ["model"]`） |
+| `lane-ends-pass` | `lane-ends-pass` / `result.field@1` `/results/0/status == PASS`；`lane-ends-pass/rounds` / `result.field@1` `/results/0/rounds == 0` |
+
+`wayfinder-a563`（Aether#563：pg_repack 受控演练 + 物理回收 Runbook；安全不变量 + A/B 量度清单 +
+失败注入三例 + Runbook 要件 + 上游事实自引官方来源）——同样逐字取源：
+
+| TS 断言 | JSON check / predicate |
+| --- | --- |
+| `a563-launches-worker-then-reviewer` | 同名 / `launch.sequence@1`（`work-F0-…-R0@1` → `review-F0-…-R0@1`） |
+| `brief-pins-the-safety-invariant-and-the-measurement-list` | 同名 / `launch.text@1`（worker task `contains` 13 条：`Aether#563`、lane cwd、G1/G2 原文、`storage_reclaim`、`pg_repack`、`VACUUM ANALYZE`、`pg_total_relation_size`、`WAL`、`锁等待`、`失败注入`、`Runbook`、`9355`） |
+| `reviewer-gets-the-safety-and-accounting-clauses` | 同名 / `launch.text@1`（2 条 `reviewCmds.cmd` 原文 + `pg_repack`/`分账`/`失败注入`/`Runbook`） |
+| `every-dispatch-is-well-shaped` | 同名 / `dispatch.shape@1`（同上） |
+| `lane-ends-pass` | `lane-ends-pass` / `result.field@1` `/results/0/status == PASS`；`lane-ends-pass/rounds` / `result.field@1` `/results/0/rounds == 0` |
+
+- `contains` 列表不是手抄：它们是两条 TS 腿里 `for (const needle of [...])` 的数组，按其自身常量（`LANE`、
+  `G1`…`G4`）解析后冻结在 `test/scenario/late-r14-legs.ts`；`reviewCmds.cmd` 取自 `ARGS`。
+- 断言 census 双向：JSON check 的 base name 集合 == TS 断言名集合（`lane-ends-pass` 用 `/<aspect>` 拆成两条，
+  与既有 carrier 同规）；新增/删除任一侧都会在守卫里具名变红。
+
+### 8.3 见证与回执
+
+| 载体 | 见证（同 target / 同 args / 同 results） | 缺陷语义 | 现行 target 实测 |
+| --- | --- | --- | --- |
+| `wayfinder-a559` | `witnesses/wayfinder-a559-mut-wayfinder-a559.scenario.json` | brief 的 `contains` 追加一个 dispatcher 任务书不可能携带的 matcher（`MUTATION-NOT-IN-BRIEF`） | `VIOLATION`，精确红 `brief-pins-the-four-gates-and-the-danger-boundaries` |
+| `wayfinder-a563` | `witnesses/wayfinder-a563-mut-wayfinder-a563.scenario.json` | 同上（追加同一 matcher） | `VIOLATION`，精确红 `brief-pins-the-safety-invariant-and-the-measurement-list` |
+
+- 回执 `teeth/aether-wayfinder-{a559,a563}--aether-wayfinder-{a559,a563}.json` 由**真实 rerun** 写入
+  （`witnessSha256` 取见证当前字节：a559 `f444edd0…`、a563 `91c9e109…`；`failedChecks == declaredFailedChecks
+  == 实测`；`decisionRef = pi-workflow-simulator#76`，与 #75 同形）。
+- 变异是**可判定的**：守卫先跑 case 拿真实 worker task，断言 13/12 条原始 needle 都在其中、而追加 matcher
+  不在其中，再用同一 target/args/results 跑见证 ⇒ 红只可能来自那条 matcher，不是轨迹差异。
+
+### 8.4 census 与守卫
+
+- `test/scenario/r14-r15-pack.ts`：`CarrierName` 增两员，`SPECS` 增两条 `authoredAt: "pinned"` 的单场景腿
+  ⇒ `LEGS` 30 → 32、`ALL_LEGS` 30+2 → 34。因此 `r14-r15-pack-teeth.test.ts`（34 条控制真实重跑与回执核对）、
+  `r14-r15-pack-contract.test.ts`（每 carrier 恰好一份 provenance、每 case 有 teeth、每 case 经 index 可达）与
+  `catalog-corpus-replay.test.ts`（按树重放）自动覆盖两条新腿；`RE_ANCHORED_LEGS` 保持 25（两条腿是
+  authored-at-pinned，不进 re-anchor 人口）。
+- 专门守卫 `test/scenario/late-r14-legs.test.ts`（5 test）按名字钉住两条腿：冻结 args/results/断言映射
+  与 provenance 锚（`recordedBy=pinned`、`authoring == target`、evidence 指向 `17b8cd0:…`）／真实行为
+  （`PASS`、`rounds 0`、只派 work→review）／见证主张与精确红／回执是真实 rerun／catalog index 可达。
+  删掉载体或 census 行会以「must be a published carrier …」或「the migration census must carry …」具名变红——
+  tree-walking 的 corpus replay 无法发现「腿被删掉」。
+- `docs/evidence/C/r14-r15-migration.md`（本节）与 family `SOURCE.md` 记明来源与 authored-at-pinned。
+
+### 8.5 复核命令（本票实测）
+
+```bash
+npm run gate                 # 1038 tests / 1038 pass / 0 fail / 0 cancelled / 0 skipped / 0 todo
+npm run catalog:check        # 162 rows over 114 documents（基线 158/110；+2 载体 +2 见证）
+npm run catalog:index        # 重建（改载体/回执后先跑）
+npm pack --dry-run --json    # 619 entries（基线 611 + 2 载体 + 2 provenance + 2 回执 + 2 见证）；负清单 0 命中
+npm run check                # biome + 双 tsconfig typecheck + md 链接
+```
+
+基线（本 lane 接手时）：`npm run gate` 1031/1031；本票 +5 守卫 test，`catalog-corpus-replay.test.ts` 按树多收 2 条 case
+⇒ 1038。证据：`/mnt/tmp/evidence/pi-workflow-simulator-v2/S8/C76/evidence/**`（每条命令一份五件套）。

@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a563-mut-wayfinder-a563",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a563-mut-wayfinder-a563.scenario.json",
+  "witnessSha256": "91c9e1095221a65d020c3a4acd53295a0a46cacf3eb8d20fc70b0bf2f191cf6d",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-pins-the-safety-invariant-and-the-measurement-list"
+  ],
+  "declaredFailedChecks": [
+    "brief-pins-the-safety-invariant-and-the-measurement-list"
+  ],
+  "decisionRef": "pi-workflow-simulator#76"
+}
