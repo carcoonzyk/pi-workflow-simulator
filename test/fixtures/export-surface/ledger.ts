@@ -13,6 +13,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { PROFILES, readText, sha256 } from "./harness.ts";
+import { pinAnchor } from "./git-anchor.ts";
 
 /** The governed set, duplicated so the ledger can be authored independently of the guard. */
 const ISSUE_KINDS = ["exports", "types", "nsExports", "nsTypes"] as const;
@@ -51,6 +52,12 @@ export interface RegistrySpec {
   readonly manifestPatch?: Readonly<Record<string, unknown>>;
   /** File names under the registry directory to leave out. */
   readonly omitFiles?: readonly string[];
+  /**
+   * Commit the authored ledger and point `origin/main` at it. On by default: the guard's
+   * default anchor is a commit, so a bare directory would be an *unavailable* anchor rather
+   * than a frozen base (#97). Tests that build the base themselves pass `false`.
+   */
+  readonly anchor?: boolean;
 }
 
 /** Write a ledger that is valid unless the spec says otherwise. */
@@ -103,7 +110,23 @@ export function writeRegistry(root: string, spec: RegistrySpec = {}): string {
     mkdirSync(dirname(join(registryDir, shard)), { recursive: true });
     writeFileSync(join(registryDir, shard), "");
   }
+  if (spec.anchor !== false) pinAnchor(root);
   return registryDir;
+}
+
+/**
+ * The manifest's freeze signature, recomputed from the lines a test authored. Independent
+ * of the guard's implementation on purpose: a test that re-signs a grown ledger must be
+ * able to state the signature it expects, not ask the guard what it computed.
+ */
+export function populationOf(records: readonly Readonly<Record<string, unknown>>[]): { count: number; digest: string } {
+  const lines = records
+    .map((record) => {
+      const profiles = [...((record.profiles as readonly string[] | undefined) ?? [])].sort().join("+");
+      return `${String(record.identity)}|${String(record.classification)}|${profiles}|${String(record.owner)}`;
+    })
+    .sort();
+  return { count: lines.length, digest: sha256(lines.join("\n")) };
 }
 
 /** A baseline line that is valid unless the test overrides a field. */
