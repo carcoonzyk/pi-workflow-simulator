@@ -75,13 +75,12 @@ export interface SimulationOutcome {
   readonly verdict: SimulationVerdict | null;
   /** Null when no verdict was produced; the reproduction comparison is never invented. */
   readonly expectationMatched: boolean | null;
-  readonly scenarioPath: string | null;
-  readonly targetPath: string | null;
   /**
-   * The JSON v2 identity when the run read a v2 scenario, `null` for the legacy
-   * module path (identity #42, delivery contract #45 section 2). The old
-   * `scenarioPath`/`targetPath` fields stay for now: removing them is the hard
-   * cutover (C5/C6), not this ticket.
+   * The one content identity a run reports (identity #42, delivery contract #45
+   * section 2). The retired `scenarioPath`/`targetPath` duplicates are gone with the
+   * legacy module path (pi-workflow-simulator#68 item 3, #44 Resolution section 1):
+   * two channels for the same fact are two facts waiting to disagree, and the
+   * identity object already carries the path the run really read.
    */
   readonly scenarioIdentity: JsonScenarioIdentityV2 | null;
   /**
@@ -146,10 +145,33 @@ export function usageOutcome(message: string): SimulationOutcome {
     exitCode: exitCodeFor("usage-error"),
     verdict: null,
     expectationMatched: null,
-    scenarioPath: null,
-    targetPath: null,
     scenarioIdentity: null,
     issues: [],
+    artifacts: null,
+    failedChecks: [],
+    faultCodes: [],
+    checks: { passed: 0, failed: 0, error: 0 },
+    calls: 0,
+    message,
+  };
+}
+
+/**
+ * A refusal that happened *before* any simulation: the input was refused by name.
+ *
+ * It is the exit-2 shape every refusal shares (a usage error, an unsupported
+ * format, a document the loader refused), so the four surfaces that produce one -
+ * CLI `run`, CLI `validate`, both Codemode tools - cannot disagree about what "no
+ * verdict was produced" looks like.
+ */
+export function refusedOutcome(issues: readonly ValidationIssue[], message: string): SimulationOutcome {
+  return {
+    outcomeCategory: "preflight-refused",
+    exitCode: exitCodeFor("preflight-refused"),
+    verdict: null,
+    expectationMatched: null,
+    scenarioIdentity: null,
+    issues,
     artifacts: null,
     failedChecks: [],
     faultCodes: [],

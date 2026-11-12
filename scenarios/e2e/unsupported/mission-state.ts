@@ -3,7 +3,7 @@
  * durable cross-run storage and the simulator models one run. Both operations are
  * touched and both are reported, in touch order.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

@@ -40,7 +40,7 @@ export interface ReadTarget {
  * A package-root-relative POSIX path (W9/oracle ruling, #38 comment 9655) resolves
  * against the package root when the scenario lives under one of the three profile
  * directories; an absolute path is returned unchanged; anything else keeps the
- * scenario-file-relative rule design #3 defines for the legacy TS scenario
+ * scenario-file-relative rule design #3 defined for the retired TS scenario
  * modules under scenarios/.
  *
  * The preflight and the validate command both call this, so a relative target can

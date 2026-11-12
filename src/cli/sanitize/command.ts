@@ -10,8 +10,12 @@ import { isAbsolute } from "node:path";
 export const SANITIZE_USAGE_TEXT = [
   "usage: pi-workflow-simulator sanitize <absolute-report.json> --out <absolute-dir>",
   "",
-  "  sanitize <report.json>  write a shareable copy plus removed-fields.md; never runs a scenario",
+  "  sanitize <report.json>  export a shareable copy plus removed-fields.md of one ReportV2 report;",
+  "                          it never runs a scenario, and it refuses a ReportV1 by name",
   "  --out <dir>             absolute output directory; existing files are refused, never overwritten",
+  "",
+  "  A ReportV1 report is exported by the frozen tool:",
+  "    node scripts/legacy/sanitize-report-v1.mjs <absolute-report.json> --out <absolute-dir>",
   "",
   "exit codes: 0 export written and read back, 2 refused before writing, 4 write or read-back failure",
 ].join("\n");

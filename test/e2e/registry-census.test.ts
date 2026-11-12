@@ -5,7 +5,6 @@ import { extname, join, relative } from "node:path";
 import { E2E_SCENARIO_ROOT } from "./harness.ts";
 import {
   ERROR_LEGS,
-  INVALID_ENTRY_SCENARIO,
   MISMATCH_LEG,
   OUTCOME_LEGS,
   REPEAT_KEY_CONTROL,
@@ -27,11 +26,11 @@ import {
  * - a registered path the tree does not have is a stale row.
  *
  * The three `definition.ts` modules are shared fixture code, not legs, and are
- * excluded by name; every other `.ts` is either a registered leg or the one declared
- * malformed fixture (`errors/invalid-entry-scenario.ts`, which the preflight refuses on
- * purpose and which is pinned by `INVALID_ENTRY_SCENARIO`).
+ * excluded by name; every other `.ts` is a registered leg. (The one exception this
+ * census used to allow - `errors/invalid-entry-scenario.ts`, a deliberately malformed
+ * module the retired loader refused - is gone with the loader: pi-workflow-simulator#68.)
  */
-const SHARED_MODULES = new Set(["definition.ts"]);
+const SHARED_MODULES = new Set(["definition.ts", "define.ts"]);
 
 function authoredModules(directory: string): string[] {
   const found: string[] = [];
@@ -65,7 +64,7 @@ const REGISTERED = LEGS.map((leg) => leg.file).sort();
 test("every authored module under scenarios/e2e is registered exactly once", () => {
   assert.equal(new Set(REGISTERED).size, REGISTERED.length, "a leg registered twice would run twice");
   assert.deepEqual(
-    censusFindings([...REGISTERED, INVALID_ENTRY_SCENARIO], authoredModules(E2E_SCENARIO_ROOT)),
+    censusFindings(REGISTERED, authoredModules(E2E_SCENARIO_ROOT)),
     [],
     "the registry and the authored tree must describe the same domain",
   );
@@ -75,15 +74,15 @@ test("every authored module under scenarios/e2e is registered exactly once", () 
 test("the domain is the tree, not a list: a leg at any depth and a stale row are both findings", () => {
   const authored = authoredModules(E2E_SCENARIO_ROOT);
   const withoutTimer = REGISTERED.filter((file) => file !== "unsupported/timer.ts");
-  const missing = censusFindings([...withoutTimer, INVALID_ENTRY_SCENARIO], authored);
+  const missing = censusFindings(withoutTimer, authored);
   assert.deepEqual(missing, ["unsupported/timer.ts: unregistered leg module"], "dropping a row must be red, not silent");
 
-  const stale = censusFindings([...REGISTERED, INVALID_ENTRY_SCENARIO, "r7/ghost.ts"], authored);
+  const stale = censusFindings([...REGISTERED, "r7/ghost.ts"], authored);
   assert.deepEqual(stale, ["r7/ghost.ts: registered but not under scenarios/e2e"], "a row with no file is stale");
 
   const deeper = `${"r7/nested".replace("r7", "future")}/leg.ts`;
   assert.deepEqual(
-    censusFindings([...REGISTERED, INVALID_ENTRY_SCENARIO], [...authored, deeper]),
+    censusFindings(REGISTERED, [...authored, deeper]),
     [`${deeper}: unregistered leg module`],
     "a module in a directory the registry never heard of is still counted",
   );

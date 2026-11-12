@@ -6,7 +6,7 @@
  * is unmatched, which is the only way to observe the exit-code-1 row: a mismatch
  * must never be reported as a violation, only as a failed prediction.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { outcomeDefinition } from "./definition.ts";
 
 export default defineScenario(

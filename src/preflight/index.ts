@@ -12,4 +12,4 @@ export {
   type BuildPreflightInput,
 } from "./build-preflight.ts";
 export { COMPATIBILITY_SOURCE, lockCompatibilitySource, type CompatibilityLock, type CompatibilityLockOptions } from "./compatibility.ts";
-export { defineScenario, readScenarioDefinition, ScenarioModuleError } from "./scenario-module.ts";
+

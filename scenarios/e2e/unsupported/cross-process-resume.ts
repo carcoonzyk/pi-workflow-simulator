@@ -4,7 +4,7 @@
  * keyed reference before any launch, and the script's catch cannot turn that into a
  * resumed session.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

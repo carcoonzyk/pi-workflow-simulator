@@ -38,7 +38,7 @@ export function scenarioHarness(): ScenarioHarness {
         cwd: fixture.cwd,
         homeDir: fixture.homeDir,
         env: fixture.env,
-        scenarioModule: fixture.module({
+        definition: fixture.definition({
           args: spec.args ?? {},
           results: spec.results,
           ...(spec.controls === undefined ? {} : { controls: spec.controls }),

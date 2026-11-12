@@ -20,7 +20,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
-import { DIRECTORIES, LEG_ROWS, SCENARIO_ROOT, carrierTarget, packagePath } from "./r9-r13-pack.ts";
+import { CARRIERS, LEG_ROWS, SCENARIO_ROOT, carrierTarget, packagePath } from "./r9-r13-pack.ts";
 
 interface Provenance {
   readonly provenanceVersion: number;
@@ -86,5 +86,8 @@ test("provenance census: no carrier is missing one, and no document is orphaned"
   assert.deepEqual(missing, [], "a carrier with no provenance document");
   assert.deepEqual(orphans, [], "a provenance document no carrier owns");
   assert.equal(declared.size, 12, "R9-R13 publish 12 carriers");
-  assert.equal(DIRECTORIES.length, 5, "the five carrier directories of R9-R13");
+  // The five TypeScript directories this table used to mirror are gone (C5); the
+  // expectation now lives entirely in the published documents, so the carrier count
+  // is the reconciliation unit rather than the directory count.
+  assert.equal(CARRIERS.length, 12, "the expectation list names twelve carriers");
 });

@@ -1,37 +1,30 @@
 /**
- * The `sanitize` command: read one `report.json`, write the two export files
- * through sibling temporary names, then read both back (pi-workflow-simulator#27
- * split this out of `src/cli/sanitize.ts`).
+ * The `sanitize` command, ReportV2 only (pi-workflow-simulator#68 item 4).
  *
- * The exit codes are the design #7 section 4 split: 2 is a refusal before anything
- * was written (including a report that claims to be a ReportV2 but is not one), 4 is
- * a write or read-back failure. `verifyWrittenExport` is not
- * decoration - a file that only *looks* written never becomes a success, and an
- * existing export is refused rather than overwritten.
+ * Design #7 section 5 keeps `params.task` and the local run paths in the original
+ * report as evidence, forbids guess-based redaction, and requires the shared copy to be
+ * produced explicitly with a list of what it dropped. Since the hard cutover that
+ * policy exists **once**, for the one report version the product still produces.
+ *
+ * The ReportV1 half did not disappear - it moved out of the package, to
+ * `scripts/legacy/sanitize-report-v1.mjs` (#44 Resolution section 4: "不被 pi 加载、不参与
+ * 新模拟、不进入发布包、不与 ReportV2 共用运行时代码"). A V1 input here is therefore a
+ * **named** refusal that says where the tool is, not a fallback branch: keeping the V1
+ * policy reachable from the product was the thing the hard cutover forbade, and a
+ * "temporarily still supported" branch would be exactly the legacy switch it forbids.
+ *
+ * Exit codes are unchanged: 2 refused before anything was written, 4 a write or
+ * read-back failure.
  */
-import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import type { ReportV1 } from "../../contracts/report.ts";
-import { validateReportV1 } from "../../contracts/report.ts";
+import { readFileSync } from "node:fs";
 import { isRecord } from "../../contracts/primitives.ts";
 import type { SimulationExitCode } from "../../report/index.ts";
 import { SANITIZE_USAGE_TEXT, parseSanitizeArgs } from "./command.ts";
+import { LEGACY_REPORT_V1_SCRIPT } from "./files.ts";
 import { runSanitizeV2Export, validateReportV2ForExport } from "./v2.ts";
 import type { SanitizeIo, SanitizeResult } from "./types.ts";
-import {
-  REMOVED_FIELDS_FILE,
-  SANITIZED_REPORT_FILE,
-  buildSanitizedReport,
-  type SanitizeRemoval,
-  type SanitizedReportV1,
-} from "./policy.ts";
-import { absoluteLeaves, readRemovedFieldRows, renderRemovedFields, validateSanitizedReportV1 } from "./validate.ts";
 
 export type { SanitizeIo, SanitizeResult } from "./types.ts";
-
-/** Exit 2 (refused before writing) versus exit 4 (the write or its read-back failed). */
-class SanitizeRefusal extends Error {}
 
 const STDIO: SanitizeIo = {
   write: (text) => {
@@ -46,50 +39,10 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function sha256(text: string): string {
-  return createHash("sha256").update(text, "utf8").digest("hex");
-}
-
-/** Write through a sibling temporary name: no partial file under the final name. */
-function writeThroughTemp(path: string, content: string): void {
-  const temporary = `${path}.tmp`;
-  writeFileSync(temporary, content, { encoding: "utf8", flag: "wx" });
-  renameSync(temporary, path);
-}
-
-/**
- * The read-back half: a file is a claim until it has been parsed again. Three
- * invariants about the *pair* of files - the document is a sanitized export and not
- * a report, no local path survived, and its markers are exactly the rows on disk
- * (both directions). Any mismatch is a write failure, never a warning.
- */
-function verifyWrittenExport(input: {
-  readonly reportPath: string;
-  readonly fieldsPath: string;
-  readonly document: SanitizedReportV1;
-  readonly removals: readonly SanitizeRemoval[];
-}): void {
-  const written: unknown = JSON.parse(readFileSync(input.reportPath, "utf8"));
-  if (validateReportV1(written).valid) {
-    throw new Error("the export validates as a report; a shared copy must not be evidence");
-  }
-  const problems = validateSanitizedReportV1(written, input.removals).problems;
-  if (problems.length > 0) {
-    throw new Error(`the written export does not implement its removal list: ${problems.map((problem) => `${problem.path}: ${problem.message}`).join("; ")}`);
-  }
-  const survived = absoluteLeaves(written);
-  if (survived.length > 0) {
-    throw new Error(`the export still carries a local absolute path at ${survived.join(", ")}: the policy did not fire there`);
-  }
-  const rows = readRemovedFieldRows(readFileSync(input.fieldsPath, "utf8"));
-  const expected = input.removals.map((removal) => `${removal.path} ${removal.policy}`);
-  const actual = rows.map((row) => `${row.path} ${row.policy}`);
-  if (actual.join("|") !== expected.join("|")) {
-    throw new Error(`${REMOVED_FIELDS_FILE} lists ${actual.length} rows, the export removed ${expected.length}: ${actual.join(", ")}`);
-  }
-  for (const path of [input.reportPath, input.fieldsPath]) {
-    if (statSync(path).size === 0) throw new Error(`${path} is empty after the read-back`);
-  }
+/** Every refusal before a write: exit 2, nothing created, the reason on stderr. */
+function refuse(io: SanitizeIo, message: string): SanitizeResult {
+  io.writeError(`${message}\n`);
+  return { exitCode: 2, dir: null, removedFieldCount: 0, message };
 }
 
 export async function runSanitizeCli(input: { readonly argv: readonly string[]; readonly io?: SanitizeIo }): Promise<SanitizeResult> {
@@ -108,68 +61,38 @@ export async function runSanitizeCli(input: { readonly argv: readonly string[]; 
   try {
     source = readFileSync(parsed.reportPath, "utf8");
   } catch (error) {
-    const message = `the report could not be read: ${messageOf(error)}`;
-    io.writeError(`${message}\n`);
-    return { exitCode: 2, dir: null, removedFieldCount: 0, message };
+    return refuse(io, `the report could not be read: ${messageOf(error)}`);
   }
   let loaded: unknown;
   try {
     loaded = JSON.parse(source);
   } catch (error) {
-    const message = `the report is not JSON: ${messageOf(error)}`;
-    io.writeError(`${message}\n`);
-    return { exitCode: 2, dir: null, removedFieldCount: 0, message };
+    return refuse(io, `the report is not JSON: ${messageOf(error)}`);
   }
-  // Version dispatch: only the report's own declared schema version picks a policy.
-  // A ReportV2 is exported by the V2 policy (which deletes path-bearing keys instead
-  // of leaving a marker); a ReportV1 keeps its original export unchanged.
+
+  // Version dispatch: the report's own declared schema version is the only input to it.
   const declaredVersion = isRecord(loaded) ? loaded["reportSchemaVersion"] : undefined;
-  if (declaredVersion === 2) {
-    // Declaration is not proof: the v2 policy only ever sees a report the ReportV2
-    // contract accepted, and a forged one is refused by name before any write.
-    const checked = validateReportV2ForExport(loaded);
-    if (!checked.ok) {
-      io.writeError(`${checked.message}\n`);
-      return { exitCode: 2, dir: null, removedFieldCount: 0, message: checked.message };
-    }
-    return runSanitizeV2Export({ reportPath: parsed.reportPath, outDir: parsed.outDir, sourceText: source, report: checked.report, io });
+  if (declaredVersion === 1) {
+    return refuse(
+      io,
+      `${parsed.reportPath} is a ReportV1 report.json, and this build only exports ReportV2: the legacy export moved out of the product (pi-workflow-simulator#68). Run 'node ${LEGACY_REPORT_V1_SCRIPT} <absolute-report.json> --out <absolute-dir>' instead.`,
+    );
   }
-  const validation = validateReportV1(loaded);
-  if (!validation.valid) {
-    const detail = validation.problems.map((problem) => `${problem.path}: ${problem.message}`).join("; ");
-    // A `reportSchemaVersion: 2` document never reaches this branch (it is dispatched
-    // above), so everything here is an unversioned or malformed document that the V1
-    // validator can describe precisely.
-    const message = `${parsed.reportPath} is not a ReportV1 report.json: ${detail}`;
-    io.writeError(`${message}\n`);
-    return { exitCode: 2, dir: null, removedFieldCount: 0, message };
+  if (declaredVersion !== 2) {
+    return refuse(
+      io,
+      `${parsed.reportPath} is not a ReportV2 report.json: reportSchemaVersion must be 2, got ${JSON.stringify(declaredVersion)}; an unversioned document is never guessed at`,
+    );
   }
-
-  const { document, removals } = buildSanitizedReport({ report: loaded as ReportV1, sourceReportSha256: sha256(source) });
-  const reportPath = join(parsed.outDir, SANITIZED_REPORT_FILE);
-  const fieldsPath = join(parsed.outDir, REMOVED_FIELDS_FILE);
-  try {
-    for (const path of [reportPath, fieldsPath]) {
-      if (existsSync(path)) throw new SanitizeRefusal(`refusing to overwrite ${path}`);
-    }
-    mkdirSync(parsed.outDir, { recursive: true });
-    writeThroughTemp(fieldsPath, renderRemovedFields({ document, removals }));
-    writeThroughTemp(reportPath, `${JSON.stringify(document, null, 2)}\n`);
-    verifyWrittenExport({ reportPath, fieldsPath, document, removals });
-  } catch (error) {
-    const message = messageOf(error);
-    io.writeError(`${message}\n`);
-    const refused = error instanceof SanitizeRefusal;
-    return { exitCode: refused ? 2 : 4, dir: null, removedFieldCount: refused ? 0 : removals.length, message };
-  }
-
-  io.write(`sanitized: ${reportPath}\nremoved fields: ${fieldsPath} (${removals.length} fields removed)\n`);
-  return { exitCode: 0, dir: parsed.outDir, removedFieldCount: removals.length, message: `${removals.length} fields removed` };
+  // Declaration is not proof: the v2 policy only ever sees a report the ReportV2
+  // contract accepted, and a forged one is refused by name before any write.
+  const checked = validateReportV2ForExport(loaded);
+  if (!checked.ok) return refuse(io, checked.message);
+  return runSanitizeV2Export({ reportPath: parsed.reportPath, outDir: parsed.outDir, sourceText: source, report: checked.report, io });
 }
 
 /** Bin entry for the subcommand; the exit code is the only signal a shell needs. */
-export async function sanitizeMain(argv: readonly string[]): Promise<number> {
+export async function sanitizeMain(argv: readonly string[]): Promise<SimulationExitCode> {
   const result = await runSanitizeCli({ argv });
   return result.exitCode;
 }
-

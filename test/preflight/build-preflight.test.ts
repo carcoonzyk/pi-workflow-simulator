@@ -29,6 +29,7 @@ function build(fixture: PreflightFixture, overrides: Partial<BuildPreflightInput
     cwd: fixture.cwd,
     homeDir: fixture.homeDir,
     env: fixture.env,
+    definition: fixture.definition(),
     ...overrides,
   });
 }
@@ -39,7 +40,7 @@ function failedKinds(result: ReturnType<typeof build>): readonly string[] {
 
 test("an ok preflight assembles identity, agents, budget, args and target from one pass", () => {
   withFixture((fixture) => {
-    const result = build(fixture, { scenarioModule: fixture.module() });
+    const result = build(fixture, { definition: fixture.definition() });
 
     assert.equal(result.status, "ok");
     assert.deepEqual(result.errors, []);
@@ -64,7 +65,7 @@ test("an ok preflight assembles identity, agents, budget, args and target from o
 test("args are normalized through the vendored normalizer, not passed through", () => {
   withFixture((fixture) => {
     const args = { round: 2, nested: { lanes: [1, 2, { deep: true }] }, note: "kept" };
-    const result = build(fixture, { scenarioModule: fixture.module({ args }) });
+    const result = build(fixture, { definition: fixture.definition({ args }) });
 
     assert.equal(result.status, "ok");
     assert.deepEqual(result.args, args);
@@ -74,7 +75,7 @@ test("args are normalized through the vendored normalizer, not passed through", 
 
 test("non-JSON args fail the preflight with the args kind and never reach a simulation", () => {
   withFixture((fixture) => {
-    const result = build(fixture, { scenarioModule: fixture.module({ args: { run: () => 1 } }) });
+    const result = build(fixture, { definition: fixture.definition({ args: { run: () => 1 } }) });
 
     assert.equal(result.status, "failed");
     assert.deepEqual(failedKinds(result), ["args"]);
@@ -85,12 +86,12 @@ test("non-JSON args fail the preflight with the args kind and never reach a simu
 
 test("a missing, empty or non-absolute cwd fails with its own cwd kind", () => {
   withFixture((fixture) => {
-    const module = fixture.module();
+    const definition = fixture.definition();
     const cases: readonly (readonly [string, BuildPreflightInput, RegExp])[] = [
-      ["omitted", { scenarioPath: fixture.scenarioPath, scenarioModule: module }, /cwd/u],
-      ["empty", { scenarioPath: fixture.scenarioPath, cwd: "", scenarioModule: module }, /cwd/u],
-      ["relative", { scenarioPath: fixture.scenarioPath, cwd: "work/project", scenarioModule: module }, /absolute/u],
-      ["absent directory", { scenarioPath: fixture.scenarioPath, cwd: join(fixture.root, "gone"), scenarioModule: module }, /directory/u],
+      ["omitted", { scenarioPath: fixture.scenarioPath, definition }, /cwd/u],
+      ["empty", { scenarioPath: fixture.scenarioPath, cwd: "", definition }, /cwd/u],
+      ["relative", { scenarioPath: fixture.scenarioPath, cwd: "work/project", definition }, /absolute/u],
+      ["absent directory", { scenarioPath: fixture.scenarioPath, cwd: join(fixture.root, "gone"), definition }, /directory/u],
     ];
     for (const [label, input, pattern] of cases) {
       const result = buildPreflight({ homeDir: fixture.homeDir, env: fixture.env, ...input });
@@ -102,25 +103,30 @@ test("a missing, empty or non-absolute cwd fails with its own cwd kind", () => {
     }
     // The shell cwd is never a fallback: the omitted case used the real process
     // cwd candidate nowhere, so the result names no cwd at all.
-    assert.equal(buildPreflight({ scenarioPath: fixture.scenarioPath, scenarioModule: module }).cwd, "");
+    assert.equal(buildPreflight({ scenarioPath: fixture.scenarioPath, definition }).cwd, "");
   });
 });
 
-test("a scenario that does not load fails with the scenario kind", () => {
+test("a preflight without a definition is a named scenario refusal, not a crash", () => {
+  // The retired shape checker (`defineScenario`) answered "is this module a
+  // scenario?" because the product loaded modules from a path. With that loader gone
+  // (pi-workflow-simulator#68) the only runtime input is a JSON document, whose shape
+  // the A1 schema owns (`test/scenario/json/schema.test.ts:94` pins the same
+  // return/throw rule), and the only other producer is typed. What still has to be
+  // true here is that a *missing* value is a named refusal and not a TypeError from
+  // inside the target reader.
   withFixture((fixture) => {
-    const cases: readonly (readonly [string, unknown, RegExp])[] = [
-      ["no module supplied", undefined, /scenario module/u],
-      ["no default export", { named: fixture.definition() }, /default export/u],
-      ["malformed target digest", { default: fixture.definition({ target: { path: "../fixtures/target.js", sha256: "nope" } }) }, /scenario\.target\.sha256/u],
-      ["missing args", { default: { ...fixture.definition(), args: undefined } }, /scenario\.args/u],
-      ["a result entry with both return and throw", { default: fixture.definition({ results: [{ when: { key: "a" }, return: { ok: true, output: "x" }, throw: { name: "Error", message: "boom" } }] }) }, /scenario\.results\[0\]/u],
-      ["a throw entry that is not { name, message }", { default: fixture.definition({ results: [{ when: { key: "a" }, throw: { message: "boom" } }] }) }, /scenario\.results\[0\]\.throw\.name/u],
-    ];
-    for (const [label, scenarioModule, pattern] of cases) {
-      const result = build(fixture, { scenarioModule });
-      assert.equal(result.status, "failed", label);
-      assert.deepEqual(failedKinds(result), ["scenario"], label);
-      assert.match(result.errors[0]?.message ?? "", pattern, label);
+    for (const definition of [undefined, null]) {
+      const result = buildPreflight({
+        scenarioPath: fixture.scenarioPath,
+        cwd: fixture.cwd,
+        homeDir: fixture.homeDir,
+        env: fixture.env,
+        definition,
+      } as unknown as BuildPreflightInput);
+      assert.equal(result.status, "failed");
+      assert.deepEqual(failedKinds(result), ["scenario"]);
+      assert.match(result.errors[0]?.message ?? "", /no scenario definition was supplied/u);
     }
   });
 });
@@ -129,7 +135,7 @@ test("a target whose bytes do not match the scenario digest fails with the targe
   withFixture((fixture) => {
     const claimed = "b".repeat(64);
     const result = build(fixture, {
-      scenarioModule: fixture.module({ target: { path: "../fixtures/target.js", sha256: claimed } }),
+      definition: fixture.definition({ target: { path: "../fixtures/target.js", sha256: claimed } }),
     });
 
     assert.equal(result.status, "failed");
@@ -143,7 +149,7 @@ test("a target whose bytes do not match the scenario digest fails with the targe
 test("a target that cannot be read fails with the target kind", () => {
   withFixture((fixture) => {
     const result = build(fixture, {
-      scenarioModule: fixture.module({ target: { path: "../fixtures/absent.js", sha256: fixture.digest() } }),
+      definition: fixture.definition({ target: { path: "../fixtures/absent.js", sha256: fixture.digest() } }),
     });
     assert.equal(result.status, "failed");
     assert.deepEqual(failedKinds(result), ["target"]);
@@ -155,7 +161,7 @@ test("a statically named agent the catalog cannot resolve fails with the agent k
   withFixture((fixture) => {
     const script = DEFAULT_SCRIPT.replace('"worker"', '"ghost"');
     fixture.writeTarget(script);
-    const result = build(fixture, { scenarioModule: fixture.module() });
+    const result = build(fixture, { definition: fixture.definition() });
 
     assert.equal(result.status, "failed");
     assert.deepEqual(failedKinds(result), ["agent"]);
@@ -166,7 +172,7 @@ test("a statically named agent the catalog cannot resolve fails with the agent k
 test("an agent catalog with no launchable definition fails instead of validating nothing", () => {
   withFixture(
     (fixture) => {
-      const result = build(fixture, { scenarioModule: fixture.module() });
+      const result = build(fixture, { definition: fixture.definition() });
       assert.equal(result.status, "failed");
       assert.deepEqual(failedKinds(result), ["agent"]);
       assert.match(result.errors[0]?.message ?? "", /no launchable agents/u);
@@ -178,7 +184,7 @@ test("an agent catalog with no launchable definition fails instead of validating
 test("a definition file that cannot be parsed fails with the agent kind, naming the file", () => {
   withFixture(
     (fixture) => {
-      const result = build(fixture, { scenarioModule: fixture.module() });
+      const result = build(fixture, { definition: fixture.definition() });
       assert.equal(result.status, "failed");
       assert.deepEqual(failedKinds(result), ["agent"]);
       assert.match(result.errors[0]?.message ?? "", /broken\.md/u);
@@ -198,7 +204,7 @@ test("a spawn budget smaller than the static launch minimum fails with the valid
       ].join("\n"),
     );
     const result = build(fixture, {
-      scenarioModule: fixture.module(),
+      definition: fixture.definition(),
       env: { [BUDGET_ENV]: "2" },
     });
 
@@ -218,7 +224,7 @@ test("a dynamic launch keeps its upstream warning and proves no static minimum",
         "return result.output;",
       ].join("\n"),
     );
-    const result = build(fixture, { scenarioModule: fixture.module({ args: { key: "a" } }) });
+    const result = build(fixture, { definition: fixture.definition({ args: { key: "a" } }) });
 
     assert.equal(result.status, "ok");
     assert.deepEqual(result.spawnBudget, { limit: 64, required: 0 });
@@ -239,7 +245,7 @@ test("a compatibility source that is not the vendored baseline fails with the so
       { ...COMPATIBILITY_SOURCE, license: "Apache-2.0" },
     ];
     for (const compatibilitySource of cases) {
-      const result = build(fixture, { scenarioModule: fixture.module(), compatibilitySource });
+      const result = build(fixture, { definition: fixture.definition(), compatibilitySource });
       assert.equal(result.status, "failed", JSON.stringify(compatibilitySource));
       assert.deepEqual(failedKinds(result), ["source"]);
       assert.equal(result.compatibilitySource.commit, COMPATIBILITY_SOURCE.commit, "the pinned source is reported, not the claim");
@@ -250,7 +256,7 @@ test("a compatibility source that is not the vendored baseline fails with the so
 test("every independent defect is reported in one failed preflight, not one per run", () => {
   withFixture((fixture) => {
     const result = build(fixture, {
-      scenarioModule: fixture.module({ args: { bad: () => 1 } }),
+      definition: fixture.definition({ args: { bad: () => 1 } }),
       compatibilitySource: { ...COMPATIBILITY_SOURCE, version: "9.9.9" },
     });
 

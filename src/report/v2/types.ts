@@ -13,9 +13,10 @@
  *   the assertion implementation;
  * - `checks[]` adds `predicate`, the `ID@version` that actually judged the check.
  *
- * ReportV1 is *not* replaced: the legacy TS path keeps producing it (hard cutover
- * belongs to C5/C6, ticket #53 boundary). The two live side by side, in different
- * directories and with different schema versions.
+ * ReportV1 is *not* re-produced: since the hard cutover (pi-workflow-simulator#68) no
+ * production module builds one. Its contract (`contracts/report.ts`) survives as the
+ * frozen shape the retired evidence and the legacy sanitizer script are described
+ * against, and the two versions never share a schema version.
  */
 import type { CompatibilitySource, PreflightResult } from "../../contracts/preflight.ts";
 import type { ReportArtifacts, ReportCall, ReportControl, ReportExecution, ReportExpectation } from "../../contracts/report.ts";

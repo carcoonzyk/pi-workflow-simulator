@@ -17,7 +17,7 @@ import { renderRemovedFieldsV2, validateSanitizedReportV2 } from "../../report/v
 import { sanitizeReportV2, type SanitizedReportV2 } from "../../report/v2/sanitize.ts";
 import type { ReportV2 } from "../../report/v2/types.ts";
 import { validateReportV2 } from "../../report/v2/validate.ts";
-import { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE } from "./policy.ts";
+import { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE } from "./files.ts";
 import type { SanitizeIo, SanitizeResult } from "./types.ts";
 
 /**

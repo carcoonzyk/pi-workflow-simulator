@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isRecord } from "../../src/contracts/primitives.ts";
-import { loadScenarioModule } from "../../src/cli/index.ts";
+import { validateScenario } from "../../src/cli/index.ts";
 import {
   ScenarioTableError,
   composeVerdict,
@@ -9,8 +9,9 @@ import {
   prepareScenarioData,
 } from "../../src/scenario/index.ts";
 import { ERROR_CHECK_NAMES } from "../../scenarios/e2e/errors/definition.ts";
-import { legPath, runLeg } from "./harness.ts";
-import { ERROR_LEGS, INVALID_ENTRY_SCENARIO, REPEAT_KEY_CONTROL } from "./registry.ts";
+import { DRAFT_SINGLE, makeV2Fixture } from "../report/v2-fixtures.ts";
+import { runLeg } from "./harness.ts";
+import { ERROR_LEGS, REPEAT_KEY_CONTROL } from "./registry.ts";
 
 /**
  * Scenario-data defects are SIMULATION_ERROR, never VIOLATION (#23 item 3).
@@ -100,13 +101,27 @@ test("a script cannot reach duplicate-match: the kernel refuses the repeat befor
   assert.equal(result.verdict, "PASS", "the control leg asserts the kernel refusal as a normal fact");
 });
 
-test("a malformed entry is refused by the preflight, and the table seam keeps the SIMULATION_ERROR path", async () => {
-  const load = await loadScenarioModule(legPath(INVALID_ENTRY_SCENARIO));
-  assert.equal(load.ok, false, "the malformed module cannot be loaded as a scenario");
-  if (load.ok) return;
-  assert.equal(load.error.kind, "scenario");
-  assert.match(load.error.message, /takes exactly one of return\/throw, got neither/u);
-  assert.match(load.error.message, /scenario\.results\[0\]/u, "the refusal names the offending entry");
+test("a malformed entry is refused before any run, and the table seam keeps the SIMULATION_ERROR path", async () => {
+  // The retired module loader refused this shape when it imported the module
+  // (`defineScenario` answered "takes exactly one of return/throw"). With the loader
+  // gone (pi-workflow-simulator#68) the refusal moved to where the bytes now arrive:
+  // the A1 schema, before a ScenarioDefinition exists at all.
+  const fixture = makeV2Fixture();
+  try {
+    fixture.base.write(DRAFT_SINGLE, fixture.base.single({ results: [{ when: { key: "lane-a" } }] }));
+    const outcome = validateScenario({
+      scenarioPath: fixture.base.pathOf(DRAFT_SINGLE),
+      cwd: fixture.base.cwd,
+      packageRoot: fixture.packageRoot,
+    });
+    assert.equal(outcome.status, "invalid", "a result entry with neither return nor throw is refused");
+    assert.ok(
+      outcome.issues.some((issue) => issue.pointer.startsWith("/results/0")),
+      "the refusal names the offending entry: " + JSON.stringify(outcome.issues),
+    );
+  } finally {
+    fixture.dispose();
+  }
 
   // Defence in depth: the table consumer keeps its own guard for the same shape.
   assert.throws(

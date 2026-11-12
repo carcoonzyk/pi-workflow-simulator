@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { relative } from "node:path";
+import { join, relative } from "node:path";
 import { buildCatalogIndex } from "../../src/catalog/build.ts";
 import { runCli } from "../../src/cli/index.ts";
 import { passCheck } from "../scenario/compile/fixtures.ts";
@@ -172,21 +172,24 @@ test("a stale index entry is refused at run time instead of simulating old conte
   }
 });
 
-test("the legacy .ts path still produces ReportV1 (the hard cutover is C5/C6)", async () => {
-  const fixture = makeDeliveryFixture();
+test("the retired .ts path is refused by name instead of producing a report", async () => {
+  // The hard cutover (pi-workflow-simulator#68) deleted the module loader and the
+  // ReportV1 builder it fed. The same path that used to exit 0 with a V1 report now
+  // exits 2 with the named refusal - and writes nothing.
+  const fixture = fixtureWithDraft();
   try {
     const result = await runCli({
-      argv: ["run", DEMO_PASS_SCENARIO, "--cwd", fixture.cwd],
-      env: fixture.env,
-      homeDir: fixture.homeDir,
+      argv: ["run", DEMO_PASS_SCENARIO, "--cwd", fixture.base.cwd],
+      env: {},
+      homeDir: fixture.base.homeDir,
       io: SILENT,
     });
-    assert.equal(result.exitCode, 0);
-    assert.ok(result.outcome?.artifacts !== null && result.outcome?.artifacts !== undefined);
-    assert.equal(result.outcome.scenarioIdentity, null, "the legacy path has no v2 identity");
-    const report = JSON.parse(readFileSync(result.outcome.artifacts.reportPath, "utf8")) as Record<string, unknown>;
-    assert.equal(report["reportSchemaVersion"], 1);
-    assert.equal(validateReportV2(report).valid, false, "a V1 report is never read as V2");
+    assert.equal(result.exitCode, 2);
+    assert.equal(result.outcome?.outcomeCategory, "preflight-refused");
+    assert.equal(result.outcome?.artifacts, null, "a refused input produces no report at all");
+    assert.equal(result.outcome?.scenarioIdentity, null, "nothing was read, so no identity is invented");
+    assert.match(result.outcome?.message ?? "", /scenario\.unsupported-format/u);
+    assert.equal(existsSync(join(fixture.base.cwd, "artifacts")), false, "no evidence tree either");
   } finally {
     fixture.dispose();
   }
@@ -195,9 +198,9 @@ test("the legacy .ts path still produces ReportV1 (the hard cutover is C5/C6)", 
 test("an unsupported extension is refused by name, not silently loaded", async () => {
   const fixture = fixtureWithDraft();
   try {
-    // A .yaml path is not a JSON v2 input, so it goes to the legacy loader, which is
-    // the one place that names the extensions it accepts. Exit 2 either way, and no
-    // simulation was started.
+    // A .yaml path used to reach the legacy loader, which named the module
+    // extensions it accepted. Now the format gate refuses it by name, before
+    // anything is read: same exit code, a better reason.
     const path = `${fixture.base.cwd}/thing.yaml`;
     mkdirSync(fixture.base.cwd, { recursive: true });
     writeFileSync(path, "kind: Scenario\n");
@@ -205,7 +208,9 @@ test("an unsupported extension is refused by name, not silently loaded", async (
     const { exitCode, outcome } = await run(fixture, ["run", path, "--cwd", fixture.base.cwd]);
     assert.equal(exitCode, 2);
     assert.equal(outcome.outcomeCategory, "preflight-refused");
-    assert.match(outcome.message, /must end in \.ts, \.js, \.mjs/u);
+    assert.equal(outcome.issues[0]?.code, "unsupported-format", "the refusal is named, not a default branch");
+    assert.match(outcome.message, /scenario\.unsupported-format/u);
+    assert.match(outcome.message, /"\.yaml"/u, "the message carries the suffix it actually saw");
     assert.equal(outcome.artifacts, null);
   } finally {
     fixture.dispose();

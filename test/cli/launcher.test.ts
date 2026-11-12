@@ -23,7 +23,7 @@ test("bin/ scans clean: the launcher imports the CLI and holds no dispatch surfa
     const source = readFileSync(join(BIN_DIR, file), "utf8");
     assert.deepEqual(scanSource(source, `bin/${file}`), [], `bin/${file} must not reach a process, network or runtime import`);
     assert.match(source, /from "\.\.\/src\/cli\/index\.ts"/u, "the launcher delegates to the CLI");
-    assert.equal(source.includes("import("), false, "the only dynamic import of this package lives in src/cli/load-scenario.ts");
+    assert.equal(source.includes("import("), false, "the launcher holds no dynamic import; since #68 src/** has none at all");
     assert.ok(source.split("\n").length < 40, "a launcher that grows is logic that belongs in the CLI");
   }
 });

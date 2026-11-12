@@ -36,6 +36,16 @@ export const AUTHORING_FIXTURE_SHA256 = "6dd0d01633420b1665cdce75c1950b710207499
 export const PINNED_AETHER_SHA256 = "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb";
 /** The LivingMemory digest the published catalog asset pins. */
 export const PINNED_LIVINGMEMORY_SHA256 = "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e";
+/**
+ * The digest the R15 legs were authored against, frozen here after the TypeScript
+ * modules that used to record it were deleted (pi-workflow-simulator#68).
+ *
+ * It cannot be recomputed from anything: the authoring bytes are gone, which is
+ * exactly why `authoring.recoverable` is false. Keeping the literal is the point -
+ * the guard now compares the shipped metadata with a value the metadata cannot move,
+ * instead of with a module that is no longer in the tree.
+ */
+export const AUTHORING_LIVINGMEMORY_SHA256 = "6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4";
 
 /**
  * The legs whose authoring digest differs from the digest they pin: 12 carried R14
@@ -145,10 +155,10 @@ export function carrierProvenance(leg: MigrationLeg): CarrierProvenance {
       break;
     }
     case "ts-module":
-      if (leg.definition.target.sha256 !== provenance.authoring.sha256) {
-        fail(carrier, ": authoring.sha256 is not the digest the legacy TS module still records (" + leg.definition.target.sha256 + ")");
+      if (AUTHORING_LIVINGMEMORY_SHA256 !== provenance.authoring.sha256) {
+        fail(carrier, ": authoring.sha256 is not the recorded authoring digest (" + AUTHORING_LIVINGMEMORY_SHA256 + ")");
       }
-      if (provenance.authoring.recoverable !== false) fail(carrier, ": the legacy module records the digest, the authoring bytes are gone");
+      if (provenance.authoring.recoverable !== false) fail(carrier, ": the authoring bytes are gone, so they are not recoverable");
       break;
     case "pinned":
       if (provenance.authoring.sha256 !== target.sha256) fail(carrier, ": a pinned-authored leg's authoring digest must be the digest it pins");
@@ -157,26 +167,9 @@ export function carrierProvenance(leg: MigrationLeg): CarrierProvenance {
   return provenance;
 }
 
-/** Where a leg's authoring-time replay must run: the frozen bytes, or the pinned asset. */
-export interface AuthoringBinding {
-  /** The bytes a replay can actually read. */
-  readonly target: { readonly path: string; readonly sha256: string };
-  /** False only when the authoring bytes are gone (R15); the pinned replay is then the evidence. */
-  readonly authoringBytesAvailable: boolean;
-}
-
-/**
- * The target a leg's authoring-time differential binds to.
- *
- * A `frozen-fixture` leg replays against the committed authoring bytes; a `pinned`
- * leg's authoring bytes *are* the published asset; a `ts-module` leg's authoring
- * bytes are gone, so it binds to the pinned asset and reports that the authoring
- * bytes were never available (contract #69: replay equivalence only).
- */
-export function authoringBinding(leg: MigrationLeg): AuthoringBinding {
-  const provenance = carrierProvenance(leg);
-  if (provenance.authoring.recordedBy === "frozen-fixture") {
-    return { target: { path: AUTHORING_FIXTURE, sha256: provenance.authoring.sha256 }, authoringBytesAvailable: true };
-  }
-  return { target: { path: packagePath(carrierTarget(leg).path), sha256: carrierTarget(leg).sha256 }, authoringBytesAvailable: provenance.authoring.recordedBy === "pinned" };
-}
+// `authoringBinding()` lived here: it handed the deleted #69 authoring-time replay the
+// bytes that replay had to read. With the TypeScript legs gone (C5) nothing can
+// replay the authoring bytes, so the function had no caller left. What survives is
+// the machine-readable record it consumed - `authoring.recordedBy`/`sha256`/
+// `recoverable`, guarded above - plus the frozen result table in
+// `docs/evidence/C/r14-r15-migration.md` §2.

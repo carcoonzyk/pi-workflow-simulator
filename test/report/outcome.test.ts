@@ -107,8 +107,6 @@ function outcomeOf(category: SimulationOutcomeCategory): SimulationOutcome {
     exitCode: exitCodeFor(category),
     verdict,
     expectationMatched: null,
-    scenarioPath: null,
-    targetPath: null,
     scenarioIdentity: null,
     issues: [],
     artifacts: null,
@@ -142,7 +140,7 @@ test("a usage error is a real outcome, not an unreachable enum member", () => {
   assert.equal(outcome.verdict, null);
   assert.equal(outcome.expectationMatched, null);
   assert.equal(outcome.artifacts, null, "nothing ran, so nothing was written");
-  assert.equal(outcome.scenarioPath, null);
+  assert.equal(Object.hasOwn(outcome, "scenarioPath"), false, "the retired duplicate is gone, not nulled");
   assert.deepEqual(outcome.failedChecks, []);
   assert.deepEqual(outcome.faultCodes, []);
   assert.deepEqual(outcome.checks, { passed: 0, failed: 0, error: 0 });

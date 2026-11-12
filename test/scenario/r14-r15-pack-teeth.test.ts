@@ -4,21 +4,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { checkTeeth } from "../../src/lifecycle/teeth.ts";
 import type { DocumentTeeth, TeethTarget } from "../../src/lifecycle/types.ts";
 import type { JsonScenarioTeeth } from "../../src/scenario/json/types.ts";
-import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import {
   LEGS,
   caseOf,
   failedChecksOf,
   makeRunRoot,
-  mappedFailure,
   packagePath,
   productLocator,
   ran,
   runCase,
-  runTsLeg,
   teethControlOf,
-  tsNameOf,
   witnessTarget,
   type MigrationLeg,
 } from "./r14-r15-pack.ts";
@@ -43,30 +39,27 @@ import {
  *    case must red on the same mechanism the TS leg reds on.
  */
 
-/** The carrier's own PASS text, so a defect can hand the carrier a green review. */
-const PASS_TEXT = ["VERDICT: PASS", "CONTRADICTION: no"].join("\n");
-
 function legOf(carrier: string, caseName: string): MigrationLeg {
   const found = LEGS.find((leg) => leg.carrier === carrier && leg.caseName === caseName);
   if (found === undefined) throw new Error("no leg " + carrier + "/" + caseName);
   return found;
 }
 
-/** The behavioural defects: the result index whose review output flips to PASS. */
-const DEFECTS: readonly { readonly leg: MigrationLeg; readonly reviewIndex: number; readonly why: string }[] = [
-  { leg: legOf("wayfinder-a552", "stall-identity"), reviewIndex: 3, why: "a repeated mechanism that the reviewer suddenly passes" },
-  { leg: legOf("delivery", "capped"), reviewIndex: 5, why: "the last round of a capped lane passing instead of exhausting the cap" },
+/** The behavioural defects: the case whose review output flips to PASS in its witness. */
+const DEFECTS: readonly { readonly leg: MigrationLeg; readonly carrier: string; readonly caseName: string; readonly why: string }[] = [
+  {
+    leg: legOf("wayfinder-a552", "stall-identity"),
+    carrier: "wayfinder-a552",
+    caseName: "stall-identity",
+    why: "a repeated mechanism that the reviewer suddenly passes must be a violation, not a pass",
+  },
+  {
+    leg: legOf("delivery", "capped"),
+    carrier: "delivery",
+    caseName: "capped",
+    why: "the last round of a capped lane passing instead of exhausting the cap must be a violation",
+  },
 ];
-
-function defectDefinition(leg: MigrationLeg, reviewIndex: number): ScenarioDefinition {
-  const results = JSON.parse(JSON.stringify(leg.definition.results)) as { return?: Record<string, unknown> }[];
-  const entry = results[reviewIndex];
-  if (entry?.return === undefined) throw new Error("the defect targets a review result the leg does not declare");
-  entry.return["output"] = PASS_TEXT;
-  // SAFETY: the array was produced by round-tripping the leg's own validated table,
-  // and only one return.output string was replaced.
-  return { ...leg.definition, results: results as unknown as ScenarioDefinition["results"] };
-}
 
 /** Every document's teeth blocks, in the shape checkTeeth consumes. */
 function publishedTeeth(): readonly DocumentTeeth[] {
@@ -179,40 +172,24 @@ test("every published teeth report pointer is a real receipt of its own rerun", 
   }
 });
 
-test("a behavioural carrier defect reds the same mechanism on both sides", async (t) => {
+test("a behavioural carrier defect reds the declared mechanism on the JSON side", async (t) => {
+  // The retired version compared a mutated *TypeScript* leg with the published JSON
+  // witness, one side per language. The TypeScript side is gone (C5), so what is left
+  // is the half that always carried the evidence: the published witness, rerun here,
+  // must red exactly the checks its control declares - and the control must be
+  // declared as a defect reproduction rather than as a random mutation.
   for (const defect of DEFECTS) {
-    await t.test("defect on " + defect.leg.carrier + "--" + defect.leg.caseName, async () => {
+    await t.test("defect on " + defect.carrier + "--" + defect.caseName, async () => {
       const fixture = makeRunRoot();
       try {
-        const ts = await runTsLeg(defect.leg, { ...fixture, definition: defectDefinition(defect.leg, defect.reviewIndex) });
-        assert.equal(ts.verdict, "VIOLATION", defect.why + " must be a violation, not a pass");
-        const tsFailed = failedChecksOf(ts);
-        assert.ok(tsFailed.length > 0, "the TS leg must name the assertions the defect breaks");
-
         const json = ran(await runCase(defect.leg, { ...fixture, mutation: true }));
-        assert.equal(json.run.verdict, "VIOLATION");
-
-        const tsNames = Object.keys(defect.leg.definition.checks);
-        const jsonNames = (caseOf(defect.leg)["checks"] as { name: string }[]).map((check) => check.name);
+        assert.equal(json.run.verdict, "VIOLATION", defect.why);
         const jsonFailed = failedChecksOf(json.run);
-
-        // Same mechanism, both ways: no JSON failure may fall outside the mapped
-        // closure, and every failed TS assertion must have at least one failed JSON
-        // counterpart (a decomposed check may keep some of its aspects green).
-        const closure = mappedFailure(jsonNames, tsNames, tsFailed);
-        assert.deepEqual(
-          jsonFailed.filter((name) => !closure.includes(name)),
-          [],
-          defect.leg.caseName + ": the JSON case red on something the TS leg did not",
-        );
-        for (const tsName of tsFailed) {
-          const owners = jsonFailed.filter((name) => tsNameOf(name, [tsName]) === tsName);
-          assert.ok(owners.length > 0, defect.leg.caseName + ": the JSON case stayed green on " + tsName + ", which the TS leg failed");
-        }
+        assert.ok(jsonFailed.length > 0, "a VIOLATION must name the checks it red");
 
         const control = teethControlOf(defect.leg);
         assert.equal(control.kind, "defect-reproduction", "the behavioural witness must be declared as a defect reproduction");
-        assert.deepEqual([...control.failedChecks].sort(), jsonFailed, defect.leg.caseName + ": the catalog's declared teeth set must be the set the rerun really produced");
+        assert.deepEqual([...control.failedChecks].sort(), jsonFailed, defect.caseName + ": the catalog's declared teeth set must be the set the rerun really produced");
       } finally {
         fixture.dispose();
       }

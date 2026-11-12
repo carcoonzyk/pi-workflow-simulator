@@ -68,8 +68,6 @@ export const STRUCTURED_OUTCOME_FIELDS = [
   "exitCode",
   "verdict",
   "expectationMatched",
-  "scenarioPath",
-  "targetPath",
   "scenarioIdentity",
   "issues",
   "failedChecks",
@@ -89,8 +87,6 @@ export const OUTCOME_FIELD_SCHEMAS: Readonly<Record<StructuredOutcomeField, unkn
   exitCode: { type: "number" },
   verdict: NULLABLE_STRING,
   expectationMatched: { anyOf: [{ type: "boolean" }, { type: "null" }] },
-  scenarioPath: NULLABLE_STRING,
-  targetPath: NULLABLE_STRING,
   scenarioIdentity: SCENARIO_IDENTITY_SCHEMA,
   issues: VALIDATION_ISSUES_SCHEMA,
   failedChecks: { type: "array", items: { type: "string" } },
@@ -115,7 +111,7 @@ export const SELECTOR_PARAMETERS = {
     scenario: {
       type: "string",
       description:
-        "Absolute path to the scenario. .scenario.json/.pack.json use the JSON v2 pipeline; .ts/.js/.mjs keep the legacy module path. Relative paths and package names are refused.",
+        "Absolute path to a .scenario.json or .pack.json. Relative paths, package names and any other suffix are refused by name (scenario.unsupported-format): scenario modules are never executed.",
     },
     catalogId: {
       type: "string",

@@ -3,7 +3,7 @@
  * PASS. The rejection is an execution fact; the check set decides whether it is a
  * violation. A runner that turned "the target threw" into VIOLATION fails here.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { outcomeDefinition } from "./definition.ts";
 
 export default defineScenario(

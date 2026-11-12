@@ -64,7 +64,7 @@ export async function runJsonScenarioCase(input: RunJsonScenarioInput): Promise<
       ...(input.env === undefined ? {} : { env: input.env }),
       ...(input.homeDir === undefined ? {} : { homeDir: input.homeDir }),
       ...(input.watchdogMs === undefined ? {} : { watchdogMs: input.watchdogMs }),
-      scenarioModule: { default: scenario.definition },
+      definition: scenario.definition,
     });
     return {
       status: "ran",

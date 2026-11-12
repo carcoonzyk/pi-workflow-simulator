@@ -1,61 +1,49 @@
 /**
- * The R14/R15 carrier table (lane C1, pi-workflow-simulator#64).
+ * The R14/R15 published-carrier table (lane C1 pi-workflow-simulator#64; made
+ * TypeScript-free by C5, pi-workflow-simulator#68 item 5).
  *
- * Every migrated leg keeps its TS module next to the JSON case it became, so the
- * differential in r14-r15-pack-migration.test.ts runs both sides of the same
- * incident. Four facts live here and nowhere else:
+ * C1 migrated 30 frozen legs into 8 carrier documents and proved each one reproduced
+ * its TypeScript leg on four axes. **The TypeScript side is now gone** (C5 deleted
+ * `scenarios/r14-wayfinder-loop` and `scenarios/r15-delivery`), so this
+ * file no longer requires a module or re-binds a digest at run time. What it keeps:
  *
- * - **which** catalog document and case a TS leg became;
- * - the **one** dispatch table both sides share (the pack's args/target);
- * - the **check-name decomposition** rule: a JSON check is either the TS check's
- *   own name or "<ts check>/<aspect>". A single TS assertion that needs three
- *   predicates (status + rounds + oracle) is spelled that way, and census()
- *   refuses either a dropped TS check or an invented JSON one;
- * - **where the witnesses live**: a teeth control is resolved through the product's
- *   own locator (scenarios/catalog + scenarios/candidates), never through a path
- *   this file invents. runCase(..., {mutation: true}) therefore simulates exactly
- *   the document the published control names.
+ * - **the expectation list**: which carrier document and case each frozen leg became,
+ *   so `reconcile()` can compare it with the documents that ship, in both directions;
+ * - the JSON-only accessors the teeth/provenance tests need (`carrierDocument`,
+ *   `caseOf`, `carrierTarget`, `teethControlOf`, `witnessTarget`, `packagePath`);
+ * - `authoredAt`, the machine-readable authoring anchor class, which the provenance
+ *   guard compares against `provenance/<carrier>.json` (#69's two evidence chains).
  *
- * ## Why the legacy modules are loaded by path
+ * ## What retired with the modules, and where it went
  *
- * The R14/R15 modules are the *migrated* artifacts, not the destination: they were
- * authored before the strict TS gate, and a static import would drag their
- * pre-existing type debt into "npm run typecheck" for every future run. They are
- * therefore required by absolute path and handed to the runner, which validates
- * the shape itself (readScenarioDefinition) exactly as it does for a real caller.
- * The bytes are the committed bytes either way.
+ * | retired here | replaced by |
+ * | --- | --- |
+ * | `runTsLeg` + the 30-leg four-axis differential (`r14-r15-pack-migration.test.ts`) | `test/scenario/catalog-corpus-replay.test.ts`: every published case re-runs and must land on its own declared verdict and failure set - 30 R14/R15 legs included |
+ * | the #69 authoring-time replay (`r14-r15-pack-authoring.test.ts`, which re-bound the frozen `6dd0d016…` bytes per leg) | the frozen record (`docs/evidence/C/r14-r15-migration.md` §2: 17/17 legs equal) + the per-carrier `provenance/*.json` `authoring.sha256`/`recoverable` fields, which `r14-r15-pack-provenance.ts` guards. A replay needs the deleted module, so this is a **dropped invariant**, stated in `docs/evidence/C/structural-guards-c5.md` |
+ * | `census`/`tsNameOf`/`mappedFailure` (TS assertion ↔ JSON check) | the frozen differential record; the TS names no longer exist to census |
+ * | `reconcileDirectory` (TS files ↔ table) | `reconcile()` below (catalog documents ↔ this table) |
  *
- * ## The target anchor
+ * ## The frontier target anchor
  *
- * Two carriers were authored against a script digest that later moved on, so 25 of
- * the legs replay against a target whose bytes differ from the ones they were
- * written against (12 carried R14 legs at 6dd0d016..., pinned at 7cde1786...; 13
- * R15 legs at 6d1af38f..., pinned at be697301...). Contract #44 section Q5 forbids
- * an automatic re-anchor, so the old modules stay byte-identical. Where each leg's
- * authoring digest is recorded lives in `r14-r15-pack-provenance.ts`: as a machine-
- * readable field of the carrier's own provenance metadata, never as prose the guard
- * has to scrape. Five further R14 legs (a5xx) were authored against the pinned
- * bytes, so they are not re-anchored at all.
+ * Two carriers were authored against a digest that later moved on (12 R14 legs at
+ * `6dd0d016…`, pinned at `7cde1786…`; 13 R15 legs at `6d1af38f…`, pinned at
+ * `be697301…`). Contract #44 §Q5 forbids an automatic re-anchor, so the anchors stay
+ * recorded, machine-readably, in `provenance/<carrier>.json`.
  */
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { basename, dirname, isAbsolute, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderAgentFile } from "../agents/fixtures.ts";
-import type { ScenarioDefinition } from "../../src/contracts/scenario.ts";
 import { createLocator, scanCandidates, scanCatalog } from "../../src/lifecycle/locator.ts";
 import type { ScenarioLocator, TeethTarget } from "../../src/lifecycle/types.ts";
-import { readScenarioDefinition } from "../../src/preflight/index.ts";
 import { runJsonScenarioCase, type RanScenarioCase, type RunJsonScenarioOutcome } from "../../src/scenario/run-json-case.ts";
-import { runScenario, type ScenarioRunResult } from "../../src/scenario/index.ts";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SCENARIO_ROOT = join(ROOT, "scenarios");
-export const CATALOG_ROOT = join(SCENARIO_ROOT, "catalog/workflow-verdict-routing");
+export const FAMILY = "workflow-verdict-routing";
+export const CATALOG_ROOT = join(SCENARIO_ROOT, "catalog", FAMILY);
 export const CANDIDATES_ROOT = join(SCENARIO_ROOT, "candidates");
-/** Carrier directories whose committed .ts files must match the table exactly. */
-export const LEG_DIRECTORIES: readonly string[] = [join(SCENARIO_ROOT, "r14-wayfinder-loop"), join(SCENARIO_ROOT, "r15-delivery")];
 
 export type CarrierName =
   | "wayfinder-a552"
@@ -73,7 +61,7 @@ export type CarrierName =
  * document against it, so a metadata edit cannot move both sides at once.
  *
  * - `frozen-fixture`: the authoring bytes are recoverable and frozen under test/;
- * - `ts-module`: the legacy module still records the digest, the bytes are gone;
+ * - `ts-module`: the legacy module recorded the digest, the bytes are gone;
  * - `pinned`: the leg was authored against the bytes the carrier pins.
  */
 export type AuthoringRecord = "frozen-fixture" | "ts-module" | "pinned";
@@ -81,23 +69,19 @@ export type AuthoringRecord = "frozen-fixture" | "ts-module" | "pinned";
 interface LegSpec {
   readonly carrier: CarrierName;
   readonly caseName: string;
-  readonly directory: string;
-  readonly file: string;
   readonly document: string;
   readonly isPack: boolean;
   readonly authoredAt: AuthoringRecord;
 }
 
-const A552 = { carrier: "wayfinder-a552", directory: "r14-wayfinder-loop", document: "wayfinder-a552.pack.json", isPack: true, authoredAt: "frozen-fixture" } as const;
-const LM = { carrier: "delivery", directory: "r15-delivery", document: "delivery.pack.json", isPack: true, authoredAt: "ts-module" } as const;
+const A552 = { carrier: "wayfinder-a552", document: "wayfinder-a552.pack.json", isPack: true, authoredAt: "frozen-fixture" } as const;
+const LM = { carrier: "delivery", document: "delivery.pack.json", isPack: true, authoredAt: "ts-module" } as const;
 
 const SPECS: readonly LegSpec[] = [
-  ...["clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...A552, caseName: name, file: name + ".ts" })),
+  ...["clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...A552, caseName: name })),
   {
     carrier: "wayfinder-a554",
     caseName: "wayfinder-a554",
-    directory: "r14-wayfinder-loop",
-    file: "a554-clean-pass.ts",
     document: "wayfinder-a554.scenario.json",
     isPack: false,
     authoredAt: "frozen-fixture",
@@ -106,41 +90,63 @@ const SPECS: readonly LegSpec[] = [
   // args differ from every other R14 leg, so contract #43 section 1 gives each its
   // own carrier document: one leg, one shared target/args/context binding.
   ...([
-    { carrier: "wayfinder-a554-r3-converge", file: "a554-r3-converge.ts" },
-    { carrier: "wayfinder-a554-verify", file: "a554-verify.ts" },
-    { carrier: "wayfinder-a555", file: "a555-clean-pass.ts" },
-    { carrier: "wayfinder-a561", file: "a561-clean-pass.ts" },
-    { carrier: "wayfinder-a562", file: "a562-clean-pass.ts" },
+    { carrier: "wayfinder-a554-r3-converge" },
+    { carrier: "wayfinder-a554-verify" },
+    { carrier: "wayfinder-a555" },
+    { carrier: "wayfinder-a561" },
+    { carrier: "wayfinder-a562" },
   ] as const).map((entry) => ({
     carrier: entry.carrier,
     caseName: entry.carrier,
-    directory: "r14-wayfinder-loop",
-    file: entry.file,
     document: entry.carrier + ".scenario.json",
     isPack: false,
     authoredAt: "pinned" as const,
   })),
-  ...["capped", "clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "p2-item-is-not-a-finding", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...LM, caseName: name, file: name + ".ts" })),
+  ...["capped", "clean-pass", "fail-then-repair-pass", "harness-trailer", "negated-contradiction", "oracle-ruling-carried", "oracle-stop", "p2-item-is-not-a-finding", "slug-change-continues", "stall-identity", "task-shape-and-paths", "worker-false-shape", "worker-throws"].map((name) => ({ ...LM, caseName: name })),
 ];
 
-/** One migrated leg: the legacy module, the catalog document, and the case it became. */
+/** One migrated leg: the catalog document and the case it became. */
 export interface MigrationLeg extends LegSpec {
+  /** Absolute path of the carrier document. */
   readonly docPath: string;
-  readonly scenarioFile: string;
-  readonly definition: ScenarioDefinition;
 }
 
-const legacyRequire = createRequire(import.meta.url);
+/** The 30 runnable legs C1 migrated, as the published selections they became. */
+export const LEGS: readonly MigrationLeg[] = SPECS.map((spec) => ({ ...spec, docPath: join(CATALOG_ROOT, spec.document) }));
 
-/** Loads one committed legacy leg and hands it to the runner's own shape check. */
-function loadLeg(file: string): ScenarioDefinition {
-  return readScenarioDefinition(legacyRequire(file) as unknown);
+/** The 8 carriers, in first-seen order. */
+export const CARRIERS: readonly string[] = [...new Set(LEGS.map((leg) => leg.carrier))];
+
+/** The documents this table claims, deduplicated and sorted: the expectation list. */
+export function expectedDocuments(): readonly string[] {
+  return [...new Set(LEGS.map((leg) => `scenarios/catalog/${FAMILY}/` + leg.document))].sort();
 }
 
-export const LEGS: readonly MigrationLeg[] = SPECS.map((spec) => {
-  const scenarioFile = join(SCENARIO_ROOT, spec.directory, spec.file);
-  return { ...spec, docPath: join(CATALOG_ROOT, spec.document), scenarioFile, definition: loadLeg(scenarioFile) };
-});
+/** Every carrier document the family publishes now (`witnesses/`/`teeth/`/`targets/` excluded). */
+export function catalogCarrierDocuments(): readonly string[] {
+  const found: string[] = [];
+  const visit = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (path.endsWith("/witnesses") || path.endsWith("/teeth") || path.endsWith("/targets")) continue;
+        visit(path);
+      } else if (entry.name.endsWith(".scenario.json") || entry.name.endsWith(".pack.json")) {
+        found.push(path.slice(ROOT.length + 1).split("\\").join("/"));
+      }
+    }
+  };
+  visit(CATALOG_ROOT);
+  return found.sort();
+}
+
+/** Two-way document reconciliation; both halves are always reported. */
+export function reconcile(expected: readonly string[], actual: readonly string[]): { readonly missing: readonly string[]; readonly orphans: readonly string[] } {
+  return {
+    missing: actual.filter((path) => !expected.includes(path)),
+    orphans: expected.filter((path) => !actual.includes(path)),
+  };
+}
 
 /** The document a leg's case lives in, as parsed JSON. */
 export function carrierDocument(leg: MigrationLeg): Record<string, unknown> {
@@ -172,7 +178,7 @@ export function teethControlOf(leg: MigrationLeg): TeethControl {
   return control;
 }
 
-/** The shared target block the carrier pins; the TS leg is re-anchored to it. */
+/** The shared target block the carrier pins. */
 export function carrierTarget(leg: MigrationLeg): { path: string; sha256: string } {
   return carrierDocument(leg)["target"] as { path: string; sha256: string };
 }
@@ -215,53 +221,6 @@ export function witnessTarget(leg: MigrationLeg): TeethTarget {
   return target;
 }
 
-/**
- * The check a JSON name belongs to: an exact match wins, then the "<name>/<aspect>"
- * extension; anything else belongs to no TS check and is an invention.
- */
-export function tsNameOf(jsonName: string, tsNames: readonly string[]): string | null {
-  if (tsNames.includes(jsonName)) return jsonName;
-  return tsNames.find((name) => jsonName.startsWith(name + "/")) ?? null;
-}
-
-export interface Census {
-  /** TS checks the JSON case does not represent at all. */
-  readonly missing: readonly string[];
-  /** JSON checks naming no TS check. */
-  readonly orphans: readonly string[];
-}
-
-export function census(tsNames: readonly string[], jsonNames: readonly string[]): Census {
-  return {
-    missing: tsNames.filter((name) => !jsonNames.some((json) => tsNameOf(json, tsNames) === name)),
-    orphans: jsonNames.filter((name) => tsNameOf(name, tsNames) === null),
-  };
-}
-
-/** What the JSON case must report as failed when the TS leg failed "failed". */
-export function mappedFailure(jsonNames: readonly string[], tsNames: readonly string[], failed: readonly string[]): readonly string[] {
-  const wanted = new Set(failed);
-  return jsonNames
-    .filter((name) => {
-      const owner = tsNameOf(name, tsNames);
-      return owner !== null && wanted.has(owner);
-    })
-    .sort();
-}
-
-/**
- * Directory reconciliation: the committed legs and the migration table must be the
- * same set. "definition.ts" is the shared definition, not a leg, so it is the one
- * excluded name - every other .ts file in a carrier directory must have a row.
- */
-export function reconcileDirectory(directory: string, files: readonly string[]): Census {
-  const onDisk = readdirSync(directory).filter((name) => name.endsWith(".ts") && name !== "definition.ts");
-  return {
-    missing: onDisk.filter((name) => !files.includes(name)).map((name) => join(basename(directory), name)),
-    orphans: files.filter((name) => !onDisk.includes(name)).map((name) => join(basename(directory), name)),
-  };
-}
-
 /** A throwaway project root with the three agents the carriers name statically. */
 export function makeRunRoot(): { root: string; cwd: string; homeDir: string; dispose(): void } {
   const root = mkdtempSync(join("/mnt/tmp", "pws-c1-migration-"));
@@ -274,33 +233,6 @@ export function makeRunRoot(): { root: string; cwd: string; homeDir: string; dis
     writeFileSync(join(agents, name + ".md"), renderAgentFile([["name", name], ["description", name + " role"]]));
   }
   return { root, cwd, homeDir, dispose: () => rmSync(root, { recursive: true, force: true }) };
-}
-
-/**
- * Runs the TS leg against a target binding, defaulting to the one the carrier pins.
- *
- * The legacy module's own target path is doc-dir relative and predates the
- * published-asset rule, so the differential always re-binds it to a target this
- * table resolved: the pinned catalog asset for the current-bytes replay, or the
- * frozen authoring bytes for the #69 historical differential.
- */
-export async function runTsLeg(
-  leg: MigrationLeg,
-  options: {
-    readonly definition?: ScenarioDefinition;
-    readonly cwd: string;
-    readonly homeDir: string;
-    readonly target?: { readonly path: string; readonly sha256: string };
-  },
-): Promise<ScenarioRunResult> {
-  const binding = options.target ?? carrierTarget(leg);
-  return runScenario({
-    scenarioPath: leg.scenarioFile,
-    cwd: options.cwd,
-    homeDir: options.homeDir,
-    env: {},
-    scenarioModule: { default: { ...(options.definition ?? leg.definition), target: { ...binding, path: packagePath(binding.path) } } },
-  });
 }
 
 /** Runs one catalog case, or the witness its published teeth control names. */

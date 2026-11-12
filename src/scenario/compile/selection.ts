@@ -22,7 +22,8 @@ export type ScenarioDocumentKind = "single" | "pack";
 
 /**
  * `.pack.json` is a Scenario Pack, `.scenario.json` a single scenario, anything else
- * is not A3's source (the legacy `.ts/.js/.mjs` loader keeps its own path, #45 §4).
+ * is not A3's source, and since the hard cutover (pi-workflow-simulator#68) there is no other
+ * path: the CLI refuses it by name as `scenario.unsupported-format` before A3 is reached.
  */
 export function documentKindOf(path: string): ScenarioDocumentKind | null {
   if (path.endsWith(".pack.json")) return "pack";

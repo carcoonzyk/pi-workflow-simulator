@@ -102,11 +102,17 @@ test("the predicates that had no catalog consumer before #63 now have one", () =
   }
 });
 
-test("R1-R8 no longer live under scenarios/r*, and shared stays for C3/C5", () => {
+test("no TypeScript scenario tree survives: R1-R15 and the shared helper are gone", () => {
+  // C5 (pi-workflow-simulator#68) deleted the R9-R15 directories and the shared
+  // evidence helper together with the module loader they were loaded by. The census
+  // that used to say "shared stays for C3/C5" now says the opposite, because "stays"
+  // was a promise about two lanes that have both closed.
   const scenarios = readdirSync(join(ROOT, "scenarios"));
-  const legacy = scenarios.filter((name) => /^r[1-8]$/u.test(name));
-  assert.deepEqual(legacy, [], "the legacy TypeScript legs are gone: " + legacy.join(", "));
-  assert.equal(scenarios.includes("shared"), true, "scenarios/shared stays: r10-r13 and r14/r15 still import it (C3/C5 scope)");
+  const legacy = scenarios.filter((name) => /^r[0-9]+(?:-|$)/u.test(name));
+  assert.deepEqual(legacy, [], "no R-numbered TypeScript leg directory survives: " + legacy.join(", "));
+  assert.equal(scenarios.includes("shared"), false, "scenarios/shared is gone with the legs that imported it");
+  const sharedHelper = ["scenarios", "shared", "evidence.ts"].join("/");
+  assert.equal(existsSync(join(ROOT, sharedHelper)), false, "the shared evidence helper is deleted, not merely unused");
   assert.equal(existsSync(join(ROOT, "scenarios", "fixtures")), false, "the frozen fixtures moved into the catalog (#38 comment 9655)");
 });
 

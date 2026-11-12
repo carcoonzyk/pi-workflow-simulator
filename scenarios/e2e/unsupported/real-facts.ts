@@ -6,7 +6,7 @@
  * has no host. The leg proves the important half: no fake launch and no fake host is
  * fabricated to make the claim "VERIFIED" stick.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { unsupportedDefinition, type UnsupportedLegSpec } from "./definition.ts";
 
 export const spec: UnsupportedLegSpec = {

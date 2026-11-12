@@ -3,7 +3,7 @@
  * result table never describes. The runner refuses the launch and reports
  * `unknown-call`; the verdict is SIMULATION_ERROR, never VIOLATION.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { errorDefinition } from "./definition.ts";
 
 export default defineScenario(

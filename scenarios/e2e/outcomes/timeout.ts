@@ -3,7 +3,7 @@
  * kernel's timeout path and the scenario still expects PASS. The launch stays
  * pending; the pending fact is asserted rather than assumed.
  */
-import { defineScenario } from "../../../src/preflight/index.ts";
+import { defineScenario } from "../define.ts";
 import { outcomeDefinition } from "./definition.ts";
 
 export default defineScenario(

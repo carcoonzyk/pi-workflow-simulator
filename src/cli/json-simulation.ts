@@ -30,7 +30,7 @@ import { PACKAGE_ROOT } from "../catalog/paths.ts";
 import { verifyCatalogSnapshot } from "../catalog/verify.ts";
 import type { CatalogIndexEntry } from "../catalog/types.ts";
 import { artifactsRootFor } from "../report/layout.ts";
-import { categoryForVerdict, exitCodeFor, tallyChecks, type SimulationOutcome } from "../report/outcome.ts";
+import { categoryForVerdict, exitCodeFor, refusedOutcome, tallyChecks, type SimulationOutcome } from "../report/outcome.ts";
 import { buildReportV2 } from "../report/v2/build.ts";
 import { reportLayoutV2 } from "../report/v2/layout.ts";
 import { renderSummaryV2 } from "../report/v2/summary.ts";
@@ -65,27 +65,9 @@ function describeIssues(issues: readonly ValidationIssue[]): string {
   return issues.map((issue) => `${issue.code} ${issue.pointer}: ${issue.message}`).join("; ");
 }
 
-function refused(issues: readonly ValidationIssue[], message: string): SimulationOutcome {
-  return {
-    outcomeCategory: "preflight-refused",
-    exitCode: exitCodeFor("preflight-refused"),
-    verdict: null,
-    expectationMatched: null,
-    scenarioPath: null,
-    targetPath: null,
-    scenarioIdentity: null,
-    issues,
-    artifacts: null,
-    failedChecks: [],
-    faultCodes: [],
-    checks: NO_CHECKS,
-    calls: 0,
-    message,
-  };
-}
-
+/** Exit 2 with a wrong-call category; the refusal shape itself is shared. */
 function wrongCall(issues: readonly ValidationIssue[], message: string): SimulationOutcome {
-  return { ...refused(issues, message), outcomeCategory: "usage-error", exitCode: exitCodeFor("usage-error") };
+  return { ...refusedOutcome(issues, message), outcomeCategory: "usage-error", exitCode: exitCodeFor("usage-error") };
 }
 
 function crashed(message: string): SimulationOutcome {
@@ -94,8 +76,6 @@ function crashed(message: string): SimulationOutcome {
     exitCode: exitCodeFor("simulation-error"),
     verdict: null,
     expectationMatched: null,
-    scenarioPath: null,
-    targetPath: null,
     scenarioIdentity: null,
     issues: [],
     artifacts: null,
@@ -114,8 +94,6 @@ function reportFailed(ran: RanScenarioCase, identity: JsonScenarioIdentityV2, er
     exitCode: exitCodeFor("report-failed"),
     verdict: ran.run.verdict,
     expectationMatched: ran.run.expectation.matched,
-    scenarioPath: ran.scenario.identity.path,
-    targetPath: ran.run.target.path,
     scenarioIdentity: identity,
     issues: [],
     artifacts: null,
@@ -167,8 +145,6 @@ function deliver(ran: RanScenarioCase, request: JsonSimulationRequest): Simulati
     exitCode: exitCodeFor(category),
     verdict: ran.run.verdict,
     expectationMatched: ran.run.expectation.matched,
-    scenarioPath: identity.path,
-    targetPath: ran.run.target.path,
     scenarioIdentity: identity,
     issues: [],
     artifacts,
@@ -191,7 +167,7 @@ export async function simulateJson(request: JsonSimulationRequest): Promise<Simu
     // Two refusal families, one surface: a wrong call keeps A3's usage code as a
     // prefix, a wrong document keeps A1's issue codes and pointers.
     if ("usage" in resolved) return wrongCall([usageIssue(resolved.usage)], `${resolved.usage.code}: ${resolved.usage.message}`);
-    return wrongCall(resolved.issues, describeIssues(resolved.issues));
+    return refusedOutcome(resolved.issues, describeIssues(resolved.issues));
   }
 
   let ran: RanScenarioCase;
@@ -207,9 +183,9 @@ export async function simulateJson(request: JsonSimulationRequest): Promise<Simu
     if (outcome.status === "usage-error") {
       return wrongCall([usageIssue(outcome.usage)], `${outcome.usage.code}: ${outcome.usage.message}`);
     }
-    if (outcome.status === "invalid") return refused(outcome.issues, describeIssues(outcome.issues));
+    if (outcome.status === "invalid") return refusedOutcome(outcome.issues, describeIssues(outcome.issues));
     if (outcome.status === "preflight-refused") {
-      return refused([], outcome.errors.map((error) => `${error.kind}: ${error.message}`).join("; "));
+      return refusedOutcome([], outcome.errors.map((error) => `${error.kind}: ${error.message}`).join("; "));
     }
     ran = outcome.result;
   } catch (error) {
@@ -219,7 +195,7 @@ export async function simulateJson(request: JsonSimulationRequest): Promise<Simu
   const entry: CatalogIndexEntry | null = resolved.catalog;
   if (entry !== null) {
     const verified = verifyCatalogSnapshot(entry, ran.scenario.identity);
-    if (!verified.ok) return refused(verified.issues, describeIssues(verified.issues));
+    if (!verified.ok) return refusedOutcome(verified.issues, describeIssues(verified.issues));
   }
   return deliver(ran, request);
 }
