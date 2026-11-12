@@ -65,7 +65,8 @@
 
 - 守卫从**元数据**读作者时刻摘要（不再抓散文），并交叉核对：表期望 `authoredAt`、冻结字节实算摘要
   / 旧 TS 模块摘要 / pinned 摘要、载体 `target.sha256`、磁盘字节实算摘要，五处必须一致。
-- `source.note` 仍同时写两个摘要，是同一事实的**第二处独立陈述**；两者互相校验。
+- `source.note` 仍同时写全部锚（C1 的 `6d1af38f…→be697301…`，以及 #75 补迁的两条 late 腿：零计数腿
+  `8baa5bdf…→be697301…`、修复腿 authored-at-pinned；后者不在元数据里，见 §7.1），是同一事实的**第二处独立陈述**；两者互相校验。
 - 为什么是兄弟文档而非载体字段：`schemas/v2/scenario.base.schema.json` 的 `meta` / `source` / 信封都是
   `unevaluatedProperties: false`，新增字段属 schema 契约变更，而 `schemas/**`、`src/**` 不在本 lane 文件域
   （C1-BRIEF §6）。若宿主希望字段进入载体本体，需要把 `schemas/**` 纳入域并重算 30 份回执。
@@ -111,11 +112,19 @@ npm pack --dry-run --json    # 531 entries；负清单 0 命中
 `p2-item-is-not-a-finding` 覆盖；另两条**没有任何 catalog case**，直接 merge main 会把它们静默丢掉，
 且它们的判据没有任何机器守卫——正是「静默丢失场景」。
 
-- TS 源（只读、不回写）：`db168ba:scenarios/r15-delivery/{declared-zero-blockers-keeps-pass,
-declared-blockers-still-repair}.ts`；同 commit 的 `definition.ts` 已把 `TARGET_SHA256` 钉为 `be697301…`。
-- 因此这两条腿的**作者锚 = 钉住锚**，不进 #69 的 25 条 re-anchor 人口，
-  `provenance/delivery.json` 不需改动（它记录的是 C1 那 13 条腿的 `6d1af38f…`）；
-  `RE_ANCHORED_LEGS` 仍是 25。
+- TS 源（只读、不回写）：`scenarios/r15-delivery/{declared-zero-blockers-keeps-pass,
+declared-blockers-still-repair}.ts`。**两条腿的作者锚不同**（轮 0 评审 B1 纠正了初版的一刀切）：
+  `git log --diff-filter=A` 分别指向 `a0dd87d`（新增零计数腿）与 `db168ba`（新增修复腿）；
+  `a0dd87d:…/definition.ts:21` 仍钉 `8baa5bdf50b71aaf78419f7d0193b8443005c9bda39b1250bb087b3b148fb3db`，
+  `db168ba:…/definition.ts:21` 才是 `be697301…`；`git diff a0dd87d db168ba -- …declared-zero-blockers-keeps-pass.ts` 为空（字节未动）。
+- 因此：零计数腿是 **re-anchor 腿**（`8baa5bdf… → be697301…`，按 #69 记在载体 `source.note`），
+  修复腿是 **authored-at-pinned**（`db168ba` 已钉 `be697301…`）。作者人口：`RE_ANCHORED_LEGS`（C1）**25**
+  + `LATE_RE_ANCHORED_LEGS` **1** = `RE_ANCHORED_LEGS_TOTAL` **26**。
+- 逐腿锚以**冻结摘要 + 证据指针**落在 `test/scenario/r14-r15-pack.ts` 的 `LATE_SPECS`，`authoredAt`
+  由摘要派生（不再手写）；守卫 `test/scenario/r14-r15-late-leg-anchors.test.ts` 断言摘要、派生标签、
+  载体 note 中的 digest/commit/#69 引用与 25+1=26 人口。`provenance/delivery.json` **不变**：
+  它的 `authoring` 块是每 carrier 单锚（C1 那 13 条腿的 `6d1af38f…`），把逐腿锚加进去是 provenance
+  契约变更，应另开票；作者字节不可恢复（`.pi/workflows` 未入 Git），所以证据口径是「现行字节重放等价」。
 
 ### 7.2 TS 断言 → JSON check 映射（逐条）
 
@@ -154,11 +163,14 @@ declared-blockers-still-repair}.ts`；同 commit 的 `definition.ts` 已把 `TAR
   `✔ replays its own expectation: workflow-verdict-routing/delivery--declared-zero-blockers-keeps-pass`）。
 - 专门守卫 `test/scenario/late-legs.test.ts`（6 test）按名字钉住两条腿：删掉 case 会以
   「must publish the late leg …」具名变红（corpus replay 无法发现腿被删除）。
+- 作者锚守卫 `test/scenario/r14-r15-late-leg-anchors.test.ts`（6 test）：逐腿冻结摘要 == 新增 commit 钉的
+  值、`authoredAt` 由摘要派生、re-anchor 必须写进载体 note（digest + `main a0dd87d` + `#69`）、
+  人口 25+1=26 与精确成员集 `delivery--declared-zero-blockers-keeps-pass`。
 
 ### 7.5 复核命令（本票）
 
 ```bash
-npm run gate                 # 1011 tests / 1011 pass / 0 fail / 0 skipped / 0 todo
+npm run gate                 # 1017 tests / 1017 pass / 0 fail / 0 skipped / 0 todo（轮 0 的 1011 + 作者锚守卫 6）
 npm run catalog:check        # 156 rows over 109 documents
 npm run catalog:index        # 重建（改载体/回执后先跑）
 npm pack --dry-run --json    # 607 entries（基线 603 + 新增 2 见证 + 2 回执）；负清单 0 命中

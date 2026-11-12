@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-declared-blockers-still-repair",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-blockers-still-repair.scenario.json",
-  "witnessSha256": "28881bc5299f24b4be994dcfa28d2220f577056cd594fd2301100d75026f4386",
+  "witnessSha256": "1dfa61d75a0f5699342afdf5200f71215b1c8478d6bcca676a273048df9489db",
   "verdict": "VIOLATION",
   "failedChecks": [
     "no-repair-round-is-ever-dispatched",

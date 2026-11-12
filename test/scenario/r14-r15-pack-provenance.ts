@@ -52,8 +52,26 @@ export const AUTHORING_LIVINGMEMORY_SHA256 = "6d1af38fd02d4b730f20b5eff856afd5ba
  * legs (6dd0d016... -> 7cde1786...) plus 13 R15 legs (6d1af38f... -> be697301...).
  * The five a5xx legs were authored against the pinned bytes and are not re-anchored.
  * A population that shrinks means the guard stopped resolving authoring digests.
+ *
+ * This is the **C1 population** - the legs whose anchors this carrier-level provenance
+ * metadata describes. The two late R15 legs of #75 are counted separately below: one of
+ * them was added under an older pin and is re-anchored too, so the carrier-wide total
+ * is `RE_ANCHORED_LEGS_TOTAL`. Keeping the two numbers apart is deliberate: this file's
+ * `authoring` block is per carrier (one anchor per carrier document), while a late leg
+ * carries its own frozen anchor in the migration table.
  */
 export const RE_ANCHORED_LEGS = 25;
+
+/**
+ * Of the two late R15 legs (#75), how many were authored under a digest other than the
+ * one they pin. `declared-zero-blockers-keeps-pass` was added by `a0dd87d` (pin
+ * `8baa5bdf...`), `declared-blockers-still-repair` by `db168ba` (already `be697301...`).
+ * Guarded - with the exact member name - by `test/scenario/r14-r15-late-leg-anchors.test.ts`.
+ */
+export const LATE_RE_ANCHORED_LEGS = 1;
+
+/** Every re-anchored leg the family publishes: the C1 population plus the late ones. */
+export const RE_ANCHORED_LEGS_TOTAL = RE_ANCHORED_LEGS + LATE_RE_ANCHORED_LEGS;
 
 /** One carrier's metadata, exactly as `provenance/<carrier>.json` spells it. */
 export interface CarrierProvenance {

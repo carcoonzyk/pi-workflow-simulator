@@ -7,6 +7,7 @@ import type { JsonScenarioTeeth } from "../../src/scenario/json/types.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import {
   ALL_LEGS,
+  LEGS,
   caseOf,
   failedChecksOf,
   makeRunRoot,
@@ -144,7 +145,20 @@ test("the promotion teeth gate reruns every published control and matches every 
     assert.equal(gate.ok, true, "the teeth gate refused: " + JSON.stringify(gate));
     if (!gate.ok) return;
     assert.equal(gate.value.length, ALL_LEGS.length, "the gate must rerun one control per published case");
-    t.diagnostic("teeth census: " + gate.value.length + " controls rerun over " + ALL_LEGS.length + " published cases (30 C1 legs + 2 late R15 legs)");    for (const rerun of gate.value) {
+    // Derived, not spelled out: a hard-coded "(30 C1 + 2 late)" would keep claiming 30 after
+    // the census grows (review round 0 N4).
+    t.diagnostic(
+      "teeth census: " +
+        gate.value.length +
+        " controls rerun over " +
+        ALL_LEGS.length +
+        " published cases (" +
+        LEGS.length +
+        " C1 legs + " +
+        (ALL_LEGS.length - LEGS.length) +
+        " late R15 legs)",
+    );
+    for (const rerun of gate.value) {
       assert.equal(rerun.sha256Before, rerun.sha256After, "a teeth rerun must be a read: " + rerun.reference);
       assert.notEqual(rerun.failedChecks.length, 0, "a witness that fails nothing proves nothing: " + rerun.reference);
     }

@@ -22,10 +22,14 @@ import { failedChecksOf, makeRunRoot, packagePath, productLocator, ran } from ".
  *   disagreement is recorded, the lane still enters the repair round and ends PASS -
  *   it must not hard-stop as INCOHERENT.
  *
- * Authored bytes: `db168ba:scenarios/r15-delivery/*.ts` on `main`
- * (read-only; never written back). Both legs were authored *after* the R15 re-anchor,
- * so their authoring digest is the pinned `be697301…` - which is why they are not
- * part of #69's 25 re-anchored legs.
+ * Authored bytes: `scenarios/r15-delivery/*.ts` on `main` (read-only; never
+ * written back). The two legs do **not** share one authoring anchor, which review round 0
+ * caught: `declared-zero-blockers-keeps-pass` was added by `a0dd87d`, whose
+ * `definition.ts` still pinned `8baa5bdf…`, so it is a re-anchored leg (recorded in the
+ * carrier `source.note` under #69); `declared-blockers-still-repair` was added by
+ * `db168ba`, which already pinned `be697301…`. The frozen anchors live in
+ * `test/scenario/r14-r15-pack.ts` and are guarded by
+ * `test/scenario/r14-r15-late-leg-anchors.test.ts`; this file's job is the behaviour.
  *
  * Why a dedicated file: `catalog-corpus-replay.test.ts` proves a case lands on its
  * own declared verdict but cannot prove a leg *exists* (deleting a case also removes
