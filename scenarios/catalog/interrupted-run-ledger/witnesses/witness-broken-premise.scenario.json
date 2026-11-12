@@ -1,0 +1,232 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "interrupted-run-ledger",
+    "name": "witness-broken-premise",
+    "title": "Mutation witness: the interrupted lane settles, so the incident premise is false"
+  },
+  "target": {
+    "path": "scenarios/catalog/interrupted-run-ledger/targets/interrupt-ledger.js",
+    "sha256": "f5a86299673b7af15d9edfdba46a9a0f3fbb8cea390bcc21189b4f3bfa16cdcf"
+  },
+  "args": {
+    "session": {
+      "project": "ai-proxy-sentinel",
+      "worktreeRoot": "/mnt/tmp/pi-workflow-simulator/parallel-chains"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "lane-a"
+      },
+      "return": {
+        "ok": true,
+        "output": "R5_LANE_A_DELIVERED_COMMIT"
+      }
+    },
+    {
+      "when": {
+        "key": "lane-b"
+      },
+      "return": {
+        "ok": true,
+        "output": "R5_LANE_B_NEVER_REACHED"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "afterStarted": [
+        {
+          "key": "lane-a"
+        }
+      ],
+      "resolve": {
+        "key": "lane-a"
+      }
+    },
+    {
+      "afterStarted": [
+        {
+          "key": "lane-b"
+        }
+      ],
+      "resolve": {
+        "key": "lane-b"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "completed-lane-result-survives-interruption",
+      "predicate": "launch.lifecycle@1",
+      "with": {
+        "selector": {
+          "key": "lane-a"
+        },
+        "outcome": "fulfilled",
+        "settled": true,
+        "result": "exists"
+      }
+    },
+    {
+      "name": "completed-lane-result-survives-interruption/verbatim-output",
+      "predicate": "launch.result@1",
+      "with": {
+        "selector": {
+          "key": "lane-a"
+        },
+        "path": "/output",
+        "op": "equals",
+        "expected": "R5_LANE_A_DELIVERED_COMMIT"
+      }
+    },
+    {
+      "name": "interrupted-lane-stays-pending",
+      "predicate": "launch.lifecycle@1",
+      "with": {
+        "selector": {
+          "key": "lane-b"
+        },
+        "outcome": "pending",
+        "settled": false,
+        "result": "absent"
+      }
+    },
+    {
+      "name": "settled-and-pending-work-coexist",
+      "predicate": "launch.lifecycle@1",
+      "with": {
+        "selector": {
+          "key": "lane-b"
+        },
+        "outcome": "pending",
+        "settled": false,
+        "result": "absent"
+      }
+    },
+    {
+      "name": "settled-and-pending-work-coexist/lane-a-settled",
+      "predicate": "launch.count@1",
+      "with": {
+        "key": "lane-a",
+        "expected": 1
+      }
+    },
+    {
+      "name": "settled-and-pending-work-coexist/lane-b-in-flight",
+      "predicate": "launch.count@1",
+      "with": {
+        "key": "lane-b",
+        "expected": 1
+      }
+    },
+    {
+      "name": "settled-and-pending-work-coexist/barrier",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "lane-a"
+        },
+        "later": {
+          "key": "lane-b"
+        }
+      }
+    },
+    {
+      "name": "continuation-carries-completed-ledger",
+      "predicate": "launch.task.json@1",
+      "with": {
+        "selector": {
+          "key": "lane-b"
+        },
+        "marker": "RESUME_LEDGER: ",
+        "path": "/0/lane",
+        "op": "equals",
+        "expected": "lane-a"
+      }
+    },
+    {
+      "name": "continuation-carries-completed-ledger/ok",
+      "predicate": "launch.task.json@1",
+      "with": {
+        "selector": {
+          "key": "lane-b"
+        },
+        "marker": "RESUME_LEDGER: ",
+        "path": "/0/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "continuation-carries-completed-ledger/output",
+      "predicate": "launch.task.json@1",
+      "with": {
+        "selector": {
+          "key": "lane-b"
+        },
+        "marker": "RESUME_LEDGER: ",
+        "path": "/0/output",
+        "op": "equals",
+        "expected": "R5_LANE_A_DELIVERED_COMMIT"
+      }
+    },
+    {
+      "name": "continuation-carries-completed-ledger/single-entry",
+      "predicate": "launch.task.json@1",
+      "with": {
+        "selector": {
+          "key": "lane-b"
+        },
+        "marker": "RESUME_LEDGER: ",
+        "path": "",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "interrupted-run-does-not-report-success",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "rejected",
+        "error": "exists",
+        "value": "absent"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "interrupted-lane-stays-pending",
+      "settled-and-pending-work-coexist",
+      "interrupted-run-does-not-report-success"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "R5 (design #6 section 3, INV-9) migrated from the TypeScript legs under pi-workflow-simulator#63"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "interrupted-run-ledger/witness-broken-premise",
+        "report": "scenarios/catalog/interrupted-run-ledger/teeth/broken-premise.json",
+        "failedChecks": [
+          "interrupted-lane-stays-pending",
+          "settled-and-pending-work-coexist",
+          "interrupted-run-does-not-report-success"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9662
+  }
+}

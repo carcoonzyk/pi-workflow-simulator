@@ -1,7 +1,8 @@
 /**
  * The versioned predicate registry (#39 Resolution sections 1 and 5; ticket #50).
  *
- * One closed set of eleven predicates ships with the plugin. There is no session
+ * One closed set of fourteen predicates ships with the plugin (the eleven #39
+ * published plus the three the W9/oracle2 ruling admitted). There is no session
  * registration point, no alias and no "same predicate, different name": a
  * scenario names a full `ID@version`, and anything unknown is refused at compile
  * time with the identifier echoed back (`compile.ts`).
@@ -24,6 +25,8 @@ import { LAUNCH_FIELD_SPECS } from "./builtins/launch-fields.ts";
 import { LAUNCH_TEXT_SPECS } from "./builtins/launch-text.ts";
 import { RESULT_FACT_SPECS } from "./builtins/result-facts.ts";
 import { PARTICIPANT_SPECS } from "./builtins/participants.ts";
+import { LAUNCH_LIFECYCLE_SPECS } from "./builtins/launch-lifecycle.ts";
+import { RUN_EXECUTION_SPECS } from "./builtins/run-execution.ts";
 
 export type { PredicateNameOf, PredicateSpec, PredicateSpecOf } from "./types.ts";
 
@@ -150,13 +153,15 @@ function lookupIn(
   return { ok: true, id: found.id, spec: found.spec };
 }
 
-/** The published v1 set. Everything the plugin ships, in one place. */
+/** The published set. Everything the plugin ships, in one place. */
 export const PREDICATE_SPECS: readonly PredicateSpec[] = [
   ...LAUNCH_ORDER_SPECS,
   ...LAUNCH_FIELD_SPECS,
   ...LAUNCH_TEXT_SPECS,
   ...RESULT_FACT_SPECS,
   ...PARTICIPANT_SPECS,
+  ...LAUNCH_LIFECYCLE_SPECS,
+  ...RUN_EXECUTION_SPECS,
 ];
 
 /** Single shared instance; `createRegistry` exists for the registry's own tests. */

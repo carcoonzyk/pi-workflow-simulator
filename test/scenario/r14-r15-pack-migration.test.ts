@@ -54,11 +54,35 @@ function paramsOf(calls: readonly { readonly params: Readonly<Record<string, unk
   return JSON.parse(JSON.stringify(calls.map((call) => call.params)));
 }
 
-test("every carrier pins the digest of the bytes it names, and keeps the TS target path", () => {
+/** The 64-hex digests a document's own re-anchor note records, in the order written. */
+function noteDigests(document: Record<string, unknown>): readonly string[] {
+  const meta = document["meta"] as Record<string, unknown> | undefined;
+  const source = (meta?.["source"] ?? document["source"]) as Record<string, unknown> | undefined;
+  const note = source?.["note"];
+  return typeof note === "string" ? [...note.matchAll(/\b([0-9a-f]{64})\b/gu)].map((match) => match[1] as string) : [];
+}
+
+test("every carrier pins the frozen catalog asset that holds the TS leg's bytes", () => {
   for (const leg of LEGS) {
     const target = carrierTarget(leg);
+    const document = carrierDocument(leg);
+    // W9/oracle ruling: the published target is a catalog asset, never a machine path.
+    assert.equal(
+      target.path.startsWith("scenarios/catalog/"),
+      true,
+      leg.caseName + " must reference a published catalog asset, saw " + target.path,
+    );
+    // 1. The pinned digest is the digest of the bytes on disk.
     assert.equal(target.sha256, targetDigest(target), leg.docPath + " pins a digest the bytes no longer have");
-    assert.equal(target.path, leg.definition.target.path, leg.caseName + " moved the target path instead of re-anchoring the digest");
+    // 2. The document's own re-anchor note must agree, in both directions: the
+    //    authoring-time digest is the one the legacy TS module still carries, and
+    //    the note's last digest is the live one this document pins. Swapping the
+    //    frozen bytes *and* target.sha256 together therefore still reds here,
+    //    because the prose is a second, independent statement of the same fact.
+    const digests = noteDigests(document);
+    assert.equal(digests.length >= 2, true, leg.docPath + " must record the authoring-time and the pinned digest in its source note");
+    assert.equal(digests[0], leg.definition.target.sha256, leg.caseName + ": the note's first digest must be the legacy TS module's authoring-time digest");
+    assert.equal(digests[digests.length - 1], target.sha256, leg.caseName + ": the note's last digest must be the digest the document pins");
   }
 });
 

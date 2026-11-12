@@ -1,5 +1,5 @@
 /**
- * Reusable schema fragments for the eleven params contracts (#39 Q7).
+ * Reusable schema fragments for the published params contracts (#39 Q7).
  *
  * Kept apart from `schema.ts` so the validator stays generic and the *closed*
  * predicate set owns the shapes it shares; `launch.param`, `launch.task.json`

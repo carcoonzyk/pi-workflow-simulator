@@ -21,15 +21,15 @@ reviewer 自己写下 `ticket_delivered: false` 与 0 行 `git diff main..lane`�
 
 | 腿 | 角色 | 场景 | 目标（SHA-256） | verdict / exit | 精准失败 check | 报告 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `defect-undelivered-counted-as-passed` | 缺陷腿 | `scenarios/r2/defect-undelivered-counted-as-passed.ts` | `scenarios/fixtures/parallel-chains/defect/parallel-chains.js`<br>`e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3` | VIOLATION / 0 | `undelivered-not-counted-as-passed` | `artifacts/runs/defect-undelivered-counted-as-passed/e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3/evidence-defect-undelivered-counted-as-passed/report.json` |
-| `fix-undelivered-not-counted` | 修复腿 | `scenarios/r2/fix-undelivered-not-counted.ts` | `scenarios/fixtures/parallel-chains/fix-r2/parallel-chains.js`<br>`0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8` | PASS / 0 | — | `artifacts/runs/fix-undelivered-not-counted/0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8/evidence-fix-undelivered-not-counted/report.json` |
-| `control-delivered-still-passes` | 控制腿 | `scenarios/r2/control-delivered-still-passes.ts` | `scenarios/fixtures/parallel-chains/fix-r2/parallel-chains.js`<br>`0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8` | PASS / 0 | — | `artifacts/runs/control-delivered-still-passes/0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8/evidence-control-delivered-still-passes/report.json` |
+| `defect-undelivered-counted-as-passed` | 缺陷腿 | `scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-defect.scenario.json` | `scenarios/catalog/retry-context-continuity/targets/parallel-chains-defect.js`<br>`e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3` | VIOLATION / 0 | `undelivered-not-counted-as-passed` | `artifacts/runs/catalog/delivery-declaration-gate--parallel-chains-r2-defect/56f6b2f610e9d48beddfcc97911d69d6bae5ee8846b67bc981523cc33c4e10a1/e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3/evidence-defect-undelivered-counted-as-passed/report.json` |
+| `fix-undelivered-not-counted` | 修复腿 | `scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-fix.pack.json` | `scenarios/catalog/delivery-declaration-gate/targets/parallel-chains-fix-r2.js`<br>`0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8` | PASS / 0 | — | `artifacts/runs/catalog/delivery-declaration-gate--parallel-chains-r2-fix--fix-undelivered-not-counted/0e9f37642108065c7fe155f11a31a057fc7c41da2d4a63aee111289a1b961afb/0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8/evidence-fix-undelivered-not-counted/report.json` |
+| `control-delivered-still-passes` | 控制腿 | `scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-fix.pack.json` | `scenarios/catalog/delivery-declaration-gate/targets/parallel-chains-fix-r2.js`<br>`0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8` | PASS / 0 | — | `artifacts/runs/catalog/delivery-declaration-gate--parallel-chains-r2-fix--control-delivered-still-passes/0e9f37642108065c7fe155f11a31a057fc7c41da2d4a63aee111289a1b961afb/0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8/evidence-control-delivered-still-passes/report.json` |
 
 ## 复现
 
 ~~~bash
 node tools/regenerate-evidence.mjs          # 重生成缺失的报告 + 重渲染本页
-node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/r2/defect-undelivered-counted-as-passed.ts" --cwd "$PWD"
+node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/catalog/delivery-declaration-gate/parallel-chains-r2-defect.scenario.json" --cwd "$PWD"
 npm test                                    # 报告缺失时就地重生成校验；报告与声明不一致即红
 ~~~
 

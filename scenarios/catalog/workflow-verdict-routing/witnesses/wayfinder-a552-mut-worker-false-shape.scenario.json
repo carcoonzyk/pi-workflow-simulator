@@ -6,7 +6,7 @@
     "title": "Mutation witness: Mutation witness for worker-false-shape"
   },
   "target": {
-    "path": "/absolute/project/Workspace/gitea/github/AI/API/Aether/.pi/workflows/wayfinder-loop.js",
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
     "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
   },
   "args": {
@@ -124,7 +124,7 @@
       {
         "kind": "mutation",
         "scenario": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
-        "report": "/mnt/tmp/lanes/pws-C1/scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-false-shape.json",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--worker-false-shape.json",
         "failedChecks": [
           "no-downstream-launch-on-a-dead-worker"
         ]

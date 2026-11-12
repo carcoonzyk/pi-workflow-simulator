@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-negated-contradiction",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-negated-contradiction.scenario.json",
-  "witnessSha256": "2b708611fcba41c222e4b7f2f7f21e799196e10b505abf46c1378a846e620a88",
+  "witnessSha256": "55446a10b145eb76f799c7379710ed09069596d36170c4a14bc9128637199c43",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-real-fail-declaration-still-drives-a-repair"

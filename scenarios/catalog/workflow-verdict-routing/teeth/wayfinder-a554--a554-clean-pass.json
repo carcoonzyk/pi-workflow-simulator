@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a554-mutation",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-mutation.scenario.json",
-  "witnessSha256": "41e89c7d1e6ecbd235952d9d49b5bb0e32525b601b36cc4afe735366ed834569",
+  "witnessSha256": "ec3765852367957dc5c40d07bbeb491d3fb7331d1d2ff5ed370124e9017d0155",
   "verdict": "VIOLATION",
   "failedChecks": [
     "lane-ends-pass-without-a-repair-round"

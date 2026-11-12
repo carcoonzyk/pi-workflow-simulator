@@ -21,16 +21,16 @@
 
 | 腿 | 角色 | 场景 | 目标（SHA-256） | verdict / exit | 精准失败 check | 报告 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `same-cwd-overlap` | 缺陷腿 | `scenarios/r6/same-cwd-overlap.ts` | `scenarios/r6/targets/concurrent-writers.js`<br>`210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383` | VIOLATION / 0 | `same-cwd-write-intervals-must-not-overlap` | `artifacts/runs/same-cwd-overlap/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-same-cwd-overlap/report.json` |
-| `different-cwd` | 控制腿 | `scenarios/r6/different-cwd.ts` | `scenarios/r6/targets/concurrent-writers.js`<br>`210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383` | PASS / 0 | — | `artifacts/runs/different-cwd/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-different-cwd/report.json` |
-| `read-only-overlap` | 控制腿 | `scenarios/r6/read-only-overlap.ts` | `scenarios/r6/targets/concurrent-writers.js`<br>`210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383` | PASS / 0 | — | `artifacts/runs/read-only-overlap/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-read-only-overlap/report.json` |
-| `serial-same-cwd` | 控制腿 | `scenarios/r6/serial-same-cwd.ts` | `scenarios/r6/targets/serial-writers.js`<br>`d336cd03689f945c781e5b57e216e3b87cc04e593fb8240a8ae98b2c9ec415a9` | PASS / 0 | — | `artifacts/runs/serial-same-cwd/d336cd03689f945c781e5b57e216e3b87cc04e593fb8240a8ae98b2c9ec415a9/evidence-serial-same-cwd/report.json` |
+| `same-cwd-overlap` | 缺陷腿 | `scenarios/catalog/concurrent-write-discipline/concurrent-writers-same-cwd.scenario.json` | `scenarios/catalog/concurrent-write-discipline/targets/concurrent-writers.js`<br>`210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383` | VIOLATION / 0 | `same-cwd-write-intervals-must-not-overlap` | `artifacts/runs/catalog/concurrent-write-discipline--concurrent-writers-same-cwd/2790283926d0b3f6a0122891f724bd453350f53954e9f08511d0f5192a074921/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-same-cwd-overlap/report.json` |
+| `different-cwd` | 控制腿 | `scenarios/catalog/concurrent-write-discipline/concurrent-writers-different-cwd.scenario.json` | `scenarios/catalog/concurrent-write-discipline/targets/concurrent-writers.js`<br>`210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383` | PASS / 0 | — | `artifacts/runs/catalog/concurrent-write-discipline--concurrent-writers-different-cwd/c289eb001f22d85c67f785550d6030215dedd66a10623585576aa259c007dca8/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-different-cwd/report.json` |
+| `read-only-overlap` | 控制腿 | `scenarios/catalog/concurrent-write-discipline/concurrent-writers-reader.scenario.json` | `scenarios/catalog/concurrent-write-discipline/targets/concurrent-writers.js`<br>`210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383` | PASS / 0 | — | `artifacts/runs/catalog/concurrent-write-discipline--concurrent-writers-reader/2514492a429ebe8b06d58b9213c5304524109da4825fbabab134ab8475f5cd7b/210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383/evidence-read-only-overlap/report.json` |
+| `serial-same-cwd` | 控制腿 | `scenarios/catalog/concurrent-write-discipline/serial-writers.scenario.json` | `scenarios/catalog/concurrent-write-discipline/targets/serial-writers.js`<br>`d336cd03689f945c781e5b57e216e3b87cc04e593fb8240a8ae98b2c9ec415a9` | PASS / 0 | — | `artifacts/runs/catalog/concurrent-write-discipline--serial-writers/e23ffa25614b2034f171c99bfd14839d6dfa1588e54f9797e905502f22753bc2/d336cd03689f945c781e5b57e216e3b87cc04e593fb8240a8ae98b2c9ec415a9/evidence-serial-same-cwd/report.json` |
 
 ## 复现
 
 ~~~bash
 node tools/regenerate-evidence.mjs          # 重生成缺失的报告 + 重渲染本页
-node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/r6/same-cwd-overlap.ts" --cwd "$PWD"
+node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/catalog/concurrent-write-discipline/concurrent-writers-same-cwd.scenario.json" --cwd "$PWD"
 npm test                                    # 报告缺失时就地重生成校验；报告与声明不一致即红
 ~~~
 

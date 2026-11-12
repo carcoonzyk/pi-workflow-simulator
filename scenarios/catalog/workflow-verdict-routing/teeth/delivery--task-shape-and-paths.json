@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-task-shape-and-paths",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-task-shape-and-paths.scenario.json",
-  "witnessSha256": "b0befd1959d2b1b312a37c851dbce6f4e30b353348126489a8e96807b9c00d0f",
+  "witnessSha256": "535eb32808370a3228b9557d1791cfe04389bb31362b6e9be39cdfe6bf783f88",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-reviewer-is-told-not-to-rerun-the-gates"

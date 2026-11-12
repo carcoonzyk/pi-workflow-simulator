@@ -12,6 +12,7 @@ import {
   failedChecksOf,
   makeRunRoot,
   mappedFailure,
+  packagePath,
   productLocator,
   ran,
   runCase,
@@ -161,8 +162,9 @@ test("every published teeth report pointer is a real receipt of its own rerun", 
   const runs = await runEveryWitness();
   for (const leg of LEGS) {
     const control = teethControlOf(leg);
-    assert.equal(existsSync(control.report), true, "the published control points at a report that does not exist: " + control.report);
-    const receipt = JSON.parse(readFileSync(control.report, "utf8")) as {
+    const reportPath = packagePath(control.report);
+    assert.equal(existsSync(reportPath), true, "the published control points at a report that does not exist: " + control.report);
+    const receipt = JSON.parse(readFileSync(reportPath, "utf8")) as {
       readonly reference?: unknown;
       readonly caseName?: unknown;
       readonly verdict?: unknown;

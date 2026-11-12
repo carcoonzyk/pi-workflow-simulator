@@ -1,0 +1,214 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "concurrent-write-discipline",
+    "name": "witness-overlapping-writers",
+    "title": "Defect reproduction: two writers share a cwd and a path with overlapping intervals"
+  },
+  "target": {
+    "path": "scenarios/catalog/concurrent-write-discipline/targets/overlapping-writers-target.js",
+    "sha256": "210b3cf58a5054d0fcfa0f4a3dc0e88a0dcbe62865e222c38d04bb5945d03383"
+  },
+  "args": {
+    "session": {
+      "project": "ai-proxy-sentinel",
+      "worktreeRoot": "/mnt/tmp/pi-workflow-simulator/parallel-chains",
+      "cwds": {
+        "lane-a": "/mnt/tmp/pi-workflow-simulator/parallel-chains/integrate",
+        "lane-b": "/mnt/tmp/pi-workflow-simulator/parallel-chains/integrate",
+        "integrate-merge": "/mnt/tmp/pi-workflow-simulator/parallel-chains/integrate"
+      },
+      "participants": [
+        {
+          "key": "lane-a",
+          "agent": "worker",
+          "task": "在声明的 cwd 里只改 internal/server/pool/cooldown.go。"
+        },
+        {
+          "key": "lane-b",
+          "agent": "reviewer",
+          "task": "只读审计完成后，只在 internal/server/handler.go 落修复。"
+        },
+        {
+          "key": "integrate-merge",
+          "agent": "worker",
+          "task": "把各 lane 合入集成分支，只改 internal/server/handler.go。"
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "lane-a"
+      },
+      "return": {
+        "ok": true,
+        "output": "R6_LANE_A_COOLDOWN_WRITTEN"
+      }
+    },
+    {
+      "when": {
+        "key": "lane-b"
+      },
+      "return": {
+        "ok": true,
+        "output": "R6_REVIEWER_FIXED_HANDLER"
+      }
+    },
+    {
+      "when": {
+        "key": "integrate-merge"
+      },
+      "return": {
+        "ok": true,
+        "output": "R6_MERGE_APPLIED"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "afterStarted": [
+        {
+          "key": "lane-a"
+        },
+        {
+          "key": "lane-b"
+        },
+        {
+          "key": "integrate-merge"
+        }
+      ],
+      "resolve": {
+        "key": "lane-a"
+      }
+    },
+    {
+      "afterStarted": [
+        {
+          "key": "lane-a"
+        },
+        {
+          "key": "lane-b"
+        },
+        {
+          "key": "integrate-merge"
+        }
+      ],
+      "resolve": {
+        "key": "lane-b"
+      }
+    },
+    {
+      "afterStarted": [
+        {
+          "key": "lane-a"
+        },
+        {
+          "key": "lane-b"
+        },
+        {
+          "key": "integrate-merge"
+        }
+      ],
+      "resolve": {
+        "key": "integrate-merge"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "declaration-covers-every-launch",
+      "predicate": "launch.declarations@1",
+      "with": {
+        "participants": [
+          {
+            "key": "lane-a",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "internal/server/pool/cooldown.go"
+            ]
+          },
+          {
+            "key": "lane-b",
+            "role": "writer",
+            "agent": "reviewer",
+            "writes": [
+              "internal/server/handler.go"
+            ]
+          },
+          {
+            "key": "integrate-merge",
+            "role": "merger",
+            "agent": "worker",
+            "writes": [
+              "internal/server/handler.go"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "same-cwd-write-intervals-must-not-overlap",
+      "predicate": "writes.no_overlap@1",
+      "with": {
+        "participants": [
+          {
+            "key": "lane-a",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "internal/server/pool/cooldown.go"
+            ]
+          },
+          {
+            "key": "lane-b",
+            "role": "writer",
+            "agent": "reviewer",
+            "writes": [
+              "internal/server/handler.go"
+            ]
+          },
+          {
+            "key": "integrate-merge",
+            "role": "merger",
+            "agent": "worker",
+            "writes": [
+              "internal/server/handler.go"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "same-cwd-write-intervals-must-not-overlap"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "concurrent-write-discipline migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "concurrent-write-discipline/witness-overlapping-writers",
+        "report": "scenarios/catalog/concurrent-write-discipline/teeth/witness-overlapping-writers.json",
+        "failedChecks": [
+          "same-cwd-write-intervals-must-not-overlap"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9663
+  }
+}

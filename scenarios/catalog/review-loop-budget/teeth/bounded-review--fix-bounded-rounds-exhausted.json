@@ -1,0 +1,14 @@
+{
+  "reference": "review-loop-budget/witness-prompt-budget-missing",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/review-loop-budget/witnesses/witness-prompt-budget-missing.scenario.json",
+  "witnessSha256": "d4ad678c29ac9e67f7f425a67f08721daed6d5613a6b5a6f36bbaffd97a93b06",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "review-prompt-carries-executable-budget"
+  ],
+  "declaredFailedChecks": [
+    "review-prompt-carries-executable-budget"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

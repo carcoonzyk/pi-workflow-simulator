@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-stall-identity",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-stall-identity.scenario.json",
-  "witnessSha256": "30620e9b7aae83189e8ca03662148506633f5a0f9564446d299fcc3e189a7155",
+  "witnessSha256": "b6c842122e0050298fff92a836f2b636e5aca9537346d065db3e715456a18817",
   "verdict": "VIOLATION",
   "failedChecks": [
     "stall-is-rejected-with-a-named-reason"

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
-import { LEGS, carrierDocument, carrierTarget, caseOf, census, teethControlOf, type MigrationLeg } from "./r14-r15-pack.ts";
+import { LEGS, carrierDocument, carrierTarget, caseOf, census, packagePath, teethControlOf, type MigrationLeg } from "./r14-r15-pack.ts";
 
 /**
  * R14/R15 pack contract guards (lane C1, pi-workflow-simulator#64).
@@ -46,6 +46,12 @@ test("dropping one assertion still compiles, so the census is what catches it", 
   try {
     const dir = join(root, "scenarios/catalog/workflow-verdict-routing");
     mkdirSync(dir, { recursive: true });
+    // The stripped pack keeps its pinned target, so the temp package must hold the
+    // same frozen asset bytes (W9/oracle ruling: the pointer is package-relative).
+    const pinned = carrierTarget(leg);
+    const targetCopy = join(root, ...pinned.path.split("/"));
+    mkdirSync(dirname(targetCopy), { recursive: true });
+    copyFileSync(packagePath(pinned.path), targetCopy);
     const path = join(dir, "stripped.pack.json");
     writeFileSync(path, JSON.stringify(stripped, null, 2) + "\n");
     const compiled = compileScenarioCase({ path, case: leg.caseName });

@@ -1,0 +1,14 @@
+{
+  "reference": "concurrent-write-discipline/witness-overlapping-writers",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/concurrent-write-discipline/witnesses/witness-overlapping-writers.scenario.json",
+  "witnessSha256": "f2295c9849ad5a688adce365585e45191959211c5387544dbff712327ca395aa",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "same-cwd-write-intervals-must-not-overlap"
+  ],
+  "declaredFailedChecks": [
+    "same-cwd-write-intervals-must-not-overlap"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

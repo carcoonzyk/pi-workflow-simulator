@@ -48,8 +48,24 @@ interface CompiledPackSchemas {
 
 const CACHE = new Map<string, CompiledPackSchemas>();
 
+/**
+ * The two asset shapes the W9/oracle ruling leaves (contract #38 section 4,
+ * superseded by comment 9655).
+ *
+ * A draft pack may name a machine path or a canonical package-relative POSIX path;
+ * a catalog pack may only name an asset that travels inside `scenarios/catalog`
+ * (contract #45 section 3), which is what keeps a published pack reproducible in a
+ * different checkout. The runtime half - realpath containment, regular file, no
+ * escaping symlink - is `compile/path.ts`, not a second dialect here.
+ */
+function assetPathSchema(sourceKind: JsonScenarioSourceKind): Record<string, unknown> {
+  return sourceKind === "catalog"
+    ? { $ref: ref("catalogAssetPath") }
+    : { oneOf: [{ $ref: ref("absolutePath") }, { $ref: ref("packageRelativePath") }] };
+}
+
 /** Shared `$defs` for both validators: the per-case teeth evidence (contract #38 §5). */
-function teethDefs(): Record<string, unknown> {
+function teethDefs(sourceKind: JsonScenarioSourceKind): Record<string, unknown> {
   return {
     packTeethControl: {
       type: "object",
@@ -57,7 +73,7 @@ function teethDefs(): Record<string, unknown> {
       properties: {
         kind: { enum: ["defect-reproduction", "mutation"] },
         scenario: { type: "string", pattern: SCENARIO_OR_CASE_REFERENCE_PATTERN },
-        report: { $ref: ref("absolutePath") },
+        report: assetPathSchema(sourceKind),
         failedChecks: { type: "array", minItems: 1, items: { $ref: ref("nonEmptyText") } },
       },
       unevaluatedProperties: false,
@@ -99,7 +115,12 @@ function envelopeSchema(sourceKind: JsonScenarioSourceKind): Record<string, unkn
     properties: {
       contractVersion: { type: "integer", const: 2 },
       meta: { $ref: "#/$defs/packMeta" },
-      target: { $ref: ref("target") },
+      target: {
+        type: "object",
+        required: ["path", "sha256"],
+        properties: { path: assetPathSchema(sourceKind), sha256: { $ref: ref("sha256Hex") } },
+        unevaluatedProperties: false,
+      },
       args: { type: "object" },
       context: { $ref: ref("context") },
       // Items stay objects here: each case gets its own validator below, so a
@@ -107,7 +128,7 @@ function envelopeSchema(sourceKind: JsonScenarioSourceKind): Record<string, unkn
       cases: { type: "array", minItems: 2, items: { type: "object" } },
     },
     unevaluatedProperties: false,
-    $defs: { packMeta: packMetaSchema(sourceKind), ...teethDefs() },
+    $defs: { packMeta: packMetaSchema(sourceKind), ...teethDefs(sourceKind) },
   };
 }
 
@@ -132,7 +153,7 @@ function caseSchema(sourceKind: JsonScenarioSourceKind): Record<string, unknown>
     },
     // No target/args/context: a case may never override the pack's target binding.
     unevaluatedProperties: false,
-    $defs: teethDefs(),
+    $defs: teethDefs(sourceKind),
   };
 }
 

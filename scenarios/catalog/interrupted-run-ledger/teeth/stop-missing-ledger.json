@@ -1,0 +1,20 @@
+{
+  "reference": "interrupted-run-ledger/witness-stop-missing-ledger",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/interrupted-run-ledger/witnesses/witness-stop-missing-ledger.scenario.json",
+  "witnessSha256": "42c9cfcd4d407bccc94ff590fbf8383e70247f066bac7d178787400f74f075dc",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "continuation-carries-completed-ledger",
+    "continuation-carries-completed-ledger/ok",
+    "continuation-carries-completed-ledger/output",
+    "continuation-carries-completed-ledger/single-entry"
+  ],
+  "declaredFailedChecks": [
+    "continuation-carries-completed-ledger",
+    "continuation-carries-completed-ledger/ok",
+    "continuation-carries-completed-ledger/output",
+    "continuation-carries-completed-ledger/single-entry"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

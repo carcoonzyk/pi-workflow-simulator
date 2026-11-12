@@ -145,7 +145,10 @@ export function catalogEvidence(overrides: Record<string, unknown> = {}): Record
         {
           kind: "defect-reproduction",
           scenario: "workflow-closeout/single-case",
-          report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W3/A4/report.json",
+          // An in-memory label, not a published asset: this fixture builds documents,
+          // never a catalog tree, and no product code stats `report`. Published
+          // pointers are guarded by test/scenario/catalog-legs.test.ts.
+          report: "scenarios/catalog/workflow-closeout/teeth/report.json",
           failedChecks: ["verdict-is-pass"],
         },
       ],

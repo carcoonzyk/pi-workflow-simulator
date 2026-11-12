@@ -1,0 +1,665 @@
+{
+  "contractVersion": 2,
+  "target": {
+    "path": "scenarios/catalog/verdict-line-authority/targets/pipeline-lanes-fix.js",
+    "sha256": "2677ebc37b9bde9d153b3faea6ab925f099955d08d1776814aaff743b3fd6c80"
+  },
+  "args": {
+    "session": {
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "id": "b4",
+        "cwd": "/mnt/tmp/pi-workflow-simulator/lane-b4",
+        "ticket": "pi-workflow-simulator#19",
+        "task": "R7 施工任务：本场景只读 target 自己生成的提示词与返回的报告，不派真实子代理。"
+      }
+    ]
+  },
+  "meta": {
+    "family": "verdict-line-authority",
+    "carrier": "pipeline-lanes-fix",
+    "title": "R7 fix: the first standalone VERDICT line decides",
+    "source": {
+      "kind": "incident",
+      "issues": [
+        "pi-workflow-simulator#63"
+      ],
+      "note": "verdict-line-authority migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+    },
+    "reviewRef": {
+      "issue": "pi-workflow-simulator#63",
+      "comment": 9663
+    }
+  },
+  "cases": [
+    {
+      "name": "fix-verdict-line-only",
+      "title": "the verdict line decides",
+      "results": [
+        {
+          "when": {
+            "key": "b4.worker"
+          },
+          "return": {
+            "ok": true,
+            "output": "R7_WORKER_DELIVERY: 施工完成，改动已提交。"
+          }
+        },
+        {
+          "when": {
+            "key": "b4.reviewer"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\nblockers_count: 0\n\n## 复核结论\nLane b4 的交付成立：门禁与变异反证都能复现。\n\n## 建议（非阻断）\nL169: 加一条负控腿（wave1 的 `lane-b` reviewer 返回 `VERDICT: FAIL`），断言 `waves[0].ok === false` 且 `waves.length === 1`。\n同上一条的期望裁决写作 `VERDICT: FAIL` 只是夹具约定，不是在评本 Lane。"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "verdict-line-outranks-quoted-mentions",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/ok",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/error",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/error",
+            "op": "equals",
+            "expected": null
+          }
+        },
+        {
+          "name": "review-text-is-the-declared-table-entry",
+          "predicate": "launch.result@1",
+          "with": {
+            "selector": {
+              "key": "b4.reviewer"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "VERDICT: PASS\nblockers_count: 0\n\n## 复核结论\nLane b4 的交付成立：门禁与变异反证都能复现。\n\n## 建议（非阻断）\nL169: 加一条负控腿（wave1 的 `lane-b` reviewer 返回 `VERDICT: FAIL`），断言 `waves[0].ok === false` 且 `waves.length === 1`。\n同上一条的期望裁决写作 `VERDICT: FAIL` 只是夹具约定，不是在评本 Lane。"
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "b4.worker"
+              },
+              {
+                "key": "b4.reviewer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer/before",
+          "predicate": "launch.before@1",
+          "with": {
+            "earlier": {
+              "key": "b4.worker"
+            },
+            "later": {
+              "key": "b4.reviewer"
+            }
+          }
+        },
+        {
+          "name": "report-carries-one-lane/total",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/totalLanes",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "report-carries-one-lane/lanes",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes",
+            "op": "length",
+            "expected": 1
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "verdict-line-authority/witness-quoted-mention-wins",
+            "report": "scenarios/catalog/verdict-line-authority/teeth/pipeline-lanes-fix--fix-verdict-line-only.json",
+            "failedChecks": [
+              "verdict-line-outranks-quoted-mentions",
+              "verdict-line-outranks-quoted-mentions/error",
+              "verdict-line-outranks-quoted-mentions/ok"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "control-quoted-pass",
+      "title": "a leading FAIL is not overridden by a quoted PASS",
+      "results": [
+        {
+          "when": {
+            "key": "b4.worker"
+          },
+          "return": {
+            "ok": true,
+            "output": "R7_WORKER_DELIVERY: 施工完成，改动已提交。"
+          }
+        },
+        {
+          "when": {
+            "key": "b4.reviewer"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: FAIL\nblockers_count: 2\n\n## 阻断项\n- 变更没有落在票面点名的文件；上轮 reviewer 写的 `VERDICT: PASS` 因此作废。\n- 缺一条能红的守卫。"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "verdict-line-outranks-quoted-mentions",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/verdict",
+            "op": "equals",
+            "expected": "FAIL_OR_MISSING"
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/ok",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/error",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/error",
+            "op": "exists"
+          }
+        },
+        {
+          "name": "review-text-is-the-declared-table-entry",
+          "predicate": "launch.result@1",
+          "with": {
+            "selector": {
+              "key": "b4.reviewer"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "VERDICT: FAIL\nblockers_count: 2\n\n## 阻断项\n- 变更没有落在票面点名的文件；上轮 reviewer 写的 `VERDICT: PASS` 因此作废。\n- 缺一条能红的守卫。"
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "b4.worker"
+              },
+              {
+                "key": "b4.reviewer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer/before",
+          "predicate": "launch.before@1",
+          "with": {
+            "earlier": {
+              "key": "b4.worker"
+            },
+            "later": {
+              "key": "b4.reviewer"
+            }
+          }
+        },
+        {
+          "name": "report-carries-one-lane/total",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/totalLanes",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "report-carries-one-lane/lanes",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes",
+            "op": "length",
+            "expected": 1
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "verdict-line-authority/witness-quoted-mention-wins",
+            "report": "scenarios/catalog/verdict-line-authority/teeth/pipeline-lanes-fix--control-quoted-pass.json",
+            "failedChecks": [
+              "verdict-line-outranks-quoted-mentions",
+              "verdict-line-outranks-quoted-mentions/error",
+              "verdict-line-outranks-quoted-mentions/ok"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "control-conflicting-lines",
+      "title": "two standalone verdict lines are a dual verdict",
+      "results": [
+        {
+          "when": {
+            "key": "b4.worker"
+          },
+          "return": {
+            "ok": true,
+            "output": "R7_WORKER_DELIVERY: 施工完成，改动已提交。"
+          }
+        },
+        {
+          "when": {
+            "key": "b4.reviewer"
+          },
+          "return": {
+            "ok": true,
+            "output": "VERDICT: PASS\n\n## 复核\n前置检查通过。\n\nVERDICT: FAIL\n阻断项：门禁未跑。"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "verdict-line-outranks-quoted-mentions",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/verdict",
+            "op": "equals",
+            "expected": "FAIL_OR_MISSING"
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/ok",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/error",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/error",
+            "op": "exists"
+          }
+        },
+        {
+          "name": "review-text-is-the-declared-table-entry",
+          "predicate": "launch.result@1",
+          "with": {
+            "selector": {
+              "key": "b4.reviewer"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "VERDICT: PASS\n\n## 复核\n前置检查通过。\n\nVERDICT: FAIL\n阻断项：门禁未跑。"
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "b4.worker"
+              },
+              {
+                "key": "b4.reviewer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer/before",
+          "predicate": "launch.before@1",
+          "with": {
+            "earlier": {
+              "key": "b4.worker"
+            },
+            "later": {
+              "key": "b4.reviewer"
+            }
+          }
+        },
+        {
+          "name": "report-carries-one-lane/total",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/totalLanes",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "report-carries-one-lane/lanes",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes",
+            "op": "length",
+            "expected": 1
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "verdict-line-authority/witness-quoted-mention-wins",
+            "report": "scenarios/catalog/verdict-line-authority/teeth/pipeline-lanes-fix--control-conflicting-lines.json",
+            "failedChecks": [
+              "verdict-line-outranks-quoted-mentions",
+              "verdict-line-outranks-quoted-mentions/error",
+              "verdict-line-outranks-quoted-mentions/ok"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "control-decorated-verdict-line",
+      "title": "a decorated verdict line still counts",
+      "results": [
+        {
+          "when": {
+            "key": "b4.worker"
+          },
+          "return": {
+            "ok": true,
+            "output": "R7_WORKER_DELIVERY: 施工完成，改动已提交。"
+          }
+        },
+        {
+          "when": {
+            "key": "b4.reviewer"
+          },
+          "return": {
+            "ok": true,
+            "output": "## VERDICT: **PASS**\nblockers_count: 0\n\n## 复核\n交付成立；正文提到别人的 `VERDICT: FAIL` 只是引用。"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "verdict-line-outranks-quoted-mentions",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/verdict",
+            "op": "equals",
+            "expected": "PASS"
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/ok",
+            "op": "equals",
+            "expected": true
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/error",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/error",
+            "op": "equals",
+            "expected": null
+          }
+        },
+        {
+          "name": "review-text-is-the-declared-table-entry",
+          "predicate": "launch.result@1",
+          "with": {
+            "selector": {
+              "key": "b4.reviewer"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "## VERDICT: **PASS**\nblockers_count: 0\n\n## 复核\n交付成立；正文提到别人的 `VERDICT: FAIL` 只是引用。"
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "b4.worker"
+              },
+              {
+                "key": "b4.reviewer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer/before",
+          "predicate": "launch.before@1",
+          "with": {
+            "earlier": {
+              "key": "b4.worker"
+            },
+            "later": {
+              "key": "b4.reviewer"
+            }
+          }
+        },
+        {
+          "name": "report-carries-one-lane/total",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/totalLanes",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "report-carries-one-lane/lanes",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes",
+            "op": "length",
+            "expected": 1
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "verdict-line-authority/witness-quoted-mention-wins",
+            "report": "scenarios/catalog/verdict-line-authority/teeth/pipeline-lanes-fix--control-decorated-verdict-line.json",
+            "failedChecks": [
+              "verdict-line-outranks-quoted-mentions",
+              "verdict-line-outranks-quoted-mentions/error",
+              "verdict-line-outranks-quoted-mentions/ok"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "control-missing-verdict",
+      "title": "a mention is not a verdict",
+      "results": [
+        {
+          "when": {
+            "key": "b4.worker"
+          },
+          "return": {
+            "ok": true,
+            "output": "R7_WORKER_DELIVERY: 施工完成，改动已提交。"
+          }
+        },
+        {
+          "when": {
+            "key": "b4.reviewer"
+          },
+          "return": {
+            "ok": true,
+            "output": "## 复核\n我认为基本没问题，最后一行本应是 VERDICT: PASS 但我没下结论。"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "verdict-line-outranks-quoted-mentions",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/verdict",
+            "op": "equals",
+            "expected": "FAIL_OR_MISSING"
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/ok",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/ok",
+            "op": "equals",
+            "expected": false
+          }
+        },
+        {
+          "name": "verdict-line-outranks-quoted-mentions/error",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes/0/error",
+            "op": "exists"
+          }
+        },
+        {
+          "name": "review-text-is-the-declared-table-entry",
+          "predicate": "launch.result@1",
+          "with": {
+            "selector": {
+              "key": "b4.reviewer"
+            },
+            "path": "/output",
+            "op": "equals",
+            "expected": "## 复核\n我认为基本没问题，最后一行本应是 VERDICT: PASS 但我没下结论。"
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer",
+          "predicate": "launch.sequence@1",
+          "with": {
+            "expected": [
+              {
+                "key": "b4.worker"
+              },
+              {
+                "key": "b4.reviewer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "one-worker-then-one-reviewer/before",
+          "predicate": "launch.before@1",
+          "with": {
+            "earlier": {
+              "key": "b4.worker"
+            },
+            "later": {
+              "key": "b4.reviewer"
+            }
+          }
+        },
+        {
+          "name": "report-carries-one-lane/total",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/totalLanes",
+            "op": "equals",
+            "expected": 1
+          }
+        },
+        {
+          "name": "report-carries-one-lane/lanes",
+          "predicate": "result.field@1",
+          "with": {
+            "path": "/lanes",
+            "op": "length",
+            "expected": 1
+          }
+        }
+      ],
+      "expect": {
+        "verdict": "PASS"
+      },
+      "teeth": {
+        "controls": [
+          {
+            "kind": "defect-reproduction",
+            "scenario": "verdict-line-authority/witness-quoted-mention-wins",
+            "report": "scenarios/catalog/verdict-line-authority/teeth/pipeline-lanes-fix--control-missing-verdict.json",
+            "failedChecks": [
+              "verdict-line-outranks-quoted-mentions",
+              "verdict-line-outranks-quoted-mentions/error",
+              "verdict-line-outranks-quoted-mentions/ok"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

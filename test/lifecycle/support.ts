@@ -62,7 +62,20 @@ export function witnessDocument(base: V2Fixture): Record<string, unknown> {
     }),
     ...catalogEvidence({
       source: { kind: "synthetic", rationale: "the child output was flipped to FAIL so the pass check fails" },
-      teeth: { controls: [{ kind: "mutation", scenario: WITNESS_REFERENCE, report: "/mnt/tmp/witness.json", failedChecks: [FAILING_CHECK] }] },
+      teeth: {
+        controls: [
+          {
+            kind: "mutation",
+            scenario: WITNESS_REFERENCE,
+            // An in-memory *label*, not a published asset: this fixture never writes a
+            // catalog tree, and `src/lifecycle/teeth.ts` never stats `report`. The guard
+            // for real pointers is `test/scenario/catalog-legs.test.ts`, which walks the
+            // documents that are actually on disk.
+            report: "scenarios/catalog/workflow-closeout/teeth/witness.json",
+            failedChecks: [FAILING_CHECK],
+          },
+        ],
+      },
       reviewRef: { issue: REVIEW_ISSUE, comment: 99 },
     }),
   };
@@ -87,7 +100,8 @@ export function makePromotionFixture(): PromotionFixture {
       {
         kind: "mutation",
         scenario: reference,
-        report: "/mnt/tmp/evidence/pi-workflow-simulator-v2/W6/B2/witness.json",
+        // Same in-memory label as `witnessDocument`; see the note there.
+        report: "scenarios/catalog/workflow-closeout/teeth/witness.json",
         failedChecks: [...failedChecks],
       },
     ],

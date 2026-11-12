@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-fail-then-repair-pass",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-fail-then-repair-pass.scenario.json",
-  "witnessSha256": "678613fc31b6db6082bb77de946527dfd76ac54412de46931da91199532dd777",
+  "witnessSha256": "66df7789c338ffcb15587c22b430411b339376ace2ce8823435cd2d96ca8cd10",
   "verdict": "VIOLATION",
   "failedChecks": [
     "lane-ends-pass"

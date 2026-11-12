@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-oracle-ruling-carried",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-oracle-ruling-carried.scenario.json",
-  "witnessSha256": "748ab9283d175ebc4c770e34cecf56746b482f38641f0434454624af7c619138",
+  "witnessSha256": "eb4acbe35306cf1659e91206387390970dcfd89b82d27d53c8f3eefb810f8261",
   "verdict": "VIOLATION",
   "failedChecks": [
     "lane-ends-pass-and-records-oracle-usage"
