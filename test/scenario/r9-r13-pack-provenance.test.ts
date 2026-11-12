@@ -69,8 +69,13 @@ const R9_R13_PIN: ProvenancePin = {
 /**
  * Carriers that were not part of the #67 migration declare their own pair instead of
  * inheriting it: R16/R17 were decided by the #80 Resolution (comment 9808) and are
- * migrated by #81, whose review fact is the independent reviewer's own comment 9835 -
- * not the author-side preflight note 9831 the round-0 delivery was rejected for.
+ * migrated by #81, whose review fact is the independent reviewer's PASS verdict, #81/9837 -
+ * not the author-side preflight note (comment 9831) that the round-0 review rejected, and
+ * not the round-0 FAIL verdict it superseded.
+ *
+ * That pointer is a provenance fact, not a byte-for-byte binding: the twelve #67 carriers
+ * likewise share one migration review comment (#67/9707), so a later review round does not
+ * re-pin it - re-pinning would mint a fresh un-reviewed byte range every time.
  */
 const PROVENANCE_PINS: Readonly<Record<string, ProvenancePin>> = {
   "clean-pass-4": {
