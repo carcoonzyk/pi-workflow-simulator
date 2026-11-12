@@ -14,7 +14,7 @@
   },
   "reviewRef": {
     "issue": "pi-workflow-simulator#81",
-    "comment": 9831
+    "comment": 9835
   },
   "target": {
     "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",

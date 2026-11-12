@@ -20,7 +20,15 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
-import { CARRIERS, LEG_ROWS, SCENARIO_ROOT, carrierTarget, packagePath } from "./r9-r13-pack.ts";
+import {
+  CARRIERS,
+  LEG_ROWS,
+  SCENARIO_ROOT,
+  carrierDocument,
+  carrierTarget,
+  packagePath,
+  witnessTarget,
+} from "./r9-r13-pack.ts";
 
 interface Provenance {
   readonly provenanceVersion: number;
@@ -42,26 +50,37 @@ function provenancePath(family: string, carrier: string): string {
   return join(SCENARIO_ROOT, "catalog", family, "provenance", carrier + ".json");
 }
 
-/** The ticket pair one carrier's provenance must point at. */
+/**
+ * The ticket pair one carrier's provenance must point at - issue *and* comment, both pinned
+ * as literals. A `comment > 0` sentinel cannot tell an independent review apart from the
+ * author's own preflight note, so the discriminating half is the value, not the sign.
+ */
 interface ProvenancePin {
   readonly decision: { readonly issue: string; readonly comment: number };
-  readonly migration: { readonly issue: string };
+  readonly migration: { readonly issue: string; readonly comment: number };
 }
 
-/** R9-R13 were handed over as authored input by #71 and migrated by #67 (comment 9694 ruling). */
+/** R9-R13 were handed over as authored input by #71 and migrated by #67 (comment 9694 ruling, 9707 evidence). */
 const R9_R13_PIN: ProvenancePin = {
   decision: { issue: "pi-workflow-simulator#71", comment: 9694 },
-  migration: { issue: "pi-workflow-simulator#67" },
+  migration: { issue: "pi-workflow-simulator#67", comment: 9707 },
 };
 
 /**
  * Carriers that were not part of the #67 migration declare their own pair instead of
  * inheriting it: R16/R17 were decided by the #80 Resolution (comment 9808) and are
- * migrated by #81, so one family-wide assumption would be false for them.
+ * migrated by #81, whose review fact is the independent reviewer's own comment 9835 -
+ * not the author-side preflight note 9831 the round-0 delivery was rejected for.
  */
 const PROVENANCE_PINS: Readonly<Record<string, ProvenancePin>> = {
-  "clean-pass-4": { decision: { issue: "pi-workflow-simulator#80", comment: 9808 }, migration: { issue: "pi-workflow-simulator#81" } },
-  "clean-pass-5": { decision: { issue: "pi-workflow-simulator#80", comment: 9808 }, migration: { issue: "pi-workflow-simulator#81" } },
+  "clean-pass-4": {
+    decision: { issue: "pi-workflow-simulator#80", comment: 9808 },
+    migration: { issue: "pi-workflow-simulator#81", comment: 9835 },
+  },
+  "clean-pass-5": {
+    decision: { issue: "pi-workflow-simulator#80", comment: 9808 },
+    migration: { issue: "pi-workflow-simulator#81", comment: 9835 },
+  },
 };
 
 /** Every carrier's pin: the twelve #67 carriers share one, the #81 carriers declare their own. */
@@ -100,10 +119,44 @@ test("every carrier records machine-readable provenance that agrees with its own
       const pin = pinOf(carrier);
       assert.equal(provenance.decision.issue, pin.decision.issue, carrier + ": the resolution that decided this carrier is " + pin.decision.issue);
       assert.equal(provenance.decision.comment, pin.decision.comment, carrier + ": the decision comment is " + String(pin.decision.comment));
-      assert.equal(provenance.migration.issue, pin.migration.issue, carrier + ": this migration is " + pin.migration.issue);
-      assert.equal(provenance.migration.comment > 0, true, carrier + ": the migration must name the comment that carries the evidence");
+      // The migration is the verified pair, not "some positive integer": an author-side note
+      // must be as red here as a wrong issue, or the reviewRef requirement is unfalsifiable.
+      assert.deepEqual(provenance.migration, pin.migration, carrier + ": this migration must be the pinned review fact, not an author-side placeholder");
     }
   }
+});
+
+/** `reviewRef` of a published document: at the root, or in `meta` for a pack. */
+function reviewRefOf(document: Record<string, unknown>, label: string): { readonly issue: string; readonly comment: number } {
+  const root = document["reviewRef"];
+  const meta = document["meta"] as Record<string, unknown> | undefined;
+  const found = (root ?? meta?.["reviewRef"]) as { readonly issue: string; readonly comment: number } | undefined;
+  assert.notEqual(found, undefined, label + ": a published document must name the review it was accepted under");
+  return found as { readonly issue: string; readonly comment: number };
+}
+
+/**
+ * The other half of the pin: the pointer the *product* carries, not only the provenance note.
+ * A carrier and every witness of it must name the same comment, so an author-side note (the
+ * round-0 rejection) and six hand-copied values drifting apart are both red here.
+ */
+test("every published carrier and witness points reviewRef at the pinned review comment", () => {
+  let covered = 0;
+  for (const carrier of CARRIERS) {
+    const legs = LEG_ROWS.filter((row) => row.carrier === carrier);
+    const first = legs[0];
+    if (first === undefined) throw new Error(carrier + " has no legs");
+    const pin = pinOf(carrier);
+    assert.deepEqual(reviewRefOf(carrierDocument(first), carrier), pin.migration, carrier + ": reviewRef must be the review fact its provenance pins");
+    covered += 1;
+    for (const leg of legs) {
+      const witnessPath = witnessTarget(leg).path;
+      const witness = JSON.parse(readFileSync(witnessPath, "utf8")) as Record<string, unknown>;
+      assert.deepEqual(reviewRefOf(witness, witnessPath), pin.migration, carrier + ": a witness must carry its carrier's review fact");
+      covered += 1;
+    }
+  }
+  assert.equal(covered, 41, "fourteen carriers and their twenty-seven witnesses must all be covered");
 });
 
 test("provenance census: no carrier is missing one, and no document is orphaned", () => {
