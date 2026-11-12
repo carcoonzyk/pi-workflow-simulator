@@ -28,6 +28,7 @@ a well-meaning but wrong future change does.
 | 5 | ReportV1 export policy (markers, basename policy, marker read-back, `--v1` dispatch) | `src/cli/sanitize/{policy,validate}.ts`, the V1 half of `run.ts` | `test/cli/legacy-sanitize-script.test.ts` runs `scripts/legacy/sanitize-report-v1.mjs` for real against the frozen golden; the product side is `test/cli/sanitize-v2*.test.ts`. Mutation M5 (`evidence/mut-r0-15-m5-script-output-drift`): one redaction dropped from the script reds "must be the frozen implementation's exact bytes". |
 | 6 | TypeScript legs `scenarios/r9`…`r15`, `scenarios/shared/evidence.ts` and the differentials that loaded them | tests only | `test/scenario/catalog-corpus-replay.test.ts` (every published case), `test/scenario/r9-r13-pack-census.test.ts` (catalog documents ↔ expectation list, both ways), `test/scenario/migration-census.test.ts` ("shared is gone"). Mutation M6 (`evidence/mut-r0-16-m6-carrier-deleted`): deleting one published carrier reds the two-way reconciliation. |
 | 7 | The `#36` failure surface: a module graph cached by ESM after the first import | (mechanism, not a file) | §3 below. |
+| 8 | **The shipped build tree.** `tsc -p tsconfig.build.json` does not propagate deletions, and `dist/` is gitignored, so every retired module kept being compiled-into and shipped after its source was deleted (review round 0, blocker B1: 5 modules / 10 files) | `package.json` `build` (no clean) | `test/guards/dist-artifact-census.test.ts`: no artifact without a source, no source without an artifact, no built module importing a module that no longer exists, and `dist` is what `npm pack` publishes. Track A: the guard was written **before** the fix and red on the un-migrated build, naming all ten orphans (`fix1-r1-01-dist-census-red`). Mutations M8 (`fix1-r1-04-m8-orphan-artifact`): `dist/cli/load-scenario.js` re-created → "these compiled modules have no source module any more … dist/cli/load-scenario.js"; M9 (`fix1-r1-05-m9-dropped-artifact`): one emitted artifact deleted → "these source modules were not emitted into dist/: src/scenario/runner.ts". |
 
 ## 2. Retired test files → replacement, or a declared dropped invariant
 
@@ -91,9 +92,10 @@ The JSON path's own version of the same property ("same path, new bytes ⇒ new 
 
 ## 4. Notes the next lane should know (non-blocking)
 
-- **`npm run gate` count goes down** (978 → 975 cases): three TypeScript differentials and their
-  per-leg permutations retired, while `catalog-corpus-replay` added 84 cases and the new guards
-  added the rest. The count is not the claim; the mapping in §2 is.
+- **`npm run gate` count** (978 baseline → 975 in round 0 → **979 in round 1**, +4 from the dist
+  census): three TypeScript differentials and their per-leg permutations retired, while
+  `catalog-corpus-replay` added 84 cases and the new guards added the rest. The count is not the
+  claim; the mapping in §2 is.
 - **ReportV1 builders remain in `src/report/`** (`build.ts`, `summary.ts`, `write.ts`,
   `trace-file.ts`). No production module imports them any more - the CLI/extension path is
   `json-simulation.ts` only - but they are still the frozen V1 *contract* the golden fixture and the
@@ -103,5 +105,8 @@ The JSON path's own version of the same property ("same path, new bytes ⇒ new 
 - **`scripts/legacy/sanitize-report-v1.mjs` is 389 lines**, above the 300-line guideline for a
   runtime module. It is a frozen, unpackaged, single-file tool whose whole value is standing alone
   (no repository imports); splitting it would create exactly the coupling the isolation guard rejects.
-- **The `dist/` tree is not scanned for dynamic imports**, only for edges to the legacy script: the
-  built output is a transformation of `src/`, and the guard on `src/` is the one that can name a line.
+- **The `dist/` tree is now measured, not assumed** (this bullet replaces the round-0 claim that
+  "the built output is a transformation of `src/`", which was false: `tsc` never deletes). Round 1
+  added `test/guards/dist-artifact-census.test.ts` (both directions + dangling relative edges) and
+  made `npm run build` clean `dist` first; `npm pack` went from 611 to 601 entries, exactly the ten
+  orphaned files of the five retired modules, and now reports zero hits for them.
