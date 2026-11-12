@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "knipVersion": "6.44.2",
+  "issueKinds": [
+    "exports",
+    "types",
+    "nsExports",
+    "nsTypes"
+  ],
+  "profiles": [
+    "default",
+    "production"
+  ],
+  "commandFingerprint": "cd9164085d92dd82a37e532ea7ca28a56de5facde1f40de655ee8b092af6c1b2",
+  "inputs": {
+    "package.json": "fc0029469c8c5c71f15a0761dce01ed6bb3d2f4d17375c3b44da23195f3f246f",
+    "package-lock.json": "ef7bd9a1710fa2008502f3bb7348ffe43f8c596d6a893099c147dd14fe378c9a",
+    "knip.json": "000a1b9511537285a0e0e308eea0e08f9b38fa726ae5f3e0d8e5d3f5b2a5eb23",
+    "tsconfig.json": "8b58204fe8b3e2972ce2ad805601a1cc49f2d80893c3e7416ceacff84b65db47",
+    "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
+    "tsconfig.strict.json": "916a33e1bfac6c646716f050a82700ef3093688d01c588f4a4b5a7baac77bcde"
+  },
+  "baselineShards": [
+    "baseline/01-src-scenario.jsonl",
+    "baseline/02-src-predicates.jsonl",
+    "baseline/03-src-report.jsonl",
+    "baseline/04-src-cli.jsonl",
+    "baseline/05-src-kernel.jsonl",
+    "baseline/06-src-lifecycle.jsonl",
+    "baseline/07-src-catalog-agents-dedupe.jsonl",
+    "baseline/08-src-extension-preflight-drafts.jsonl",
+    "baseline/09-authored-vendor-manifest.jsonl",
+    "baseline/10-scaffold-docs-test-scripts.jsonl"
+  ],
+  "vendorParity": [
+    {
+      "modulePrefix": "src/vendor/pi-subagents/",
+      "evidence": [
+        "docs/decisions/ADR-001-vendoring.md:23 decision 1: vendored files are copied verbatim (bytes are the audit property)",
+        "docs/decisions/ADR-001-vendoring.md:29 decision 3: authored code is bounded to outside src/vendor/pi-subagents/**",
+        "src/vendor/manifest.ts:17 VENDOR_TREE_DIR = \"src/vendor/pi-subagents\"",
+        "src/vendor/manifest/*.json: one provenance entry per vendored file, reconciled in both directions by test/guards/vendor-manifest.test.ts"
+      ],
+      "reviewTrigger": "upstream pi-subagents version/commit or the vendored tree manifest changes (ADR-001 upgrade procedure)"
+    }
+  ],
+  "baselinePopulation": {
+    "count": 575,
+    "digest": "22d7a9321b5b2bdc5ef52c225874369a9498eb1c10acc4a6cc6c0294742dffd8"
+  },
+  "baselineReview": {
+    "owner": "carcoonzyk",
+    "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
+  }
+}

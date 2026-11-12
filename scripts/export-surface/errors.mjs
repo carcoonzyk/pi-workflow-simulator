@@ -39,6 +39,7 @@ export const ERROR_CODES = Object.freeze({
   NEW_PROFILE: { summary: "a declared identity gained a scan profile it was not reviewed for" },
   UNCLASSIFIED_FINDING: { summary: "the ledger declares this identity without a legal classification" },
   STALE_BASELINE: { summary: "an actionable baseline entry no longer matches any finding" },
+  BASELINE_MUTATED: { summary: "the actionable baseline was added to or rewritten without a reviewed re-sign" },
   STALE_EXCEPTION: { summary: "an exception no longer matches any finding (permanent whitelist risk)" },
   REANCHOR_INVALID: { summary: "a reanchor chain is not one-to-one and normalised" },
   REANCHOR_UNKNOWN_SOURCE: { summary: "a reanchor moves an identity that is not in the actionable baseline" },

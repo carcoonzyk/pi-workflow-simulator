@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "identity": "exports:src/catalog/command.ts#catalogIndexScript",
+      "owner": "carcoonzyk",
+      "reason": "runtime entry: package.json scripts reach it through a string dynamic import that the static census cannot see; deleting it breaks npm run catalog:check (#92 fix round 1, review B2)",
+      "evidence": [
+        "package.json:34 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
+        "package.json:35 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
+        "src/catalog/index.ts:24 re-exports catalogIndexScript from ./command.ts",
+        "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
+        "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step"
+      ],
+      "reviewTrigger": "re-audit when package.json catalog:index/catalog:check, src/catalog/index.ts or src/catalog/command.ts changes, or when the catalog CLI moves behind a static import",
+      "profiles": [
+        "default"
+      ]
+    },
+    {
+      "identity": "exports:src/catalog/index.ts#catalogIndexScript",
+      "owner": "carcoonzyk",
+      "reason": "runtime entry: package.json scripts reach it through a string dynamic import that the static census cannot see; deleting it breaks npm run catalog:check (#92 fix round 1, review B2)",
+      "evidence": [
+        "package.json:34 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
+        "package.json:35 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
+        "src/catalog/index.ts:24 re-exports catalogIndexScript from ./command.ts",
+        "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
+        "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step"
+      ],
+      "reviewTrigger": "re-audit when package.json catalog:index/catalog:check, src/catalog/index.ts or src/catalog/command.ts changes, or when the catalog CLI moves behind a static import",
+      "profiles": [
+        "default"
+      ]
+    }
+  ]
+}

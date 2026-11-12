@@ -18,6 +18,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { compareBaseline, populationOf, readCommittedBaseline } from "./export-surface/baseline.mjs";
 import { classifyFindings, resolveContractSurface } from "./export-surface/classify.mjs";
 import { collectCensus, deriveCommandFingerprint, detectKnipVersion } from "./export-surface/census.mjs";
 import { diffFindings } from "./export-surface/diff.mjs";
@@ -35,9 +36,10 @@ const USAGE = `usage: node scripts/check-export-surface.mjs [options]
   --knip-bin <path>       knip executable (default: <root>/node_modules/.bin/knip)
   --knip-version <semver> trust this version instead of asking the binary (diagnostics/replay)
   --replay <dir>          read <dir>/default.json and <dir>/production.json instead of running knip
+  --baseline-ref <ref>    git ref the actionable baseline is anchored to (default: HEAD)
   --help                  print this text`;
 
-const VALUE_FLAGS = new Set(["root", "registry", "report", "knip-bin", "knip-version", "replay"]);
+const VALUE_FLAGS = new Set(["root", "registry", "report", "knip-bin", "knip-version", "replay", "baseline-ref"]);
 
 /** Inputs a ledger must bind for the census to be pinned at all. */
 const REQUIRED_BINDS = ["package.json", "knip.json"];
@@ -72,6 +74,7 @@ function residency(options) {
     registryDir: resolve(options.registry ?? join(root, "config", "export-surface")),
     reportPath: resolve(options.report ?? join(root, "artifacts", "runs", "export-surface", "report.json")),
     knipBin: resolve(options["knip-bin"] ?? join(root, "node_modules", ".bin", "knip")),
+    baselineRef: options["baseline-ref"] ?? "HEAD",
     replayDir: options.replay === undefined ? undefined : resolve(options.replay),
     knipVersionOverride: options["knip-version"],
   };
@@ -143,8 +146,37 @@ function run(options) {
   const surface = resolveContractSurface({ root: where.root });
   if (surface.ok === false) diagnostics.push(...surface.diagnostics);
 
+  // The actionable baseline is signed in the manifest and anchored to a committed copy:
+  // growth is a broken ledger, not a classification input (#89 section 4).
+  let baseline = { signed: null, actual: { count: 0, digest: "" }, anchor: { status: "unavailable", ref: where.baselineRef, added: [], removed: [] } };
+  let baselineIntact = true;
+  if (registry.manifest !== null) {
+    const actual = populationOf(registry.baseline);
+    const anchor = readCommittedBaseline({
+      root: where.root,
+      registryDir: where.registryDir,
+      ref: where.baselineRef,
+      shards: registry.manifest.baselineShards,
+    });
+    const signed = registry.manifest.baselinePopulation ?? null;
+    const compared = compareBaseline({ signed, actual, records: registry.baseline, anchor });
+    diagnostics.push(...compared.diagnostics);
+    baselineIntact = compared.diagnostics.length === 0;
+    baseline = {
+      signed,
+      actual,
+      anchor: {
+        status: anchor.status,
+        ref: anchor.ref,
+        added: compared.added,
+        removed: compared.removed,
+        ...(anchor.reason === undefined ? {} : { reason: anchor.reason }),
+      },
+    };
+  }
+
   const censusTrustworthy = !census.diagnostics.some((item) => item.code.startsWith("CENSUS_"));
-  const diffReady = censusTrustworthy && registry.ok && fingerprint.ok && surface.ok;
+  const diffReady = censusTrustworthy && registry.ok && fingerprint.ok && surface.ok && baselineIntact;
   let assignments = new Map();
   let diff = { status: "skipped", reason: "" };
   let counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0 };
@@ -178,7 +210,7 @@ function run(options) {
       diff = { status: "applied", reason: "" };
     }
   } else {
-    diff = { status: "skipped", reason: skipReason({ censusTrustworthy, registry, fingerprint, surface }) };
+    diff = { status: "skipped", reason: skipReason({ censusTrustworthy, registry, fingerprint, surface, baselineIntact }) };
   }
 
   const report = buildReport({
@@ -192,6 +224,7 @@ function run(options) {
     findings: census.findings,
     assignments,
     registry,
+    baseline,
     reanchor,
     fingerprint,
     diff,
@@ -211,6 +244,7 @@ function run(options) {
 function skipReason(state) {
   if (!state.censusTrustworthy) return "the census is not trustworthy (see CENSUS_* diagnostics)";
   if (!state.registry.ok) return "the ledger is invalid or missing (see REGISTRY_* diagnostics)";
+  if (!state.baselineIntact) return "the actionable baseline changed without a reviewed re-sign (see BASELINE_MUTATED)";
   if (!state.fingerprint.ok) return "input fingerprints do not match the ledger manifest";
   return "the published contract surface could not be resolved";
 }
