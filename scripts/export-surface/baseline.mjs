@@ -10,13 +10,14 @@
  *    finding cannot become "existing debt" by writing one JSON line next to the code.
  *    Re-signing on every real cleanup is the cost the ADR accepts: the freeze record moves
  *    with the ledger instead of drifting behind it.
- * 2. **Committed-copy anchor.** When the repository is a git checkout the working ledger is
- *    also compared with the copy at `ref` (default HEAD). An identity that exists now but
- *    not at the anchor is growth *even if* the manifest was re-signed in the same change;
- *    an identity that disappeared is reported (allowed - that is the cleanup). Outside a
- *    checkout (fixture sandboxes, `git archive` copies) the anchor degrades to
- *    `unavailable`, the signed population still applies, and the degradation is stated in
- *    the report instead of being silently treated as clean.
+ * 2. **Committed-copy anchor.** The working ledger is also compared with the copy at a
+ *    commit that **predates the change** (#97; `anchor.mjs` decides which one). An identity
+ *    that exists now but not at the anchor is growth *even if* the manifest was re-signed
+ *    in the same change; an identity that disappeared is reported (allowed - that is the
+ *    cleanup). An anchor that cannot be resolved or read - no git checkout, a missing ref,
+ *    a pre-freeze base, an empty ref - is `BASELINE_ANCHOR_UNAVAILABLE`, not "no delta":
+ *    after the initial freeze a clean pass without an upper bound would be a silent
+ *    ratchet outage, so the failure is named instead.
  *
  * The digest formula is `identity|classification|profiles|owner` joined by newlines, sorted.
  * Reason text is deliberately excluded: rewording a reason is not a ledger change, while
@@ -52,22 +53,26 @@ export function populationOf(records) {
  * @returns {{ ok: true, stdout: string } | { ok: false, reason: string }}
  */
 function git(argv, cwd) {
-  const result = spawnSync("git", ["-C", cwd, ...argv], { encoding: "utf8" });
+  // Fixed locale: a failure reason is copied into the machine report, so it must not
+  // depend on the operator's `LANG`.
+  const result = spawnSync("git", ["-C", cwd, ...argv], { encoding: "utf8", env: { ...process.env, LC_ALL: "C" } });
   if (result.error !== undefined) return { ok: false, reason: result.error.code ?? result.error.message };
   if (result.status !== 0) return { ok: false, reason: (result.stderr ?? "").trim().split("\n")[0] || `git exited ${String(result.status)}` };
   return { ok: true, stdout: result.stdout ?? "" };
 }
 
 /**
- * Read the actionable identities of the ledger as committed at `ref`.
+ * Read the actionable identities of the ledger as committed at the resolved anchor.
  *
- * @param {{ root: string, registryDir: string, ref: string, shards: readonly string[] }} options
- * @returns {{ status: "ok" | "bootstrap" | "unavailable", ref: string, identities: string[], reason?: string }}
+ * @param {{ root: string, registryDir: string, anchor: { status: string, ref: string, resolvedBy: string, reason?: string }, shards: readonly string[] }} options
+ * @returns {{ status: "ok" | "bootstrap" | "unavailable", ref: string, resolvedBy: string, identities: string[], reason?: string }}
  */
 export function readCommittedBaseline(options) {
-  const { root, registryDir, ref, shards } = options;
-  const unavailable = (reason) => ({ status: "unavailable", ref, identities: [], reason });
-  if (ref.length === 0) return unavailable("no ref to compare against");
+  const { root, registryDir, anchor, shards } = options;
+  const resolvedBy = anchor.resolvedBy ?? "unknown";
+  const unavailable = (reason) => ({ status: "unavailable", ref: anchor.ref, resolvedBy, identities: [], reason });
+  if (anchor.status !== "resolved") return unavailable(anchor.reason ?? "the baseline anchor could not be resolved");
+  const ref = anchor.ref;
 
   const inside = git(["rev-parse", "--is-inside-work-tree"], root);
   if (inside.ok === false || inside.stdout.trim() !== "true") return unavailable(inside.ok === false ? inside.reason : "not a git checkout");
@@ -79,7 +84,9 @@ export function readCommittedBaseline(options) {
   // clean pass: the report says `bootstrap`, so a reader can tell "not compared" from
   // "compared and equal".
   const manifestAtRef = git(["show", `${ref}:${registryRel}/manifest.json`], root);
-  if (manifestAtRef.ok === false) return { status: "bootstrap", ref, identities: [], reason: manifestAtRef.reason };
+  if (manifestAtRef.ok === false) {
+    return { status: "bootstrap", ref, resolvedBy, identities: [], reason: `no ledger at ${ref}: ${manifestAtRef.reason}` };
+  }
 
   /** @type {Set<string>} */
   const identities = new Set();
@@ -98,7 +105,7 @@ export function readCommittedBaseline(options) {
       }
     }
   }
-  return { status: "ok", ref, identities: [...identities].sort() };
+  return { status: "ok", ref, resolvedBy, identities: [...identities].sort() };
 }
 
 /**
@@ -108,7 +115,7 @@ export function readCommittedBaseline(options) {
  *   signed: { count: number, digest: string } | null,
  *   actual: { count: number, digest: string },
  *   records: readonly object[],
- *   anchor: { status: string, ref: string, identities: readonly string[] },
+ *   anchor: { status: string, ref: string, resolvedBy?: string, identities: readonly string[], reason?: string },
  * }} input
  * @returns {{ diagnostics: object[], added: string[], removed: string[] }}
  */
@@ -128,10 +135,23 @@ export function compareBaseline(input) {
     }
   }
 
-  // "Not compared" must never look like "everything was added": when the anchor is
-  // unavailable or bootstrap the delta is reported as empty and only the signed
-  // population decides, so a fixture sandbox cannot invent 575 additions.
-  if (input.anchor.status !== "ok") return { diagnostics, added: [], removed: [] };
+  // The upper bound must come from a commit that predates the change. A missing anchor, a
+  // ref that does not resolve, a pre-freeze base or an unreadable ledger at the anchor is a
+  // named failure - never "no delta": falling back to HEAD would compare the change with
+  // itself, which is exactly the hole #97 closes. The delta stays empty so the report keeps
+  // the original status/ref/reason for diagnosis instead of inventing additions.
+  if (input.anchor.status !== "ok") {
+    diagnostics.push(
+      diagnostic("BASELINE_ANCHOR_UNAVAILABLE", "the actionable baseline has no usable commit to be anchored to", {
+        status: input.anchor.status,
+        ref: input.anchor.ref,
+        resolvedBy: input.anchor.resolvedBy ?? "unknown",
+        ...(input.anchor.reason === undefined ? {} : { reason: input.anchor.reason }),
+        hint: "the ratchet needs the commit this change is based on: run from a checkout that contains it, or pass --baseline-ref / PWS_EXPORT_BASELINE_REF; HEAD is never used as a fallback",
+      }),
+    );
+    return { diagnostics, added: [], removed: [] };
+  }
 
   const current = new Set(input.records.map((record) => record.identity));
   const previous = new Set(input.anchor.identities);

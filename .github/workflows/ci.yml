@@ -9,8 +9,45 @@ on:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    env:
+      # The ratchet's upper bound is the commit this change is built on, never the
+      # commit under review: `pull_request` compares against the base branch tip,
+      # a push to main against the tip that existed before the push. Job-level on
+      # purpose so `npm run gate` (and everything it spawns) inherits it.
+      PWS_EXPORT_BASELINE_REF: ${{ github.event_name == 'pull_request'
+        && github.event.pull_request.base.sha
+        || github.event.before }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The anchor must exist as a local object. A depth-1 checkout carries
+          # the commit under review only, so the base commit and the ledger
+          # frozen before this change would be missing.
+          fetch-depth: 0
+
+      - name: Verify the baseline anchor
+        run: |
+          set -euo pipefail
+          anchor="${PWS_EXPORT_BASELINE_REF:-}"
+          if [ -z "$anchor" ]; then
+            echo "::error::PWS_EXPORT_BASELINE_REF is empty"
+            echo "::error::refusing to compare this change with itself"
+            exit 1
+          fi
+          case "$anchor" in
+            *[!0]*) ;;
+            *)
+              echo "::error::PWS_EXPORT_BASELINE_REF=$anchor"
+              echo "::error::the value is the all-zero marker"
+              echo "::error::for 'no previous commit', so there is no base"
+              exit 1
+              ;;
+          esac
+          if ! git cat-file -e "${anchor}^{commit}"; then
+            echo "::error::PWS_EXPORT_BASELINE_REF=$anchor"
+            echo "::error::the anchor is not a commit object in this checkout"
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:

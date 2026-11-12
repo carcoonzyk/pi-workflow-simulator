@@ -57,6 +57,10 @@ export interface DiagnosticRecord {
   readonly code: string;
   readonly message: string;
   readonly identity?: string;
+  readonly status?: string;
+  readonly ref?: string;
+  readonly resolvedBy?: string;
+  readonly reason?: string;
   readonly profiles?: readonly string[];
   readonly profile?: string;
   readonly declared?: readonly string[];
@@ -105,8 +109,10 @@ export interface Report {
       readonly anchor: {
         readonly status: string;
         readonly ref: string | null;
+        readonly resolvedBy?: string;
         readonly added: readonly string[];
         readonly removed: readonly string[];
+        readonly reason?: string;
       };
     } | null;
   };
@@ -224,12 +230,27 @@ function readReport(file: string): Report {
   return JSON.parse(readText(file)) as Report;
 }
 
+/**
+ * The variables a fixture run always owns. `PWS_EXPORT_BASELINE_REF` is the CI anchor: an
+ * inherited value points at a commit the fixture repository does not contain, which would
+ * turn every fixture into "anchor unavailable" and test the test environment instead of
+ * the guard (#97). A test that wants CI-anchor behaviour passes `env` explicitly.
+ */
+const FIXTURE_OWNED_ENV = ["PWS_EXPORT_BASELINE_REF"] as const;
+
+function entryEnv(overrides: Readonly<Record<string, string>> | undefined, scrubAnchor: boolean): Record<string, string | undefined> {
+  const env: Record<string, string | undefined> = { ...process.env };
+  if (scrubAnchor) for (const key of FIXTURE_OWNED_ENV) delete env[key];
+  for (const [key, value] of Object.entries(overrides ?? {})) env[key] = value;
+  return env;
+}
+
 export function runEntry(options: EntryOptions): EntryResult {
   const args = ["--root", options.root, "--report", options.reportPath, ...(options.extraArgs ?? [])];
   const result = spawnSync(process.execPath, [ENTRY, ...args], {
     cwd: REPO_ROOT,
     encoding: "utf8",
-    env: { ...process.env, ...options.env },
+    env: entryEnv(options.env, options.root !== REPO_ROOT),
   });
   const reportText = existsSync(options.reportPath) ? readText(options.reportPath) : "";
   return {
@@ -246,7 +267,7 @@ export function runEntryRaw(args: readonly string[], env: Readonly<Record<string
   const result = spawnSync(process.execPath, [ENTRY, ...args], {
     cwd: REPO_ROOT,
     encoding: "utf8",
-    env: { ...process.env, ...env },
+    env: entryEnv(env, true),
   });
   return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }

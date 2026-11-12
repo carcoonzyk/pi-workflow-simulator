@@ -11,6 +11,7 @@
  * - CENSUS_*   : the measurement itself is not trustworthy (tool, schema, inputs).
  * - REGISTRY_* : the review ledger is malformed, so no classification is possible.
  * - CONTRACT_* : the published surface is the thing that changed.
+ * - BASELINE_* : the ledger's freeze signature or its external anchor is not usable.
  * - NEW_ and STALE_ and UNCLASSIFIED_ prefixes : the finding population moved
  *   against the ledger.
  * - REANCHOR_ prefix : a rename/move claim is not a legal one-to-one reanchor.
@@ -40,6 +41,9 @@ export const ERROR_CODES = Object.freeze({
   UNCLASSIFIED_FINDING: { summary: "the ledger declares this identity without a legal classification" },
   STALE_BASELINE: { summary: "an actionable baseline entry no longer matches any finding" },
   BASELINE_MUTATED: { summary: "the actionable baseline was added to or rewritten without a reviewed re-sign" },
+  BASELINE_ANCHOR_UNAVAILABLE: {
+    summary: "the base commit the actionable baseline is compared against cannot be resolved or read (fail closed, never HEAD)",
+  },
   STALE_EXCEPTION: { summary: "an exception no longer matches any finding (permanent whitelist risk)" },
   REANCHOR_INVALID: { summary: "a reanchor chain is not one-to-one and normalised" },
   REANCHOR_UNKNOWN_SOURCE: { summary: "a reanchor moves an identity that is not in the actionable baseline" },

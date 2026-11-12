@@ -11,6 +11,9 @@
  * byte order is unstable. Reproducibility is defined on the sorted population digest and
  * the diagnostics, which is what gate:repeat and the guards compare.
  */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
 import { ERROR_CODES, countByCode, sortDiagnostics } from "./errors.mjs";
 import { GOVERNED_KINDS, PROFILES } from "./identity.mjs";
 
@@ -119,4 +122,25 @@ export function formatConsole(report) {
   }
   lines.push(`report: ${report.reportPath}`);
   return lines.join("\n");
+}
+
+/**
+ * A guard whose report cannot be written has not delivered its evidence, so that is a
+ * failure even when the population itself was clean.
+ *
+ * @param {string} file
+ * @param {object} report
+ * @returns {boolean}
+ */
+export function writeReportFile(file, report) {
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
+    return true;
+  } catch (error) {
+    process.stderr.write(
+      `export-surface: cannot write the machine report to ${file}: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    return false;
+  }
 }
