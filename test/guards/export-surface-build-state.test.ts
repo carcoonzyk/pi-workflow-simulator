@@ -1,5 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
@@ -47,9 +48,9 @@ const NOT_INHERITED = new Set(["node_modules", "dist", "artifacts"]);
 
 /**
  * A copy of this repository that is complete enough to run the real canonical build:
- * sources, config, ledger, fixtures and the `.git` pointer (so `git show <base>` still
- * resolves the committed ledger). `node_modules` is symlinked instead of copied, and the
- * caller's `dist` is deliberately left behind - that is the variable under test.
+ * sources, config, ledger and fixtures. `node_modules` is symlinked instead of copied, the
+ * caller's `dist` is deliberately left behind (that is the variable under test), and no VCS
+ * metadata is inherited at all - the copy builds its own throwaway repository below.
  */
 function measurementCopy(name: string): string {
   const root = workspace(SANDBOX, name);
@@ -60,13 +61,39 @@ function measurementCopy(name: string): string {
       if (rel === "") return true;
       const top = rel.split(sep)[0] ?? "";
       if (NOT_INHERITED.has(top)) return false;
-      // `.git` is a pointer file in this worktree; keep it, skip a full object store.
-      if (top === ".git") return rel === ".git";
+      // Never inherit the caller's `.git`. Its shape is not ours to assume: in a linked
+      // worktree it is a pointer file, in a normal checkout it is a directory holding the
+      // whole object store. Copying that directory drags the repository along, and a filter
+      // that keeps only the top entry leaves an empty `.git` behind - git then refuses the
+      // copy, the anchor becomes unresolvable, and the diff silently degrades to `skipped`.
+      // Dropping git here also keeps the copy from inheriting whatever repository happens to
+      // enclose the scratch directory, so the anchor cannot come from the environment.
+      if (top === ".git") return false;
       return true;
     },
   });
+  // The copy's only VCS requirement is `git show <BASE_REF>:<path>`: baseline.mjs reads the
+  // committed ledger at the anchor commit. A repository with one fetched tip satisfies
+  // exactly that, and building it here makes the copy independent of how the caller was
+  // checked out. The fetch carries every object reachable from this repository's HEAD, which
+  // includes the reviewed base (an ancestor of this lane's tip) whether the source path is a
+  // worktree or a normal checkout. A genuinely absent base stays absent, and the guard then
+  // reports BASELINE_ANCHOR_UNAVAILABLE by name instead of comparing the ledger with itself.
+  rmSync(join(root, ".git"), { recursive: true, force: true });
+  git(root, ["init", "-q"]);
+  git(root, ["fetch", "-q", "--no-tags", REPO_ROOT, "HEAD"]);
+  git(root, ["update-ref", "refs/heads/measurement", "FETCH_HEAD"]);
   symlinkSync(join(REPO_ROOT, "node_modules"), join(root, "node_modules"), "dir");
   return root;
+}
+
+/** Run git in `root`. A failure here breaks the copy's premise, so it throws - never warns. */
+function git(root: string, args: readonly string[]): void {
+  const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8" });
+  if (result.error !== undefined) throw new Error(`git ${args.join(" ")} in ${root} could not start: ${result.error.message}`);
+  if (result.status !== 0) {
+    throw new Error(`git ${args.join(" ")} in ${root} failed (exit ${String(result.status)}): ${(result.stderr ?? "").trim()}`);
+  }
 }
 
 /** Patch the copy's ledger manifest as a reviewer would, without touching the repository. */
