@@ -49,6 +49,30 @@ test("every compiled check runs, in authored order, after a failure", async () =
   );
 });
 
+test("a passing check carries no message and keeps its predicate identity", async () => {
+  // pi-workflow-simulator#95 N4: the retired record evaluator was the only test that
+  // pinned "a passing record is bare". The live bridge has to carry both facts, and the
+  // exact object assertion below is what forbids a `message` own-property on a pass.
+  const result = compileJsonChecks([
+    { name: "passing", predicate: "launch.count@1", with: { key: "lane-a", expected: 1 } },
+  ]);
+  if (!result.ok) assert.fail(`this check must compile: ${JSON.stringify(result.issues)}`);
+  assert.deepEqual(
+    result.compiled.identities,
+    [{ name: "passing", predicate: "launch.count@1" }],
+    "the compiled identity names the predicate the authored check asked for",
+  );
+  const records = await runChecks(result.compiled.checks, {
+    calls: [call({ key: "lane-a", openedAt: 1, settledAt: 2 })],
+    result: { outcome: "completed" },
+  });
+  assert.deepEqual(
+    records,
+    [{ name: "passing", status: "passed" }],
+    "a passing record is exactly {name,status}: no message property may be carried",
+  );
+});
+
 test("an evidence problem is failed, never error", async () => {
   const checks = compiled([{ name: "count", predicate: "launch.count@1", with: { key: "lane-a", expected: 1 } }]);
   const [record] = await runChecks(checks, { calls: [], result: { outcome: "completed" } });
