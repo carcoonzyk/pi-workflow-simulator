@@ -13,7 +13,7 @@
  */
 import { isRecord } from "../contracts/primitives.ts";
 
-export type ParamIssueCode =
+type ParamIssueCode =
   | "missing-required"
   | "unexpected-property"
   | "wrong-type"
@@ -43,7 +43,7 @@ export type SchemaNode =
       readonly kind: "object";
       readonly properties: Readonly<Record<string, SchemaNode>>;
       readonly required: readonly string[];
-    }
+ }
   | { readonly kind: "union"; readonly variants: readonly SchemaNode[] };
 
 /** Path helper: `params`-relative prop path, so issues never collide across nesting. */
@@ -86,7 +86,7 @@ function validateString(schema: Extract<SchemaNode, { kind: "string" }>, value: 
   if (schema.nonEmpty === true && value.trim() === "") issues.push(issue(path, "empty-string", "must be a non-empty string"));
   if (schema.maxLength !== undefined && value.length > schema.maxLength) {
     issues.push(issue(path, "too-long", `must be at most ${schema.maxLength} characters, saw ${value.length}`));
-  }
+ }
   return issues;
 }
 
@@ -94,7 +94,7 @@ function validateInteger(schema: Extract<SchemaNode, { kind: "integer" }>, value
   const bounds = `${schema.min === undefined ? "" : ` >= ${schema.min}`}${schema.max === undefined ? "" : ` <= ${schema.max}`}`;
   if (typeof value !== "number" || !Number.isInteger(value)) {
     return [issue(path, "wrong-type", `must be an integer${bounds}, saw ${describeShape(value)}`)];
-  }
+ }
   if (schema.min !== undefined && value < schema.min) return [issue(path, "out-of-range", `must be an integer${bounds}, saw ${value}`)];
   if (schema.max !== undefined && value > schema.max) return [issue(path, "out-of-range", `must be an integer${bounds}, saw ${value}`)];
   return [];
@@ -105,13 +105,13 @@ function validateArray(schema: Extract<SchemaNode, { kind: "array" }>, value: un
   const issues: ParamIssue[] = [];
   if (schema.minItems !== undefined && value.length < schema.minItems) {
     issues.push(issue(path, "too-few-items", `must carry at least ${schema.minItems} items, saw ${value.length}`));
-  }
+ }
   if (schema.maxItems !== undefined && value.length > schema.maxItems) {
     issues.push(issue(path, "too-many-items", `must carry at most ${schema.maxItems} items, saw ${value.length}`));
-  }
+ }
   value.forEach((item, index) => {
     issues.push(...validateToSchema(schema.items, item, indexPath(path, index)));
-  });
+ });
   return issues;
 }
 
@@ -124,17 +124,17 @@ function validateObject(schema: Extract<SchemaNode, { kind: "object" }>, value: 
     issues.push(
       issue(childPath(path, key), "unexpected-property", `is not a known property here; allowed: ${allowed.join(", ") || "(none)"}`),
     );
-  }
+ }
   for (const key of schema.required) {
     if (Object.hasOwn(value, key)) continue;
     issues.push(issue(childPath(path, key), "missing-required", "is required"));
-  }
+ }
   for (const key of Object.keys(schema.properties).sort()) {
     if (!Object.hasOwn(value, key)) continue;
     const node = schema.properties[key];
     if (node === undefined) continue;
     issues.push(...validateToSchema(node, value[key], childPath(path, key)));
-  }
+ }
   return issues;
 }
 
@@ -152,7 +152,7 @@ function validateUnion(schema: Extract<SchemaNode, { kind: "union" }>, value: un
     const issues = validateToSchema(variant, value, path);
     if (issues.length === 0) return [];
     if (best === undefined || issues.length < best.length) best = issues;
-  }
+ }
   return best ?? [];
 }
 
@@ -175,5 +175,5 @@ export function validateToSchema(schema: SchemaNode, value: unknown, path: strin
       return validateObject(schema, value, path);
     case "union":
       return validateUnion(schema, value, path);
-  }
+ }
 }

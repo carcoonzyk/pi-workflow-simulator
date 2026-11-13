@@ -27,7 +27,7 @@ import type { ParamIssue, SchemaNode } from "./schema.ts";
 /** The five field operations every field-shaped predicate shares (#39 Q3). */
 export const FIELD_OPS = ["equals", "notEquals", "length", "exists", "absent"] as const;
 /** Ops that compare against a declared `expected` value; `length` needs a count. */
-export const EXPECTED_OPS = ["equals", "notEquals", "length"] as const;
+const EXPECTED_OPS = ["equals", "notEquals", "length"] as const;
 type ExpectedOp = (typeof EXPECTED_OPS)[number];
 
 /**
@@ -37,7 +37,7 @@ type ExpectedOp = (typeof EXPECTED_OPS)[number];
  * forbidden for exists/absent" are compile-time facts rather than runtime
  * surprises; the runtime schema mirrors the same two variants.
  */
-export type FieldExpectation =
+type FieldExpectation =
   | { readonly op: ExpectedOp; readonly expected: unknown }
   | { readonly op: "exists" | "absent"; readonly expected?: never };
 
@@ -55,8 +55,8 @@ export interface LaunchSelectorParam {
   readonly occurrence?: number;
 }
 
-export const PARTICIPANT_ROLES = ["writer", "merger", "reader"] as const;
-export type ParticipantRole = (typeof PARTICIPANT_ROLES)[number];
+const PARTICIPANT_ROLES = ["writer", "merger", "reader"] as const;
+type ParticipantRole = (typeof PARTICIPANT_ROLES)[number];
 
 /**
  * One declaration of who may write where (#39 Q7, R6).
@@ -255,11 +255,11 @@ export type CheckSpec = {
     readonly id?: string;
     readonly predicate: K;
     readonly params: PredicateParamMap[K];
-  };
+ };
 }[PredicateId];
 
 /** `launch.count@1` -> `launch.count`; the version suffix is the identity, not a label. */
-export type PredicateNameOf<K extends PredicateId> = K extends `${infer Name}@${string}` ? Name : never;
+type PredicateNameOf<K extends PredicateId> = K extends `${infer Name}@${string}` ? Name : never;
 
 /**
  * One predicate's full contract: identity, params schema, params refiner, evaluator.

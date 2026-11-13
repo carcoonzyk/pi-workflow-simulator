@@ -12,7 +12,7 @@ import { validationIssue, type ValidationIssue } from "./issues.ts";
  * refused *before* decoding, because `Buffer.toString("utf8")` would silently
  * replace them and hand a different document to the schema.
  */
-export interface ScenarioByteSnapshot {
+interface ScenarioByteSnapshot {
   /** realpath of the file: symlink/alias spellings collapse to one identity. */
   readonly path: string;
   readonly bytes: Uint8Array;
@@ -52,21 +52,21 @@ function describe(error: unknown): string {
 export function readScenarioSnapshot(path: unknown): ScenarioSnapshotResult {
   if (!isAbsoluteInput(path)) {
     return refusal(validationIssue("invalid-path", `scenario path must be a non-empty absolute path, got ${JSON.stringify(path)}`, ""));
-  }
+ }
 
   let realPath: string;
   try {
     realPath = realpathSync(path);
-  } catch (error) {
+ } catch (error) {
     return refusal(validationIssue("unreadable-source", `cannot resolve scenario path ${JSON.stringify(path)}: ${describe(error)}`, ""));
-  }
+ }
 
   let bytes: Uint8Array;
   try {
     bytes = readFileSync(realPath);
-  } catch (error) {
+ } catch (error) {
     return refusal(validationIssue("unreadable-source", `cannot read scenario file ${JSON.stringify(realPath)}: ${describe(error)}`, ""));
-  }
+ }
 
   if (startsWith(bytes, UTF8_BOM) || UTF16_BOMS.some((bom) => startsWith(bytes, bom))) {
     return refusal(
@@ -74,19 +74,19 @@ export function readScenarioSnapshot(path: unknown): ScenarioSnapshotResult {
         offset: 0,
         line: 1,
         column: 1,
-      }),
+ }),
     );
-  }
+ }
 
   let text: string;
   try {
     text = UTF8_DECODER.decode(bytes);
-  } catch (error) {
+ } catch (error) {
     return refusal(validationIssue("invalid-utf8", `the file is not valid UTF-8: ${describe(error)}`, ""));
-  }
+ }
 
   return {
     ok: true,
     snapshot: { path: realPath, bytes, sha256: createHash("sha256").update(bytes).digest("hex"), text },
-  };
+ };
 }

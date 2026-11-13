@@ -11,12 +11,9 @@
  * module owns the rules, not the wiring, which is also why its whole surface is
  * compiled under `tsconfig.strict.json`.
  */
-export type {
-  ReviewThreadResult,
-} from "./types.ts";
-export { LIFECYCLE_REFUSAL_CODES } from "./types.ts";
-export { assessReview, parseReviewComment, type ReviewGateRequest } from "./review.ts";
-export { checkTeeth, type TeethGateRequest } from "./teeth.ts";
-export { createLocator, scanCandidates, scanCatalog, type LocatorInput } from "./locator.ts";
-export { type CommitInput, type StageInput, type StagedCatalog } from "./transaction.ts";
+
+export { assessReview, parseReviewComment } from "./review.ts";
+export { checkTeeth } from "./teeth.ts";
+export { createLocator, scanCandidates, scanCatalog } from "./locator.ts";
+
 export { promoteCandidate } from "./promote.ts";

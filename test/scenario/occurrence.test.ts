@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLaunchEngine, prepareScenarioData } from "../../src/scenario/index.ts";
+import { createLaunchEngine } from "../../src/scenario/launch-engine.ts";
+import { prepareScenarioData } from "../../src/scenario/data.ts";
 import type { ControlStep, ResultEntry } from "../../src/contracts/scenario.ts";
 import type { LaunchOutcome, LaunchRequest } from "../../src/contracts/launch.ts";
 import { delivered, scenarioHarness } from "./fixtures.ts";

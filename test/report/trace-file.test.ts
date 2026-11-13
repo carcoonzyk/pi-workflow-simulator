@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TraceFileError, readTraceSequences, renderTraceLines } from "../../src/report/index.ts";
+import { TraceFileError, readTraceSequences, renderTraceLines } from "../../src/report/trace-file.ts";
 import type { SimulationTraceEvent } from "../../src/kernel/trace.ts";
 
 /**

@@ -3,13 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
-import {
-  clearScenarioSchemaCache,
-  compileScenarioSchema,
-  loadJsonScenario,
-  resolveScenarioCwd,
-  scenarioSchemaSha256,
-} from "../../../src/scenario/json/index.ts";
+import { clearScenarioSchemaCache, loadJsonScenario, resolveScenarioCwd, scenarioSchemaSha256 } from "../../../src/scenario/json/index.ts";
+import { compileScenarioSchema } from "../../../src/scenario/json/schema.ts";
 import { CANDIDATE_RELATIVE, CATALOG_RELATIVE, DRAFT_RELATIVE, catalogDocument, draftDocument, json, makeJsonScenarioFixture } from "./fixtures.ts";
 
 /**

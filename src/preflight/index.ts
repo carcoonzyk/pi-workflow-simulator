@@ -9,7 +9,4 @@ export {
   assertPreflightOk,
   buildPreflight,
   PreflightRefusedError,
-  type BuildPreflightInput,
 } from "./build-preflight.ts";
-export { type CompatibilityLock, type CompatibilityLockOptions } from "./compatibility.ts";
-

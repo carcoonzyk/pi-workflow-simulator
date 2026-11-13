@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isAbsolute } from "node:path";
-import { ARTIFACTS_SUBDIR, ARTIFACT_FILE_NAMES, artifactsRootFor, newRunId, reportLayout, scenarioIdFor } from "../../src/report/index.ts";
+import { ARTIFACTS_SUBDIR, ARTIFACT_FILE_NAMES, artifactsRootFor, newRunId, reportLayout, scenarioIdFor } from "../../src/report/layout.ts";
 
 /**
  * Artifact layout (pi-workflow-simulator#20 item 1, design #7 section 3).

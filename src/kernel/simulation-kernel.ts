@@ -24,9 +24,9 @@ import { createLaunchBridge, toErrorShape, type HarnessTrailerMode, type KernelL
 import { TraceProjector, type SimulationTraceEvent, type TraceCallRecord, type TraceRawCallRecord } from "./trace.ts";
 
 /** Console entry shape is the kernel's own; the simulator does not re-declare it. */
-export type SimulationConsoleEntry = WorkflowScriptResult["console"][number];
+type SimulationConsoleEntry = WorkflowScriptResult["console"][number];
 
-export type KernelStatus = NonNullable<RunWorkflowScriptOptions["status"]>;
+type KernelStatus = NonNullable<RunWorkflowScriptOptions["status"]>;
 
 export interface SimulationKernelOptions {
 	/** Workflow script body, executed verbatim (never rewritten, never pre-processed). */
@@ -55,7 +55,7 @@ export interface SimulationKernelOptions {
 	readonly onEmit?: (emits: readonly unknown[]) => void;
 }
 
-export interface SimulationRunError {
+interface SimulationRunError {
 	readonly name: string;
 	readonly message: string;
 	/** Kernel failure kind (`child`, `timeout`, `return-serialization`, ...). */

@@ -18,7 +18,7 @@
  * receives instead of text (the host substitutes it when `outputSchema` is present).
  */
 
-export interface TextContent {
+interface TextContent {
   readonly type: "text";
   readonly text: string;
 }
@@ -47,13 +47,13 @@ export interface SimulatorToolDefinition {
     readonly name: string;
     readonly aliases?: readonly string[];
     readonly description?: string;
-  };
+ };
   readonly annotations?: {
     readonly readOnlyHint?: boolean;
     readonly destructiveHint?: boolean;
     readonly idempotentHint?: boolean;
     readonly openWorldHint?: boolean;
-  };
+ };
   execute(
     toolCallId: string,
     params: unknown,

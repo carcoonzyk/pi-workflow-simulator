@@ -9,7 +9,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { matchesWildcard, wildcardSegments } from "../../src/predicates/index.ts";
+import { matchesWildcard, wildcardSegments } from "../../src/predicates/wildcard.ts";
 
 test("a literal pattern matches exactly that text", () => {
   assert.equal(matchesWildcard("abc", "abc"), true);

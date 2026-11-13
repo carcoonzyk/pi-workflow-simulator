@@ -14,18 +14,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  LAUNCH_OUTCOMES,
-  PREDICATE_REGISTRY,
-  PRESENCE_VALUES,
-  RUN_OUTCOMES,
-  type LaunchLifecycleParams,
-  type LaunchOutcomeParam,
-  type PresenceParam,
-  type RunExecutionParams,
-  type RunOutcomeParam,
-  type SchemaNode,
-} from "../../src/predicates/index.ts";
+import { PREDICATE_REGISTRY } from "../../src/predicates/index.ts";
+import { LAUNCH_OUTCOMES, PRESENCE_VALUES, RUN_OUTCOMES, type LaunchLifecycleParams, type LaunchOutcomeParam, type PresenceParam, type RunExecutionParams, type RunOutcomeParam } from "../../src/predicates/types.ts";
+import type { SchemaNode } from "../../src/predicates/schema.ts";
 
 /** The `allowed` list of one literal property, or a named failure. */
 function allowedValues(predicate: string, property: string): readonly (string | number | boolean)[] {

@@ -37,7 +37,7 @@ function table(header: readonly string[], rows: readonly (readonly string[])[]):
   return lines.join("\n");
 }
 
-export interface SummaryInput {
+interface SummaryInput {
   readonly layout: ReportLayout;
   readonly report: ReportV1;
   readonly faults: readonly ScenarioFault[];

@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileJsonChecks } from "../../src/scenario/compile/index.ts";
+import { compileJsonChecks } from "../../src/scenario/compile/checks.ts";
 import { faultCodes, scenarioHarness } from "./fixtures.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");

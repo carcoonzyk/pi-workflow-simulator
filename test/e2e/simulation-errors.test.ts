@@ -1,13 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isRecord } from "../../src/contracts/primitives.ts";
-import { validateScenario } from "../../src/cli/index.ts";
-import {
-  ScenarioTableError,
-  composeVerdict,
-  createLaunchEngine,
-  prepareScenarioData,
-} from "../../src/scenario/index.ts";
+import { validateScenario } from "../../src/cli/validate.ts";
+import { ScenarioTableError } from "../../src/scenario/errors.ts";
+import { composeVerdict } from "../../src/scenario/verdict.ts";
+import { createLaunchEngine } from "../../src/scenario/launch-engine.ts";
+import { prepareScenarioData } from "../../src/scenario/data.ts";
 import { ERROR_CHECK_NAMES } from "../scenarios/errors/definition.ts";
 import { DRAFT_SINGLE, makeV2Fixture } from "../report/v2-fixtures.ts";
 import { runLeg } from "./harness.ts";

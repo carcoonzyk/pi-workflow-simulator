@@ -9,7 +9,7 @@ import type { TraceProjector } from "./trace.ts";
 export type KernelLaunch = (request: LaunchRequest, signal: AbortSignal) => Promise<LaunchOutcome>;
 
 /** The kernel's own admission flags for one launch (vendored `scripted-workflow.ts`). */
-export interface LaunchAdmission {
+interface LaunchAdmission {
 	/** Always true for a launch the kernel really issues; kept for signature parity. */
 	readonly admitted: boolean;
 	/** True for a `runs.all` item, so a refusal can use the kernel's own label vocabulary. */
@@ -17,7 +17,7 @@ export interface LaunchAdmission {
 }
 
 /** What the kernel calls for every actual launch; one call = one occurrence. */
-export type KernelLaunchBridge = (
+type KernelLaunchBridge = (
 	key: string,
 	params: Record<string, unknown>,
 	signal: AbortSignal,
@@ -42,11 +42,11 @@ export function toErrorShape(error: unknown): LaunchErrorShape {
  * accident where nine green scenarios shipped a workflow that died in 0 s on
  * `input.task?.trim is not a function`.
  */
-export const LAUNCH_SHAPE_CODES = ["task-not-a-string", "task-empty", "agent-not-a-string", "cwd-not-a-string"] as const;
-export type LaunchShapeCode = (typeof LAUNCH_SHAPE_CODES)[number];
+const LAUNCH_SHAPE_CODES = ["task-not-a-string", "task-empty", "agent-not-a-string", "cwd-not-a-string"] as const;
+type LaunchShapeCode = (typeof LAUNCH_SHAPE_CODES)[number];
 
 /** The field a refusal names, in the host's own vocabulary. */
-export type LaunchShapeField = "task" | "agent" | "cwd";
+type LaunchShapeField = "task" | "agent" | "cwd";
 
 /** What the script handed over, described the way the host would say it. */
 function describeLaunchValue(value: unknown): string {
@@ -63,7 +63,7 @@ function describeLaunchValue(value: unknown): string {
  * failure and only the message survives that boundary - into the report and into the
  * script's own catch.
  */
-export class LaunchShapeError extends Error {
+class LaunchShapeError extends Error {
 	readonly code: LaunchShapeCode;
 	readonly field: LaunchShapeField;
 	readonly observed: string;
@@ -86,7 +86,7 @@ export class LaunchShapeError extends Error {
  * any host-side param the vendored kernel already validates (`worktree`, `baseRef`,
  * `gate`, ...). A refused key is never used, so nothing downstream sees a half-valid call.
  */
-export function assertLaunchShape(params: Readonly<Record<string, unknown>>, label: string): void {
+function assertLaunchShape(params: Readonly<Record<string, unknown>>, label: string): void {
 	const task = params["task"];
 	if (typeof task !== "string") {
 		throw new LaunchShapeError({ code: "task-not-a-string", field: "task", observed: describeLaunchValue(task), label });

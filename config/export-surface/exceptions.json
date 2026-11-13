@@ -8,7 +8,7 @@
       "evidence": [
         "package.json:34 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
         "package.json:35 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
-        "src/catalog/index.ts:24 re-exports catalogIndexScript from ./command.ts",
+        "src/catalog/index.ts:21 re-exports catalogIndexScript from ./command.ts",
         "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
         "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step"
       ],
@@ -24,7 +24,7 @@
       "evidence": [
         "package.json:34 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
         "package.json:35 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
-        "src/catalog/index.ts:24 re-exports catalogIndexScript from ./command.ts",
+        "src/catalog/index.ts:21 re-exports catalogIndexScript from ./command.ts",
         "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
         "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step"
       ],

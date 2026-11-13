@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RUNTIME_IDENTITY, ReportContractError, buildReportV1 } from "../../src/report/index.ts";
+import { buildReportV1 } from "../../src/report/index.ts";
+import { RUNTIME_IDENTITY, ReportContractError } from "../../src/report/build.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
 import { TARGET_DIGEST, artifactsUnder, callProjection, checkRecord, rawCall, reportInput } from "./fixtures.ts";
 

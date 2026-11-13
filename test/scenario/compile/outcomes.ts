@@ -7,13 +7,8 @@
  * requires), never a free-form message.
  */
 import assert from "node:assert/strict";
-import type {
-  CompiledScenarioCase,
-  ScenarioCompileOutcome,
-  ScenarioPackBuild,
-  ScenarioPackBuildOutcome,
-  ScenarioUsageIssue,
-} from "../../../src/scenario/compile/index.ts";
+import type { CompiledScenarioCase, ScenarioUsageIssue } from "../../../src/scenario/compile/index.ts";
+import type { ScenarioCompileOutcome, ScenarioPackBuild, ScenarioPackBuildOutcome } from "../../../src/scenario/compile/types.ts";
 import type { ValidationIssue } from "../../../src/scenario/json/issues.ts";
 import type { PreflightError } from "../../../src/contracts/preflight.ts";
 import type { RanScenarioCase, RunJsonScenarioOutcome } from "../../../src/scenario/run-json-case.ts";

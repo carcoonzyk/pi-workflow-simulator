@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runSanitizeCli } from "../../src/cli/sanitize.ts";
+import { runSanitizeCli } from "../../src/cli/sanitize/run.ts";
 import { runCli } from "../../src/cli/index.ts";
 import { DRAFT_SINGLE, PINNED_NOW, PINNED_RUN_ID, makeV2Fixture } from "../report/v2-fixtures.ts";
 

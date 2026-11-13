@@ -1,5 +1,5 @@
 import type { LaunchChildResult, LaunchOutcome, LaunchRequest } from "../../src/contracts/launch.ts";
-import type { KernelLaunch } from "../../src/kernel/index.ts";
+import type { KernelLaunch } from "../../src/kernel/launch-bridge.ts";
 
 /**
  * Programmable launch fixture.

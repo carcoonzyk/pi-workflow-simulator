@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLaunchEngine, prepareScenarioData, composeVerdict } from "../../src/scenario/index.ts";
+import { createLaunchEngine } from "../../src/scenario/launch-engine.ts";
+import { prepareScenarioData } from "../../src/scenario/data.ts";
+import { composeVerdict } from "../../src/scenario/verdict.ts";
 import { delivered, faultCodes, scenarioHarness } from "./fixtures.ts";
 
 /**

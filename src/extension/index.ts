@@ -36,15 +36,6 @@ export {
   SIMULATE_WORKFLOW_TOOL_NAME,
   STRUCTURED_OUTCOME_FIELDS,
   createSimulateWorkflowTool,
-  readToolRequest,
-  structuredOutcome,
-  type SimulateWorkflowToolOptions,
-  type ToolRequest,
 } from "./tool.ts";
-export {
-  VALIDATE_OUTCOME_FIELDS,
-  VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME,
-  structuredValidationOutcome,
-  type ValidateWorkflowScenarioToolOptions,
-} from "./validate-tool.ts";
-export type { ExtensionApi, SimulatorToolDefinition, TextContent } from "./types.ts";
+
+export type { ExtensionApi, SimulatorToolDefinition } from "./types.ts";

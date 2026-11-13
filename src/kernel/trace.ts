@@ -5,7 +5,7 @@ import type { LaunchChildResult, LaunchErrorShape, LaunchFault } from "../contra
  * call that never settled must not be read as success or failure
  * (pi-workflow-simulator#4 section 3, #6 section 1).
  */
-export type TraceCallOutcome = "fulfilled" | "rejected" | "pending";
+type TraceCallOutcome = "fulfilled" | "rejected" | "pending";
 
 /** One *actual* launch observed at the kernel boundary. */
 export interface TraceCallRecord {
@@ -74,7 +74,7 @@ export type SimulationTraceEvent =
 			readonly occurrence: number;
 			readonly params: Readonly<Record<string, unknown>>;
 			readonly rawCallId?: string;
-	  }
+	 }
 	| {
 			readonly seq: number;
 			readonly kind: "call.settled";
@@ -83,7 +83,7 @@ export type SimulationTraceEvent =
 			readonly occurrence: number;
 			readonly outcome: "fulfilled" | "rejected";
 			readonly fault?: LaunchFault;
-	  }
+	 }
 	| { readonly seq: number; readonly kind: "call.reused"; readonly callId: string; readonly key: string; readonly occurrence: number; readonly rawCallId: string }
 	| { readonly seq: number; readonly kind: "emit"; readonly index: number; readonly value: unknown };
 

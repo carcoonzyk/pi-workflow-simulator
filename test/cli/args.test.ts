@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { USAGE_TEXT, parseCliArgs } from "../../src/cli/index.ts";
+import { USAGE_TEXT, parseCliArgs } from "../../src/cli/args.ts";
 
 /**
  * CLI parsing (pi-workflow-simulator#20 item 2, extended by #53).

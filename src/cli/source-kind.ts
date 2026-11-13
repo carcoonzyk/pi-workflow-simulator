@@ -21,14 +21,14 @@
 import { extname } from "node:path";
 import { validationIssue, type ValidationIssue } from "../scenario/json/issues.ts";
 
-export const JSON_SCENARIO_SUFFIX = ".scenario.json";
-export const JSON_PACK_SUFFIX = ".pack.json";
+const JSON_SCENARIO_SUFFIX = ".scenario.json";
+const JSON_PACK_SUFFIX = ".pack.json";
 
 /** The complete set of extensions the product reads a scenario from. */
-export const JSON_SCENARIO_SUFFIXES = [JSON_SCENARIO_SUFFIX, JSON_PACK_SUFFIX] as const;
+const JSON_SCENARIO_SUFFIXES = [JSON_SCENARIO_SUFFIX, JSON_PACK_SUFFIX] as const;
 
 /** Stable refusal name (pi-workflow-simulator#68 item 2). */
-export const UNSUPPORTED_FORMAT_CODE = "scenario.unsupported-format";
+const UNSUPPORTED_FORMAT_CODE = "scenario.unsupported-format";
 
 export type SourceKind = "json" | "unsupported";
 

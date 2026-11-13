@@ -47,7 +47,7 @@ export type CatalogIndexParse =
   | { readonly ok: true; readonly index: CatalogIndex }
   | { readonly ok: false; readonly issues: readonly ValidationIssue[] };
 
-export interface CatalogResolved {
+interface CatalogResolved {
   readonly indexPath: string;
   /** Absolute path of the scenario file the index names (lexically joined, not read). */
   readonly path: string;

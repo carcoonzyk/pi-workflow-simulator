@@ -222,20 +222,17 @@ test("script-level dynamic imports are audited exceptions, never frozen debt", (
 
 test("fixture and scaffold debts are frozen as debt instead of being excused as fixtures", () => {
   const identities = baselineRecords().map((record) => record.identity);
-  // The #93 D2 wave cleaned the non-shipped scaffold glue it owned; what stays frozen is the
-  // reviewed survivor set. Every identity is named, including the two scaffold *types* a later
-  // wave owns: a count-only assertion - or merely dropping the cleaned names from a longer
-  // list - stays green on a ledger that later swaps one scaffold identity for another, which is
-  // exactly the laundering this guard exists to stop. The whole non-src population is pinned,
-  // so a new scaffold debt cannot hide behind the shard split either.
-  const scaffoldSurvivors = [
+  // The #93 D2 wave cleaned the non-shipped scaffold glue it owned and #94 removed the two
+  // dead type re-exports `docs/incidents/ledger.ts` carried (LedgerIncident, LegKind - the
+  // declarations stay in docs/incidents/types.ts, where every consumer reads them). What
+  // stays frozen is exactly the reviewed survivor set, named one by one: a count-only
+  // assertion - or merely dropping the cleaned names from a longer list - stays green on a
+  // ledger that later swaps one scaffold identity for another, which is exactly the
+  // laundering this guard exists to stop. The whole non-src population is pinned, so a new
+  // scaffold debt cannot hide behind the shard split either.
+  const scaffoldExpected = [
     "exports:docs/incidents/entries/shared.ts#R8_UNBOUNDED_TARGET",
     "exports:docs/incidents/regenerate.ts#ALL_LEGS",
-  ];
-  const scaffoldExpected = [
-    ...scaffoldSurvivors,
-    "types:docs/incidents/ledger.ts#LedgerIncident",
-    "types:docs/incidents/ledger.ts#LegKind",
   ].sort();
   const nonSrc = identities
     .filter((identity) => !identity.slice(identity.indexOf(":") + 1).startsWith("src/"))

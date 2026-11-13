@@ -14,7 +14,7 @@ import type { ScenarioEvidence, ScenarioFault, ScenarioRunBase } from "./types.t
 import { compareExpectation, composeVerdict } from "./verdict.ts";
 
 /** Watchdog budget: a backstop for the simulator's own hang, never scenario timing. */
-export const DEFAULT_WATCHDOG_MS = 15_000;
+const DEFAULT_WATCHDOG_MS = 15_000;
 
 export interface RunScenarioInput {
   /** Path to the scenario module; relative paths resolve against `cwd`. */
@@ -68,7 +68,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     ...(input.env === undefined ? {} : { env: input.env }),
     ...(input.homeDir === undefined ? {} : { homeDir: input.homeDir }),
     definition: input.definition,
-  });
+ });
   // Throws PreflightRefusedError: a failed preflight has no verdict (design #7).
   const gated = assertPreflightOk(preflight);
   const definition = input.definition;
@@ -78,15 +78,15 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     throw new Error(
       `target changed between preflight and run: ${gated.target.path} hashed ${gated.target.sha256} at preflight and ${target.sha256} now`,
     );
-  }
+ }
 
   let data: ScenarioData;
   try {
     data = prepareScenarioData(definition.results, definition.controls);
-  } catch (error) {
+ } catch (error) {
     if (!(error instanceof ScenarioTableError)) throw error;
     return refusedResult(gated, definition, { code: error.code, message: error.message });
-  }
+ }
 
   const controller = new AbortController();
   let lastSeq = 0;
@@ -95,7 +95,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     steps: data.plan.steps,
     eventNumber: () => lastSeq,
     endRun: (error) => controller.abort(error),
-  });
+ });
 
   const kernel = createSimulationKernel({
     script: target.script,
@@ -107,9 +107,9 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     onTrace: (events) => {
       const last = events.at(-1);
       if (last !== undefined) lastSeq = last.seq;
-    },
+ },
     ...(input.globalConcurrencyLimit === undefined ? {} : { globalConcurrencyLimit: input.globalConcurrencyLimit }),
-  });
+ });
 
   const run = await kernel.run();
   const watchdogFired = run.outcome === "simulation-error" && run.error?.kind === "timeout" && !engine.timeoutFired;
@@ -117,7 +117,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     outcome: run.outcome,
     unsupported: run.unsupported.length > 0,
     watchdogFired,
-  });
+ });
 
   const outcome = executionOutcome(run, faults, engine.timeoutFired);
   const calls = projectCalls(run.calls);
@@ -130,7 +130,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     kernelOutcome: outcome,
     unsupportedCount: run.unsupported.length,
     checks,
-  });
+ });
 
   return {
     scenario: gated.scenario,
@@ -140,7 +140,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
       outcome,
       failureKind: run.error?.kind ?? null,
       partial: partialEvidence(run.calls),
-    },
+ },
     verdict,
     checks,
     expectation: compareExpectation(verdict, checks, definition.expect),
@@ -150,7 +150,7 @@ export async function runScenario(input: RunScenarioInput): Promise<ScenarioRunR
     rawCalls: run.rawCalls,
     controls: engine.controls(),
     kernel: run,
-  };
+ };
 }
 
 /**
@@ -184,5 +184,5 @@ function refusedResult(preflight: PreflightResult, definition: ScenarioDefinitio
     rawCalls: [],
     controls: [],
     kernel: null,
-  };
+ };
 }

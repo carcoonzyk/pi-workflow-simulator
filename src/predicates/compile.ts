@@ -20,7 +20,7 @@ import { validateToSchema } from "./schema.ts";
 import { isRecord } from "../contracts/primitives.ts";
 import { PREDICATE_REGISTRY, type PredicateRegistry, type PredicateSpec } from "./registry.ts";
 
-export type CompileIssueCode = "unknown-predicate" | "unknown-version" | "invalid-params" | "duplicate-check-id" | "invalid-check";
+type CompileIssueCode = "unknown-predicate" | "unknown-version" | "invalid-params" | "duplicate-check-id" | "invalid-check";
 
 /** One refusal, addressed to the authored check that caused it. */
 export interface CompileIssue {
@@ -81,10 +81,10 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
           code: "invalid-check",
           path: "",
           message: `checks must be an array of { id?, predicate, params } records, saw ${describeTypes(input)}`,
-        },
+ },
       ],
-    };
-  }
+ };
+ }
 
   const issues: CompileIssue[] = [];
   const checks: CompiledCheck[] = [];
@@ -100,9 +100,9 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
         code: "invalid-check",
         path: "",
         message: `check must be an object with { id?, predicate, params }, saw ${describeTypes(raw)}`,
-      });
+ });
       return;
-    }
+ }
     const authoredId = raw["id"];
     if (authoredId !== undefined && (typeof authoredId !== "string" || authoredId.trim() === "")) {
       issues.push({
@@ -112,9 +112,9 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
         code: "invalid-check",
         path: "id",
         message: `check id must be a non-empty string when present, saw ${describeTypes(authoredId)}`,
-      });
+ });
       return;
-    }
+ }
     const checkId = typeof authoredId === "string" ? authoredId : fallbackId;
     const prior = seen.get(checkId);
     if (prior !== undefined) {
@@ -125,9 +125,9 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
         code: "duplicate-check-id",
         path: "id",
         message: `check id '${checkId}' is already used by check #${prior + 1}; a check record must be addressable`,
-      });
+ });
       return;
-    }
+ }
     seen.set(checkId, checkIndex);
 
     const predicate = raw["predicate"];
@@ -139,14 +139,14 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
         code: "invalid-check",
         path: "predicate",
         message: `check predicate must be a string ID@version, saw ${describeTypes(predicate)}`,
-      });
+ });
       return;
-    }
+ }
     const found = registry.lookup(predicate);
     if (!found.ok) {
       issues.push({ checkIndex, checkId, predicate, code: found.code, path: "predicate", message: found.message });
       return;
-    }
+ }
 
     const params = raw["params"];
     const schemaIssues = validateToSchema(found.spec.params, params, "");
@@ -159,10 +159,10 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
           code: "invalid-params",
           path: paramIssuesOf(issue),
           message: `${predicate} params${issue.path === "" ? "" : `.${issue.path}`}: ${issue.message}`,
-        });
-      }
+ });
+ }
       return;
-    }
+ }
     for (const issue of refineIssues(found.spec, params)) {
       issues.push({
         checkIndex,
@@ -171,12 +171,12 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
         code: "invalid-params",
         path: issue.path,
         message: `${predicate} params${issue.path === "" ? "" : `.${issue.path}`}: ${issue.message}`,
-      });
-    }
+ });
+ }
     if (issues.length > 0) return;
 
     checks.push({ checkId, predicate: found.id, params: params as PredicateParamMap[PredicateId], spec: found.spec });
-  });
+ });
 
   if (issues.length > 0) return { ok: false, issues };
   return { ok: true, checks };

@@ -16,10 +16,10 @@ import { readToolRequest } from "./request.ts";
 import { SCENARIO_IDENTITY_SCHEMA, VALIDATION_ISSUES_SCHEMA, closedOutputSchema } from "./schemas.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
-export const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
+const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
 
 /** Fields of the structured payload, in one place (payload and schema both derive from it). */
-export const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
+const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
 
 type ValidationOutcomeField = (typeof VALIDATE_OUTCOME_FIELDS)[number];
 
@@ -31,14 +31,14 @@ const FIELD_SCHEMAS: Readonly<Record<ValidationOutcomeField, unknown>> = {
   message: { type: "string" },
 };
 
-export function structuredValidationOutcome(outcome: ValidationOutcome): Readonly<Record<ValidationOutcomeField, unknown>> {
+function structuredValidationOutcome(outcome: ValidationOutcome): Readonly<Record<ValidationOutcomeField, unknown>> {
   return {
     status: outcome.status,
     exitCode: outcome.exitCode,
     issues: outcome.issues.map((issue) => ({ ...issue })),
     scenarioIdentity: outcome.scenarioIdentity === null ? null : { ...outcome.scenarioIdentity },
     message: outcome.message,
-  };
+ };
 }
 
 const DESCRIPTION = [
@@ -66,17 +66,17 @@ const METADATA: Omit<SimulatorToolDefinition, "execute"> = {
         additionalProperties: false,
         properties: {
           cwd: { type: "string", description: "Explicit absolute run cwd for the static preflight; never the shell directory." },
-        },
-      },
-    },
-  },
+ },
+ },
+ },
+ },
   outputSchema: closedOutputSchema(VALIDATE_OUTCOME_FIELDS, FIELD_SCHEMAS),
   exposure: "codemode",
   namespace: {
     name: "pi-workflow-simulator",
     aliases: ["workflow-simulator", "pi_workflow_simulator"],
     description: "Validate a JSON scenario before simulating it.",
-  },
+ },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 };
 
@@ -95,10 +95,10 @@ function resultOf(outcome: ValidationOutcome): ToolResult {
       exitCode: outcome.exitCode,
       issueCount: outcome.issues.length,
       reference: outcome.scenarioIdentity?.reference ?? null,
-    },
+ },
     structuredContent: structuredValidationOutcome(outcome),
     isError: outcome.exitCode !== 0 || faulty,
-  };
+ };
 }
 
 export interface ValidateWorkflowScenarioToolOptions {
@@ -113,8 +113,8 @@ function runTool(options: ValidateWorkflowScenarioToolOptions, params: unknown):
       details: { status: "invalid", exitCode: 2, issueCount: 0, reference: null },
       structuredContent: { status: "invalid", exitCode: 2, issues: [], scenarioIdentity: null, message: read.message },
       isError: true,
-    };
-  }
+ };
+ }
   const request = read.request;
   const outcome = validateScenario({
     ...(request.scenarioPath === null ? {} : { scenarioPath: request.scenarioPath }),
@@ -122,7 +122,7 @@ function runTool(options: ValidateWorkflowScenarioToolOptions, params: unknown):
     ...(request.caseName === null ? {} : { caseName: request.caseName }),
     ...(request.cwd === null ? {} : { cwd: request.cwd }),
     ...(options.packageRoot === undefined ? {} : { packageRoot: options.packageRoot }),
-  });
+ });
   return resultOf(outcome);
 }
 
@@ -131,7 +131,7 @@ export function createValidateWorkflowScenarioTool(options: ValidateWorkflowScen
   return {
     ...METADATA,
     execute: (_toolCallId: string, params: unknown): Promise<ToolResult> => Promise.resolve(runTool(options, params)),
-  };
+ };
 }
 
 /** Production registration: the published catalog, no overrides. */

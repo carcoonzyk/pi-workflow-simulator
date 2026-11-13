@@ -64,13 +64,13 @@ function identityOf(leg: LedgerLeg): JsonScenarioIdentityV2 {
   const compiled = compileScenarioCase({
     path: join(REPO_ROOT, leg.scenarioPath),
     ...(leg.caseName === undefined ? {} : { case: leg.caseName }),
-  });
+ });
   if (compiled.status !== "compiled") {
     throw new Error(
       leg.id + ": the ledger names " + leg.scenarioPath + (leg.caseName === undefined ? "" : " case " + leg.caseName) +
         ", which no longer compiles (" + compiled.status + "); fix docs/incidents/entries/",
     );
-  }
+ }
   return compiled.scenario.identity;
 }
 
@@ -87,14 +87,14 @@ export function reportPathOf(leg: LedgerLeg): string {
       identity: identityOf(leg),
       targetDigest: leg.targetSha256,
       runId: evidenceRunId(leg),
-    }).reportPath;
-  }
+ }).reportPath;
+ }
   return reportLayout({
     root: artifactsRoot(),
     scenarioPath: join(REPO_ROOT, leg.scenarioPath),
     targetDigest: leg.targetSha256,
     runId: evidenceRunId(leg),
-  }).reportPath;
+ }).reportPath;
 }
 
 /** The same path, repo-relative and POSIX, as the ledger and the docs quote it. */
@@ -118,4 +118,4 @@ export const ALL_LEGS: readonly LedgerLeg[] = [
 ];
 
 export { INCIDENTS };
-export type { LedgerIncident, LedgerLeg, LegKind } from "./types.ts";
+export type { LedgerLeg } from "./types.ts";

@@ -6,7 +6,7 @@ import { selectorOf } from "./table.ts";
 import type { ScenarioControlRecord, ScenarioFault, ScenarioFaultCode } from "./types.ts";
 
 /** The structurally identical projection of the kernel's injected launch. */
-export type EngineLaunch = (request: LaunchRequest, signal: AbortSignal) => Promise<LaunchOutcome>;
+type EngineLaunch = (request: LaunchRequest, signal: AbortSignal) => Promise<LaunchOutcome>;
 
 export interface LaunchEngineOptions {
   readonly table: ResultTable;
@@ -39,7 +39,7 @@ function settleOutcome(record: TableRecord): LaunchOutcome {
     // SAFETY: createResultTable validated exactly this shape before the run started.
     const thrown = record.entry.throw as { readonly name: string; readonly message: string };
     return { status: "rejected", error: { name: thrown.name, message: thrown.message }, ...fault };
-  }
+ }
   return { status: "fulfilled", result: record.entry.return as LaunchChildResult, ...fault };
 }
 
@@ -74,7 +74,7 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
 
   const fault = (code: ScenarioFaultCode, message: string): void => {
     faultList.push({ code, message });
-  };
+ };
 
   /** A runner defect that ends the run: record it, stop the kernel, then refuse. */
   const fail: (code: ScenarioFaultCode, message: string) => never = (code, message) => {
@@ -83,20 +83,20 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
     const error = new Error(message);
     endRun(error);
     throw error;
-  };
+ };
 
   const fireResolve = (step: ParsedControlStep, target: string): void => {
     const settle = held.get(target);
     const record = table.find(target);
     if (settle === undefined || record === undefined) {
       fail("control-target-missing", `controls[${step.index}] resolves '${target}' but no controlled launch was waiting for it`);
-    }
+ }
     fired.add(step.index);
     held.delete(target);
     settledSelectors.add(target);
     controlRecords.push({ index: step.index, kind: "resolve", targets: [target], at: eventNumber() });
     settle(settleOutcome(record));
-  };
+ };
 
   /**
    * The launches a run-level `stop`/`timeout` step acts on: the ones still
@@ -118,9 +118,9 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
         "control-target-missing",
         `controls[${step.index}] is a run-level ${step.kind} step but no launch was still unsettled when it fired: an end step must end pending work, so this table contradicts itself`,
       );
-    }
+ }
     return pending;
-  };
+ };
 
   const fireEnd = (step: ParsedControlStep): void => {
     // Resolved before `fired` is marked: a refused step applies no record at all.
@@ -132,12 +132,12 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
       controlRecords.push({ index: step.index, kind: "timeout", targets, at: eventNumber() });
       endRun(scenarioTimeoutError(step.index));
       return;
-    }
+ }
     stopFired = true;
     ended = true;
     controlRecords.push({ index: step.index, kind: "stop", targets, at: eventNumber() });
     endRun(new Error(step.reason ?? `stopped by controls[${step.index}]`));
-  };
+ };
 
   /**
    * Fires every step whose preconditions currently hold, in declaration order.
@@ -161,16 +161,16 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
             const target = step.target ?? "";
             if (!opened.has(target) || settledSelectors.has(target)) continue;
             fireResolve(step, target);
-          } else {
+ } else {
             fireEnd(step);
-          }
+ }
           progressed = true;
-        }
-      }
-    } finally {
+ }
+ }
+ } finally {
       draining = false;
-    }
-  };
+ }
+ };
 
   const launch: EngineLaunch = async (request) => {
     // The identity has one producer (table.ts): a table entry, a control step and
@@ -186,10 +186,10 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
           ? `'${request.key}' launched again as ${selector} but the result table has no entry for it: a repeat launch means the kernel did not reuse the fingerprint`
           : `no result table entry for '${selector}'; the table describes every launch the scenario expects`,
       );
-    }
+ }
     if (record.consumed) {
       return fail("duplicate-match", `result table entry '${selector}' was already consumed by an earlier launch`);
-    }
+ }
     record.consumed = true;
     seenKeys.add(request.key);
     opened.add(selector);
@@ -199,20 +199,20 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
       settledSelectors.add(selector);
       drain();
       return outcome;
-    }
+ }
     const promise = new Promise<LaunchOutcome>((resolve) => {
       held.set(selector, resolve);
-    });
+ });
     drain();
     return promise;
-  };
+ };
 
   const finalize = (input: FinalizeInput): readonly ScenarioFault[] => {
     if (finalized) return [...faultList];
     finalized = true;
     if (input.watchdogFired) {
       fault("watchdog", "the kernel watchdog fired: the simulation waited on work no control step could complete");
-    }
+ }
     // A run that already carries a runner fault is reported as it is: the census
     // below describes a healthy run's leftovers, not a refused one.
     if (faultList.length > 0) return [...faultList];
@@ -223,18 +223,18 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
     const outstanding = table.outstanding();
     if (outstanding.length > 0) {
       fault("unconsumed-entry", `result entries were never consumed by any launch: ${outstanding.join(", ")}`);
-    }
+ }
     if (held.size > 0) {
       fault("unaccounted-pending", `controlled launches were never settled by any control step: ${[...held.keys()].join(", ")}`);
-    }
+ }
     if (input.outcome === "completed") {
       const unfired = steps.filter((step) => !fired.has(step.index));
       if (unfired.length > 0) {
         fault("control-unfired", `control step(s) never became satisfiable: ${unfired.map((step) => `controls[${step.index}]`).join(", ")}`);
-      }
-    }
+ }
+ }
     return [...faultList];
-  };
+ };
 
   return {
     launch,
@@ -242,10 +242,10 @@ export function createLaunchEngine(options: LaunchEngineOptions): LaunchEngine {
     faults: () => [...faultList],
     get timeoutFired() {
       return timeoutFired;
-    },
+ },
     get stopFired() {
       return stopFired;
-    },
+ },
     finalize,
-  };
+ };
 }

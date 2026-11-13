@@ -39,7 +39,7 @@ export class ReportContractError extends Error {
     super(`the assembled report does not satisfy ReportV1: ${problems.join("; ")}`);
     this.name = "ReportContractError";
     this.problems = problems;
-  }
+ }
 }
 
 /** Everything the report needs, straight from one runner result. */
@@ -57,12 +57,12 @@ export interface ReportInput {
   readonly artifacts: ReportArtifacts;
 }
 
-export function reportRuntime(preflight: PreflightResult): ReportRuntime {
+function reportRuntime(preflight: PreflightResult): ReportRuntime {
   return {
     name: RUNTIME_IDENTITY.name,
     version: RUNTIME_IDENTITY.version,
     compatibilitySource: preflight.compatibilitySource,
-  };
+ };
 }
 
 /**
@@ -88,14 +88,14 @@ function reportCall(call: CallProjection, reused: boolean): ReportCall {
     // projection: reporting one would turn "still running" into "answered".
     ...(call.outcome !== "pending" && Object.hasOwn(call, "result") ? { result: call.result } : {}),
     ...(call.fault === undefined ? {} : { fault: call.fault }),
-  };
+ };
 }
 
 function reusedCallIds(rawCalls: readonly TraceRawCallRecord[]): ReadonlySet<string> {
   const ids = new Set<string>();
   for (const raw of rawCalls) {
     if (raw.reused && raw.launchCallId !== undefined) ids.add(raw.launchCallId);
-  }
+ }
   return ids;
 }
 
@@ -113,25 +113,25 @@ export function buildReportV1(input: ReportInput): ReportV1 {
       kind: control.kind,
       targets: control.targets,
       at: control.at,
-    })),
+ })),
     checks: input.checks.map((check) => ({
       name: check.name,
       status: check.status,
       ...(check.message === undefined ? {} : { message: check.message }),
-    })),
+ })),
     execution: {
       outcome: input.execution.outcome,
       failureKind: input.execution.failureKind,
       partial: input.execution.partial,
-    },
+ },
     verdict: input.verdict,
     expectation: {
       matched: input.expectation.matched,
       expectedVerdict: input.expectation.expectedVerdict,
       failedChecks: input.expectation.failedChecks,
-    },
+ },
     artifacts: input.artifacts,
-  };
+ };
   const validation = validateReportV1(report);
   if (!validation.valid) throw new ReportContractError(validation.problems.map((problem) => `${problem.path}: ${problem.message}`));
   return report;

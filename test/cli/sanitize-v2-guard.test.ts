@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCli } from "../../src/cli/index.ts";
-import { runSanitizeCli } from "../../src/cli/sanitize.ts";
+import { runSanitizeCli } from "../../src/cli/sanitize/run.ts";
 import { SANITIZE_INVALID_REPORT_V2_CODE } from "../../src/cli/sanitize/v2.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { DRAFT_SINGLE, makeV2Fixture, PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";

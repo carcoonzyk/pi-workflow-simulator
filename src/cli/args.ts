@@ -18,7 +18,7 @@
 const COMMAND_NAMES = ["run", "validate"] as const;
 type CommandName = (typeof COMMAND_NAMES)[number];
 
-export interface SelectorCommand {
+interface SelectorCommand {
   readonly kind: CommandName;
   /** Absolute scenario path, or null when `--catalog-id` selected the file. */
   readonly scenarioPath: string | null;
@@ -29,7 +29,7 @@ export interface SelectorCommand {
 }
 
 type RunCommand = SelectorCommand & { readonly kind: "run" };
-export type ValidateCommand = SelectorCommand & { readonly kind: "validate" };
+type ValidateCommand = SelectorCommand & { readonly kind: "validate" };
 
 interface HelpCommand {
   readonly kind: "help";
@@ -98,7 +98,7 @@ function readFlags(command: CommandName, rest: readonly string[]): SelectorFlags
       flags.json = true;
       index += 1;
       continue;
-    }
+ }
     if (token === "--cwd" || token.startsWith("--cwd=")) {
       if (flags.cwd !== null) return usage("--cwd was given twice");
       const read = readValue(rest, index, "--cwd");
@@ -106,7 +106,7 @@ function readFlags(command: CommandName, rest: readonly string[]): SelectorFlags
       flags.cwd = read.value;
       index += read.consumed;
       continue;
-    }
+ }
     if (token === "--catalog-id" || token.startsWith("--catalog-id=")) {
       if (flags.catalogId !== null) return usage("--catalog-id was given twice");
       const read = readValue(rest, index, "--catalog-id");
@@ -114,7 +114,7 @@ function readFlags(command: CommandName, rest: readonly string[]): SelectorFlags
       flags.catalogId = read.value;
       index += read.consumed;
       continue;
-    }
+ }
     if (token === "--case" || token.startsWith("--case=")) {
       if (flags.caseName !== null) return usage("--case was given twice");
       const read = readValue(rest, index, "--case");
@@ -122,23 +122,23 @@ function readFlags(command: CommandName, rest: readonly string[]): SelectorFlags
       flags.caseName = read.value;
       index += read.consumed;
       continue;
-    }
+ }
     if (token.startsWith("-")) return usage(`unknown option "${token}"`);
     if (flags.scenarioPath !== null) {
       return usage(`${command} takes exactly one scenario, got "${token}" as well as "${flags.scenarioPath}"`);
-    }
+ }
     flags.scenarioPath = token;
     index += 1;
-  }
+ }
 
   if (flags.scenarioPath !== null && flags.catalogId !== null) {
     return usage(`${command} takes a scenario path or --catalog-id, not both: the file selection must be unambiguous`);
-  }
+ }
   if (flags.scenarioPath === null && flags.catalogId === null) {
     return usage(
       `missing scenario path; expected \`${command} <absolute-scenario>\` or \`${command} --catalog-id <family>/<name>\``,
     );
-  }
+ }
   return flags;
 }
 
@@ -148,7 +148,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCli {
   if (first === "--help" || first === "-h" || first === "help") return { kind: "help" };
   if (first !== "run" && first !== "validate") {
     return usage(`unknown command "${first}"; this CLI runs and validates scenarios: \`run\` or \`validate\``);
-  }
+ }
   const flags = readFlags(first, rest);
   if ("kind" in flags) return flags;
   return { kind: first, ...flags };

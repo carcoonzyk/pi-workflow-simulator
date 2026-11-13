@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { createSimulationKernel, type KernelLaunch, type SimulationRunResult } from "../../src/kernel/index.ts";
+import { createSimulationKernel, type SimulationRunResult } from "../../src/kernel/index.ts";
+import type { KernelLaunch } from "../../src/kernel/launch-bridge.ts";
 
 /**
  * Differential harness (lane A3, pi-workflow-simulator#14, design #4 section 6).

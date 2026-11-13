@@ -1,6 +1,7 @@
-import type { KernelLaunch } from "../../src/kernel/index.ts";
+import type { KernelLaunch } from "../../src/kernel/launch-bridge.ts";
 import type { ControlStep, ResultEntry } from "../../src/contracts/scenario.ts";
-import { createLaunchEngine, prepareScenarioData, type LaunchEngine } from "../../src/scenario/index.ts";
+import { createLaunchEngine, type LaunchEngine } from "../../src/scenario/launch-engine.ts";
+import { prepareScenarioData } from "../../src/scenario/data.ts";
 
 /**
  * The production launch engine, exposed as a bare kernel launch (lane B0,

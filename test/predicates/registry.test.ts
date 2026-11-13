@@ -11,14 +11,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  PREDICATE_REGISTRY,
-  PREDICATE_SPECS,
-  PredicateRegistryError,
-  computeRegistryDigest,
-  createRegistry,
-  type RegistryDigestEntry,
-} from "../../src/predicates/index.ts";
+import { PREDICATE_REGISTRY } from "../../src/predicates/index.ts";
+import { PREDICATE_SPECS, PredicateRegistryError, createRegistry } from "../../src/predicates/registry.ts";
+import { computeRegistryDigest, type RegistryDigestEntry } from "../../src/predicates/digest.ts";
 import { sharedImplementationSources } from "../../src/predicates/implementation-sources.ts";
 
 /**

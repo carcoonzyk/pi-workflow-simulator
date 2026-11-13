@@ -22,7 +22,7 @@ import type { JsonScenarioSourceKind } from "../scenario/json/types.ts";
 
 /** Version of the *report* document; it moves only when this shape changes. */
 export const DEDUPE_REPORT_VERSION = 1;
-export type DedupeReportVersion = typeof DEDUPE_REPORT_VERSION;
+type DedupeReportVersion = typeof DEDUPE_REPORT_VERSION;
 
 /** Which document kind a case came from (.scenario.json vs .pack.json). */
 export type DedupeDocumentKind = "single" | "pack";
@@ -137,7 +137,7 @@ export type DedupeFinding = ExactDuplicateFinding | ReferenceConflictFinding | M
 export type DedupeFindingKind = DedupeFinding["kind"];
 
 /** What the walk actually measured; a report over zero files is visibly empty. */
-export interface DedupeScanSummary {
+interface DedupeScanSummary {
   readonly files: number;
   readonly cases: number;
 }
