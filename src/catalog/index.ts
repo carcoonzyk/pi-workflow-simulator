@@ -4,15 +4,12 @@
  * Kernel-free: the index is data, the resolution is a filesystem read, and the
  * cross-check compares two already-computed identities.
  *
- * #95 S4b: this module is the `catalog:index` / `catalog:check` runtime entry
+ * #95 S4b/S4d: this module is the `catalog:index` / `catalog:check` runtime entry
  * (knip.json's `src/catalog/index.ts!`), so it publishes exactly what those two
- * commands reach — `catalogIndexScript` and the usage/subcommand surface it wraps.
- * The bulk re-export block that followed was read only by the test suite; those
- * consumers now import the module that declares what they use, which is the same
- * fact with one owner instead of two addresses.
+ * commands reach — `catalogIndexScript`. The usage text and the command helper that
+ * the entry wraps are internal to `command.ts`: the tests reach them through this
+ * same published function in a real child process (exit code, stdout, stderr), which
+ * is the contract a shell sees, so a second published address would only be a second
+ * way to say the same thing.
  */
-export {
-  CATALOG_INDEX_USAGE,
-  catalogIndexScript,
-  runCatalogIndexCommand,
-} from "./command.ts";
+export { catalogIndexScript } from "./command.ts";
