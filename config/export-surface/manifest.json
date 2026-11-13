@@ -15,8 +15,8 @@
   "inputs": {
     "package.json": "fc0029469c8c5c71f15a0761dce01ed6bb3d2f4d17375c3b44da23195f3f246f",
     "package-lock.json": "ef7bd9a1710fa2008502f3bb7348ffe43f8c596d6a893099c147dd14fe378c9a",
-    "knip.json": "000a1b9511537285a0e0e308eea0e08f9b38fa726ae5f3e0d8e5d3f5b2a5eb23",
-    "tsconfig.json": "8b58204fe8b3e2972ce2ad805601a1cc49f2d80893c3e7416ceacff84b65db47",
+    "knip.json": "95eb97944dc4028f4e41c34c1f37bd9e146af34d07387d6f73e94192b6805631",
+    "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
     "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
     "tsconfig.strict.json": "916a33e1bfac6c646716f050a82700ef3093688d01c588f4a4b5a7baac77bcde"
   },
@@ -45,11 +45,273 @@
     }
   ],
   "baselinePopulation": {
-    "count": 72,
-    "digest": "89c9d745533cf281416024e13a2c70f5a417fb0cc96048379321426e9315131f"
+    "count": 98,
+    "digest": "d024a11ab70e4a832b8bf633a9347d36d3b05e451b336e5f819890f16c3d2f5d"
   },
   "baselineReview": {
     "owner": "carcoonzyk",
     "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
+  },
+  "censusChange": {
+    "ticket": "pi-workflow-simulator#98",
+    "baseRef": "708a7c9c6ab57fc21cfd57b7cc0f3a2c1f298f26",
+    "rawDigests": {
+      "old": {
+        "default": "1bdd192953d029397044cefa24ef6c152b174518643cb33119c46d4d57f4fd32",
+        "production": "47ec53f004bd44501108906977794cd9e7f44d6cdf4f98505ee7e1b98ef1f8ba"
+      },
+      "new": {
+        "default": "a3cc17fe19a94a5c89e76557b34c925695627d9d40a7da30b28621b50cc3a058",
+        "production": "fd6dc0e33da603e17b319a071f790ab6a75b323741ffabddc30c19f01315aba1"
+      }
+    },
+    "reviewedAdditions": [
+      "exports:src/catalog/command.ts#CATALOG_INDEX_USAGE",
+      "exports:src/catalog/command.ts#runCatalogIndexCommand",
+      "exports:src/catalog/index.ts#CATALOG_INDEX_FILE",
+      "exports:src/catalog/index.ts#CATALOG_INDEX_USAGE",
+      "exports:src/catalog/index.ts#CATALOG_SUBDIR",
+      "exports:src/catalog/index.ts#PACKAGE_ROOT",
+      "exports:src/catalog/index.ts#catalogDocuments",
+      "exports:src/catalog/index.ts#catalogIndexPathFor",
+      "exports:src/catalog/index.ts#catalogRootFor",
+      "exports:src/catalog/index.ts#parseCatalogIndex",
+      "exports:src/catalog/index.ts#renderCatalogIndex",
+      "exports:src/catalog/index.ts#resolveCatalogReference",
+      "exports:src/catalog/index.ts#runCatalogIndexCommand",
+      "exports:src/catalog/index.ts#verifyCatalogIndex",
+      "exports:src/catalog/index.ts#writeCatalogIndex",
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "exports:src/extension/tool.ts#STRUCTURED_OUTCOME_FIELDS",
+      "exports:src/extension/tool.ts#createSimulateWorkflowTool",
+      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "exports:src/extension/validate-tool.ts#createValidateWorkflowScenarioTool",
+      "types:src/catalog/command.ts#CatalogIndexCommandOptions",
+      "types:src/catalog/command.ts#CatalogIndexCommandResult",
+      "types:src/catalog/index.ts#CatalogIndex",
+      "types:src/catalog/index.ts#CatalogIndexEntry",
+      "types:src/catalog/index.ts#CatalogIndexVerification",
+      "types:src/catalog/index.ts#CatalogIndexWriteResult",
+      "types:src/extension/tool.ts#SimulateWorkflowToolOptions",
+      "types:src/extension/types.ts#ExtensionApi",
+      "types:src/extension/validate-tool.ts#ValidateWorkflowScenarioToolOptions"
+    ],
+    "reviewedRemovals": [
+      "exports:src/catalog/document.ts#effectiveReference",
+      "exports:src/catalog/paths.ts#catalogRootFor",
+      "exports:src/cli/validate.ts#validateScenario",
+      "exports:src/report/outcome.ts#SIMULATION_OUTCOME_CATEGORIES"
+    ],
+    "migrations": [
+      {
+        "identity": "exports:src/catalog/command.ts#catalogIndexScript",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "default",
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/catalog/index.ts#catalogIndexScript",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "default",
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/preflight.ts#PREFLIGHT_CONTRACT_VERSION",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/report.ts#REPORT_SCHEMA_VERSION",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/validation-result.ts#contractInvalid",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/verdict.ts#CHECK_STATUSES",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/verdict.ts#EXECUTION_OUTCOMES",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/index.ts#default",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/launch.ts#LaunchAdapter",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/launch.ts#LaunchRefusal",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightErrorKind",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightScenarioIdentity",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightValidationIssue",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightValidationWarning",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/report.ts#ReportScenarioIdentity",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResolveControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResultReturnEntry",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResultThrowEntry",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#StopControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#TimeoutControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "path": "config/export-surface/census-change/2026-11-13-c98-production-census.json",
+        "sha256": "ad5f63f2fb9944762f0da1c1bafbd63a8bc31d067c1d905619d711d4a4d3bc2f"
+      }
+    ],
+    "owner": "carcoonzyk",
+    "reason": "census input correction: package.json exports were unmappable to source (no tsconfig outDir) and the catalog runtime entry was outside the production graph, so the production profile measured an incomplete tree; this signature freezes the identities the corrected input newly exposes, one by one",
+    "reviewTrigger": "re-audit when tsconfig.json outDir / knip.json entries or the profile commands change again, and when the #95 cleanup waves remove any of these identities"
   }
 }
