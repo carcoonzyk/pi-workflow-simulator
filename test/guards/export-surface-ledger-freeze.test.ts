@@ -250,18 +250,13 @@ test("fixture and scaffold debts are frozen as debt instead of being excused as 
   // (no importer, no re-export, no namespace holder) and `regenerate.ts` carried a dead
   // `export { ALL_LEGS }` edge whose every consumer reads `docs/incidents/ledger.ts`.
   //
-  // #100 re-opened exactly four of them, and the names below are the reviewed record of that
-  // re-freeze, not a relaxation: `tools/regenerate-evidence.mjs!` is now an audited
-  // production runtime root, so knip's production profile walks the tool's import graph
-  // (docs/incidents/ledger.ts -> regenerate.ts / entries/migrated.ts) and reports the exports
-  // nothing on that graph consumes. The set stays *exact* in both directions - a fifth
-  // non-src identity is a new finding, and dropping one of these four is a stale ledger.
-  const scaffoldExpected: readonly string[] = [
-    "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
-    "exports:docs/incidents/regenerate.ts#DOCS_DIR",
-    "exports:docs/incidents/regenerate.ts#renderDocs",
-    "types:docs/incidents/regenerate.ts#DocFile",
-  ];
+  // #100 re-opened exactly four of them (the graph `tools/regenerate-evidence.mjs!` reaches),
+  // and the #95 docs wave closed all four at their origin: MIGRATED_LEGS now has one reader
+  // (`migratedLeg`), DOCS_DIR/renderDocs are module-internal behind `writeDocs`, and DocFile
+  // is the private return shape of the renderer. The expected set is therefore **empty** -
+  // not a count of zero, which would accept a swap: any non-src identity reappearing is a
+  // new finding by construction.
+  const scaffoldExpected: readonly string[] = [];
   const nonSrc = identities
     .filter((identity) => !identity.slice(identity.indexOf(":") + 1).startsWith("src/"))
     .sort();

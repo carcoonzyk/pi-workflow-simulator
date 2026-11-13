@@ -28,8 +28,14 @@ const WRITES = "scenarios/catalog/concurrent-write-discipline";
 const VERDICT = "scenarios/catalog/verdict-line-authority";
 const BUDGET = "scenarios/catalog/review-loop-budget";
 
-/** Legacy `scenarios/rN/<stem>.ts` -> the catalog document that replaced it. */
-export const MIGRATED_LEGS: Readonly<Record<string, MigratedLeg>> = {
+/**
+ * Legacy `scenarios/rN/<stem>.ts` -> the catalog document that replaced it.
+ *
+ * Module-internal since pi-workflow-simulator#95 (wave 10): the ledger reads it through
+ * `migratedLeg()`, which refuses an unknown path by name, and the census reaches the
+ * rows through that same accessor instead of enumerating the map from outside.
+ */
+const MIGRATED_LEGS: Readonly<Record<string, MigratedLeg>> = {
   "scenarios/r1/defect-retry-loses-context.ts": { document: RETRY + "/parallel-chains-r1-defect.scenario.json", caseName: null },
   "scenarios/r1/fix-retry-carries-context.ts": { document: RETRY + "/parallel-chains-r1-fix.scenario.json", caseName: null },
   "scenarios/r2/defect-undelivered-counted-as-passed.ts": { document: DELIVERY + "/parallel-chains-r2-defect.scenario.json", caseName: null },

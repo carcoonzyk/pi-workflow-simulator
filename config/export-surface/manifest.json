@@ -45,8 +45,8 @@
     }
   ],
   "baselinePopulation": {
-    "count": 6,
-    "digest": "ef916cfa4322b3649a7259ef3a74a61cff73464bf9d565ba4a54f4cd609f88f9"
+    "count": 2,
+    "digest": "59bc52dc9d4a2bd69ed32ec20f295eb5e438ca0ed70cc325894291d15b52ab3f"
   },
   "baselineReview": {
     "owner": "carcoonzyk",
