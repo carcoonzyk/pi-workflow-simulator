@@ -8,15 +8,10 @@ import {
   REPO_ROOT,
   cleanup,
   codes,
-  diagnosticsFor,
   expectReport,
   makeSandboxRoot,
   runEntry,
-  workspace,
-  writeProject,
-  writeReplay,
 } from "../fixtures/export-surface/harness.ts";
-import { contractEntry, writeRegistry } from "../fixtures/export-surface/ledger.ts";
 
 /**
  * Production-shape control for the frozen ledger (pi-workflow-simulator#92).
@@ -161,14 +156,11 @@ test("every baseline line still matches a live finding with exactly the reviewed
     "the census must measure a non-empty population; an empty measurement cannot prove an empty ledger",
   );
   assert.equal(report.summary.actionable, records.length, "the frozen lines and the actionable findings must be the same population");
-  // The double zero itself (#95 fix round 1, review N8): an empty ledger and a zero actionable
-  // count are one state, not two independent numbers. Red if either half drifts - a ledger
-  // emptied ahead of the cleanup, or a count zeroed while lines remain.
-  assert.equal(
-    records.length === 0,
-    report.summary.actionable === 0,
-    "an empty actionable baseline and a zero actionable count must be the same terminal state",
-  );
+  // The literal "actionable === 0 with an empty ledger" acceptance is asserted where it can
+  // be non-vacuous: test/guards/export-surface-terminal-state.test.ts drives the public entry
+  // over an authored empty ledger. Asserting it here as an implication of the line above would
+  // be a tautology (review round 1, N6), so this file keeps only the measurement and the
+  // one-to-one accounting, and the terminal guard owns the zero.
   const claimed = reanchorSources();
 
   const drifted = records
@@ -260,48 +252,4 @@ test("vendor parity is derived from the ADR boundary and does not swallow author
     ],
     "authored glue inside src/vendor/ is debt, not vendored parity; the frozen survivors are named, not counted",
   );
-});
-
-test("an empty actionable baseline is the legal terminal state, and it is not a loophole", () => {
-  // #95 fix round 1 (review B3 / N8): the ticket's acceptance is actionable = 0 *with* an
-  // empty ledger, so the guard must be able to pass on that shape - and must still refuse it
-  // when the zero is manufactured. Both directions run through the same public entry here: an
-  // empty, signed ledger whose only finding is audited contract evidence passes with rc=0,
-  // and the same ledger plus one unaudited export fails by naming that identity.
-  const root = workspace(SANDBOX, "terminal-empty");
-  writeProject(root);
-  const CONTRACT = "exports:src/contracts/preflight.ts#PREFLIGHT_CONTRACT_VERSION";
-  const contractOnly = JSON.stringify({
-    issues: [{ file: "src/contracts/preflight.ts", exports: [{ name: "PREFLIGHT_CONTRACT_VERSION", line: 1, col: 14, pos: 10 }] }],
-  });
-  const emptyCensus = JSON.stringify({ issues: [] });
-  const replayDir = writeReplay(root, { default: contractOnly, production: emptyCensus });
-  writeRegistry(root, {
-    contractEntries: [contractEntry(CONTRACT, { evidence: ["package.json#exports[./contracts]", "src/contracts/index.ts:3"] })],
-    shardLines: { "baseline/01-core.jsonl": [] },
-  });
-
-  const clean = runEntry({ root, reportPath: join(root, "clean.json"), extraArgs: ["--replay", replayDir, "--knip-version", "6.44.2"] });
-  const cleanReport = expectReport(clean);
-  assert.deepEqual(codes(cleanReport), [], "an empty, signed ledger with only audited contract findings must pass");
-  assert.equal(clean.status, 0);
-  assert.equal(cleanReport.summary.actionable, 0);
-  assert.equal(cleanReport.registry.counts.baseline, 0);
-  assert.equal(cleanReport.summary.legal, 1);
-  assert.equal(cleanReport.summary.findingsTotal, 1);
-
-  const withStray = JSON.stringify({
-    issues: [
-      { file: "src/contracts/preflight.ts", exports: [{ name: "PREFLIGHT_CONTRACT_VERSION", line: 1, col: 14, pos: 10 }] },
-      { file: "src/agents/digest.ts", exports: [{ name: "canonicalAgentDigestInput", line: 2, col: 14, pos: 40 }] },
-    ],
-  });
-  const strayReplay = writeReplay(root, { default: withStray, production: emptyCensus });
-  const dirty = runEntry({ root, reportPath: join(root, "dirty.json"), extraArgs: ["--replay", strayReplay, "--knip-version", "6.44.2"] });
-  const dirtyReport = expectReport(dirty);
-  assert.equal(dirty.status, 1, "the empty ledger must not absorb an unaudited export");
-  const named = diagnosticsFor(dirtyReport, "NEW_FINDING");
-  assert.equal(named.length, 1);
-  assert.equal(named[0]?.identity, "exports:src/agents/digest.ts#canonicalAgentDigestInput");
-  assert.equal(dirtyReport.summary.actionable, 0, "an empty ledger never turns a finding into debt");
 });
