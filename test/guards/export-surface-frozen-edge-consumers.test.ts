@@ -26,8 +26,29 @@ const SCAN_ROOTS = ["src", "test", "docs", "scripts", "bin", "tools"];
 const EXTENSIONS = new Set([".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"]);
 const SKIP_DIRS = new Set(["node_modules", "dist", "artifacts", ".git"]);
 
-/** The reviewed set: frozen barrel edges whose only consumers are tests. */
+/**
+ * The reviewed set: frozen barrel edges whose only consumers are tests.
+ *
+ * #98 adds the `src/catalog/index.ts` surface. The barrel was outside the production graph
+ * under the old census input (it was a non-`!` entry, so knip's production mode skipped it and
+ * the whole catalog module was measured as one unused file); with the audited runtime entry in
+ * place its re-export edges are measured, and every one of them is read only by the test suite.
+ * They are frozen debt for the #95 waves, not a licence: the census now sees them.
+ */
 const TEST_ONLY_EDGES = [
+  "exports:src/catalog/index.ts#CATALOG_INDEX_FILE",
+  "exports:src/catalog/index.ts#CATALOG_INDEX_USAGE",
+  "exports:src/catalog/index.ts#CATALOG_SUBDIR",
+  "exports:src/catalog/index.ts#PACKAGE_ROOT",
+  "exports:src/catalog/index.ts#catalogDocuments",
+  "exports:src/catalog/index.ts#catalogIndexPathFor",
+  "exports:src/catalog/index.ts#catalogRootFor",
+  "exports:src/catalog/index.ts#parseCatalogIndex",
+  "exports:src/catalog/index.ts#renderCatalogIndex",
+  "exports:src/catalog/index.ts#resolveCatalogReference",
+  "exports:src/catalog/index.ts#runCatalogIndexCommand",
+  "exports:src/catalog/index.ts#verifyCatalogIndex",
+  "exports:src/catalog/index.ts#writeCatalogIndex",
   "exports:src/predicates/index.ts#compileChecks",
   "exports:src/predicates/index.ts#evaluateChecks",
   "exports:src/report/index.ts#buildReportV1",
@@ -38,6 +59,10 @@ const TEST_ONLY_EDGES = [
   "exports:src/scenario/compile/index.ts#packSchemaDigest",
   "exports:src/scenario/json/index.ts#clearScenarioSchemaCache",
   "exports:src/scenario/json/index.ts#scenarioSchemaSha256",
+  "types:src/catalog/index.ts#CatalogIndex",
+  "types:src/catalog/index.ts#CatalogIndexEntry",
+  "types:src/catalog/index.ts#CatalogIndexVerification",
+  "types:src/catalog/index.ts#CatalogIndexWriteResult",
 ].sort();
 
 interface Record_ {

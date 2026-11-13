@@ -44,6 +44,12 @@ export const ERROR_CODES = Object.freeze({
   BASELINE_ANCHOR_UNAVAILABLE: {
     summary: "the base commit the actionable baseline is compared against cannot be resolved or read (fail closed, never HEAD)",
   },
+  CENSUS_CHANGE_EVIDENCE_CHANGED: {
+    summary: "a reviewed census re-freeze is signed against evidence whose bytes no longer match the manifest digest",
+  },
+  CENSUS_CHANGE_INCONSISTENT: {
+    summary: "a reviewed census re-freeze contradicts the census or its own evidence (signature is a review record, never a whitelist)",
+  },
   STALE_EXCEPTION: { summary: "an exception no longer matches any finding (permanent whitelist risk)" },
   REANCHOR_INVALID: { summary: "a reanchor chain is not one-to-one and normalised" },
   REANCHOR_UNKNOWN_SOURCE: { summary: "a reanchor moves an identity that is not in the actionable baseline" },

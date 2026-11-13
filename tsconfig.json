@@ -13,6 +13,7 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
+    "outDir": "dist",
     "noEmit": true,
     "skipLibCheck": true
   },

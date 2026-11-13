@@ -7,7 +7,7 @@
  * must not silently become an entry nobody owns.
  */
 import { diagnostic } from "./errors.mjs";
-import { GOVERNED_KINDS, PROFILES } from "./identity.mjs";
+import { GOVERNED_KINDS, PROFILES, parseIdentity } from "./identity.mjs";
 
 /** @param {unknown} value */
 export function isPlainObject(value) {
@@ -98,6 +98,7 @@ const MANIFEST_KEYS = [
   "baselinePopulation",
   "baselineReview",
   "vendorParity",
+  "censusChange",
 ];
 
 /**
@@ -163,6 +164,7 @@ export function validateManifest(value) {
   if (value.baselinePopulation !== undefined) diagnostics.push(...validateBaselinePopulation(value.baselinePopulation));
   if (value.baselineReview !== undefined) diagnostics.push(...validateBaselineReview(value.baselineReview));
   if (value.vendorParity !== undefined) diagnostics.push(...validateVendorParity(value.vendorParity));
+  if (value.censusChange !== undefined) diagnostics.push(...validateCensusChange(value.censusChange));
   if (diagnostics.length > 0) return { ok: false, diagnostics };
   return { ok: true, manifest: value };
 }
@@ -233,6 +235,110 @@ function validateVendorParity(value) {
     if (!isNonEmptyString(entry.reviewTrigger)) {
       diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.reviewTrigger is required`, { where }));
     }
+  }
+  return diagnostics;
+}
+
+const CENSUS_CHANGE_KEYS = [
+  "ticket",
+  "baseRef",
+  "rawDigests",
+  "reviewedAdditions",
+  "reviewedRemovals",
+  "migrations",
+  "evidence",
+  "owner",
+  "reason",
+  "reviewTrigger",
+];
+
+/**
+ * The reviewed census re-freeze (pi-workflow-simulator#98, ADR #89 section 5).
+ *
+ * A census *input* change moves the identity set itself, so the anchor ratchet would call
+ * every newly visible finding new debt and the re-freeze could never be signed. This is
+ * the signature: it names, identity by identity, what the re-freeze reviewed, and it is
+ * bound by digest to the three-way-diff evidence. The schema is closed, because a
+ * permissive signature field would be a whitelist with extra steps.
+ *
+ * @param {unknown} value
+ * @returns {object[]}
+ */
+function validateCensusChange(value) {
+  const where = "manifest.censusChange";
+  if (!isPlainObject(value)) return [diagnostic("REGISTRY_SCHEMA_INVALID", `${where} must be an object`, { where })];
+  const diagnostics = rejectUnknownKeys(CENSUS_CHANGE_KEYS, value, where);
+  const bad = (field) => diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.${field} is invalid`, { where, field }));
+  if (!isNonEmptyString(value.ticket)) bad("ticket");
+  if (typeof value.baseRef !== "string" || !/^[0-9a-f]{40}$/u.test(value.baseRef)) bad("baseRef");
+  if (!isPlainObject(value.rawDigests)) bad("rawDigests");
+  else {
+    for (const [side, profile] of [["old", "default"], ["old", "production"], ["new", "default"], ["new", "production"]]) {
+      const digest = value.rawDigests[side];
+      if (!isPlainObject(digest) || !isHexDigest(digest[profile])) bad(`rawDigests.${side}.${profile}`);
+    }
+    diagnostics.push(...rejectUnknownKeys(["old", "new"], value.rawDigests, `${where}.rawDigests`));
+  }
+  for (const field of ["reviewedAdditions", "reviewedRemovals"]) {
+    const identities = value[field];
+    if (!Array.isArray(identities)) {
+      bad(field);
+      continue;
+    }
+    const seen = new Set();
+    for (const identity of identities) {
+      let parsed = false;
+      try {
+        parseIdentity(identity);
+        parsed = true;
+      } catch {
+        parsed = false;
+      }
+      if (!parsed) {
+        diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.${field} holds a non-identity: ${String(identity)}`, { where, identity }));
+        continue;
+      }
+      if (seen.has(identity)) {
+        diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.${field} names the same identity twice: ${identity}`, { where, identity }));
+      }
+      seen.add(identity);
+    }
+  }
+  if (!Array.isArray(value.migrations)) bad("migrations");
+  else {
+    for (const migration of value.migrations) {
+      if (!isPlainObject(migration)) {
+        bad("migrations");
+        continue;
+      }
+      diagnostics.push(...rejectUnknownKeys(["identity", "from", "to"], migration, `${where}.migrations`));
+      try {
+        parseIdentity(migration.identity);
+      } catch {
+        diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.migrations holds a non-identity`, { where, identity: migration.identity }));
+      }
+      const from = validateProfiles(migration.from, `${where}.migrations.from`);
+      const to = validateProfiles(migration.to, `${where}.migrations.to`);
+      if (from.ok && to.ok && from.value.join("+") === to.value.join("+")) bad("migrations.from/to");
+    }
+  }
+  if (!Array.isArray(value.evidence) || value.evidence.length === 0) bad("evidence");
+  else {
+    const seenPaths = new Set();
+    for (const item of value.evidence) {
+      if (!isPlainObject(item) || !isRelativePosixPath(item.path) || !item.path.endsWith(".json") || !isHexDigest(item.sha256)) {
+        bad("evidence");
+        continue;
+      }
+      diagnostics.push(...rejectUnknownKeys(["path", "sha256"], item, `${where}.evidence`));
+      if (seenPaths.has(item.path)) {
+        diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.evidence names the same file twice: ${item.path}`, { where, file: item.path }));
+      }
+      seenPaths.add(item.path);
+    }
+  }
+  for (const field of ["owner", "reason", "reviewTrigger"]) {
+    if (!isNonEmptyString(value[field])) bad(field);
   }
   return diagnostics;
 }
