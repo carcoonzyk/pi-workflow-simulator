@@ -34,7 +34,7 @@ export const ERROR_CHECK_NAMES = {
   describedLaunchSucceeded: "the-described-launch-really-succeeded",
 } as const;
 
-export function errorResults(fault: ErrorCase): readonly ResultEntry[] {
+function errorResults(fault: ErrorCase): readonly ResultEntry[] {
   switch (fault) {
     case "unknown-call":
       // The table describes nothing: the target's launch is the defect.

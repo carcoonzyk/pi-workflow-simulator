@@ -221,36 +221,42 @@ test("script-level dynamic imports are audited exceptions, never frozen debt", (
 });
 
 test("fixture and scaffold debts are frozen as debt instead of being excused as fixtures", () => {
-  const baseline = new Set(baselineRecords().map((record) => record.identity));
-  const scaffoldDebt = [
+  const identities = baselineRecords().map((record) => record.identity);
+  // The #93 D2 wave cleaned the non-shipped scaffold glue it owned; what stays frozen is the
+  // reviewed survivor set. Every identity is named, including the two scaffold *types* a later
+  // wave owns: a count-only assertion - or merely dropping the cleaned names from a longer
+  // list - stays green on a ledger that later swaps one scaffold identity for another, which is
+  // exactly the laundering this guard exists to stop. The whole non-src population is pinned,
+  // so a new scaffold debt cannot hide behind the shard split either.
+  const scaffoldSurvivors = [
     "exports:docs/incidents/entries/shared.ts#R8_UNBOUNDED_TARGET",
     "exports:docs/incidents/regenerate.ts#ALL_LEGS",
-    "exports:test/predicates/purity.test.ts#violationsIn",
-    "exports:test/scenarios/errors/definition.ts#errorResults",
-    "exports:test/scenarios/outcomes/definition.ts#OUTCOME_ARGS",
-    "exports:test/scenarios/outcomes/definition.ts#OUTCOME_TARGET_OUTPUT",
-    "types:scripts/merge-delta-summary.ts#MergeDeltaVerdict",
-    "types:test/scenarios/unsupported/definition.ts#ExpectedCapability",
   ];
-  const missing = scaffoldDebt.filter((identity) => !baseline.has(identity));
-  assert.deepEqual(missing, [], "a non-shipped dead export is still debt; it must not be exempted as a fixture");
+  const scaffoldExpected = [
+    ...scaffoldSurvivors,
+    "types:docs/incidents/ledger.ts#LedgerIncident",
+    "types:docs/incidents/ledger.ts#LegKind",
+  ].sort();
+  const nonSrc = identities
+    .filter((identity) => !identity.slice(identity.indexOf(":") + 1).startsWith("src/"))
+    .sort();
+  assert.deepEqual(
+    nonSrc,
+    scaffoldExpected,
+    "the non-src/scaffold population is exactly the reviewed survivor set; a dead non-shipped export is still debt, never a fixture exemption",
+  );
 
   const shards = readJson<Manifest>("manifest.json").baselineShards;
   const scaffoldShard = shards.filter((shard) => shard.includes("scaffold"));
   assert.equal(scaffoldShard.length, 1, "the non-src population is one named shard, not scattered");
   const shardName = scaffoldShard[0] ?? "";
-  const scaffoldIdentities = new Set(
-    readFileSync(join(REGISTRY, shardName), "utf8")
-      .split("\n")
-      .filter((line) => line.trim().length > 0)
-      .map((line) => (JSON.parse(line) as Record_).identity),
-  );
-  const nonSrc = new Set(
-    baselineRecords()
-      .filter((record) => !record.identity.slice(record.identity.indexOf(":") + 1).startsWith("src/"))
-      .map((record) => record.identity),
-  );
-  assert.deepEqual([...scaffoldIdentities].filter((identity) => !nonSrc.has(identity)), [], `${shardName} must only hold non-src debt`);
-  assert.deepEqual([...nonSrc].filter((identity) => !scaffoldIdentities.has(identity)), [], `${shardName} must hold every non-src identity`);
+  const scaffoldIdentities = readFileSync(join(REGISTRY, shardName), "utf8")
+    .split("\n")
+    .filter((line) => line.trim().length > 0)
+    .map((line) => (JSON.parse(line) as Record_).identity)
+    .sort();
+  assert.deepEqual([...scaffoldIdentities].filter((identity) => !nonSrc.includes(identity)), [], `${shardName} must only hold non-src debt`);
+  assert.deepEqual([...nonSrc].filter((identity) => !scaffoldIdentities.includes(identity)), [], `${shardName} must hold every non-src identity`);
+  assert.deepEqual(scaffoldIdentities, scaffoldExpected, `${shardName} must be exactly the reviewed survivor set`);
   assert.deepEqual(readdirSync(join(REGISTRY, "baseline")).filter((name) => !shards.includes(`baseline/${name}`)), []);
 });

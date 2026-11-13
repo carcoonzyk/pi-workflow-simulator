@@ -25,12 +25,12 @@ import { launch } from "../../../src/checks/predicates.ts";
 export type OutcomeCase = "ok-false" | "throws" | "timeout";
 
 /** The child payload the table answers; checks name it so an empty result cannot pass. */
-export const OUTCOME_TARGET_OUTPUT = "E2E_OUTCOME_DELIVERED";
+const OUTCOME_TARGET_OUTPUT = "E2E_OUTCOME_DELIVERED";
 
 /** The workflow's own failure text; it must survive verbatim into the evidence. */
 export const OK_FALSE_ERROR = "child reported a business failure";
 
-export const OUTCOME_ARGS: Readonly<Record<string, unknown>> = { ticket: 23 };
+const OUTCOME_ARGS: Readonly<Record<string, unknown>> = { ticket: 23 };
 
 export const OUTCOME_CHECK_NAMES = {
   childLaunched: "the-workflow-really-launched-its-child",
@@ -40,14 +40,14 @@ export const OUTCOME_CHECK_NAMES = {
   timeoutPending: "the-timed-out-launch-stays-pending",
 } as const;
 
-export function outcomeResults(ending: OutcomeCase): readonly ResultEntry[] {
+function outcomeResults(ending: OutcomeCase): readonly ResultEntry[] {
   // A throwing target never launches; every other leg launches once.
   if (ending === "throws") return [];
   return [{ when: { key: "lane-a" }, return: { ok: true, output: OUTCOME_TARGET_OUTPUT } }];
 }
 
 /** Only the timeout leg owns a control step; it ends the run through the kernel's timeout path. */
-export function outcomeControls(ending: OutcomeCase): readonly ControlStep[] {
+function outcomeControls(ending: OutcomeCase): readonly ControlStep[] {
   return ending === "timeout" ? [{ afterStarted: [{ key: "lane-a" }], timeout: true }] : [];
 }
 
