@@ -17,7 +17,7 @@ import {
   writeText,
 } from "../fixtures/export-surface/harness.ts";
 import { baselineLine, populationOf, writeRegistry } from "../fixtures/export-surface/ledger.ts";
-import { commitAll, pinAnchor } from "../fixtures/export-surface/git-anchor.ts";
+import { commitAll, pinAnchor, revParse, setOriginMain } from "../fixtures/export-surface/git-anchor.ts";
 
 /**
  * Reviewed census re-freeze teeth (pi-workflow-simulator#98, ADR #89 section 5).
@@ -218,6 +218,17 @@ test("T5: the re-frozen state is a clean pass and two runs agree", () => {
   assert.deepEqual(codes(second), []);
   assert.deepEqual(second.summary, first.summary);
   assert.deepEqual(second.census.findings.map((finding) => finding.identity), first.census.findings.map((finding) => finding.identity));
+});
+
+test("T6: once the re-freeze has landed the signature is history, not a standing delta claim", () => {
+  const caseValue = reviewedReFreeze("t6-landed");
+  // The next change is anchored at the re-freeze commit itself: its additions are now frozen
+  // records, so the signed delta is empty. The signature must not demand that they still be
+  // "growth", or every later commit would be refused for a re-freeze that already happened.
+  setOriginMain(caseValue.root, revParse(caseValue.root, "HEAD"));
+  const report = expectReport(run(caseValue));
+  assert.deepEqual(codes(report), [], "a landed re-freeze is a clean pass under a later anchor");
+  assert.deepEqual(report.registry.baseline?.anchor.added, [], "the delta is empty once the re-freeze is the base");
 });
 
 test("the signature itself is schema-checked: unknown keys and duplicate identities are refused", () => {

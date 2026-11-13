@@ -63,7 +63,7 @@ function git(argv, cwd) {
 }
 
 /** No signed re-freeze: every addition is unreviewed, which is the pre-#98 behaviour. */
-const INERT_REVIEW = Object.freeze({ present: false, ok: true, additions: new Set(), removals: new Set(), migrations: [], diagnostics: [] });
+const INERT_REVIEW = Object.freeze({ present: false, ok: true, baseRef: null, additions: new Set(), removals: new Set(), migrations: [], diagnostics: [] });
 
 /**
  * Read the reviewed census re-freeze (pi-workflow-simulator#98, ADR #89 section 5).
@@ -229,7 +229,7 @@ function loadReviewedCensusChange({ root, registryDir }) {
       );
     }
   }
-  return { present: true, ok: diagnostics.length === 0, additions, removals, migrations, diagnostics };
+  return { present: true, ok: diagnostics.length === 0, baseRef: change.baseRef, additions, removals, migrations, diagnostics };
 }
 
 /**
@@ -348,28 +348,33 @@ export function compareBaseline(input) {
       }),
     );
   }
-  // The signature must describe a delta that actually happened: a signed addition that is
-  // not growth, or a signed removal that did not occur, means the record and the census
-  // have drifted apart.
-  const addedSet = new Set(added);
-  const removedSet = new Set(removed);
-  for (const identity of allowedAdditions) {
-    if (addedSet.has(identity)) continue;
-    diagnostics.push(
-      diagnostic("CENSUS_CHANGE_INCONSISTENT", "the reviewed census change signs an addition that is not a growth since the anchor", {
-        identity,
-        ref: input.anchor.ref,
-      }),
-    );
-  }
-  for (const identity of allowedRemovals) {
-    if (removedSet.has(identity)) continue;
-    diagnostics.push(
-      diagnostic("CENSUS_CHANGE_INCONSISTENT", "the reviewed census change signs a removal that did not happen", {
-        identity,
-        ref: input.anchor.ref,
-      }),
-    );
+  // The signature describes the delta of its own change. When this run is anchored at the
+  // commit the signature names, the delta must match it exactly, so a name that was never a
+  // real delta (a ghost, or a removal that did not happen) is refused. Later commits treat
+  // the signature as a historical review record: by then its identities are either frozen
+  // debt or already cleaned, so its allowance has nothing left to suppress and it cannot
+  // pre-authorise anything new - the anchor still names every unseen addition.
+  if (reviewed.present && reviewed.baseRef === input.anchor.ref) {
+    const addedSet = new Set(added);
+    const removedSet = new Set(removed);
+    for (const identity of allowedAdditions) {
+      if (addedSet.has(identity)) continue;
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "the reviewed census change signs an addition that is not a growth since its own base commit", {
+          identity,
+          ref: input.anchor.ref,
+        }),
+      );
+    }
+    for (const identity of allowedRemovals) {
+      if (removedSet.has(identity)) continue;
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "the reviewed census change signs a removal that did not happen since its own base commit", {
+          identity,
+          ref: input.anchor.ref,
+        }),
+      );
+    }
   }
   // A signed profile migration must be the profile set the frozen record actually carries.
   const recordProfiles = new Map(input.records.map((record) => [record.identity, [...(record.profiles ?? [])].sort().join("+")]));
