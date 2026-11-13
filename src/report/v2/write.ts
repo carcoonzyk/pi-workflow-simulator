@@ -68,8 +68,13 @@ function requireFile(path: string, role: keyof typeof V2_ARTIFACT_FILE_NAMES, re
   if (requireContent && stats.size === 0) throw new ReportWriteErrorV2("stat", [`${V2_ARTIFACT_FILE_NAMES[role]} is empty: ${path}`]);
 }
 
-/** The read-back half; exported so a negative control can hand it a corrupted file. */
-export function verifyReportV2Artifacts(layout: ReportLayoutV2, expected: WriteReportInputV2): void {
+/**
+ * The read-back half. Module-internal since pi-workflow-simulator#95: its only caller
+ * is `writeReportV2Artifacts`, and a caller that could hand it a corrupted file would
+ * have to skip the writer that produced the evidence (the refusals it raises are what
+ * the write entry turns into exit 4 `report-failed`).
+ */
+function verifyReportV2Artifacts(layout: ReportLayoutV2, expected: WriteReportInputV2): void {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(layout.reportPath, "utf8"));

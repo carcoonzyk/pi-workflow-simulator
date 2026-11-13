@@ -7,14 +7,15 @@
  * is validated by {@link validatePreflightResult} with the scenario slot replaced by
  * a constant, and the scenario half is validated once by
  * {@link validateScenarioIdentityV2}. Every fact is therefore checked exactly once.
+ *
+ * The composition itself lives in {@link buildReportV2}, which is the only producer
+ * of a ReportV2: a separate "convert a V1 preflight" helper would be a second
+ * definition of the same substitution with no production caller (pi-workflow-simulator#95).
  */
-import type { PreflightResult } from "../../contracts/preflight.ts";
 import { validatePreflightResult } from "../../contracts/preflight.ts";
 import { contractProblems, type ContractProblem, type ContractValidationResult } from "../../contracts/validation-result.ts";
 import { isRecord } from "../../contracts/primitives.ts";
-import type { JsonScenarioIdentityV2 } from "../../scenario/json/types.ts";
 import { validateScenarioIdentityV2 } from "./identity.ts";
-import type { PreflightResultV2 } from "./types.ts";
 
 /**
  * A value only the *shared* half is ever validated against: the V1 validator wants
@@ -22,10 +23,6 @@ import type { PreflightResultV2 } from "./types.ts";
  * preflight. Nothing downstream reads this; it is the price of one validator.
  */
 const SHARED_HALF_ONLY = { path: "/scenario-identity-validated-separately", contractVersion: 1 } as const;
-
-export function buildPreflightV2(preflight: PreflightResult, identity: JsonScenarioIdentityV2): PreflightResultV2 {
-  return { ...preflight, scenario: identity };
-}
 
 export function validatePreflightV2(value: unknown): ContractValidationResult {
   if (!isRecord(value)) return contractProblems([{ path: "", message: "preflight must be an object" }]);

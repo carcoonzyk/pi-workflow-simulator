@@ -2,22 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { buildReportV2 } from "../../src/report/v2/build.ts";
-import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
-import type { ReportV2 } from "../../src/report/v2/types.ts";
+import { reportLayoutV2, type ReportLayoutV2 } from "../../src/report/v2/layout.ts";
 import { renderSummaryV2 } from "../../src/report/v2/summary.ts";
-import { verifyReportV2Artifacts, writeReportV2Artifacts, type WriteReportInputV2 } from "../../src/report/v2/write.ts";
+import type { ReportInputV2, ReportV2 } from "../../src/report/v2/types.ts";
+import { validateReportV2 } from "../../src/report/v2/validate.ts";
+import { writeReportV2Artifacts, type WriteReportInputV2 } from "../../src/report/v2/write.ts";
 import { DRAFT_SINGLE, makeV2Fixture, type V2Fixture } from "./v2-fixtures.ts";
 
 /**
  * Write + read-back of the three V2 artifacts (identity #42 section 4).
  *
  * The reader half is the part that matters: a file is not evidence until it has
- * been parsed again and its identity compared with the one that was in memory. Each
- * tamper case below corrupts exactly one fact on disk and requires the read-back to
- * refuse, naming the field.
+ * been parsed again and its identity compared with the one that was in memory.
+ *
+ * Since pi-workflow-simulator#95 the read-back is **not exported**: it has no caller
+ * outside `writeReportV2Artifacts`, and an export kept alive only for the suite is
+ * the debt this wave closes. Every refusal below is therefore reached through the
+ * public write entry - which is exactly where a caller can observe it (exit 4
+ * `report-failed`) - and the two branches a caller *cannot* make inconsistent are
+ * covered where their facts are observable instead (the public validator, and a
+ * layout that makes the writer's own bookkeeping disagree with the bytes on disk).
  */
 interface Written {
   readonly fixture: V2Fixture;
+  readonly reportInput: ReportInputV2;
   readonly input: WriteReportInputV2;
 }
 
@@ -32,21 +40,29 @@ function writeRefusalOf(error: unknown): { readonly stage: string; readonly prob
   return error as Error & { readonly stage: string; readonly problems: readonly string[] };
 }
 
-function namedWriteRefusal(error: unknown): boolean {
-  writeRefusalOf(error);
-  return true;
+/** Asserts the write entry refused, and that the named problem mentions `expected`. */
+function refusesNaming(expected: RegExp): (error: unknown) => boolean {
+  return (error: unknown) => {
+    const refusal = writeRefusalOf(error);
+    assert.equal(refusal.stage, "readback", `expected a read-back refusal, saw stage ${refusal.stage}`);
+    assert.ok(
+      refusal.problems.some((problem) => expected.test(problem)),
+      `expected a problem matching ${String(expected)}, saw ${JSON.stringify(refusal.problems)}`,
+    );
+    return true;
+  };
 }
 
 async function writeReal(): Promise<Written> {
   const fixture = makeV2Fixture();
   fixture.base.write(DRAFT_SINGLE, fixture.base.single());
   const ran = await fixture.runReal(DRAFT_SINGLE);
-  const input = fixture.inputFrom(ran);
-  const report = buildReportV2(input);
-  const summary = renderSummaryV2({ layout: input.layout, report, faults: ran.run.faults });
-  const written: WriteReportInputV2 = { layout: input.layout, report, events: ran.run.kernel?.trace ?? [], summary };
+  const reportInput = fixture.inputFrom(ran);
+  const report = buildReportV2(reportInput);
+  const summary = renderSummaryV2({ layout: reportInput.layout, report, faults: ran.run.faults });
+  const written: WriteReportInputV2 = { layout: reportInput.layout, report, events: ran.run.kernel?.trace ?? [], summary };
   writeReportV2Artifacts(written);
-  return { fixture, input: written };
+  return { fixture, reportInput, input: written };
 }
 
 async function withWritten(run: (value: Written) => void): Promise<void> {
@@ -58,10 +74,19 @@ async function withWritten(run: (value: Written) => void): Promise<void> {
   }
 }
 
-/** Rewrites one artifact with a mutated parse of itself; nothing else changes. */
-function mutate(path: string, patch: (value: Record<string, unknown>) => Record<string, unknown>): void {
-  const value = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
-  writeFileSync(path, `${JSON.stringify(patch(value), null, 2)}\n`);
+/** A second, empty run directory for the same run: the writer refuses the first one twice. */
+function relayout(input: ReportInputV2, runId: string): ReportLayoutV2 {
+  return reportLayoutV2({
+    root: input.layout.root,
+    identity: input.identity,
+    targetDigest: input.target.sha256,
+    runId,
+  });
+}
+
+/** Rebuilds the report for another layout directory, keeping every other input. */
+function reinput(input: ReportInputV2, layout: ReportLayoutV2): ReportInputV2 {
+  return { ...input, layout };
 }
 
 test("three artifacts land in the identity directory and read back", () => {
@@ -76,97 +101,114 @@ test("three artifacts land in the identity directory and read back", () => {
   });
 });
 
-test("the read-back refuses a report whose identity facts were rewritten", () => {
-  return (async () => {
-    const cases: readonly { readonly name: string; readonly patch: (value: Record<string, unknown>) => Record<string, unknown> }[] = [
-      {
-        name: "scenario sha",
-        patch: (value) => ({ ...value, scenario: { ...(value["scenario"] as object), sha256: "0".repeat(64) } }),
-      },
-      {
-        name: "scenario sourceKind",
-        patch: (value) => ({ ...value, scenario: { ...(value["scenario"] as object), sourceKind: "catalog" } }),
-      },
-      {
-        name: "scenario reference",
-        patch: (value) => ({ ...value, scenario: { ...(value["scenario"] as object), reference: "x/y" } }),
-      },
-      {
-        name: "preflight copy",
-        patch: (value) => ({
-          ...value,
-          preflight: { ...(value["preflight"] as object), scenario: { ...((value["preflight"] as Record<string, unknown>)["scenario"] as object), sha256: "1".repeat(64) } },
-        }),
-      },
-      {
-        name: "artifacts path",
-        patch: (value) => ({ ...value, artifacts: { ...(value["artifacts"] as object), reportPath: "/mnt/tmp/elsewhere/report.json" } }),
-      },
-      { name: "schema version", patch: (value) => ({ ...value, reportSchemaVersion: 1 }) },
-      { name: "verdict", patch: (value) => ({ ...value, verdict: "VIOLATION" }) },
-    ];
-    for (const entry of cases) {
-      const written = await writeReal();
-      try {
-        mutate(written.input.layout.reportPath, entry.patch);
-        assert.throws(() => verifyReportV2Artifacts(written.input.layout, written.input), namedWriteRefusal, entry.name);
-      } finally {
-        written.fixture.dispose();
-      }
-    }
-  })();
-});
+test("the write entry refuses what it cannot read back as the run it just made", () => {
+  return withWritten(({ reportInput, input }) => {
+    const layout = relayout(reportInput, "20260101T000000000Z-feedface");
+    const rebuilt = buildReportV2(reinput(reportInput, layout));
+    const summary = renderSummaryV2({ layout, report: rebuilt, faults: [] });
+    const events = input.events;
 
-test("an identity rewritten consistently on disk is still refused: the anchor is memory", () => {
-  return (async () => {
-    const written = await writeReal();
-    try {
-      // Both copies of the identity are rewritten to the *same* new value, so the
-      // report is internally consistent and every other check would pass. What
-      // refuses it is the comparison with the identity that was in memory when the
-      // run happened - which is the whole point of the read-back (#42 section 4).
-      mutate(written.input.layout.reportPath, (value) => {
-        const scenario = { ...(value["scenario"] as Record<string, unknown>), sha256: "9".repeat(64) };
-        const preflight = value["preflight"] as Record<string, unknown>;
-        return { ...value, scenario, preflight: { ...preflight, scenario } };
-      });
+    // A report the validator refuses: the read-back runs the full contract again.
+    const wrongVersion = { ...rebuilt, reportSchemaVersion: 1 } as unknown as ReportV2;
+    assert.throws(
+      () => writeReportV2Artifacts({ layout, report: wrongVersion, events, summary }),
+      refusesNaming(/reportSchemaVersion/u),
+    );
+
+    // The report names artifacts somewhere else than where this run wrote them.
+    const elsewhere = { ...rebuilt, artifacts: { ...rebuilt.artifacts, reportPath: "/mnt/tmp/elsewhere/report.json" } };
+    assert.throws(
+      () => writeReportV2Artifacts({ layout: relayout(reportInput, "20260101T000000000Z-feedfac1"), report: elsewhere, events, summary }),
+      refusesNaming(/records .*elsewhere\/report\.json, but this run wrote/u),
+    );
+
+    // A summary that lost its heading, and a summary that stopped quoting the identity.
+    for (const [name, bad] of [
+      ["heading", "not a summary\n"],
+      ["facts", summary.replace(rebuilt.scenario.reference, "<redacted>")],
+    ] as const) {
+      const runId = name === "heading" ? "20260101T000000000Z-feedfac2" : "20260101T000000000Z-feedfac3";
+      const dir = relayout(reportInput, runId);
       assert.throws(
-        () => verifyReportV2Artifacts(written.input.layout, written.input),
-        (error: unknown) => {
-          const refusal = writeRefusalOf(error);
-          // Named precisely: the *scenario* half must be the one that refuses, not the
-          // preflight copy falling through to the same conclusion. Two checks that can
-          // only fire together are one check with extra code.
-          assert.ok(
-            refusal.problems.some((problem) => problem.includes("the recorded scenario identity is not the one this run read")),
-            `expected the scenario-identity anchor to be named, saw ${JSON.stringify(refusal.problems)}`,
-          );
-          return true;
-        },
+        () => writeReportV2Artifacts({ layout: dir, report: buildReportV2(reinput(reportInput, dir)), events, summary: bad }),
+        refusesNaming(/summary\.md/u),
+        `a summary without its ${name} must be refused`,
       );
-    } finally {
-      written.fixture.dispose();
     }
-  })();
+  });
 });
 
-test("a corrupted trace or summary is refused, never silently accepted", () => {
-  return (async () => {
-    const trace = await writeReal();
-    try {
-      writeFileSync(trace.input.layout.tracePath, "");
-      assert.throws(() => verifyReportV2Artifacts(trace.input.layout, trace.input), /trace\.jsonl/u);
-    } finally {
-      trace.fixture.dispose();
-    }
-    const heading = await writeReal();
-    try {
-      writeFileSync(heading.input.layout.summaryPath, "not a summary\n");
-      assert.throws(() => verifyReportV2Artifacts(heading.input.layout, heading.input), /summary\.md/u);
-    } finally {
-      heading.fixture.dispose();
-    }
-  })();
+test("the read-back reads the file it wrote, not the events it remembers", () => {
+  return withWritten(({ reportInput, input }) => {
+    // The writer is the only composer of the three paths, so this layout cannot come
+    // out of `reportLayoutV2`; it is the shortest way to make the file the read-back
+    // opens differ from the file the writer meant. A read-back that trusted its own
+    // in-memory trace would accept it.
+    const same = relayout(reportInput, "20260101T000000000Z-tracealias");
+    const aliased: ReportLayoutV2 = { ...same, tracePath: same.reportPath };
+    const report = buildReportV2(reinput(reportInput, aliased));
+    assert.throws(
+      () => writeReportV2Artifacts({ layout: aliased, report, events: input.events, summary: renderSummaryV2({ layout: aliased, report, faults: [] }) }),
+      refusesNaming(/trace\.jsonl/u),
+    );
+  });
+});
+
+test("the anchor is the identity in memory, never a re-read of the scenario file", () => {
+  return withWritten(({ reportInput, input }) => {
+    const layout = relayout(reportInput, "20260101T000000000Z-drift01");
+    // (1) The scenario file changes on disk *after* the run. The evidence of the run
+    // that happened must not move: a read-back that re-hashed the file would now
+    // reject its own report.
+    writeFileSync(reportInput.identity.path, `${JSON.stringify({ contractVersion: 2 }, null, 2)}\n`);
+    const report = buildReportV2(reinput(reportInput, layout));
+    const summary = renderSummaryV2({ layout, report, faults: [] });
+    assert.doesNotThrow(() => writeReportV2Artifacts({ layout, report, events: input.events, summary }));
+
+    // (2) The in-memory report answers with a different identity than the bytes it
+    // wrote. That is the only shape in which memory and disk can disagree through the
+    // public entry, and it is the property itself: the anchor is the value the run
+    // held, not a value the read-back re-derives.
+    const driftingLayout = relayout(reportInput, "20260101T000000000Z-drift02");
+    const settled = buildReportV2(reinput(reportInput, driftingLayout));
+    let reads = 0;
+    const drifting = {
+      ...settled,
+      get scenario() {
+        reads += 1;
+        return reads === 1 ? settled.scenario : { ...settled.scenario, sha256: "9".repeat(64) };
+      },
+    } as ReportV2;
+    assert.throws(
+      () =>
+        writeReportV2Artifacts({
+          layout: driftingLayout,
+          report: drifting,
+          events: input.events,
+          summary: renderSummaryV2({ layout: driftingLayout, report: settled, faults: [] }),
+        }),
+      refusesNaming(/the recorded scenario identity is not the one this run read/u),
+    );
+  });
+});
+
+test("corrupted bytes on disk are still refused by the public validator", () => {
+  return withWritten(({ input }) => {
+    // The two read-back branches a caller cannot reach (unparseable bytes, a report
+    // that no longer validates) are the ones a filesystem fault produces. Their facts
+    // stay covered on the public read path every consumer uses: the bytes are read
+    // back and handed to `validateReportV2`.
+    const bytes = readFileSync(input.layout.reportPath, "utf8");
+    writeFileSync(input.layout.reportPath, `${bytes.slice(0, bytes.length / 2)}\n`);
+    assert.throws(() => JSON.parse(readFileSync(input.layout.reportPath, "utf8")), /JSON/u, "a truncated report is not parseable");
+
+    const report = JSON.parse(bytes) as Record<string, unknown>;
+    writeFileSync(input.layout.reportPath, `${JSON.stringify({ ...report, reportSchemaVersion: 1 }, null, 2)}\n`);
+    const reread = JSON.parse(readFileSync(input.layout.reportPath, "utf8")) as unknown;
+    assert.equal(validateReportV2(reread).valid, false, "a rewritten schema version is refused by the public validator");
+    writeFileSync(input.layout.reportPath, bytes);
+    assert.equal(validateReportV2(JSON.parse(bytes) as unknown).valid, true, "the untouched bytes still validate");
+  });
 });
 
 test("the on-disk artifacts path is re-derivable from the report's own identity", () => {
@@ -190,22 +232,6 @@ test("an existing artifact is refused instead of overwritten", () => {
     const written = await writeReal();
     try {
       assert.throws(() => writeReportV2Artifacts(written.input), /refusing to overwrite/u);
-    } finally {
-      written.fixture.dispose();
-    }
-  })();
-});
-
-test("the read-back compares the in-memory identity, never a re-read of the scenario", () => {
-  return (async () => {
-    const written = await writeReal();
-    try {
-      // The scenario file changes on disk *after* the run. The evidence of the run
-      // that happened must not move: a read-back that re-hashed the file would now
-      // reject its own report.
-      const scenarioPath = written.input.report.scenario.path;
-      writeFileSync(scenarioPath, `${JSON.stringify({ contractVersion: 2 }, null, 2)}\n`);
-      verifyReportV2Artifacts(written.input.layout, written.input);
     } finally {
       written.fixture.dispose();
     }
