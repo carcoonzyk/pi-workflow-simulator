@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { CheckContext } from "../../src/contracts/scenario.ts";
-import { stripHarnessTrailer } from "../../src/kernel/launch-bridge.ts";
 import { scenarioHarness } from "./fixtures.ts";
 
 /**
@@ -30,6 +29,23 @@ const STRIPPED_SCRIPT = [
   'return body.endsWith("=== END REVIEW ===") ? "PASS" : "UNPARSED";',
 ].join("\n");
 
+/**
+ * The child's returned output is exactly `body` plus one host tail.
+ *
+ * The kernel's tail helpers are internal (pi-workflow-simulator#95), so the assertion is
+ * made on the string a scenario actually sees: the script's own bytes are handed over
+ * unchanged, and the only addition is a single `Output saved to:` line at the very end.
+ * That is the same fact `strip(output) === body` stated without re-implementing the strip.
+ */
+function assertHostTail(output: string, body: string): void {
+  assert.equal(output.slice(0, body.length), body, "the body the script wrote is handed over byte for byte");
+  assert.match(
+    output.slice(body.length),
+    /^\n\nOutput saved to: .+ \(\d+\.\d KB, \d+ lines\)\. Read this file if needed\.$/u,
+    "exactly one host tail follows it: " + JSON.stringify(output.slice(body.length)),
+  );
+}
+
 function reviewOutput(context: CheckContext): string {
   const call = context.calls[0];
   assert.ok(call !== undefined, "the review launch must exist");
@@ -54,7 +70,7 @@ test("a review that carries the host trailer fails an end-anchored criterion, ex
           assert.match(reviewOutput(context), /\n\nOutput saved to: .+ \(\d+\.\d KB, \d+ lines\)\. Read this file if needed\.$/u);
         },
         "stripping-the-host-tail-recovers-the-body": (context) => {
-          assert.equal(stripHarnessTrailer(reviewOutput(context)), BLOCK);
+          assertHostTail(reviewOutput(context), BLOCK);
         },
       },
       expect: { verdict: "PASS" },
@@ -81,7 +97,7 @@ test("the repaired parser passes: the criterion stops depending on the block bei
         },
         "the-tail-was-really-there-to-strip": (context) => {
           assert.notEqual(reviewOutput(context), BLOCK, "a pass that never saw the trailer would prove nothing");
-          assert.equal(stripHarnessTrailer(reviewOutput(context)), BLOCK);
+          assertHostTail(reviewOutput(context), BLOCK);
         },
       },
       expect: { verdict: "PASS" },
@@ -104,7 +120,7 @@ test("same-shape prose written by the script is left alone: only the host tail i
       results: [{ when: { key: "review" }, return: { ok: true, output: prose } }],
       checks: {
         "the-prose-survives-the-strip": (context) => {
-          assert.equal(stripHarnessTrailer(reviewOutput(context)), prose, "the user-written line is not the host tail and must not be edited");
+          assertHostTail(reviewOutput(context), prose);
           assert.equal(context.result.value, "PASS");
         },
       },
