@@ -2,11 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import {
-  AgentCatalogError,
-  assertAgentCatalogUsable,
-  discoverAgentCatalog,
-} from "../../src/agents/catalog.ts";
+import { discoverAgentCatalog } from "../../src/agents/catalog.ts";
 import { makeAgentFixture } from "./fixtures.ts";
 
 const ORACLE = [
@@ -106,10 +102,6 @@ test("a corrupt frontmatter block is a diagnostic and makes the catalog unusable
     assert.equal(catalog.diagnostics[0]?.path, path);
     assert.match(catalog.diagnostics[0]?.error ?? "", /missing the leading '---' frontmatter block/u);
     assert.deepEqual(catalog.agents, []);
-    assert.throws(
-      () => assertAgentCatalogUsable(catalog),
-      (error: unknown) => error instanceof AgentCatalogError && error.message.includes(path),
-    );
   } finally {
     fixture.dispose();
   }

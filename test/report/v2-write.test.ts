@@ -5,7 +5,7 @@ import { buildReportV2 } from "../../src/report/v2/build.ts";
 import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
 import type { ReportV2 } from "../../src/report/v2/types.ts";
 import { renderSummaryV2 } from "../../src/report/v2/summary.ts";
-import { ReportWriteErrorV2, verifyReportV2Artifacts, writeReportV2Artifacts, type WriteReportInputV2 } from "../../src/report/v2/write.ts";
+import { verifyReportV2Artifacts, writeReportV2Artifacts, type WriteReportInputV2 } from "../../src/report/v2/write.ts";
 import { DRAFT_SINGLE, makeV2Fixture, type V2Fixture } from "./v2-fixtures.ts";
 
 /**
@@ -19,6 +19,22 @@ import { DRAFT_SINGLE, makeV2Fixture, type V2Fixture } from "./v2-fixtures.ts";
 interface Written {
   readonly fixture: V2Fixture;
   readonly input: WriteReportInputV2;
+}
+
+/**
+ * The refusal a caller can actually observe (#95 fix round 1). The class is
+ * module-internal, so the pin is the `name` it publishes plus the stage and
+ * problems it carries — the same three facts the old `instanceof` covered.
+ */
+function writeRefusalOf(error: unknown): { readonly stage: string; readonly problems: readonly string[] } {
+  assert.ok(error instanceof Error, `expected a ReportWriteErrorV2, saw ${String(error)}`);
+  assert.equal(error.name, "ReportWriteErrorV2", `expected a ReportWriteErrorV2, saw ${String(error)}`);
+  return error as Error & { readonly stage: string; readonly problems: readonly string[] };
+}
+
+function namedWriteRefusal(error: unknown): boolean {
+  writeRefusalOf(error);
+  return true;
 }
 
 async function writeReal(): Promise<Written> {
@@ -93,7 +109,7 @@ test("the read-back refuses a report whose identity facts were rewritten", () =>
       const written = await writeReal();
       try {
         mutate(written.input.layout.reportPath, entry.patch);
-        assert.throws(() => verifyReportV2Artifacts(written.input.layout, written.input), ReportWriteErrorV2, entry.name);
+        assert.throws(() => verifyReportV2Artifacts(written.input.layout, written.input), namedWriteRefusal, entry.name);
       } finally {
         written.fixture.dispose();
       }
@@ -117,13 +133,13 @@ test("an identity rewritten consistently on disk is still refused: the anchor is
       assert.throws(
         () => verifyReportV2Artifacts(written.input.layout, written.input),
         (error: unknown) => {
-          assert.ok(error instanceof ReportWriteErrorV2, `expected a ReportWriteErrorV2, saw ${String(error)}`);
+          const refusal = writeRefusalOf(error);
           // Named precisely: the *scenario* half must be the one that refuses, not the
           // preflight copy falling through to the same conclusion. Two checks that can
           // only fire together are one check with extra code.
           assert.ok(
-            error.problems.some((problem) => problem.includes("the recorded scenario identity is not the one this run read")),
-            `expected the scenario-identity anchor to be named, saw ${JSON.stringify(error.problems)}`,
+            refusal.problems.some((problem) => problem.includes("the recorded scenario identity is not the one this run read")),
+            `expected the scenario-identity anchor to be named, saw ${JSON.stringify(refusal.problems)}`,
           );
           return true;
         },
@@ -201,8 +217,8 @@ test("a refused write reports the stage it failed at", () => {
     assert.throws(
       () => writeReportV2Artifacts({ ...input, layout: { ...input.layout, dir: "/proc/forbidden/a4", reportPath: "/proc/forbidden/a4/report.json" } }),
       (error: unknown) => {
-        assert.ok(error instanceof ReportWriteErrorV2);
-        assert.ok(["check", "mkdir", "write"].includes(error.stage), `unexpected stage ${error.stage}`);
+        const refusal = writeRefusalOf(error);
+        assert.ok(["check", "mkdir", "write"].includes(refusal.stage), `unexpected stage ${refusal.stage}`);
         return true;
       },
     );

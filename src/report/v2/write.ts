@@ -28,7 +28,7 @@ import { validateReportV2 } from "./validate.ts";
 
 type ReportWriteStageV2 = "check" | "mkdir" | "write" | "readback" | "stat";
 
-export class ReportWriteErrorV2 extends Error {
+class ReportWriteErrorV2 extends Error {
   readonly stage: ReportWriteStageV2;
   readonly problems: readonly string[];
 

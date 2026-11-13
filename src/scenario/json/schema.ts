@@ -40,13 +40,6 @@ function readSchema(fileName: string): Buffer {
   return readFileSync(new URL(fileName, SCHEMA_ROOT));
 }
 
-/** The content address of one profile: base bytes and profile bytes, in that order. */
-export function scenarioSchemaSha256(sourceKind: JsonScenarioSourceKind): string {
-  const base = readSchema(SCHEMA_FILES.base);
-  const profile = readSchema(SCHEMA_FILES[sourceKind]);
-  return sha256(Buffer.concat([base, Buffer.from("\n", "utf8"), profile]));
-}
-
 function parseSchema(fileName: string, bytes: Uint8Array): Record<string, unknown> {
   try {
     return JSON.parse(Buffer.from(bytes).toString("utf8")) as Record<string, unknown>;
@@ -84,11 +77,6 @@ export function compileScenarioSchema(sourceKind: JsonScenarioSourceKind): Compi
   const compiled = compile(sourceKind, baseBytes, profileBytes, digest);
   CACHE.set(digest, compiled);
   return compiled;
-}
-
-/** Drops every compiled schema; used by tests that must observe a fresh compile. */
-export function clearScenarioSchemaCache(): void {
-  CACHE.clear();
 }
 
 /** Keywords whose own error is only the wrapper around more precise child errors. */

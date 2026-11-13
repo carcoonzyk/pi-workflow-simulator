@@ -19,7 +19,7 @@
 import type { SimulationTraceEvent } from "../kernel/trace.ts";
 
 /** A trace line that cannot be trusted as evidence. */
-export class TraceFileError extends Error {
+class TraceFileError extends Error {
   readonly problems: readonly string[];
 
   constructor(problems: readonly string[]) {

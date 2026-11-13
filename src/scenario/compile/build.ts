@@ -195,19 +195,13 @@ export function buildScenarioPack(input: { readonly path: string }): ScenarioPac
   if (documentIssues.length > 0) return { status: "invalid", issues: documentIssues };
 
   const cases = loaded.pack.cases.map((raw, index) => compilePackCaseAt(loaded.pack, index, raw));
-  return {
-    status: "built",
-    build: {
-      path: loaded.pack.path,
-      sha256: loaded.pack.sha256,
-      sourceKind: loaded.pack.sourceKind,
-      reference: loaded.pack.reference,
-      cases,
-    },
+  const build: ScenarioPackBuild = {
+    path: loaded.pack.path,
+    sha256: loaded.pack.sha256,
+    sourceKind: loaded.pack.sourceKind,
+    reference: loaded.pack.reference,
+    cases,
   };
+  return { status: "built", build };
 }
 
-/** True only when every case compiled; the build gate reads this. */
-export function packBuildOk(build: ScenarioPackBuild): boolean {
-  return build.cases.every((entry) => entry.status === "compiled");
-}

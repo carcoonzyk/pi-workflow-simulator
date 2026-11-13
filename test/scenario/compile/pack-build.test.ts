@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { packBuildOk } from "../../../src/scenario/compile/index.ts";
 import { CATALOG_PACK, DRAFT_PACK, caseTeeth, catalogMeta, makeCompileFixture, sha256Of } from "./fixtures.ts";
 import { buildInvalidOf, builtOf, compiledOf, issueCodes, issuePointers, ranOf } from "./outcomes.ts";
 
@@ -9,7 +8,6 @@ test("a valid draft pack builds every case and they share the pack identity", ()
   try {
     fixture.write(DRAFT_PACK, fixture.pack([fixture.packCase("first"), fixture.packCase("second")]));
     const build = builtOf(fixture.build(DRAFT_PACK));
-    assert.equal(packBuildOk(build), true);
     assert.deepEqual(build.cases.map((entry) => entry.caseName), ["first", "second"]);
     assert.deepEqual(build.cases.map((entry) => entry.status), ["compiled", "compiled"]);
 
@@ -58,7 +56,6 @@ test("an unselected broken case blocks the build but not the selected case's run
     );
     const build = builtOf(fixture.build(DRAFT_PACK));
     assert.deepEqual(build.cases.map((entry) => entry.status), ["compiled", "invalid"]);
-    assert.equal(packBuildOk(build), false, "a pack with a broken case is not buildable");
     const broken = build.cases[1];
     if (broken === undefined || broken.status !== "invalid") assert.fail("case #1 must be the refused one");
     assert.equal(broken.caseName, "broken");
@@ -194,7 +191,6 @@ test("a catalog pack requires source, reviewRef and teeth on every case", () => 
       ),
     );
     const complete = builtOf(fixture.build(CATALOG_PACK));
-    assert.equal(packBuildOk(complete), true);
     assert.equal(complete.sourceKind, "catalog");
     assert.deepEqual(
       complete.cases.map((entry) => (entry.status === "compiled" ? entry.scenario.identity.sourceKind : entry.status)),

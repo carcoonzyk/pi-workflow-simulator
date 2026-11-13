@@ -34,7 +34,9 @@ const VENDOR_SEGMENTS = ["vendor", "pi-subagents"] as const;
  */
 const ALLOWED_COMMIT_MENTIONS: readonly { readonly path: string; readonly why: string }[] = [
   { path: "src/agents/frontmatter.ts", why: "A2 doc comment naming the upstream baseline its parser mirrors; prose, not identity" },
-  { path: "src/agents/spawn-budget.ts", why: "A2 provenance prose for the budget default (MAX_SPAWN_BUDGET_SOURCE); never consumed as the run identity" },
+  // #95 S4b deleted MAX_SPAWN_BUDGET_SOURCE (zero consumers outside one test), which was
+  // the only place src/agents/spawn-budget.ts spelled the commit. The census therefore
+  // holds the surviving two: the A2 parser prose and the fact source.
   { path: "src/vendor/manifest.ts", why: "the fact source: VENDOR_SOURCE_IDENTITY.commit" },
 ];
 

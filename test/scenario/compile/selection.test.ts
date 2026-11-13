@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PACK_REFERENCE_PATTERN, packCaseName, packCaseReference, parseCaseReference } from "../../../src/scenario/compile/reference.ts";
+import { packCaseName, packCaseReference, parseCaseReference } from "../../../src/scenario/compile/reference.ts";
 import { documentKindOf, selectScenarioCase } from "../../../src/scenario/compile/selection.ts";
 import { DRAFT_PACK, DRAFT_SINGLE, makeCompileFixture } from "./fixtures.ts";
 import { usageOf } from "./outcomes.ts";
@@ -20,7 +20,8 @@ test("a pack case reference is <family>/<carrier>--<case> and parses back", () =
     "workflow-closeout/" + packCaseName("carrier-pack", "lost-verdict"),
     "the name segment has exactly one spelling, so the reference cannot drift from it",
   );
-  assert.match(reference, new RegExp(PACK_REFERENCE_PATTERN, "u"));
+  // #95 fix round 1: the grammar is module-internal; the assertion that the spelling
+  // matches it is the parse below, which is strictly stronger than a regex match.
   const parsed = parseCaseReference(reference);
   if (!parsed.ok) assert.fail(`the pack reference must parse: ${parsed.issue.message}`);
   assert.deepEqual(parsed.reference, {

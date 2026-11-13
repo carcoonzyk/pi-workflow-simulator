@@ -57,7 +57,7 @@ export function artifactsRootFor(cwd: string): string {
  * specially (or Windows would reject) becomes `-`. An empty result is never
  * allowed to become the current directory.
  */
-export function scenarioIdFor(scenarioPath: string): string {
+function scenarioIdFor(scenarioPath: string): string {
   const stem = basename(scenarioPath, extname(scenarioPath));
   const sanitised = stem.replace(UNSAFE_PATH_CHARACTERS, "-").replace(/^[.-]+/u, "").replace(/[.-]+$/u, "");
   return sanitised === "" ? "scenario" : sanitised;

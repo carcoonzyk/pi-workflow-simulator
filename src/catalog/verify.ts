@@ -25,7 +25,7 @@ function refuse(issues: readonly ValidationIssue[]): CatalogSnapshotVerification
 }
 
 /** The reference the entry promises: `<family>/<name>` for a single, `<family>/<carrier>--<case>` for a pack. */
-export function expectedReference(entry: Pick<CatalogIndexEntry, "reference" | "path" | "case">): string {
+function expectedReference(entry: Pick<CatalogIndexEntry, "reference" | "path" | "case">): string {
   if (!isPackPath(entry.path)) return entry.reference;
   const parsed = parseCaseReference(entry.reference);
   return parsed.ok ? packCaseReference(parsed.reference.family, parsed.reference.carrier, entry.case) : `${entry.reference}--${entry.case}`;

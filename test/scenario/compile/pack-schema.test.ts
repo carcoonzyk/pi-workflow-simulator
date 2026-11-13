@@ -1,33 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearPackSchemaCache, packSchemaDigest } from "../../../src/scenario/compile/index.ts";
 import { validatePackCaseAgainstProfile, validatePackDocumentAgainstProfile } from "../../../src/scenario/compile/pack-schema.ts";
-import { scenarioSchemaSha256 } from "../../../src/scenario/json/index.ts";
+import { validateDocumentAgainstProfile } from "../../../src/scenario/json/schema.ts";
 
-const SHA256 = /^[0-9a-f]{64}$/u;
+/**
+ * #95 S4b: the composed-schema digest had no consumer outside this file, and the
+ * cache-reset hook existed only so this file could observe a fresh compile. What
+ * stays pinned is the live contract: the pack envelope/case vocabulary, the case
+ * pointer addressing, and the fact that a pack schema is not the single-scenario
+ * schema.
+ *
+ * The pack/single-scenario distinction is asserted here at the validation surfaces
+ * instead of through a digest nobody reads. The *draft vs catalog* profile pair is
+ * pinned where it is actually observable — `test/scenario/compile/pack-build.test.ts`
+ * (the catalog pack's `/cases/0/teeth` pointer) and
+ * `test/scenario/compile/path-contract.test.ts` — not by this file, which only
+ * exercises the draft profile.
+ */
 
-test("the pack schema digest is stable, content-addressed and distinct from the single profile", () => {
-  const draft = packSchemaDigest("draft");
-  assert.match(draft, SHA256);
-  assert.equal(packSchemaDigest("draft"), draft, "the digest is a function of the schema bytes, not of the call");
-  assert.notEqual(packSchemaDigest("catalog"), draft, "the two profiles are different contracts");
-  assert.notEqual(draft, scenarioSchemaSha256("draft"), "a pack schema is not the single-scenario schema");
+const MALFORMED_PACK = {
+  contractVersion: 2,
+  meta: { family: "workflow-closeout", carrier: "carrier-pack", title: "pack" },
+  target: { path: "/targets/target.js", sha256: "0".repeat(64) },
+  args: {},
+  cases: [],
+};
+
+test("pack validation is a pure function of the document, never of a warm cache", () => {
+  const before = validatePackDocumentAgainstProfile("draft", MALFORMED_PACK).map((issue) => issue.code + "@" + issue.pointer);
+  assert.ok(before.length > 0, "the fixture must really be refused");
+  const after = validatePackDocumentAgainstProfile("draft", MALFORMED_PACK).map((issue) => issue.code + "@" + issue.pointer);
+  assert.deepEqual(after, before, "the cache is an optimisation, never the contract");
 });
 
-test("only compiled validators are cached: clearing the cache changes no verdict", () => {
-  const malformed = {
-    contractVersion: 2,
-    meta: { family: "workflow-closeout", carrier: "carrier-pack", title: "pack" },
-    target: { path: "/targets/target.js", sha256: "0".repeat(64) },
-    args: {},
-    cases: [],
-  };
-  const before = validatePackDocumentAgainstProfile("draft", malformed).map((issue) => issue.code + "@" + issue.pointer);
-  assert.ok(before.length > 0, "the fixture must really be refused");
-  clearPackSchemaCache();
-  const after = validatePackDocumentAgainstProfile("draft", malformed).map((issue) => issue.code + "@" + issue.pointer);
-  assert.deepEqual(after, before, "the cache is an optimisation, never the contract");
-
+test("a pack document is not a single scenario, and one case addresses its pointer into the pack", () => {
+  assert.ok(
+    validateDocumentAgainstProfile("draft", MALFORMED_PACK).length > 0,
+    "the pack carrier is a different contract from the single-scenario schema",
+  );
   const caseIssues = validatePackCaseAgainstProfile(
     "draft",
     { name: "only", title: "case", results: [], checks: [], expect: { verdict: "PASS" } },

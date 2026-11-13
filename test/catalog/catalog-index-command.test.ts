@@ -4,7 +4,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CATALOG_INDEX_USAGE, catalogDocuments, runCatalogIndexCommand, verifyCatalogIndex } from "../../src/catalog/index.ts";
+import { CATALOG_INDEX_USAGE, runCatalogIndexCommand } from "../../src/catalog/index.ts";
+import { catalogDocuments } from "../../src/catalog/documents.ts";
+import { verifyCatalogIndex } from "../../src/catalog/integrity.ts";
 import { CATALOG_INDEX_RELATIVE, catalogEvidence, makeV2Fixture, type V2Fixture } from "../report/v2-fixtures.ts";
 
 /**

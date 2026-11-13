@@ -6,7 +6,7 @@ import { relative } from "node:path";
 import { simulateJson } from "../../src/cli/json-simulation.ts";
 import type { SimulationOutcome } from "../../src/report/index.ts";
 import { buildReportV2 } from "../../src/report/v2/build.ts";
-import { ReportWriteErrorV2, writeReportV2Artifacts } from "../../src/report/v2/write.ts";
+import { writeReportV2Artifacts } from "../../src/report/v2/write.ts";
 import { renderSummaryV2 } from "../../src/report/v2/summary.ts";
 import { sanitizeReportV2 } from "../../src/report/v2/sanitize.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
@@ -196,9 +196,13 @@ test("⑦ a tampered identity is refused by the read-back, never published", asy
     assert.throws(
       () => writeReportV2Artifacts({ layout, report: tampered, events, summary }),
       (error: unknown) => {
-        assert.ok(error instanceof ReportWriteErrorV2, `expected a ReportWriteErrorV2, saw ${String(error)}`);
-        assert.equal(error.stage, "readback", "the write landed, the read-back is what refused it");
-        assert.ok(error.problems.length > 0);
+        // #95 fix round 1: the class is module-internal; name/stage/problems are the
+        // observable refusal, and they are what this assertion pinned all along.
+        assert.ok(error instanceof Error, `expected a ReportWriteErrorV2, saw ${String(error)}`);
+        assert.equal(error.name, "ReportWriteErrorV2", `expected a ReportWriteErrorV2, saw ${String(error)}`);
+        const refusal = error as Error & { readonly stage: string; readonly problems: readonly string[] };
+        assert.equal(refusal.stage, "readback", "the write landed, the read-back is what refused it");
+        assert.ok(refusal.problems.length > 0);
         return true;
       },
       "a report whose two identity copies disagree is never handed back as evidence",

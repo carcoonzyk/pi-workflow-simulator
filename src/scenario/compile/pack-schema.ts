@@ -221,17 +221,3 @@ export function validatePackCaseAgainstProfile(
     pointer: `/cases/${index}${issue.pointer}`,
   }));
 }
-
-/** Content address of the base schema this composition was compiled from. */
-export function packSchemaDigest(sourceKind: JsonScenarioSourceKind): string {
-  return createHash("sha256")
-    .update(`${compiledPackSchemas(sourceKind).digest}\n`)
-    .update(JSON.stringify(envelopeSchema(sourceKind)))
-    .update(JSON.stringify(caseSchema(sourceKind)))
-    .digest("hex");
-}
-
-/** Drops compiled validators; used by tests that must observe a fresh compile. */
-export function clearPackSchemaCache(): void {
-  CACHE.clear();
-}

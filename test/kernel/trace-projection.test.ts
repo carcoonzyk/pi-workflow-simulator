@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSimulationKernel } from "../../src/kernel/index.ts";
-import { TraceProjector, pendingCalls } from "../../src/kernel/trace.ts";
+import { TraceProjector } from "../../src/kernel/trace.ts";
 import { childResult, programmableLaunch } from "../support/programmable-launch.ts";
 
 test("open and settle never share a sequence number and seq is strictly monotonic", async () => {
@@ -118,5 +118,10 @@ test("the projector refuses to settle twice and to reuse a key that never launch
 	projector.settle("call-1", { status: "fulfilled", result: childResult(true, "ok") });
 	assert.throws(() => projector.settle("call-1", { status: "fulfilled", result: childResult(true, "again") }), /settled twice/u);
 	assert.throws(() => projector.reuse("missing"), /no launch was recorded/u);
-	assert.deepEqual(pendingCalls(projector.calls()), []);
+	// #95 fix round 1: `pendingCalls` was a dead helper (no caller outside this file).
+	// The claim it made is still asserted, on the record the projector publishes.
+	assert.deepEqual(
+		projector.calls().filter((call) => call.outcome === "pending"),
+		[],
+	);
 });

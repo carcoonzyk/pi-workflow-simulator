@@ -1,52 +1,60 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN,
-  MAX_SPAWN_BUDGET_SOURCE,
-  describeSpawnBudget,
-  normalizeMaxSubagentSpawnsPerRun,
-  resolveMaxSubagentSpawnsPerRun,
-} from "../../src/agents/spawn-budget.ts";
+import { resolveMaxSubagentSpawnsPerRun } from "../../src/agents/spawn-budget.ts";
+
+/**
+ * #95 S4b: the resolution order is exercised through its one live entry. The three
+ * helpers behind it (the default constant, the coercion and the source-labelled
+ * description) are module-internal, so this file no longer imports them: the
+ * upstream number, the env precedence and the fall-through are all observable in
+ * the resolved ceiling, which is what the preflight consumes.
+ */
+
+const ENV = "PI_SUBAGENT_MAX_SPAWNS_PER_RUN";
 
 test("the default matches the upstream constant and is documented with its origin", () => {
-  assert.equal(DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN, 64);
-  assert.match(MAX_SPAWN_BUDGET_SOURCE, /pi-subagents v0\.82\.0 d85cc77024c745df19a84ed5b676ae2327331091/u);
-  assert.match(MAX_SPAWN_BUDGET_SOURCE, /src\/shared\/types\.ts:3071/u);
   assert.equal(resolveMaxSubagentSpawnsPerRun({ env: {} }), 64);
-  assert.equal(describeSpawnBudget({ env: {} }).source, "default");
 });
 
 test("PI_SUBAGENT_MAX_SPAWNS_PER_RUN wins over the configured value, as upstream resolves it", () => {
-  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: { PI_SUBAGENT_MAX_SPAWNS_PER_RUN: "7" }, configured: 12 }), 7);
-  assert.deepEqual(describeSpawnBudget({ env: { PI_SUBAGENT_MAX_SPAWNS_PER_RUN: "7" }, configured: 12 }), {
-    limit: 7,
-    source: "env",
-  });
+  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: { [ENV]: "7" }, configured: 12 }), 7);
+  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: {}, configured: 12 }), 12);
 });
 
 test("an unusable value falls through instead of silently clamping", () => {
-  const cases: Array<[string | undefined, number | undefined, number, string]> = [
-    ["0", 12, 12, "configured"],
-    ["-3", 12, 12, "configured"],
-    ["abc", 12, 12, "configured"],
-    ["1.5", undefined, 64, "default"],
-    [undefined, 0, 64, "default"],
-    [undefined, 12, 12, "configured"],
+  const cases: Array<[string | undefined, number | undefined, number]> = [
+    ["0", 12, 12],
+    ["-3", 12, 12],
+    ["abc", 12, 12],
+    ["", 12, 12],
+    ["1.5", undefined, 64],
+    [undefined, 0, 64],
+    [undefined, -1, 64],
+    [undefined, 1.5, 64],
+    [undefined, Number.NaN, 64],
+    [undefined, 12, 12],
   ];
-  for (const [rawEnv, configured, expected, source] of cases) {
-    const env = rawEnv === undefined ? {} : { PI_SUBAGENT_MAX_SPAWNS_PER_RUN: rawEnv };
+  for (const [rawEnv, configured, expected] of cases) {
+    const env = rawEnv === undefined ? {} : { [ENV]: rawEnv };
     const options = { env, ...(configured === undefined ? {} : { configured }) };
-    assert.equal(resolveMaxSubagentSpawnsPerRun(options), expected, `env=${String(rawEnv)}`);
-    assert.equal(describeSpawnBudget(options).source, source);
+    assert.equal(
+      resolveMaxSubagentSpawnsPerRun(options),
+      expected,
+      `env=${JSON.stringify(rawEnv)} configured=${String(configured)}`,
+    );
   }
 });
 
-test("normalize mirrors upstream coercion: numeric strings in, junk out", () => {
-  assert.equal(normalizeMaxSubagentSpawnsPerRun(1), 1);
-  assert.equal(normalizeMaxSubagentSpawnsPerRun(64), 64);
-  assert.equal(normalizeMaxSubagentSpawnsPerRun("8"), 8, "upstream Number()-coerces the env string");
-  assert.equal(normalizeMaxSubagentSpawnsPerRun(" 7 "), 7);
-  for (const value of [0, -1, 1.5, Number.NaN, "abc", "", "0", "-3", null, undefined, {}]) {
-    assert.equal(normalizeMaxSubagentSpawnsPerRun(value), undefined, JSON.stringify(value) ?? String(value));
+test("the env layer is coerced the way upstream does: numeric strings in, junk out", () => {
+  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: { [ENV]: "1" } }), 1);
+  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: { [ENV]: "64" } }), 64);
+  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: { [ENV]: "8" } }), 8, "upstream Number()-coerces the env string");
+  assert.equal(resolveMaxSubagentSpawnsPerRun({ env: { [ENV]: " 7 " } }), 7);
+  for (const value of ["abc", "", "0", "-3"]) {
+    assert.equal(
+      resolveMaxSubagentSpawnsPerRun({ env: { [ENV]: value }, configured: 5 }),
+      5,
+      JSON.stringify(value),
+    );
   }
 });

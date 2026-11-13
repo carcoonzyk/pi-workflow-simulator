@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isAbsolute } from "node:path";
-import { ARTIFACTS_SUBDIR, ARTIFACT_FILE_NAMES, artifactsRootFor, newRunId, reportLayout, scenarioIdFor } from "../../src/report/layout.ts";
+import { ARTIFACTS_SUBDIR, ARTIFACT_FILE_NAMES, artifactsRootFor, newRunId, reportLayout } from "../../src/report/layout.ts";
 
 /**
  * Artifact layout (pi-workflow-simulator#20 item 1, design #7 section 3).
@@ -20,11 +20,14 @@ test("the default root is <cwd>/artifacts/runs and must be absolute", () => {
 });
 
 test("the scenario id keeps ordinary names and never becomes a path", () => {
-  assert.equal(scenarioIdFor("/mnt/tmp/scenarios/captured.ts"), "captured");
-  assert.equal(scenarioIdFor("/mnt/tmp/scenarios/r1 retry-loses-context.ts"), "r1-retry-loses-context");
-  assert.equal(scenarioIdFor("/mnt/tmp/scenarios/dots./../evil.ts"), "evil");
-  assert.equal(scenarioIdFor("/mnt/tmp/scenarios/..ts"), "scenario", "a stem of dots must not name a directory");
-  assert.equal(scenarioIdFor("/mnt/tmp/scenarios/名前.ts"), "scenario", "a fully non-ASCII name falls back instead of vanishing");
+  // #95 fix round 1: scenarioIdFor is module-internal; it is observable as the first
+  // path segment reportLayout builds, so the same five cases go through that entry.
+  const idOf = (scenarioPath: string): string => reportLayout({ root: ROOT, scenarioPath, targetDigest: DIGEST, runId: "run-1" }).scenarioId;
+  assert.equal(idOf("/mnt/tmp/scenarios/captured.ts"), "captured");
+  assert.equal(idOf("/mnt/tmp/scenarios/r1 retry-loses-context.ts"), "r1-retry-loses-context");
+  assert.equal(idOf("/mnt/tmp/scenarios/dots./../evil.ts"), "evil");
+  assert.equal(idOf("/mnt/tmp/scenarios/..ts"), "scenario", "a stem of dots must not name a directory");
+  assert.equal(idOf("/mnt/tmp/scenarios/名前.ts"), "scenario", "a fully non-ASCII name falls back instead of vanishing");
 });
 
 test("the run id is chronological and never one path segment short of unique", () => {
