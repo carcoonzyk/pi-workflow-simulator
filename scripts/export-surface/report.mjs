@@ -47,6 +47,11 @@ export function buildReport(input) {
       knipVersion: input.knipVersion,
       knipVersionSource: input.knipVersionSource,
       source: input.censusSource,
+      // #100: the measurement state is evidence, not decoration. A reader must be able to
+      // tell "the canonical clean build ran in this tree" from "the caller's dist happened
+      // to be there" from "nothing was prepared" (replay), because those three states
+      // produced different populations before this ticket.
+      build: input.build ?? { status: "unavailable", prepared: false, mode: null },
       runs: input.profiles,
       findings,
     },
@@ -125,6 +130,14 @@ export function formatConsole(report) {
   );
   lines.push(
     `ledger: ${report.registry.ok ? "ok" : "invalid"} · contract ${report.registry.counts.publicContract} · exceptions ${report.registry.counts.exceptions} · baseline ${report.registry.counts.baseline} · reanchors ${report.registry.counts.reanchors}`,
+  );
+  const build = report.census.build;
+  lines.push(
+    `build: ${
+      build.prepared === true
+        ? `${String(build.mode)} prepared (${(build.requiredOutputs ?? []).join(", ")})`
+        : `${build.status}${build.mode === null ? "" : ` (${String(build.mode)})`}`
+    }`,
   );
   lines.push(`fingerprint: ${report.fingerprint.ok ? "ok" : "mismatched"}`);
   if ((report.probes?.total ?? 0) > 0) {

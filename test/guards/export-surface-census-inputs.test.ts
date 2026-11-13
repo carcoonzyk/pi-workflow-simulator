@@ -138,10 +138,14 @@ test("only the entries with runtime evidence carry the production suffix", () =>
     .sort();
   assert.deepEqual(
     productionEntries,
-    ["src/catalog/index.ts"],
+    ["src/catalog/index.ts", "src/extension/index.ts", "tools/regenerate-evidence.mjs"],
     "the `!` set is the reviewed runtime-root set: src/catalog/index.ts is reached by package.json#scripts.catalog:index/catalog:check, " +
-      "while src/index.ts and src/contracts/index.ts are reached through package.json exports (source-mapped via outDir) and " +
-      "src/drafts/index.ts / src/report/v2/index.ts have no independent runtime evidence. " +
+      "src/extension/index.ts by package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default, " +
+      "and tools/regenerate-evidence.mjs is the repository's evidence tool whose import of docs/incidents/ledger.ts:32 is the only consumer of " +
+      "ARTIFACTS_SUBDIR/reportLayout (#100). src/index.ts and src/contracts/index.ts are reached through package.json exports (source-mapped via outDir) " +
+      "and src/drafts/index.ts / src/report/v2/index.ts have no independent runtime evidence. " +
+      "src/dedupe/index.ts and src/lifecycle/index.ts are deliberately *not* here: neither is addressable through package.json#exports, pi.extensions, " +
+      "bin or a script, so declaring them entries would manufacture a surface no external caller can reach (#100 disposition). " +
       "Adding a `!` (or a glob) without that evidence turns runtime debt into a silent exemption",
   );
 });

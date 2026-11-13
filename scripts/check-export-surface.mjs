@@ -9,16 +9,16 @@
  *
  * Exit status: 0 = clean, 1 = at least one diagnostic, 2 = usage error.
  *
- * #91 scope note: this ticket builds the kernel and proves the teeth. It does not
- * freeze a baseline, does not wire `check:deep`, and does not clean production exports;
- * a repository without `config/export-surface` therefore reports REGISTRY_MISSING
- * rather than pretending to be clean.
+ * A repository without `config/export-surface` reports REGISTRY_MISSING rather than
+ * pretending to be clean, and an unprepared measurement tree reports
+ * CENSUS_BUILD_STATE_UNAVAILABLE rather than classifying a caller-dependent population.
  */
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { compareBaseline, populationOf, readCommittedBaseline } from "./export-surface/baseline.mjs";
 import { resolveBaselineAnchor } from "./export-surface/anchor.mjs";
+import { prepareStage } from "./export-surface/build-state.mjs";
 import { classifyFindings, resolveContractSurface } from "./export-surface/classify.mjs";
 import { collectCensus, deriveCommandFingerprint, detectKnipVersion } from "./export-surface/census.mjs";
 import { diffFindings } from "./export-surface/diff.mjs";
@@ -105,19 +105,27 @@ function run(options) {
     }
   }
 
-  const census = collectCensus({ root: where.root, knipBin: where.knipBin, replayDir: where.replayDir });
-  diagnostics.push(...census.diagnostics);
-
+  // The ledger is read first: the census may not run until the tree is prepared (#100).
   const registry = loadRegistry({ registryDir: where.registryDir });
   diagnostics.push(...registry.diagnostics);
 
-  // Exception evidence (#99): every audited exception must prove its runtime path with a
-  // read-only probe and name exactly the consumers the tree reaches it through. This runs
-  // on the loaded ledger, before classification, because an exception that cannot be proven
-  // is not a legal category at all - it must fail by name whether or not the census is clean.
-  // No usable ledger means no audited exception, so no probe can run. The default is
-  // `ok: false` on purpose: a report that says "0 probes, ok" reads as a clean pass where
-  // nothing was actually proven (#99 review N7).
+  // Canonical preparation (#100): knip resolves package.json's published targets only when
+  // the compiled files exist, so one HEAD measured default 57 after a build and 75 without
+  // one. Unprepared is a named failure that skips classification, never a population.
+  const buildState = prepareStage({ root: where.root, registry, replayDir: where.replayDir, env: process.env });
+  diagnostics.push(...buildState.diagnostics);
+
+  // Preparation never runs the census: an unprepared tree would sample the caller's state.
+  const census = buildState.ok
+    ? collectCensus({ root: where.root, knipBin: where.knipBin, replayDir: where.replayDir })
+    : { findings: [], profiles: {}, diagnostics: [] };
+  diagnostics.push(...census.diagnostics);
+
+  // Exception evidence (#99): every audited exception proves its runtime path with a read-only
+  // probe and names exactly the consumers the tree reaches it through. An exception that cannot
+  // be proven is not a legal category, so it must fail by name even when the census is clean.
+  // The default is `ok: false` on purpose: "0 probes, ok" would read as a clean pass where
+  // nothing was proven (#99 review N7).
   let probes = { ok: false, results: [], diagnostics: [] };
   if (registry.ok) {
     probes = runExceptionProbes({ root: where.root, exceptions: registry.exceptions });
@@ -151,7 +159,7 @@ function run(options) {
         declaredKnipVersion: registry.manifest.knipVersion,
         actualKnipVersion: knipVersion ?? "unknown",
         declaredCommandFingerprint: registry.manifest.commandFingerprint,
-        actualCommandFingerprint: deriveCommandFingerprint(),
+        actualCommandFingerprint: deriveCommandFingerprint(undefined, undefined, registry.manifest.censusBuild ?? null),
       });
       diagnostics.push(...mismatches);
       fingerprint = { ok: mismatches.length === 0 && unbound.length === 0, declared, actual: measured.digests };
@@ -196,7 +204,9 @@ function run(options) {
   }
 
   const censusTrustworthy = !census.diagnostics.some((item) => item.code.startsWith("CENSUS_"));
-  const diffReady = censusTrustworthy && registry.ok && fingerprint.ok && surface.ok && baselineIntact;
+  // `buildState.ok` is a first-class gate: an unprepared tree must never be classified,
+  // whether it failed on a missing contract, a failed build or a surviving clean-probe.
+  const diffReady = buildState.ok && censusTrustworthy && registry.ok && fingerprint.ok && surface.ok && baselineIntact;
   let assignments = new Map();
   let diff = { status: "skipped", reason: "" };
   let counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0 };
@@ -230,7 +240,7 @@ function run(options) {
       diff = { status: "applied", reason: "" };
     }
   } else {
-    diff = { status: "skipped", reason: skipReason({ censusTrustworthy, registry, fingerprint, surface, baselineIntact, baselineCodes }) };
+    diff = { status: "skipped", reason: skipReason({ buildOk: buildState.ok, censusTrustworthy, registry, fingerprint, surface, baselineIntact, baselineCodes }) };
   }
 
   const report = buildReport({
@@ -240,6 +250,7 @@ function run(options) {
     knipVersion,
     knipVersionSource,
     censusSource: where.replayDir === undefined ? "live" : "replay",
+    build: buildState.receipt,
     profiles: census.profiles,
     findings: census.findings,
     assignments,
@@ -260,9 +271,10 @@ function run(options) {
 }
 
 /**
- * @param {{ censusTrustworthy: boolean, registry: object, fingerprint: object, surface: object, baselineIntact: boolean, baselineCodes: readonly string[] }} state
+ * @param {{ buildOk: boolean, censusTrustworthy: boolean, registry: object, fingerprint: object, surface: object, baselineIntact: boolean, baselineCodes: readonly string[] }} state
  */
 function skipReason(state) {
+  if (!state.buildOk) return "the canonical census build state is unavailable (see CENSUS_BUILD_STATE_UNAVAILABLE)";
   if (!state.censusTrustworthy) return "the census is not trustworthy (see CENSUS_* diagnostics)";
   if (!state.registry.ok) return "the ledger is invalid or missing (see REGISTRY_* diagnostics)";
   if (state.baselineCodes.includes("BASELINE_ANCHOR_UNAVAILABLE")) {

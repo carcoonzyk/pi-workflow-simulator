@@ -11,11 +11,11 @@
     "default",
     "production"
   ],
-  "commandFingerprint": "cd9164085d92dd82a37e532ea7ca28a56de5facde1f40de655ee8b092af6c1b2",
+  "commandFingerprint": "9fc2a04a3ea0648f1a34140ffe721a817b31cd6cec67999eefe3423f09d86316",
   "inputs": {
     "package.json": "fc0029469c8c5c71f15a0761dce01ed6bb3d2f4d17375c3b44da23195f3f246f",
     "package-lock.json": "ef7bd9a1710fa2008502f3bb7348ffe43f8c596d6a893099c147dd14fe378c9a",
-    "knip.json": "95eb97944dc4028f4e41c34c1f37bd9e146af34d07387d6f73e94192b6805631",
+    "knip.json": "149d30118f2e8c2410734fa62ecede2f45846f79f8f428ec176afd35f4f2f434",
     "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
     "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
     "tsconfig.strict.json": "916a33e1bfac6c646716f050a82700ef3093688d01c588f4a4b5a7baac77bcde"
@@ -45,273 +45,69 @@
     }
   ],
   "baselinePopulation": {
-    "count": 58,
-    "digest": "99d145d2cb73a857e0ba5ac8d6b2a2e9b42b6439fcef8470090e1dd11a98d39d"
+    "count": 64,
+    "digest": "7788ada591d095265cf460a72006e0b1f9fef305d492819894dc18c7648a84b0"
   },
   "baselineReview": {
     "owner": "carcoonzyk",
     "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
   },
   "censusChange": {
-    "ticket": "pi-workflow-simulator#98",
-    "baseRef": "708a7c9c6ab57fc21cfd57b7cc0f3a2c1f298f26",
+    "ticket": "pi-workflow-simulator#100",
+    "baseRef": "f16a1662a3e1c0982632804a50b37e569c3c97f5",
     "rawDigests": {
       "old": {
-        "default": "1bdd192953d029397044cefa24ef6c152b174518643cb33119c46d4d57f4fd32",
-        "production": "47ec53f004bd44501108906977794cd9e7f44d6cdf4f98505ee7e1b98ef1f8ba"
+        "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
+        "production": "22eb3d61d31ec3db71aaea8f7e29ca1a9a4f359f20d314af354ce775b7d18091"
       },
       "new": {
-        "default": "a3cc17fe19a94a5c89e76557b34c925695627d9d40a7da30b28621b50cc3a058",
-        "production": "fd6dc0e33da603e17b319a071f790ab6a75b323741ffabddc30c19f01315aba1"
+        "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
+        "production": "88e692c2cb0a10e414810f94fe77570aa1b42bf11952caa98404c03a36cbf481"
       }
     },
     "reviewedAdditions": [
-      "exports:src/catalog/command.ts#CATALOG_INDEX_USAGE",
-      "exports:src/catalog/command.ts#runCatalogIndexCommand",
-      "exports:src/catalog/index.ts#CATALOG_INDEX_FILE",
-      "exports:src/catalog/index.ts#CATALOG_INDEX_USAGE",
-      "exports:src/catalog/index.ts#CATALOG_SUBDIR",
-      "exports:src/catalog/index.ts#PACKAGE_ROOT",
-      "exports:src/catalog/index.ts#catalogDocuments",
-      "exports:src/catalog/index.ts#catalogIndexPathFor",
-      "exports:src/catalog/index.ts#catalogRootFor",
-      "exports:src/catalog/index.ts#parseCatalogIndex",
-      "exports:src/catalog/index.ts#renderCatalogIndex",
-      "exports:src/catalog/index.ts#resolveCatalogReference",
-      "exports:src/catalog/index.ts#runCatalogIndexCommand",
-      "exports:src/catalog/index.ts#verifyCatalogIndex",
-      "exports:src/catalog/index.ts#writeCatalogIndex",
-      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
-      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL_NAME",
-      "exports:src/extension/tool.ts#STRUCTURED_OUTCOME_FIELDS",
-      "exports:src/extension/tool.ts#createSimulateWorkflowTool",
-      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
-      "exports:src/extension/validate-tool.ts#createValidateWorkflowScenarioTool",
-      "types:src/catalog/command.ts#CatalogIndexCommandOptions",
-      "types:src/catalog/command.ts#CatalogIndexCommandResult",
-      "types:src/catalog/index.ts#CatalogIndex",
-      "types:src/catalog/index.ts#CatalogIndexEntry",
-      "types:src/catalog/index.ts#CatalogIndexVerification",
-      "types:src/catalog/index.ts#CatalogIndexWriteResult",
-      "types:src/extension/tool.ts#SimulateWorkflowToolOptions",
-      "types:src/extension/types.ts#ExtensionApi",
-      "types:src/extension/validate-tool.ts#ValidateWorkflowScenarioToolOptions"
+      "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
+      "exports:docs/incidents/regenerate.ts#DOCS_DIR",
+      "exports:docs/incidents/regenerate.ts#renderDocs",
+      "exports:src/extension/index.ts#EXTENSION_NAME",
+      "exports:src/extension/index.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "exports:src/extension/index.ts#STRUCTURED_OUTCOME_FIELDS",
+      "exports:src/extension/index.ts#createSimulateWorkflowTool",
+      "exports:src/extension/index.ts#default",
+      "types:docs/incidents/regenerate.ts#DocFile",
+      "types:src/extension/index.ts#ExtensionApi",
+      "types:src/extension/index.ts#SimulatorToolDefinition"
     ],
     "reviewedRemovals": [
-      "exports:src/catalog/document.ts#effectiveReference",
-      "exports:src/catalog/paths.ts#catalogRootFor",
-      "exports:src/cli/validate.ts#validateScenario",
-      "exports:src/report/outcome.ts#SIMULATION_OUTCOME_CATEGORIES"
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "exports:src/report/layout.ts#ARTIFACTS_SUBDIR",
+      "exports:src/report/layout.ts#reportLayout",
+      "types:src/extension/types.ts#ExtensionApi"
     ],
-    "migrations": [
-      {
-        "identity": "exports:src/catalog/command.ts#catalogIndexScript",
-        "from": [
-          "default"
-        ],
-        "to": [
-          "default",
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/catalog/index.ts#catalogIndexScript",
-        "from": [
-          "default"
-        ],
-        "to": [
-          "default",
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/contracts/preflight.ts#PREFLIGHT_CONTRACT_VERSION",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/contracts/report.ts#REPORT_SCHEMA_VERSION",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/contracts/validation-result.ts#contractInvalid",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/contracts/verdict.ts#CHECK_STATUSES",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/contracts/verdict.ts#EXECUTION_OUTCOMES",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "exports:src/index.ts#default",
-        "from": [
-          "default"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/launch.ts#LaunchAdapter",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/launch.ts#LaunchRefusal",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/preflight.ts#PreflightErrorKind",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/preflight.ts#PreflightScenarioIdentity",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/preflight.ts#PreflightValidationIssue",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/preflight.ts#PreflightValidationWarning",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/report.ts#ReportScenarioIdentity",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/scenario.ts#ResolveControlStep",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/scenario.ts#ResultReturnEntry",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/scenario.ts#ResultThrowEntry",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/scenario.ts#StopControlStep",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      },
-      {
-        "identity": "types:src/contracts/scenario.ts#TimeoutControlStep",
-        "from": [
-          "default",
-          "production"
-        ],
-        "to": [
-          "production"
-        ]
-      }
-    ],
+    "migrations": [],
     "evidence": [
       {
-        "path": "config/export-surface/census-change/2026-11-13-c98-production-census.json",
-        "sha256": "ad5f63f2fb9944762f0da1c1bafbd63a8bc31d067c1d905619d711d4a4d3bc2f"
+        "path": "config/export-surface/census-change/2026-11-13-c100-census-refreeze.json",
+        "sha256": "9332798d4202c2bd8173a4a744ee0f5dabbcf794176bc5ac232cea9db73722e8"
       }
     ],
     "owner": "carcoonzyk",
-    "reason": "census input correction: package.json exports were unmappable to source (no tsconfig outDir) and the catalog runtime entry was outside the production graph, so the production profile measured an incomplete tree; this signature freezes the identities the corrected input newly exposes, one by one",
-    "reviewTrigger": "re-audit when tsconfig.json outDir / knip.json entries or the profile commands change again, and when the #95 cleanup waves remove any of these identities"
+    "reason": "audited runtime-root correction: src/extension/index.ts and tools/regenerate-evidence.mjs are now production entries, so five production-only identities are consumed by their real runtime chain and eleven previously invisible entry/graph exports become debt; the profile assignment of every other identity is unchanged (0 migrations)",
+    "reviewTrigger": "re-audit when knip.json entries, package.json#pi.extensions/bin/scripts, manifest.censusBuild or the #95 cleanup waves change any of these identities"
+  },
+  "censusBuild": {
+    "mode": "clean-build",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "outputDir": "dist",
+    "requiredOutputs": [
+      "dist/index.js",
+      "dist/contracts/index.js"
+    ],
+    "reason": "knip maps a package.json publish target back to its authored module only when the compiled file exists (its debug log prints 'Source mapping dist/index.js -> src/index.ts' only then), so without a canonical build the same commit measured default=57 with dist and default=75 without. The build is rebuilt from scratch before either profile runs (#100)."
   }
 }

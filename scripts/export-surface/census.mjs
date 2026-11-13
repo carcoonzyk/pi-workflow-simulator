@@ -16,6 +16,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
+import { censusBuildFingerprint } from "./build-state.mjs";
 import { diagnostic } from "./errors.mjs";
 import { GOVERNED_KINDS, PROFILES } from "./identity.mjs";
 import { checkExitCoherence, mergeProfiles, normalizeReport, populationDigest } from "./census-report.mjs";
@@ -45,11 +46,16 @@ function censusArgs(profile) {
  *
  * @param {readonly string[]} [issueKinds]
  * @param {readonly string[]} [profiles]
+ * @param {object | null} [censusBuild] the manifest's preparation contract (#100)
  */
-export function deriveCommandFingerprint(issueKinds = GOVERNED_KINDS, profiles = PROFILES) {
+export function deriveCommandFingerprint(issueKinds = GOVERNED_KINDS, profiles = PROFILES, censusBuild = null) {
   const canonical = {
     issueKinds: [...issueKinds],
     commands: Object.fromEntries([...profiles].sort().map((profile) => [profile, censusArgs(profile)])),
+    // #100: the preparation contract is part of the measurement semantics. Changing the
+    // build mode, argv, output directory or required outputs must invalidate the ledger,
+    // otherwise the old classification would silently describe a differently prepared tree.
+    censusBuild: censusBuildFingerprint(censusBuild),
   };
   return sha256(JSON.stringify(canonical));
 }

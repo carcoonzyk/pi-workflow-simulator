@@ -24,6 +24,9 @@ export const ERROR_CODES = Object.freeze({
   CENSUS_TOOL_FAILURE: { summary: "knip could not be run, or its output could not be trusted" },
   CENSUS_SCHEMA_INVALID: { summary: "knip output parsed but does not match the report schema" },
   CENSUS_INPUT_CHANGED: { summary: "tool/version/config/profile fingerprint no longer matches the manifest" },
+  CENSUS_BUILD_STATE_UNAVAILABLE: {
+    summary: "the measurement tree was not prepared to the state the ledger declares, so no classification may run",
+  },
   CENSUS_DUPLICATE_IDENTITY: { summary: "the same logical identity was reported twice in one profile" },
   REGISTRY_MISSING: { summary: "the classification ledger directory or its manifest is absent" },
   REGISTRY_SCHEMA_INVALID: { summary: "a ledger file is malformed (field, type or unknown key)" },

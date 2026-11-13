@@ -100,6 +100,21 @@ export interface Report {
     readonly knipVersionSource: string;
     readonly source: string;
     readonly runs: Readonly<Record<string, RunRecord>>;
+    /** Canonical preparation receipt (#100): what was built before the profiles ran. */
+    readonly build: {
+      readonly mode: string | null;
+      readonly status: string;
+      readonly prepared: boolean;
+      readonly command?: readonly string[];
+      readonly outputDir?: string;
+      readonly requiredOutputs?: readonly string[];
+      readonly exitCode?: number | null;
+      readonly cleanProbeRemoved?: boolean;
+      readonly missing?: readonly string[];
+      readonly reason?: string;
+      readonly stderr?: string;
+      readonly replayDir?: string;
+    };
     readonly findings: readonly FindingRecord[];
   };
   readonly registry: {
@@ -228,6 +243,20 @@ export function materialise(fixtureRelative: string, target: string, destination
  * A minimal project that the guard can measure: a publish chain (`package.json`
  * exports -> `dist` -> `src`) and a `knip.json` to bind.
  */
+/**
+ * The fixture's canonical census build (#100). It mirrors the production shape: remove the
+ * output directory, then rebuild the two published targets. The removal is what proves
+ * `mode=clean-build` - the guard plants a probe inside `dist` and refuses a command that
+ * leaves it behind.
+ */
+export const FIXTURE_BUILD_SCRIPT = `import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+
+rmSync("dist", { recursive: true, force: true });
+mkdirSync("dist/contracts", { recursive: true });
+writeFileSync("dist/index.js", "export default 0;\\n");
+writeFileSync("dist/contracts/index.js", "export {};\\n");
+`;
+
 export function writeProject(root: string): void {
   writeText(
     root,
@@ -254,6 +283,8 @@ export function writeProject(root: string): void {
   writeText(root, "tsconfig.build.json", `${JSON.stringify({ compilerOptions: { rootDir: "src", outDir: "dist" } }, null, 2)}\n`);
   writeText(root, "knip.json", `${JSON.stringify({}, null, 2)}\n`);
   writeText(root, "src/probe.ts", "export function probeExport(): void {}\n");
+  // The tree the guard measures is only meaningful once it has been prepared (#100).
+  writeText(root, "build.mjs", FIXTURE_BUILD_SCRIPT);
 }
 
 /** Copy a fixture replay directory into the workspace so tests can mutate one profile. */

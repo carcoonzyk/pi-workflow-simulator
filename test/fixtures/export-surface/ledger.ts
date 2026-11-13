@@ -19,11 +19,29 @@ import { pinAnchor } from "./git-anchor.ts";
 const ISSUE_KINDS = ["exports", "types", "nsExports", "nsTypes"] as const;
 
 /**
+ * The canonical preparation contract every fixture ledger declares (#100).
+ *
+ * `build.mjs` is written by {@link writeProject}: it removes `dist` and rebuilds the two
+ * published targets, which is exactly what the production contract (`npm run build`) does.
+ * A fixture that wants to test an unprepared or a failing build patches this object.
+ */
+export function censusBuild(event: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
+  return {
+    mode: "clean-build",
+    command: [process.execPath, "build.mjs"],
+    outputDir: "dist",
+    requiredOutputs: ["dist/index.js", "dist/contracts/index.js"],
+    reason: "fixture: knip resolves the published targets only when the compiled files exist, so the tree is prepared before either profile runs (#100)",
+    ...event,
+  };
+}
+
+/**
  * The command fingerprint mirrors `scripts/export-surface/census.mjs`
  * (`deriveCommandFingerprint`). If that digest ever changes, every happy-path test here
  * fails loudly rather than silently accepting a stale ledger.
  */
-export function commandFingerprint(): string {
+export function commandFingerprint(contract: Record<string, unknown> = censusBuild()): string {
   const commands = Object.fromEntries(
     [...PROFILES].sort().map((profile) => [
       profile,
@@ -32,7 +50,15 @@ export function commandFingerprint(): string {
         : ["--include", ISSUE_KINDS.join(","), "--reporter", "json", "--no-progress"],
     ]),
   );
-  return sha256(JSON.stringify({ issueKinds: [...ISSUE_KINDS], commands }));
+  // The preparation contract is part of the measurement semantics (#100), so the fixture's
+  // independent replica has to fold the same canonical digest in.
+  const build = {
+    mode: contract.mode,
+    command: [...(contract.command as readonly string[])],
+    outputDir: contract.outputDir,
+    requiredOutputs: [...(contract.requiredOutputs as readonly string[])],
+  };
+  return sha256(JSON.stringify({ issueKinds: [...ISSUE_KINDS], commands, censusBuild: sha256(JSON.stringify(build)) }));
 }
 
 export interface RegistrySpec {
@@ -72,12 +98,14 @@ export function writeRegistry(root: string, spec: RegistrySpec = {}): string {
     inputs[file] = sha256(readText(join(root, file)));
   }
   const omit = spec.omitFiles ?? [];
+  const build = (spec.manifestPatch?.censusBuild as Record<string, unknown> | undefined) ?? censusBuild();
   const manifest = {
     schemaVersion: 1,
     knipVersion: spec.knipVersion ?? "6.44.2",
     issueKinds: [...ISSUE_KINDS],
     profiles: [...PROFILES],
-    commandFingerprint: spec.commandFingerprint ?? commandFingerprint(),
+    commandFingerprint: spec.commandFingerprint ?? commandFingerprint(build),
+    censusBuild: build,
     inputs,
     baselineShards: [...shards],
     ...(spec.vendorParity === undefined ? {} : { vendorParity: spec.vendorParity }),

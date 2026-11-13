@@ -11,6 +11,42 @@ evidence; the files here are what a reviewer signed.
 | `exceptions.json` | audited exceptions for things the static census cannot see (dynamic entries, fixtures, special compatibility), each with executable runtime evidence |
 | `baseline/*.jsonl` | actionable debt only: one structured finding per line, shrink-only |
 | `reanchors.jsonl` | explicit one-to-one moves of a frozen identity |
+| `census-change/**` | reviewed census re-freezes: the summary record plus the raw knip reports it is signed against |
+
+## Canonical build state (`manifest.censusBuild`, #100)
+
+knip maps a `package.json` publish target (`./dist/index.js`) back to its authored module only
+when the compiled file exists — its own debug log prints `Source mapping dist/index.js →
+src/index.ts` only then. At one commit this repository therefore measured `default=57` with
+`dist/` present and `default=75` without it, which is not reproducible in the sense of ADR #89
+section 5.
+
+The ledger now declares **how the measurement tree is prepared**, and `check:exports` runs
+that preparation before either profile is measured:
+
+```json
+"censusBuild": {
+  "mode": "clean-build",
+  "command": ["npm", "run", "build"],
+  "outputDir": "dist",
+  "requiredOutputs": ["dist/index.js", "dist/contracts/index.js"],
+  "reason": "why this preparation exists"
+}
+```
+
+Rules:
+
+- the contract is part of `commandFingerprint` (mode/argv/outputDir/requiredOutputs), so
+  editing it is `CENSUS_INPUT_CHANGED` instead of a silent re-classification;
+- `mode: "clean-build"` is **proven, not declared**: the guard plants a probe file inside
+  `outputDir` and requires the command to remove it. A command that reuses a stale build keeps
+  the probe and is refused;
+- every `requiredOutputs` entry must exist and be non-empty afterwards;
+- a missing contract, a failed build or an unproven clean build is
+  `CENSUS_BUILD_STATE_UNAVAILABLE` and `diff.status = "skipped"`: no population (neither 57
+  nor 75) is classified, and the census is not even run;
+- a replay (`--replay`) records `build.status = "replayed"` — it measures captured knip output,
+  so the tree's build state cannot leak into it.
 
 ## Exception contract (`exceptions.json`)
 
