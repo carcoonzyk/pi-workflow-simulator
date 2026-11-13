@@ -132,7 +132,27 @@
       "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes"
     },
     {
+      "identity": "types:src/contracts/report.ts#ReportRuntime",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:11 export * from \"./report.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes"
+    },
+    {
       "identity": "types:src/contracts/report.ts#ReportScenarioIdentity",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:11 export * from \"./report.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes"
+    },
+    {
+      "identity": "types:src/contracts/report.ts#ReportV1",
       "evidence": [
         "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
         "tsconfig.build.json: rootDir=src, outDir=dist",

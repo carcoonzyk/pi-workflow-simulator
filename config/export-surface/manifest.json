@@ -18,7 +18,7 @@
     "knip.json": "149d30118f2e8c2410734fa62ecede2f45846f79f8f428ec176afd35f4f2f434",
     "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
     "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
-    "tsconfig.strict.json": "916a33e1bfac6c646716f050a82700ef3093688d01c588f4a4b5a7baac77bcde"
+    "tsconfig.strict.json": "8ee32849772c92ef33403d99e308f3d98c448a8a95daf6a1952821d822aaf2dc"
   },
   "baselineShards": [
     "baseline/01-src-scenario.jsonl",
@@ -45,8 +45,8 @@
     }
   ],
   "baselinePopulation": {
-    "count": 18,
-    "digest": "df6bc38e96cd6fb49daa3ad58ba6eae4ffc06100803cda12a1037037c7a7db68"
+    "count": 6,
+    "digest": "ef916cfa4322b3649a7259ef3a74a61cff73464bf9d565ba4a54f4cd609f88f9"
   },
   "baselineReview": {
     "owner": "carcoonzyk",

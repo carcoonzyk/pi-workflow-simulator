@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isAbsolute } from "node:path";
-import { ARTIFACTS_SUBDIR, ARTIFACT_FILE_NAMES, artifactsRootFor, newRunId, reportLayout } from "../../src/report/layout.ts";
+import { ARTIFACTS_SUBDIR, artifactsRootFor, newRunId, reportLayout } from "../../src/report/layout.ts";
 
 /**
  * Artifact layout (pi-workflow-simulator#20 item 1, design #7 section 3).
@@ -41,11 +41,14 @@ test("the run id is chronological and never one path segment short of unique", (
 test("the three artifact paths live under scenario id / target digest / run id", () => {
   const layout = reportLayout({ root: ROOT, scenarioPath: "/mnt/tmp/scenarios/captured.ts", targetDigest: DIGEST, runId: "run-1" });
   assert.equal(layout.dir, `${ROOT}/captured/${DIGEST}/run-1`);
+  // The three file names are asserted as literals instead of through the map that
+  // produces them (pi-workflow-simulator#95 wave 9: the V1 writer, the map's only
+  // product consumer, retired with the other V1 builders). Reading them back off the
+  // layout is the stronger direction - it pins the bytes a reader will find on disk.
   assert.deepEqual(
     [layout.reportPath, layout.tracePath, layout.summaryPath],
-    [`${layout.dir}/${ARTIFACT_FILE_NAMES.report}`, `${layout.dir}/${ARTIFACT_FILE_NAMES.trace}`, `${layout.dir}/${ARTIFACT_FILE_NAMES.summary}`],
+    [`${layout.dir}/report.json`, `${layout.dir}/trace.jsonl`, `${layout.dir}/summary.md`],
   );
-  assert.deepEqual([ARTIFACT_FILE_NAMES.report, ARTIFACT_FILE_NAMES.trace, ARTIFACT_FILE_NAMES.summary], ["report.json", "trace.jsonl", "summary.md"]);
   for (const path of [layout.dir, layout.reportPath, layout.tracePath, layout.summaryPath]) assert.ok(isAbsolute(path), path);
 });
 
