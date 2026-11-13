@@ -9,19 +9,11 @@ export type {
 } from "./analyze.ts";
 export { analyzeScenarioTree } from "./analyze.ts";
 export {
-  DEDUPE_REPORT_VERSION,
   type DedupeAnalysis,
   type DedupeCase,
-  type DedupeDocumentKind,
   type DedupeFinding,
   type DedupeFindingKind,
-  type DedupeGroup,
-  type DedupeMechanismSignature,
-  type DedupeRefusal,
   type DedupeReport,
   type DedupeReportVersion,
   type DedupeScanSummary,
-  type ExactDuplicateFinding,
-  type MechanismCandidateFinding,
-  type ReferenceConflictFinding,
 } from "./types.ts";

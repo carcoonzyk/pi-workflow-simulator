@@ -26,8 +26,6 @@ import type { ParamIssue, SchemaNode } from "./schema.ts";
 
 /** The five field operations every field-shaped predicate shares (#39 Q3). */
 export const FIELD_OPS = ["equals", "notEquals", "length", "exists", "absent"] as const;
-export type FieldOp = (typeof FIELD_OPS)[number];
-
 /** Ops that compare against a declared `expected` value; `length` needs a count. */
 export const EXPECTED_OPS = ["equals", "notEquals", "length"] as const;
 type ExpectedOp = (typeof EXPECTED_OPS)[number];

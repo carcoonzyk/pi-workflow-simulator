@@ -28,7 +28,7 @@ import { PARTICIPANT_SPECS } from "./builtins/participants.ts";
 import { LAUNCH_LIFECYCLE_SPECS } from "./builtins/launch-lifecycle.ts";
 import { RUN_EXECUTION_SPECS } from "./builtins/run-execution.ts";
 
-export type { PredicateNameOf, PredicateSpec, PredicateSpecOf } from "./types.ts";
+export type { PredicateSpec } from "./types.ts";
 
 export type RegistryLookup =
   | { readonly ok: true; readonly id: PredicateId; readonly spec: PredicateSpec }

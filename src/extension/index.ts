@@ -33,7 +33,6 @@ export default function piWorkflowSimulatorExtension(pi: ExtensionApi): void {
 }
 
 export {
-  SIMULATE_WORKFLOW_TOOL,
   SIMULATE_WORKFLOW_TOOL_NAME,
   STRUCTURED_OUTCOME_FIELDS,
   createSimulateWorkflowTool,
@@ -44,10 +43,8 @@ export {
 } from "./tool.ts";
 export {
   VALIDATE_OUTCOME_FIELDS,
-  VALIDATE_WORKFLOW_SCENARIO_TOOL,
   VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME,
-  createValidateWorkflowScenarioTool,
   structuredValidationOutcome,
   type ValidateWorkflowScenarioToolOptions,
 } from "./validate-tool.ts";
-export type { ExtensionApi, SimulatorToolDefinition, TextContent, ToolResult } from "./types.ts";
+export type { ExtensionApi, SimulatorToolDefinition, TextContent } from "./types.ts";

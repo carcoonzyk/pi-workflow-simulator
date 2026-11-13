@@ -25,9 +25,6 @@ import { SCENARIO_REFERENCE_PATTERN, packCaseReference, parseCaseReference } fro
 import { validationIssue, type ValidationIssue } from "../scenario/json/issues.ts";
 import { CATALOG_SUBDIR, isPackPath, type CatalogIndex, type CatalogIndexEntry, type CatalogIndexParse } from "./types.ts";
 
-/** Package-relative shape of one index path; documentation and a cheap pre-check. */
-export const CATALOG_ENTRY_PATH_PATTERN = `^${CATALOG_SUBDIR}/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.(?:scenario|pack)\\.json$`;
-
 const REFERENCE = new RegExp(SCENARIO_REFERENCE_PATTERN, "u");
 const CASE_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 const ENTRY_FIELDS = ["reference", "path", "sha256", "case"] as const;

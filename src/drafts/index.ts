@@ -22,4 +22,3 @@ export { writeDraftScenario } from "./write.ts";
 export { NODE_FS_IO } from "./io.ts";
 export type { DraftIo } from "./io.ts";
 export { readDraftRevision, readDraftScenario } from "./read.ts";
-export { sha256OfBytes } from "./digest.ts";

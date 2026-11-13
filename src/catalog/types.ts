@@ -16,8 +16,6 @@
 import type { ScenarioUsageIssue } from "../scenario/compile/usage.ts";
 import type { ValidationIssue } from "../scenario/json/issues.ts";
 
-/** The one index format this build writes and reads. */
-export const CATALOG_INDEX_VERSION = 1;
 /** Package-relative location of the index inside the published catalog directory. */
 export const CATALOG_INDEX_FILE = "catalog.index.json";
 /** Package-relative catalog directory (drafts/candidates are never indexed). */
