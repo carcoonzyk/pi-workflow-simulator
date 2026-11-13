@@ -165,3 +165,51 @@ _Avoid_: 口头有效、仅 is_err()/len()>0、仅日志文本或源码存在性
 **Review Reference**:
 指向独立审核评论的证据引用；审核事实必须由提升门禁外部核实，不能由 Scenario 自证。
 _Avoid_: reviewed:true、自我批准、以模拟 PASS 替代独立审查
+
+### Export Surface Governance
+
+术语与裁决理由见 [ADR-002](docs/decisions/ADR-002-export-surface-governance.md)；本文只固定词义。
+
+**Export Surface**:
+包对外发布的具名导出集合（值与类型），按真实发布链路识别，不由所在目录自动获得合法性。
+_Avoid_: 把 index 文件整体当成公共 API、按目录猜测契约面
+
+**Scan Profile**:
+同一次 census 的观察视角：default 覆盖全报告域，production 忽略只被测试引用的路径；两者不是子集关系，不能互相替代。
+_Avoid_: 单次扫描代表全部、用任一 profile 的结果冒充另一 profile
+
+**Logical Finding**:
+一个导出面问题的稳定身份，由 issue 类别、规范化模块路径与导出符号（必要时再加底层声明身份）构成；行列与原始文本只是诊断。
+_Avoid_: 以行号或首次出现消歧、以文本漂移当成问题消失
+
+**Actionable Finding**:
+未被公共契约、vendor parity 或受审例外覆盖、因而必须清理的 finding；它是唯一以零为终态的类别。
+_Avoid_: 把原始报告条数当成债务、把可治理问题留成无主存量
+
+**Legal Finding**:
+由独立证据认定为合法的 finding，只有两类：按真实发布链保护的公共契约导出，以及受 vendor parity 约束的 vendored 导出。
+_Avoid_: 白名单、整目录豁免、把契约保护说成例外
+
+**Unclassified**:
+账本里已有记录、却没有合法归宿的 finding；它与"新增"不同，同样必须为零。
+_Avoid_: 默认放过、以重新贴标签代替分类
+
+**Production Cascade**:
+导出位于生产图可达的模块、而它唯一的消费者又被同一 production profile 报为未使用文件的情形；该类别由树推导、逐条冻结，且刻意不计入 legal 或 actionable。
+_Avoid_: 合法豁免、历史债务、用任意死导出扩容
+
+**Reanchor**:
+对"同一 finding 换了模块或符号"的显式一对一申报，必须旧身份消失、新身份出现、类别不变、profile 不扩张，并绑定额外证据；它不是自动改名检测。
+_Avoid_: 按名字相似度自动重锚、一对多/多对一、链式或成环重锚
+
+**Census Change（受审重冻结）**:
+工具、配置、入口或扫描语义变化后，对旧/新两侧原始 census 的受审记录：钉住前后 commit、保留两侧原始输出、逐项签入新增/移除/迁移。
+_Avoid_: 一键重建账本、把输入漂移当成新增问题、用签名冒充白名单
+
+**Census Build**:
+census 之前对测量树的规定准备状态（如何构建、产物目录、必需产物）；未达成即拒绝分类，而不是在两种人口之间任选其一。
+_Avoid_: 依赖调用者本地 dist、把"碰巧有产物"当成已准备
+
+**Export-Surface Ledger**:
+导出面治理的评审事实源：合法分类、受审例外、actionable 账本、重锚记录与重冻结证据的版本化集合；原始工具输出只是生成证据。
+_Avoid_: 手改原始报告、把账本当快照自动更新

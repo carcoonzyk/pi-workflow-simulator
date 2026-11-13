@@ -7,6 +7,16 @@
 
 ### Added
 
+- `docs/decisions/ADR-002-export-surface-governance.md`: the nine rulings behind
+  `npm run check:exports` — mechanism boundary, the reviewed ledger, the published contract and
+  vendor parity, the shrink-only actionable baseline, reanchor, input fingerprints and reviewed
+  re-freezes, exception runtime probes, the `production-cascade` class, and the nine teeth with
+  their diagnostics contract — plus the measured state at the S5 freeze and the two declared
+  gaps (`legalProfileCheck` and the closed consumer grammar).
+- `CONTEXT.md` gains the export-surface vocabulary (Export Surface, Scan Profile, Logical
+  Finding, Actionable / Legal / Unclassified, Production Cascade, Reanchor, Census Change,
+  Census Build, Export-Surface Ledger) so the ADR, the ledger and the term list share one
+  wording.
 - `npm run gate:repeat [runs]` (`scripts/gate-repeat.mjs`, pure comparison in
   `scripts/gate-repeat-summary.ts`): runs the whole gate N times and requires one outcome,
   comparing exit codes *and* test counts, with an unmeasurable run treated as a mismatch
@@ -33,6 +43,11 @@
 
 ### Changed
 
+- `config/export-surface/README.md` documents the current mechanism instead of the frozen one:
+  how to run the guard and read its report, the baseline/anchor/reanchor contract, and a table of
+  all 39 drift codes with what clears each. `README.md` now names `npm run check:exports` next
+  to the other gate commands (`docs/USAGE.md` is line-anchored by the exception ledger's
+  evidence, so it is left byte-identical).
 - The CLI usage block now states the rule the dispatch enforces: `.scenario.json`/`.pack.json`
   are the only inputs, every other suffix is exit 2 + `scenario.unsupported-format`, with no
   default branch and no module fallback. The old line still advertised `.ts/.js/.mjs` as the

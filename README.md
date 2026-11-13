@@ -104,6 +104,7 @@ npm run build          # tsc -p tsconfig.build.json -> dist/
 npm test               # node:test over .ts (Node 24 type stripping) + vitest toolkit guard
 npm run typecheck      # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
 npm run gate           # build + check + test + check:deep (knip, circular deps)
+npm run check:exports  # export-surface guard: dual knip census + reviewed ledger ratchet
 npm run gate:repeat    # run the whole gate N times (default 3) and require one outcome
 npm run catalog:index  # write scenarios/catalog/catalog.index.json from the bytes on disk
 npm run catalog:check  # verify the committed index (exit 1 = named refusal, 2 = usage)
@@ -135,3 +136,8 @@ scoped-package metadata.
   execution, and it never substitutes for review or acceptance.
 - Upstream bytes are never edited: see [docs/vendor-manifest.md](docs/vendor-manifest.md)
   and [ADR-001](docs/decisions/ADR-001-vendoring.md).
+- Unused `exports`/`types` are governed, not tolerated: `npm run check:exports` runs
+  both scan profiles, classifies every finding against the reviewed ledger in
+  [`config/export-surface/`](config/export-surface/README.md), and refuses an
+  unaudited new export by name. The long-term rationale is
+  [ADR-002](docs/decisions/ADR-002-export-surface-governance.md).
