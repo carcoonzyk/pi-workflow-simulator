@@ -34,8 +34,6 @@ import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
 export const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
 
-export { readToolRequest };
-
 // Re-exported from the schema module so the surface that always had it keeps it.
 export { STRUCTURED_OUTCOME_FIELDS } from "./schemas.ts";
 
