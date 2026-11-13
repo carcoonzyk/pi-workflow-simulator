@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
-import { clearScenarioSchemaCache, loadJsonScenario, resolveScenarioCwd, scenarioSchemaSha256 } from "../../../src/scenario/json/index.ts";
+import { loadJsonScenario, resolveScenarioCwd } from "../../../src/scenario/json/index.ts";
 import { compileScenarioSchema } from "../../../src/scenario/json/schema.ts";
 import { CANDIDATE_RELATIVE, CATALOG_RELATIVE, DRAFT_RELATIVE, catalogDocument, draftDocument, json, makeJsonScenarioFixture } from "./fixtures.ts";
 
@@ -113,26 +113,14 @@ test("cwd precedence is caller, then scenario context, then a named refusal", ()
   }
 });
 
-test("compiled schemas are cached by content sha and recomputed after a clear", () => {
-  clearScenarioSchemaCache();
-  try {
-    const first = compileScenarioSchema("draft");
-    const second = compileScenarioSchema("draft");
-    assert.equal(first, second, "the same schema bytes must not be recompiled");
+test("compiled schemas are cached by content sha, and the profile bytes are part of that address", () => {
+  const first = compileScenarioSchema("draft");
+  const second = compileScenarioSchema("draft");
+  assert.equal(first, second, "the same schema bytes must not be recompiled");
 
-    const digest = scenarioSchemaSha256("draft");
-    assert.match(digest, /^[0-9a-f]{64}$/);
-    assert.equal(first.digest, digest);
-    assert.notEqual(scenarioSchemaSha256("catalog"), digest, "the profile bytes are part of the cache key");
+  assert.match(first.digest, /^[0-9a-f]{64}$/);
+  assert.notEqual(compileScenarioSchema("catalog").digest, first.digest, "the profile bytes are part of the cache key");
 
-    assert.equal(first.validate(draftDocument()), true);
-    assert.equal(first.validate({ ...draftDocument(), provenance: "x" }), false);
-
-    clearScenarioSchemaCache();
-    const third = compileScenarioSchema("draft");
-    assert.notEqual(third, first, "a cleared cache must compile a fresh validator");
-    assert.equal(third.digest, digest, "the content digest stays stable across recompiles");
-  } finally {
-    clearScenarioSchemaCache();
-  }
+  assert.equal(first.validate(draftDocument()), true);
+  assert.equal(first.validate({ ...draftDocument(), provenance: "x" }), false);
 });

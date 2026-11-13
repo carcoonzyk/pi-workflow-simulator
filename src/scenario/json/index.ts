@@ -9,9 +9,5 @@ export * from "./types.ts";
 export * from "./issues.ts";
 export { loadJsonScenario } from "./load.ts";
 
-export {
-  clearScenarioSchemaCache,
-  scenarioSchemaSha256,
-} from "./schema.ts";
 export { scenarioSemanticIssues } from "./semantic.ts";
 export { resolveScenarioCwd } from "./cwd.ts";
