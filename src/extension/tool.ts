@@ -65,9 +65,9 @@ function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<Structur
             reportPath: outcome.artifacts.reportPath,
             tracePath: outcome.artifacts.tracePath,
             summaryPath: outcome.artifacts.summaryPath,
- },
+          },
     message: outcome.message,
- };
+  };
 }
 
 const DESCRIPTION = [
@@ -96,7 +96,7 @@ const METADATA: ToolMetadata = {
     name: "pi-workflow-simulator",
     aliases: ["workflow-simulator", "pi_workflow_simulator"],
     description: "Replay unmodified pi-subagents workflow scripts against trusted incident scenarios.",
- },
+  },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 };
 
@@ -112,7 +112,7 @@ function usageResult(message: string): ToolResult {
     details: { outcomeCategory: outcome.outcomeCategory, exitCode: outcome.exitCode, verdict: null, reportPath: null },
     structuredContent: structuredOutcome(outcome),
     isError: true,
- };
+  };
 }
 
 /**
@@ -133,7 +133,7 @@ function contextOf(options: SimulateWorkflowToolOptions, request: ToolRequest) {
     ...(request.cwd === null ? {} : { cwd: request.cwd }),
     ...(options.env === undefined ? {} : { env: options.env }),
     ...(options.homeDir === undefined ? {} : { homeDir: options.homeDir }),
- };
+  };
 }
 
 async function runTool(options: SimulateWorkflowToolOptions, params: unknown): Promise<ToolResult> {
@@ -146,15 +146,15 @@ async function runTool(options: SimulateWorkflowToolOptions, params: unknown): P
     // not scenarios, and a Codemode caller must not get a weaker answer than a shell.
     const issue = unsupportedFormatIssue(scenarioPath);
     outcome = refusedOutcome([issue], issue.message);
- } else {
+  } else {
     outcome = await simulateJson({
       ...contextOf(options, read.request),
       ...(scenarioPath === null ? {} : { scenarioPath }),
       ...(catalogId === null ? {} : { catalogId }),
       ...(caseName === null ? {} : { caseName }),
       ...(options.packageRoot === undefined ? {} : { packageRoot: options.packageRoot }),
- });
- }
+    });
+  }
   return {
     content: [{ type: "text", text: describeOutcome(outcome) }],
     details: {
@@ -162,12 +162,12 @@ async function runTool(options: SimulateWorkflowToolOptions, params: unknown): P
       exitCode: outcome.exitCode,
       verdict: outcome.verdict,
       reportPath: outcome.artifacts?.reportPath ?? null,
- },
+    },
     structuredContent: structuredOutcome(outcome),
     // Exit 2 and 4 mean "no judgement could be produced"; a VIOLATION is a
     // successful simulation and must not be surfaced as a tool failure.
     isError: outcome.exitCode === 2 || outcome.exitCode === 4,
- };
+  };
 }
 
 /** The definition the extension registers; only the run context is injectable. */
@@ -175,7 +175,7 @@ export function createSimulateWorkflowTool(options: SimulateWorkflowToolOptions 
   return {
     ...METADATA,
     execute: (_toolCallId: string, params: unknown): Promise<ToolResult> => runTool(options, params),
- };
+  };
 }
 
 /** Production registration: the process environment, no overrides. */

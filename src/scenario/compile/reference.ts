@@ -54,23 +54,23 @@ export function parseCaseReference(reference: string): CaseReferenceParse {
     return {
       ok: false,
       issue: scenarioUsage("invalid-case-reference", `scenario reference ${JSON.stringify(reference)} must be <family>/<name> or <family>/<carrier>--<case>`),
- };
- }
+    };
+  }
   if (SCENARIO_REFERENCE.test(reference)) {
     return { ok: true, reference: { family: parts.family, carrier: parts.name, caseName: null } };
- }
+  }
   if (PACK_REFERENCE.test(reference)) {
     const at = parts.name.indexOf("--");
     return {
       ok: true,
       reference: { family: parts.family, carrier: parts.name.slice(0, at), caseName: parts.name.slice(at + 2) },
- };
- }
+    };
+  }
   return {
     ok: false,
     issue: scenarioUsage(
       "invalid-case-reference",
       `scenario reference ${JSON.stringify(reference)} must be <family>/<name> or <family>/<carrier>--<case>, with kebab-case segments`,
     ),
- };
+  };
 }

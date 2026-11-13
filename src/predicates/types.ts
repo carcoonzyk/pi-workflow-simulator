@@ -255,7 +255,7 @@ export type CheckSpec = {
     readonly id?: string;
     readonly predicate: K;
     readonly params: PredicateParamMap[K];
- };
+  };
 }[PredicateId];
 
 /** `launch.count@1` -> `launch.count`; the version suffix is the identity, not a label. */

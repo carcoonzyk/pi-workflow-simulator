@@ -52,10 +52,10 @@ interface ValidateIo {
 const STDIO: ValidateIo = {
   write: (text) => {
     process.stdout.write(text);
- },
+  },
   writeError: (text) => {
     process.stderr.write(text);
- },
+  },
 };
 
 function messageOf(error: unknown): string {
@@ -68,9 +68,9 @@ function targetIssues(scenarioPath: string, target: JsonScenarioTarget): readonl
   let read;
   try {
     read = readTarget(path);
- } catch (error) {
+  } catch (error) {
     return [validationIssue("unreadable-source", `the scenario names the target ${target.path}, which cannot be read: ${messageOf(error)}`, "/target")];
- }
+  }
   if (read.sha256 !== target.sha256) {
     return [
       validationIssue(
@@ -79,7 +79,7 @@ function targetIssues(scenarioPath: string, target: JsonScenarioTarget): readonl
         "/target/sha256",
       ),
     ];
- }
+  }
   return [];
 }
 
@@ -97,19 +97,19 @@ export function validateScenario(request: ValidateRequest, compile: ScenarioComp
     // the resolver (which would report it as an unreadable path and hide the reason).
     if (request.scenarioPath !== undefined && sourceKindOf(request.scenarioPath) !== "json") {
       return invalidOutcome([unsupportedFormatIssue(request.scenarioPath)]);
- }
+    }
     const resolved = resolveJsonRequest({
       scenarioPath: request.scenarioPath,
       catalogId: request.catalogId,
       caseName: request.caseName,
       packageRoot: request.packageRoot ?? PACKAGE_ROOT,
- });
+    });
     if (!resolved.ok) return invalidOutcome("usage" in resolved ? [usageIssue(resolved.usage)] : resolved.issues);
 
     const compiled = compile({
       path: resolved.path,
       ...(resolved.caseName === null ? {} : { case: resolved.caseName }),
- });
+    });
     if (compiled.status === "usage-error") return invalidOutcome([usageIssue(compiled.usage)]);
     if (compiled.status === "invalid") return invalidOutcome(compiled.issues);
 
@@ -117,7 +117,7 @@ export function validateScenario(request: ValidateRequest, compile: ScenarioComp
     if (resolved.catalog !== null) {
       const verified = verifyCatalogSnapshot(resolved.catalog, scenario.identity);
       if (!verified.ok) return invalidOutcome(verified.issues);
- }
+    }
 
     const cwd = resolveScenarioCwd({ callerCwd: request.cwd, document: scenario.document });
     if (!cwd.ok) return invalidOutcome(cwd.issues);
@@ -129,9 +129,9 @@ export function validateScenario(request: ValidateRequest, compile: ScenarioComp
     const problems = validateValidationOutcome(outcome);
     if (problems.length > 0) return internalFaultOutcome(`the validator produced an inconsistent outcome: ${problems.join("; ")}`);
     return outcome;
- } catch (error) {
+  } catch (error) {
     return internalFaultOutcome(messageOf(error));
- }
+  }
 }
 
 /** Human rendering; every value is already in the structured outcome. */
@@ -141,11 +141,11 @@ function renderValidationOutcome(outcome: ValidationOutcome): string {
     const identity = outcome.scenarioIdentity;
     lines.push(`scenario: ${identity.reference} (sourceKind ${identity.sourceKind}, sha256 ${identity.sha256})`);
     lines.push(`path: ${identity.path}`);
- }
+  }
   for (const issue of outcome.issues) {
     const where = issue.line === undefined ? issue.pointer : `${issue.pointer} at ${issue.line}:${issue.column ?? 0}`;
     lines.push(`- ${issue.code} ${where}: ${issue.message}`);
- }
+  }
   lines.push(outcome.message);
   lines.push("note: validating only proves the scenario could be simulated; it is not a PASS");
   return `${lines.join("\n")}\n`;
@@ -170,22 +170,22 @@ export async function runValidateCli(input: ValidateCliInput): Promise<ValidateC
   if (parsed.kind === "help") {
     io.write(`${USAGE_TEXT}\n`);
     return { exitCode: 0, outcome: null };
- }
+  }
   if (parsed.kind === "usage-error") {
     io.writeError(`${parsed.message}\n\n${USAGE_TEXT}\n`);
     return { exitCode: 2, outcome: null };
- }
+  }
   if (parsed.kind !== "validate") {
     io.writeError(`the ${parsed.kind} command does not validate; use \`validate <scenario>\`\n`);
     return { exitCode: 2, outcome: null };
- }
+  }
   const outcome = validateScenario({
     ...(parsed.scenarioPath === null ? {} : { scenarioPath: parsed.scenarioPath }),
     ...(parsed.catalogId === null ? {} : { catalogId: parsed.catalogId }),
     ...(parsed.caseName === null ? {} : { caseName: parsed.caseName }),
     ...(parsed.cwd === null ? {} : { cwd: parsed.cwd }),
     ...(input.packageRoot === undefined ? {} : { packageRoot: input.packageRoot }),
- });
+  });
   if (parsed.json) io.write(`${JSON.stringify(outcome, null, 2)}\n`);
   else if (outcome.status === "valid") io.write(renderValidationOutcome(outcome));
   else io.writeError(renderValidationOutcome(outcome));

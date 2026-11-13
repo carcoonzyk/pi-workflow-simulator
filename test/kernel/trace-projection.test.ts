@@ -1,8 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSimulationKernel } from "../../src/kernel/index.ts";
-import { TraceProjector } from "../../src/kernel/trace.ts";
-import { pendingCalls } from "../../src/kernel/index.ts";
+import { TraceProjector, pendingCalls } from "../../src/kernel/trace.ts";
 import { childResult, programmableLaunch } from "../support/programmable-launch.ts";
 
 test("open and settle never share a sequence number and seq is strictly monotonic", async () => {

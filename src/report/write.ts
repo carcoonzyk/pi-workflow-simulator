@@ -37,7 +37,7 @@ export class ReportWriteError extends Error {
     this.name = "ReportWriteError";
     this.stage = stage;
     this.problems = problems;
- }
+  }
 }
 
 export interface WriteReportInput {
@@ -58,9 +58,9 @@ function requireFile(path: string, role: keyof typeof ARTIFACT_FILE_NAMES, requi
   let stats;
   try {
     stats = statSync(path);
- } catch (error) {
+  } catch (error) {
     throw new ReportWriteError("stat", [`${ARTIFACT_FILE_NAMES[role]} is not on disk at ${path}: ${error instanceof Error ? error.message : String(error)}`]);
- }
+  }
   if (!stats.isFile()) throw new ReportWriteError("stat", [`${ARTIFACT_FILE_NAMES[role]} is not a regular file: ${path}`]);
   if (requireContent && stats.size === 0) throw new ReportWriteError("stat", [`${ARTIFACT_FILE_NAMES[role]} is empty: ${path}`]);
 }
@@ -75,16 +75,16 @@ export function verifyWrittenArtifacts(layout: ReportLayout, expected: WriteRepo
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(layout.reportPath, "utf8"));
- } catch (error) {
+  } catch (error) {
     throw new ReportWriteError("readback", [`${ARTIFACT_FILE_NAMES.report} could not be read back: ${error instanceof Error ? error.message : String(error)}`]);
- }
+  }
   const validation = validateReportV1(parsed);
   if (!validation.valid) {
     throw new ReportWriteError(
       "readback",
       validation.problems.map((problem) => `${ARTIFACT_FILE_NAMES.report} ${problem.path}: ${problem.message}`),
     );
- }
+  }
   const readBackReport = parsed as ReportV1;
   const expectedPaths = [
     [ARTIFACT_FILE_NAMES.report, readBackReport.artifacts.reportPath, layout.reportPath],
@@ -94,29 +94,29 @@ export function verifyWrittenArtifacts(layout: ReportLayout, expected: WriteRepo
   for (const [role, recorded, actual] of expectedPaths) {
     if (recorded !== actual) {
       throw new ReportWriteError("readback", [`${role} records ${recorded}, but this run wrote ${actual}`]);
- }
- }
+    }
+  }
   if (readBackReport.verdict !== expected.report.verdict) {
     throw new ReportWriteError("readback", [`the recorded verdict ${readBackReport.verdict} is not the one that was built`]);
- }
+  }
 
   let sequences: readonly number[];
   try {
     sequences = readTraceSequences(readFileSync(layout.tracePath, "utf8"));
- } catch (error) {
+  } catch (error) {
     throw new ReportWriteError("readback", [`${ARTIFACT_FILE_NAMES.trace} could not be read back: ${error instanceof Error ? error.message : String(error)}`]);
- }
+  }
   const expectedSequences = expected.events.map((event) => event.seq);
   if (sequences.length !== expectedSequences.length || sequences.some((seq, index) => seq !== expectedSequences[index])) {
     throw new ReportWriteError("readback", [
       `${ARTIFACT_FILE_NAMES.trace} has ${sequences.length} events, the run produced ${expectedSequences.length}`,
     ]);
- }
+  }
 
   const summary = readFileSync(layout.summaryPath, "utf8");
   if (!summary.startsWith("# Simulation summary")) {
     throw new ReportWriteError("readback", [`${ARTIFACT_FILE_NAMES.summary} does not start with the summary heading`]);
- }
+  }
 }
 
 /** Writes and verifies the three artifacts; returns the paths it proved exist. */
@@ -124,23 +124,23 @@ export function writeReportArtifacts(input: WriteReportInput): ReportV1["artifac
   const { layout } = input;
   for (const path of [layout.reportPath, layout.tracePath, layout.summaryPath]) {
     if (existsSync(path)) throw new ReportWriteError("check", [`refusing to overwrite an existing artifact: ${path}`]);
- }
+  }
 
   try {
     mkdirSync(layout.dir, { recursive: true });
- } catch (error) {
+  } catch (error) {
     throw new ReportWriteError("mkdir", [`${layout.dir} could not be created: ${error instanceof Error ? error.message : String(error)}`]);
- }
+  }
 
   try {
     writeThroughTemp(layout.tracePath, renderTraceLines(input.events));
     writeThroughTemp(layout.summaryPath, input.summary);
     // The report is written last: it is the record that names the other two.
     writeThroughTemp(layout.reportPath, `${JSON.stringify(input.report, null, 2)}\n`);
- } catch (error) {
+  } catch (error) {
     if (error instanceof ReportWriteError) throw error;
     throw new ReportWriteError("write", [`one of the artifacts could not be written: ${error instanceof Error ? error.message : String(error)}`]);
- }
+  }
 
   verifyWrittenArtifacts(layout, input);
 

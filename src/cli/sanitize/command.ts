@@ -45,14 +45,14 @@ export function parseSanitizeArgs(argv: readonly string[]): ParsedSanitize {
       outDir = value;
       index += inline === null ? 2 : 1;
       continue;
- }
+    }
     if (token.startsWith("-")) return { kind: "usage-error", message: `unknown option "${token}"` };
     if (reportPath !== null) {
       return { kind: "usage-error", message: `sanitize takes exactly one report, got "${token}" as well as "${reportPath}"` };
- }
+    }
     reportPath = token;
     index += 1;
- }
+  }
   if (reportPath === null) return { kind: "usage-error", message: "missing report path; expected `sanitize <absolute-report.json> --out <absolute-dir>`" };
   if (outDir === null) return { kind: "usage-error", message: "missing --out; the export needs an explicit output directory" };
   // Same rule as `run`: a relative path would make the export depend on the shell cwd.

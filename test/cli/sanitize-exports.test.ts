@@ -66,8 +66,8 @@ function declaredTypeExports(source: string): string[] {
     for (const raw of (clause[1] ?? "").split(",")) {
       const name = raw.trim();
       if (name !== "") names.push(name);
- }
- }
+    }
+  }
   return names.sort();
 }
 

@@ -50,11 +50,11 @@ export function scenarioSchemaSha256(sourceKind: JsonScenarioSourceKind): string
 function parseSchema(fileName: string, bytes: Uint8Array): Record<string, unknown> {
   try {
     return JSON.parse(Buffer.from(bytes).toString("utf8")) as Record<string, unknown>;
- } catch (error) {
+  } catch (error) {
     // A malformed schema file is a repository defect, not a scenario refusal:
     // it must be loud, because silently degrading would accept every document.
     throw new Error(`schemas/v2/${fileName} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
- }
+  }
 }
 
 function compile(sourceKind: JsonScenarioSourceKind, baseBytes: Uint8Array, profileBytes: Uint8Array, digest: string): CompiledScenarioSchema {
@@ -71,7 +71,7 @@ function compile(sourceKind: JsonScenarioSourceKind, baseBytes: Uint8Array, prof
     digest,
     validate: (document: unknown) => validateFunction(document) === true,
     errors: () => validateFunction.errors ?? null,
- };
+  };
 }
 
 /** Returns the compiled validator for one profile, compiling once per content sha. */
@@ -125,11 +125,11 @@ function pruneWrapperErrors(errors: readonly AjvErrorObject[]): readonly AjvErro
           isAtOrBelow(other.instancePath, error.instancePath) &&
           other.schemaPath.startsWith(`${error.schemaPath}/`),
       );
- }
+    }
     return !ambiguous.some(
       (wrapper) => isAtOrBelow(error.instancePath, wrapper.instancePath) && error.schemaPath.startsWith(`${wrapper.schemaPath}/`),
     );
- });
+  });
 }
 
 function paramString(error: AjvErrorObject, key: string): string {
@@ -176,7 +176,7 @@ function errorMessage(error: AjvErrorObject): string {
       return "must match at least one of the allowed shapes";
     default:
       return error.message ?? "violates the schema";
- }
+  }
 }
 
 function errorCode(error: AjvErrorObject): ValidationIssue["code"] {
@@ -200,7 +200,7 @@ function errorCode(error: AjvErrorObject): ValidationIssue["code"] {
       return "invalid-value";
     default:
       return "schema-violation";
- }
+  }
 }
 
 /** Turns Ajv errors into the stable issue vocabulary, one issue per offending location. */
@@ -214,7 +214,7 @@ export function schemaValidationIssues(errors: readonly AjvErrorObject[]): reado
     if (seen.has(identity)) continue;
     seen.add(identity);
     issues.push(issue);
- }
+  }
   return issues;
 }
 

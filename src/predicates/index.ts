@@ -14,7 +14,6 @@ export type {
   PredicateEvidence,
   PredicateVerdict,
 } from "./types.ts";
-
 export {
   PREDICATE_REGISTRY,
 } from "./registry.ts";

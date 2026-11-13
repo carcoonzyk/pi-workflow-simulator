@@ -53,10 +53,10 @@ interface CliResult {
 const STDIO: CliIo = {
   write: (text) => {
     process.stdout.write(text);
- },
+  },
   writeError: (text) => {
     process.stderr.write(text);
- },
+  },
 };
 
 /** Human-facing lines; every value is already in the structured outcome. */
@@ -67,20 +67,20 @@ function renderCliOutcome(outcome: SimulationOutcome): string {
   if (outcome.scenarioIdentity !== null) {
     const identity = outcome.scenarioIdentity;
     lines.push(`scenario: ${identity.reference} (sourceKind ${identity.sourceKind}, contract v${identity.contractVersion}, sha256 ${identity.sha256})`);
- }
+  }
   if (outcome.failedChecks.length > 0) lines.push(`failed checks: ${outcome.failedChecks.join(", ")}`);
   if (outcome.faultCodes.length > 0) lines.push(`runner faults: ${outcome.faultCodes.join(", ")}`);
   for (const issue of outcome.issues) {
     const where = issue.line === undefined ? issue.pointer : `${issue.pointer} at ${issue.line}:${issue.column ?? 0}`;
     lines.push(`issue: ${issue.code} ${where}: ${issue.message}`);
- }
+  }
   lines.push(`checks: ${outcome.checks.passed} passed, ${outcome.checks.failed} failed, ${outcome.checks.error} error; launches: ${outcome.calls}`);
   lines.push(describeOutcome(outcome));
   if (outcome.artifacts !== null) {
     lines.push(`report: ${outcome.artifacts.reportPath}`);
     lines.push(`trace: ${outcome.artifacts.tracePath}`);
     lines.push(`summary: ${outcome.artifacts.summaryPath}`);
- }
+  }
   return `${lines.join("\n")}\n`;
 }
 
@@ -109,13 +109,13 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
   if (parsed.kind === "help") {
     io.write(`${USAGE_TEXT}\n`);
     return { exitCode: 0, outcome: null };
- }
+  }
   if (parsed.kind === "usage-error") return usageResult(parsed, input.argv.includes("--json"), io);
   if (parsed.kind === "validate") {
     // `validate` deliberately has no SimulationOutcome: it never simulates. The
     // command is reachable through `main`, which routes it to `validateMain`.
     return usageResult({ message: "the validate command does not simulate; run it as a top-level command" }, parsed.json, io);
- }
+  }
 
   const kind = parsed.scenarioPath === null ? "json" : sourceKindOf(parsed.scenarioPath);
   if (kind === "unsupported" && parsed.scenarioPath !== null) {
@@ -129,11 +129,11 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
     if (parsed.json) {
       io.write(`${JSON.stringify(outcome, null, 2)}\n`);
       io.writeError(`${outcome.message}\n`);
- } else {
+    } else {
       io.writeError(renderCliOutcome(outcome));
- }
+    }
     return { exitCode: outcome.exitCode, outcome };
- }
+  }
   const shared = {
     ...(parsed.cwd === null ? {} : { cwd: parsed.cwd }),
     ...(input.env === undefined ? {} : { env: input.env }),
@@ -142,22 +142,22 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
     ...(input.runId === undefined ? {} : { runId: input.runId }),
     ...(input.now === undefined ? {} : { now: input.now }),
     ...(input.artifactsRoot === undefined ? {} : { artifactsRoot: input.artifactsRoot }),
- };
+  };
   const outcome = await simulateJson({
     ...shared,
     ...(parsed.scenarioPath === null ? {} : { scenarioPath: parsed.scenarioPath }),
     ...(parsed.catalogId === null ? {} : { catalogId: parsed.catalogId }),
     ...(parsed.caseName === null ? {} : { caseName: parsed.caseName }),
     ...(input.packageRoot === undefined ? {} : { packageRoot: input.packageRoot }),
- });
+  });
 
   if (parsed.json) {
     io.write(`${JSON.stringify(outcome, null, 2)}\n`);
- } else if (outcome.artifacts === null) {
+  } else if (outcome.artifacts === null) {
     io.writeError(renderCliOutcome(outcome));
- } else {
+  } else {
     io.write(renderCliOutcome(outcome));
- }
+  }
   return { exitCode: outcome.exitCode, outcome };
 }
 

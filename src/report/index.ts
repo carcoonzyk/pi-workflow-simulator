@@ -17,7 +17,6 @@
  */
 
 export {
-  
   categoryForVerdict,
   describeOutcome,
   exitCodeFor,
@@ -28,5 +27,4 @@ export {
 } from "./outcome.ts";
 export { buildReportV1 } from "./build.ts";
 export { renderSummary } from "./summary.ts";
-
 export { writeReportArtifacts } from "./write.ts";

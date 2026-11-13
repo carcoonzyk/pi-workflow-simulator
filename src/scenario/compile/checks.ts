@@ -55,7 +55,7 @@ function issueCode(issue: CompileIssue): ValidationIssue["code"] {
     case "unknown-version":
     case "invalid-params":
       return "invalid-value";
- }
+  }
 }
 
 function issuePointer(issue: CompileIssue, index: number): string {
@@ -71,7 +71,7 @@ function issuePointer(issue: CompileIssue, index: number): string {
       return issue.path === "" ? pointerJoin(base, "with") : pointerJoin(pointerJoin(base, "with"), issue.path);
     case "invalid-check":
       return issue.path === "" ? base : pointerJoin(base, issue.path);
- }
+  }
 }
 
 function issueMessage(issue: CompileIssue, index: number): string {
@@ -85,7 +85,7 @@ function locatorSuffix(locator: CheckLocator | undefined): string {
   const parts: string[] = [locator.kind];
   if (locator.key !== undefined) {
     parts.push(locator.key + "@" + String(locator.occurrence ?? DEFAULT_OCCURRENCE));
- }
+  }
   if (locator.path !== undefined) parts.push(locator.path === "" ? "(root)" : locator.path);
   if (locator.index !== undefined) parts.push("#" + String(locator.index));
   if (locator.assertion !== undefined) parts.push("assertion " + String(locator.assertion));
@@ -103,8 +103,8 @@ function toInvariantCheck(check: CompiledCheck): InvariantCheck {
     throw new AssertionError({
       message:
         check.checkId + " (" + check.predicate + ") failed: " + verdict.message + locatorSuffix(verdict.locator),
- });
- };
+    });
+  };
 }
 
 export function compileJsonChecks(checks: readonly JsonScenarioCheck[]): JsonCheckCompileResult {
@@ -117,15 +117,15 @@ export function compileJsonChecks(checks: readonly JsonScenarioCheck[]): JsonChe
       issues: compiled.issues.map((issue) => {
         const index = issue.checkIndex < 0 ? 0 : issue.checkIndex;
         return validationIssue(issueCode(issue), issueMessage(issue, index), issuePointer(issue, index));
- }),
- };
- }
+      }),
+    };
+  }
 
   const runnable: Record<string, InvariantCheck> = {};
   const identities: CompiledCheckIdentity[] = [];
   for (const check of compiled.checks) {
     runnable[check.checkId] = toInvariantCheck(check);
     identities.push({ name: check.checkId, predicate: check.predicate });
- }
+  }
   return { ok: true, compiled: { checks: runnable, identities } };
 }

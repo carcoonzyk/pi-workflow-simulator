@@ -74,7 +74,7 @@ export type SimulationTraceEvent =
 			readonly occurrence: number;
 			readonly params: Readonly<Record<string, unknown>>;
 			readonly rawCallId?: string;
-	 }
+	  }
 	| {
 			readonly seq: number;
 			readonly kind: "call.settled";
@@ -83,7 +83,7 @@ export type SimulationTraceEvent =
 			readonly occurrence: number;
 			readonly outcome: "fulfilled" | "rejected";
 			readonly fault?: LaunchFault;
-	 }
+	  }
 	| { readonly seq: number; readonly kind: "call.reused"; readonly callId: string; readonly key: string; readonly occurrence: number; readonly rawCallId: string }
 	| { readonly seq: number; readonly kind: "emit"; readonly index: number; readonly value: unknown };
 

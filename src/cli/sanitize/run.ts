@@ -27,10 +27,10 @@ import type { SanitizeIo, SanitizeResult } from "./types.ts";
 const STDIO: SanitizeIo = {
   write: (text) => {
     process.stdout.write(text);
- },
+  },
   writeError: (text) => {
     process.stderr.write(text);
- },
+  },
 };
 
 function messageOf(error: unknown): string {
@@ -49,24 +49,24 @@ export async function runSanitizeCli(input: { readonly argv: readonly string[]; 
   if (parsed.kind === "help") {
     io.write(`${SANITIZE_USAGE_TEXT}\n`);
     return { exitCode: 0, dir: null, removedFieldCount: 0, message: "help" };
- }
+  }
   if (parsed.kind === "usage-error") {
     io.writeError(`${parsed.message}\n\n${SANITIZE_USAGE_TEXT}\n`);
     return { exitCode: 2, dir: null, removedFieldCount: 0, message: parsed.message };
- }
+  }
 
   let source: string;
   try {
     source = readFileSync(parsed.reportPath, "utf8");
- } catch (error) {
+  } catch (error) {
     return refuse(io, `the report could not be read: ${messageOf(error)}`);
- }
+  }
   let loaded: unknown;
   try {
     loaded = JSON.parse(source);
- } catch (error) {
+  } catch (error) {
     return refuse(io, `the report is not JSON: ${messageOf(error)}`);
- }
+  }
 
   // Version dispatch: the report's own declared schema version is the only input to it.
   const declaredVersion = isRecord(loaded) ? loaded["reportSchemaVersion"] : undefined;
@@ -75,13 +75,13 @@ export async function runSanitizeCli(input: { readonly argv: readonly string[]; 
       io,
       `${parsed.reportPath} is a ReportV1 report.json, and this build only exports ReportV2: the legacy export moved out of the product (pi-workflow-simulator#68). Run 'node ${LEGACY_REPORT_V1_SCRIPT} <absolute-report.json> --out <absolute-dir>' instead.`,
     );
- }
+  }
   if (declaredVersion !== 2) {
     return refuse(
       io,
       `${parsed.reportPath} is not a ReportV2 report.json: reportSchemaVersion must be 2, got ${JSON.stringify(declaredVersion)}; an unversioned document is never guessed at`,
     );
- }
+  }
   // Declaration is not proof: the v2 policy only ever sees a report the ReportV2
   // contract accepted, and a forged one is refused by name before any write.
   const checked = validateReportV2ForExport(loaded);

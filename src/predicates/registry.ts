@@ -44,7 +44,7 @@ export class PredicateRegistryError extends Error {
     super(message);
     this.name = "PredicateRegistryError";
     this.code = code;
- }
+  }
 }
 
 export interface PredicateRegistry {
@@ -59,16 +59,16 @@ export interface PredicateRegistry {
 function validateSpec(spec: PredicateSpec): void {
   if (typeof spec.name !== "string" || spec.name.trim() === "") {
     throw new PredicateRegistryError("bad-spec", "a predicate spec must carry a non-empty name");
- }
+  }
   if (spec.version !== 1) {
     throw new PredicateRegistryError("bad-spec", `predicate ${spec.name} declares version ${String(spec.version)}; v1 is the only published version`);
- }
+  }
   if (!isRecord(spec.params)) {
     throw new PredicateRegistryError("bad-spec", `predicate ${spec.name} has no params schema`);
- }
+  }
   if (typeof spec.evaluate !== "function") {
     throw new PredicateRegistryError("bad-spec", `predicate ${spec.name} has no evaluate function`);
- }
+  }
 }
 
 function digestEntryOf(spec: PredicateSpec): RegistryDigestEntry {
@@ -95,11 +95,11 @@ export function createRegistry(specs: readonly PredicateSpec[]): PredicateRegist
         "duplicate-id",
         `predicate ${spec.name} is registered twice (@${existing.version} and @${spec.version}); a predicate identity must be unique`,
       );
- }
+    }
     byName.set(spec.name, spec);
     const fullId = `${spec.name}@${spec.version}`;
     byId.set(fullId, { id: fullId as PredicateId, spec });
- }
+  }
   const digest = computeRegistryDigest([...byId.values()].map((entry) => digestEntryOf(entry.spec)));
   const ids = [...byId.keys()].sort();
 
@@ -108,7 +108,7 @@ export function createRegistry(specs: readonly PredicateSpec[]): PredicateRegist
     ids: () => [...ids],
     lookup: (predicate) => lookupIn(byName, byId, predicate),
     digest: () => digest,
- };
+  };
 }
 
 function lookupIn(
@@ -122,8 +122,8 @@ function lookupIn(
       ok: false,
       code: "unknown-predicate",
       message: `predicate '${predicate}' does not carry an ID@version identity; every check must name one, e.g. launch.count@1`,
- };
- }
+    };
+  }
   const name = predicate.slice(0, at);
   const versionText = predicate.slice(at + 1);
   const version = Number(versionText);
@@ -133,23 +133,23 @@ function lookupIn(
       ok: false,
       code: "unknown-predicate",
       message: `unknown predicate '${name}'; the registry publishes ${[...byName.keys()].sort().join(", ")}`,
- };
- }
+    };
+  }
   if (!Number.isInteger(version) || version < 1) {
     return {
       ok: false,
       code: "unknown-version",
       message: `predicate '${name}' declares version '${versionText}', which is not a positive integer version; available: @${known.version}`,
- };
- }
+    };
+  }
   const found = byId.get(`${name}@${version}`);
   if (found === undefined) {
     return {
       ok: false,
       code: "unknown-version",
       message: `predicate '${name}' has no version @${version}; available: @${known.version}`,
- };
- }
+    };
+  }
   return { ok: true, id: found.id, spec: found.spec };
 }
 
