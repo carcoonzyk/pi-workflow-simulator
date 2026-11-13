@@ -111,7 +111,16 @@ test("one identity carries exactly one classification in the whole ledger", () =
   assert.equal(duplicatesOf(baseline.map((record) => record.identity)).length, 0, "a baseline line is declared twice");
   const all = [...contract.map((entry) => entry.identity), ...exceptions.map((entry) => entry.identity), ...baseline.map((record) => record.identity)];
   assert.deepEqual(duplicatesOf(all), [], "an identity is classified in more than one category");
-  assert.ok(contract.length > 0 && baseline.length > 0, "the freeze must declare both legal contract entries and actionable debt");
+  // #95 fix round 1 (review B3): requiring a non-empty baseline forbade the terminal state
+  // this ticket exists to reach. The legal side stays non-vacuous; the debt side is pinned by
+  // the signed population instead, so "no lines" must be a *signed* zero, never an unsigned one.
+  assert.ok(contract.length > 0, "the freeze must declare the audited legal contract entries");
+  const signedPopulation = readJson<Manifest>("manifest.json").baselinePopulation;
+  assert.equal(
+    baseline.length,
+    signedPopulation?.count ?? -1,
+    "the ledger must carry exactly the signed number of actionable lines (an empty ledger is a legal terminal state only when it is signed as zero)",
+  );
 });
 
 test("every public-contract entry is reachable through the published chain, with evidence", () => {
