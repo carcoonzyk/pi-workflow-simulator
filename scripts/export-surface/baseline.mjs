@@ -25,7 +25,8 @@
  */
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 
 import { diagnostic } from "./errors.mjs";
 
@@ -59,6 +60,176 @@ function git(argv, cwd) {
   if (result.error !== undefined) return { ok: false, reason: result.error.code ?? result.error.message };
   if (result.status !== 0) return { ok: false, reason: (result.stderr ?? "").trim().split("\n")[0] || `git exited ${String(result.status)}` };
   return { ok: true, stdout: result.stdout ?? "" };
+}
+
+/** No signed re-freeze: every addition is unreviewed, which is the pre-#98 behaviour. */
+const INERT_REVIEW = Object.freeze({ present: false, ok: true, additions: new Set(), removals: new Set(), migrations: [], diagnostics: [] });
+
+/**
+ * Read the reviewed census re-freeze (pi-workflow-simulator#98, ADR #89 section 5).
+ *
+ * It is read here, and not in a new pipeline stage, because the entry already hands the
+ * anchor object straight to {@link compareBaseline}: enriching that object keeps the
+ * decision and its input in one place instead of adding a second, skippable reader.
+ *
+ * Three bindings make the signature a review record rather than a whitelist:
+ *
+ * 1. every evidence file must still hash to the digest the manifest signed;
+ * 2. the manifest's reviewed additions/removals/migrations must equal the evidence's own
+ *    copy in both directions, so editing one record without the other is a named refusal;
+ * 3. an inconsistent signature grants nothing - the allowance is applied only when the
+ *    whole record verifies, so a broken signature cannot quietly widen the baseline.
+ *
+ * @param {{ root: string, registryDir: string }} options
+ * @returns {{ present: boolean, ok: boolean, additions: Set<string>, removals: Set<string>, migrations: object[], diagnostics: object[] }}
+ */
+function loadReviewedCensusChange({ root, registryDir }) {
+  const manifestFile = "manifest.json";
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(join(registryDir, manifestFile), "utf8"));
+  } catch (error) {
+    return {
+      ...INERT_REVIEW,
+      present: true,
+      ok: false,
+      diagnostics: [
+        diagnostic("CENSUS_CHANGE_EVIDENCE_CHANGED", `the ledger manifest could not be re-read to verify the reviewed census change`, {
+          file: `${registryDir}/${manifestFile}`,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      ],
+    };
+  }
+  const change = manifest?.censusChange;
+  if (change === undefined) return { ...INERT_REVIEW };
+
+  /** @type {object[]} */
+  const diagnostics = [];
+  const additions = new Set(change.reviewedAdditions ?? []);
+  const removals = new Set(change.reviewedRemovals ?? []);
+  const migrations = change.migrations ?? [];
+
+  /** @type {Set<string>} */
+  const evidenceAdditions = new Set();
+  /** @type {Set<string>} */
+  const evidenceRemovals = new Set();
+  /** @type {Map<string, object>} */
+  const evidenceMigrations = new Map();
+  for (const item of change.evidence ?? []) {
+    const path = String(item.path);
+    let text;
+    try {
+      text = readFileSync(join(root, path), "utf8");
+    } catch (error) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_EVIDENCE_CHANGED", `reviewed census change evidence is unreadable: ${path}`, {
+          file: path,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      );
+      continue;
+    }
+    const actual = createHash("sha256").update(text, "utf8").digest("hex");
+    if (actual !== item.sha256) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_EVIDENCE_CHANGED", `reviewed census change evidence changed since it was signed: ${path}`, {
+          file: path,
+          signed: item.sha256,
+          actual,
+        }),
+      );
+      continue;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_EVIDENCE_CHANGED", `reviewed census change evidence is not JSON: ${path}`, {
+          file: path,
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      );
+      continue;
+    }
+    const added = parsed?.rawDiff?.added;
+    const removed = parsed?.rawDiff?.removed;
+    if (!Array.isArray(added) || !Array.isArray(removed)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", `reviewed census change evidence has no rawDiff.added/removed: ${path}`, { file: path }),
+      );
+      continue;
+    }
+    for (const identity of added) evidenceAdditions.add(identity);
+    for (const identity of removed) evidenceRemovals.add(identity);
+    for (const migration of parsed?.registryDiff?.migrations ?? []) evidenceMigrations.set(migration.identity, migration);
+  }
+
+  // Two-way agreement between the signature and the evidence it is bound to.
+  for (const identity of additions) {
+    if (!evidenceAdditions.has(identity)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "a reviewed addition is not in the evidence it is signed against", {
+          identity,
+          where: "manifest.censusChange.reviewedAdditions",
+        }),
+      );
+    }
+  }
+  for (const identity of evidenceAdditions) {
+    if (!additions.has(identity)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "the evidence names an addition the signature does not", {
+          identity,
+          where: "manifest.censusChange.evidence",
+        }),
+      );
+    }
+  }
+  for (const identity of removals) {
+    if (!evidenceRemovals.has(identity)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "a reviewed removal is not in the evidence it is signed against", {
+          identity,
+          where: "manifest.censusChange.reviewedRemovals",
+        }),
+      );
+    }
+  }
+  for (const identity of evidenceRemovals) {
+    if (!removals.has(identity)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "the evidence names a removal the signature does not", {
+          identity,
+          where: "manifest.censusChange.evidence",
+        }),
+      );
+    }
+  }
+  const profilesKey = (value) => [...(value ?? [])].sort().join("+");
+  for (const migration of migrations) {
+    const recorded = evidenceMigrations.get(migration.identity);
+    if (recorded === undefined || profilesKey(recorded.from) !== profilesKey(migration.from) || profilesKey(recorded.to) !== profilesKey(migration.to)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "a signed profile migration disagrees with the evidence", {
+          identity: migration.identity,
+          where: "manifest.censusChange.migrations",
+        }),
+      );
+    }
+  }
+  for (const identity of evidenceMigrations.keys()) {
+    if (!migrations.some((migration) => migration.identity === identity)) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "the evidence names a profile migration the signature does not", {
+          identity,
+          where: "manifest.censusChange.evidence",
+        }),
+      );
+    }
+  }
+  return { present: true, ok: diagnostics.length === 0, additions, removals, migrations, diagnostics };
 }
 
 /**
@@ -105,7 +276,7 @@ export function readCommittedBaseline(options) {
       }
     }
   }
-  return { status: "ok", ref, resolvedBy, identities: [...identities].sort() };
+  return { status: "ok", ref, resolvedBy, identities: [...identities].sort(), reviewed: loadReviewedCensusChange({ root, registryDir }) };
 }
 
 /**
@@ -153,18 +324,67 @@ export function compareBaseline(input) {
     return { diagnostics, added: [], removed: [] };
   }
 
+  const reviewed = input.anchor.reviewed ?? INERT_REVIEW;
+  diagnostics.push(...reviewed.diagnostics);
+  // Fail closed: a signature that does not verify (digest drift, signature/evidence
+  // disagreement, unknown keys) grants nothing at all, so it can never widen the baseline.
+  const allowedAdditions = reviewed.ok === true ? reviewed.additions : new Set();
+  const allowedRemovals = reviewed.ok === true ? reviewed.removals : new Set();
+
   const current = new Set(input.records.map((record) => record.identity));
   const previous = new Set(input.anchor.identities);
   const added = [...current].filter((identity) => !previous.has(identity)).sort();
   const removed = [...previous].filter((identity) => !current.has(identity)).sort();
   for (const identity of added) {
+    // A reviewed census re-freeze is the one case where growth is expected: the *input*
+    // moved, so identities the old input could not see became visible. The signature names
+    // them one by one; anything it does not name is still mutation.
+    if (allowedAdditions.has(identity)) continue;
     diagnostics.push(
       diagnostic("BASELINE_MUTATED", "identity was added to the actionable baseline since the committed copy", {
         identity,
         ref: input.anchor.ref,
-        hint: "a new finding is fixed or audited, never frozen as debt; only a reviewed re-sign may change the ledger",
+        hint: "a new finding is fixed or audited, never frozen as debt; only a reviewed re-sign or a signed census re-freeze may change the ledger",
       }),
     );
+  }
+  // The signature must describe a delta that actually happened: a signed addition that is
+  // not growth, or a signed removal that did not occur, means the record and the census
+  // have drifted apart.
+  const addedSet = new Set(added);
+  const removedSet = new Set(removed);
+  for (const identity of allowedAdditions) {
+    if (addedSet.has(identity)) continue;
+    diagnostics.push(
+      diagnostic("CENSUS_CHANGE_INCONSISTENT", "the reviewed census change signs an addition that is not a growth since the anchor", {
+        identity,
+        ref: input.anchor.ref,
+      }),
+    );
+  }
+  for (const identity of allowedRemovals) {
+    if (removedSet.has(identity)) continue;
+    diagnostics.push(
+      diagnostic("CENSUS_CHANGE_INCONSISTENT", "the reviewed census change signs a removal that did not happen", {
+        identity,
+        ref: input.anchor.ref,
+      }),
+    );
+  }
+  // A signed profile migration must be the profile set the frozen record actually carries.
+  const recordProfiles = new Map(input.records.map((record) => [record.identity, [...(record.profiles ?? [])].sort().join("+")]));
+  for (const migration of reviewed.migrations) {
+    const observed = recordProfiles.get(migration.identity);
+    if (observed === undefined) continue;
+    if (observed !== [...(migration.to ?? [])].sort().join("+")) {
+      diagnostics.push(
+        diagnostic("CENSUS_CHANGE_INCONSISTENT", "a signed profile migration disagrees with the frozen record", {
+          identity: migration.identity,
+          declared: [...(migration.to ?? [])].sort(),
+          observed,
+        }),
+      );
+    }
   }
   return { diagnostics, added, removed };
 }

@@ -135,7 +135,16 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
   const anchor = report.registry.baseline?.anchor;
   assert.ok(anchor !== undefined, "the report must state whether the baseline was compared with its committed copy");
   assert.ok(["ok", "bootstrap", "unavailable"].includes(anchor?.status ?? ""), `unexpected baseline anchor status: ${anchor?.status ?? "missing"}`);
-  assert.deepEqual(anchor?.added, [], "no identity may be added to the frozen baseline without a reviewed re-sign");
+  // #98: a reviewed census re-freeze is the one legal growth path, so the guarantee is no
+  // longer "nothing was added" but "nothing was added without a signed name". The anchor
+  // still reports every addition, so a reader sees the delta and can audit it against
+  // manifest.censusChange.reviewedAdditions.
+  const reviewedAdditions = readJson<{ censusChange?: { reviewedAdditions?: readonly string[] } }>("manifest.json").censusChange?.reviewedAdditions ?? [];
+  assert.deepEqual(
+    (anchor?.added ?? []).filter((identity) => !reviewedAdditions.includes(identity)),
+    [],
+    "an identity added to the frozen baseline must be named by manifest.censusChange.reviewedAdditions",
+  );
   if (existsSync(join(REPO_ROOT, ".git"))) {
     assert.equal(anchor?.status, "ok", "in a git checkout the frozen baseline must be anchored to its committed copy");
   }
