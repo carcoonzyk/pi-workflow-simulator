@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { runCli } from "../../src/cli/index.ts";
+import { runCli } from "./cli-harness.ts";
 import { sanitizeMain } from "../../src/cli/sanitize.ts";
 import { readRemovedFieldRowsV2, validateSanitizedReportV2 } from "../../src/report/v2/sanitize-verify.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";

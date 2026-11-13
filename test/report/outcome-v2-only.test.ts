@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runCli } from "../../src/cli/index.ts";
+import { runCli } from "../cli/cli-harness.ts";
 import { createSimulateWorkflowTool, STRUCTURED_OUTCOME_FIELDS } from "../../src/extension/index.ts";
 import { usageOutcome, type SimulationOutcome } from "../../src/report/index.ts";
 import { DRAFT_SINGLE, PINNED_NOW, PINNED_RUN_ID, makeV2Fixture } from "../report/v2-fixtures.ts";

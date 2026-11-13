@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { runCli } from "../../src/cli/index.ts";
+import { runCli } from "./cli-harness.ts";
 import { createSimulateWorkflowTool } from "../../src/extension/index.ts";
 import type { SimulationOutcome } from "../../src/report/index.ts";
 import { DRAFT_SINGLE, PINNED_NOW, PINNED_RUN_ID, catalogEvidence, makeV2Fixture, type V2Fixture } from "../report/v2-fixtures.ts";

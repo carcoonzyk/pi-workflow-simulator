@@ -34,11 +34,29 @@ interface CliIo {
   readonly writeError: (text: string) => void;
 }
 
-interface RunCliInput extends Omit<JsonSimulationRequest, "scenarioPath" | "packageRoot"> {
-  readonly argv: readonly string[];
+/**
+ * The injectable/observable seams of one run (pi-workflow-simulator#95, CLI wave).
+ *
+ * The bin passes none of them, so production reads the real environment, the real
+ * home directory, the caller's package root, the real clock and the real stdio. A
+ * harness passes them so a test can be hermetic and reproducible. `io` is the text
+ * channel (`--json` writes the machine copy there too); `onResult` is the same
+ * structured result delivered to an in-process caller, which is the piece a shell
+ * gets as its exit code and a harness needs as an object.
+ *
+ * Kept module-local on purpose: it is a seam on the published entry, not a second
+ * export surface of its own.
+ */
+interface RunSeams extends Omit<JsonSimulationRequest, "scenarioPath" | "packageRoot"> {
   readonly io?: CliIo;
   /** Test seam: the package root a `--catalog-id` is resolved against. */
   readonly packageRoot?: string;
+  /** The structured result, for a caller that is not the process. */
+  readonly onResult?: (result: CliResult) => void;
+}
+
+interface RunCliInput extends RunSeams {
+  readonly argv: readonly string[];
 }
 
 interface CliResult {
@@ -103,7 +121,7 @@ function usageResult(problem: { readonly message: string }, json: boolean, io: C
   return { exitCode: outcome.exitCode, outcome };
 }
 
-export async function runCli(input: RunCliInput): Promise<CliResult> {
+async function runCli(input: RunCliInput): Promise<CliResult> {
   const io = input.io ?? STDIO;
   const parsed = parseCliArgs(input.argv);
   if (parsed.kind === "help") {
@@ -161,8 +179,13 @@ export async function runCli(input: RunCliInput): Promise<CliResult> {
   return { exitCode: outcome.exitCode, outcome };
 }
 
-/** Bin entry point: real argv, real stdio, exit code as the only signal. */
-export async function main(argv: readonly string[]): Promise<number> {
+/**
+ * Bin entry point: real argv, real stdio, exit code as the only signal.
+ *
+ * `seams` is empty for the bin and `onResult` is how an in-process harness receives
+ * the structured outcome `--json` would have printed (pi-workflow-simulator#95).
+ */
+export async function main(argv: readonly string[], seams: RunSeams = {}): Promise<number> {
   // `sanitize` exports an existing report instead of simulating one and `validate`
   // answers a different question, so neither reaches `runCli`: the run contract (one
   // outcome, the 0-4 table) stays intact while both subcommands stay reachable from
@@ -172,6 +195,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   // command token - slicing it there would make the scenario path the "command".
   if (argv[0] === "sanitize") return sanitizeMain(argv.slice(1));
   if (argv[0] === "validate") return validateMain(argv);
-  const result = await runCli({ argv });
+  const { onResult, ...input } = seams;
+  const result = await runCli({ ...input, argv });
+  onResult?.(result);
   return result.exitCode;
 }

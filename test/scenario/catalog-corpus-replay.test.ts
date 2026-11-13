@@ -22,7 +22,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { runCli } from "../../src/cli/index.ts";
+import { runCli } from "../cli/cli-harness.ts";
 import { createSimulateWorkflowTool } from "../../src/extension/index.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import { PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";

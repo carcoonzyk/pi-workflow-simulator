@@ -25,7 +25,7 @@ import type { SanitizeIo, SanitizeResult } from "./types.ts";
  * (ticket #53, A5 N1). A publication path must say why it refused in a vocabulary a
  * caller can match on, not in a sentence that changes with the next wording fix.
  */
-export const SANITIZE_INVALID_REPORT_V2_CODE = "invalid-report-v2";
+const SANITIZE_INVALID_REPORT_V2_CODE = "invalid-report-v2";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

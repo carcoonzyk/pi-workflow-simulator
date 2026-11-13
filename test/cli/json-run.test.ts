@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { buildCatalogIndex } from "../../src/catalog/build.ts";
-import { runCli } from "../../src/cli/index.ts";
+import { runCli } from "./cli-harness.ts";
 import { passCheck } from "../scenario/compile/fixtures.ts";
 import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
