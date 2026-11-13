@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { COMPATIBILITY_SOURCE, lockCompatibilitySource } from "../../src/preflight/compatibility.ts";
-import { VENDOR_SOURCE_IDENTITY, listVendoredFiles, loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
+import { VENDOR_SOURCE_IDENTITY, listVendoredFiles, loadVendorManifest } from "../../src/vendor/manifest.ts";
+import { vendorRepoRoot } from "../vendor/root.ts";
 import { BASELINE_COMMIT } from "../vendor/upstream.ts";
 
 /**
@@ -24,7 +25,7 @@ import { BASELINE_COMMIT } from "../vendor/upstream.ts";
  *    domain by construction rather than by luck.
  */
 const COMMIT = "d85cc77024c745df19a84ed5b676ae2327331091";
-const ROOT = vendorRoot();
+const ROOT = vendorRepoRoot();
 /** Segments from `src` down to the verbatim tree, compared segment by segment. */
 const VENDOR_SEGMENTS = ["vendor", "pi-subagents"] as const;
 

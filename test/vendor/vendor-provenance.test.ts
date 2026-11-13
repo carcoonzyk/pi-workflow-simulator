@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadVendorManifest, sha256Bytes, vendorRoot } from "../../src/vendor/manifest.ts";
+import { loadVendorManifest, sha256Bytes } from "../../src/vendor/manifest.ts";
+import { vendorRepoRoot } from "./root.ts";
 import { runWorkflowScript, WorkflowScriptError } from "../../src/vendor/pi-subagents/index.ts";
 import { runWorkflowScript as rawRunWorkflowScript, WorkflowScriptError as RawWorkflowScriptError } from "../../src/vendor/pi-subagents/workflows/scripted-workflow.ts";
 import {
@@ -16,7 +17,7 @@ import {
 	upstreamProvenanceProblems,
 } from "./provenance.ts";
 
-const ROOT = vendorRoot();
+const ROOT = vendorRepoRoot();
 const UPSTREAM = availableUpstream(ROOT);
 
 test("the barrel forwards the vendored kernel itself, not a wrapper", () => {

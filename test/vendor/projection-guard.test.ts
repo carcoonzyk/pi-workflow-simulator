@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
+import { loadVendorManifest } from "../../src/vendor/manifest.ts";
+import { vendorRepoRoot } from "./root.ts";
 import { newFixture } from "./fixture.ts";
 import { availableUpstream, LOCKED_DEPENDENCIES, parseTransformedRegion, upstreamProvenanceProblems } from "./provenance.ts";
 
@@ -16,7 +17,7 @@ import { availableUpstream, LOCKED_DEPENDENCIES, parseTransformedRegion, upstrea
  * A gate that read the projection back out of the vendored file (the pre-#17
  * behaviour) could not fail these, which is exactly what they assert.
  */
-const ROOT = vendorRoot();
+const ROOT = vendorRepoRoot();
 const UPSTREAM = availableUpstream(ROOT);
 const AGENT_NAMES = "src/vendor/pi-subagents/agent-names.ts";
 const EDIT_DISTANCE = "src/vendor/pi-subagents/shared/edit-distance.ts";

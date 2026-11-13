@@ -244,21 +244,20 @@ test("vendor parity is derived from the ADR boundary and does not swallow author
   assert.deepEqual(underVendor, [], "a vendored identity must be classified by parity, never frozen as debt");
   // Authored glue under src/vendor/ is debt, not vendored parity: ADR-001 decision 3 bounds the
   // authored tree to `src/vendor/pi-subagents/**`, and the manifest's parity prefix is that tree
-  // only. The #93 D2 wave removed the three unused glue exports (VENDOR_MANIFEST_DIR,
-  // VENDOR_TREE_DIR, VendorEntryRole), so what stays frozen is the *named* survivor set.
-  // Pinning names, not a count: `length === 3` would accept swapping one glue identity for
-  // another, which is the laundering this guard exists to stop.
+  // only.
+  //
+  // #93 narrowed VENDOR_MANIFEST_DIR / VENDOR_TREE_DIR / VendorEntryRole, and the #95 vendor wave
+  // closed the last three (assertVendorManifestComplete retired as a dead wrapper;
+  // parseVendorManifestEntry / vendorRoot narrowed to module scope, with the suite deriving its
+  // own root). The named survivor set is therefore **empty** - not a count of zero, which would
+  // accept a swap: any authored-glue identity reappearing is a new finding by construction.
   const manifestGlue = records
     .map((record) => record.identity)
     .filter((identity) => identity.startsWith("exports:src/vendor/manifest.ts#") || identity.startsWith("types:src/vendor/manifest.ts#"))
     .sort();
   assert.deepEqual(
     manifestGlue,
-    [
-      "exports:src/vendor/manifest.ts#assertVendorManifestComplete",
-      "exports:src/vendor/manifest.ts#parseVendorManifestEntry",
-      "exports:src/vendor/manifest.ts#vendorRoot",
-    ],
-    "authored glue inside src/vendor/ is debt, not vendored parity; the frozen survivors are named, not counted",
+    [],
+    "authored glue inside src/vendor/ is debt, not vendored parity; the survivor set is empty and named exactly",
   );
 });

@@ -80,8 +80,14 @@ export interface VendoredFile {
   readonly sha256: string;
 }
 
-/** Repository root derived from this module location (`src/vendor/manifest.ts`). */
-export function vendorRoot(startDir: string = dirname(fileURLToPath(import.meta.url))): string {
+/**
+ * Repository root derived from this module location (`src/vendor/manifest.ts`).
+ *
+ * Module-internal since pi-workflow-simulator#95: the loaders below default to it, and
+ * a test that needs the root derives it from its own location (`test/vendor/root.ts`)
+ * rather than importing the product's path arithmetic.
+ */
+function vendorRoot(startDir: string = dirname(fileURLToPath(import.meta.url))): string {
   return resolve(startDir, "..", "..");
 }
 
@@ -89,8 +95,14 @@ export function sha256Bytes(bytes: Uint8Array | string): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-/** Throwing parse of one manifest entry; the message names file and field. */
-export function parseVendorManifestEntry(value: unknown, origin: string): VendorManifestEntry {
+/**
+ * Throwing parse of one manifest entry; the message names file and field.
+ *
+ * Module-internal since pi-workflow-simulator#95: `loadVendorManifest` is the only
+ * reader, and a test that wants a parse refusal writes the malformed entry to disk and
+ * asks the loader - the same call the gate makes - instead of calling the parser.
+ */
+function parseVendorManifestEntry(value: unknown, origin: string): VendorManifestEntry {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error(`vendor manifest ${origin}: entry must be a JSON object`);
   }
@@ -220,13 +232,4 @@ export function auditVendorManifest(entries: readonly VendorManifestEntry[], fil
     }
   }
   return problems;
-}
-
-/** True when `entries`/`files` describe the same vendored tree; throws with the full problem list otherwise. */
-export function assertVendorManifestComplete(options: { root?: string } = {}): void {
-  const root = options.root ?? vendorRoot();
-  const problems = auditVendorManifest(loadVendorManifest(root), listVendoredFiles(root));
-  if (problems.length > 0) {
-    throw new Error(`vendor manifest is incomplete:\n- ${problems.join("\n- ")}`);
-  }
 }

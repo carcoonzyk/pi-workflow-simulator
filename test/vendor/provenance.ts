@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
-import { loadVendorManifest, vendorRoot, type VendorManifestEntry } from "../../src/vendor/manifest.ts";
+import { loadVendorManifest, type VendorManifestEntry } from "../../src/vendor/manifest.ts";
+import { vendorRepoRoot } from "./root.ts";
 import { projectionProblems, renderProjection, type ProjectionDeclaration } from "./projection.ts";
 import { availableUpstream } from "./upstream.ts";
 
@@ -289,7 +290,7 @@ export interface ProvenanceOptions {
  * vendored bytes equal the upstream bytes under the declared transformation.
  */
 export function upstreamProvenanceProblems(options: ProvenanceOptions = {}): string[] {
-	const root = options.root ?? vendorRoot();
+	const root = options.root ?? vendorRepoRoot();
 	const upstreamRoot = options.upstreamRoot === undefined ? availableUpstream(root) : options.upstreamRoot;
 	const entries = loadVendorManifest(root);
 	const registry: HeaderRegistry = {
