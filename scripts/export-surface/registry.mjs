@@ -12,6 +12,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { validateProductionCascade } from "./cascade.mjs";
 import { diagnostic } from "./errors.mjs";
 import { validateManifest } from "./schema.mjs";
 import { validateBaselineRecord, validateEntryFile, validateReanchorRecord } from "./schema-entries.mjs";
@@ -151,7 +152,15 @@ function duplicateClassification(index, identity, where) {
 export function loadRegistry({ registryDir }) {
   /** @type {object[]} */
   const diagnostics = [];
-  const empty = { manifest: null, contract: [], exceptions: [], baseline: [], reanchors: [], shards: { declared: [], visited: [] } };
+  const empty = {
+    manifest: null,
+    contract: [],
+    exceptions: [],
+    baseline: [],
+    reanchors: [],
+    productionCascade: { entries: [] },
+    shards: { declared: [], visited: [] },
+  };
   if (!existsSync(registryDir)) {
     return { ...empty, ok: false, diagnostics: [diagnostic("REGISTRY_MISSING", `ledger directory is missing: ${registryDir}`, { registryDir })] };
   }
@@ -200,6 +209,12 @@ export function loadRegistry({ registryDir }) {
 
   const reanchors = readJsonl(join(registryDir, "reanchors.jsonl"), "reanchors.jsonl", validateReanchorRecord);
   if (reanchors.ok === false) diagnostics.push(...reanchors.diagnostics);
+
+  // #101: the production-cascade population lives in the manifest (one freeze, one place),
+  // so the loader validates it with the rest of the ledger rather than the guard trusting it.
+  const cascade = manifest.productionCascade === undefined ? { ok: true, value: { owner: "", reason: "", reviewTrigger: "", entries: [] } } : validateProductionCascade(manifest.productionCascade);
+  if (cascade.ok === false) diagnostics.push(...cascade.diagnostics);
+  const productionCascade = cascade.ok ? cascade.value : { entries: [] };
 
   /** @type {object[]} */
   const baselineRecords = [];
@@ -267,6 +282,11 @@ export function loadRegistry({ registryDir }) {
     if (duplicate !== undefined) diagnostics.push(duplicate);
     else classified.set(record.identity, { where: record.where });
   }
+  for (const entry of productionCascade.entries) {
+    const duplicate = duplicateClassification(classified, entry.identity, "manifest.productionCascade");
+    if (duplicate !== undefined) diagnostics.push(duplicate);
+    else classified.set(entry.identity, { where: "manifest.productionCascade" });
+  }
 
   baselineRecords.sort((left, right) => (left.identity === right.identity ? 0 : left.identity < right.identity ? -1 : 1));
   const reanchorRecords = reanchors.ok ? reanchors.records : [];
@@ -278,6 +298,7 @@ export function loadRegistry({ registryDir }) {
     exceptions,
     baseline: baselineRecords,
     reanchors: reanchorRecords,
+    productionCascade,
     shards: { declared: [...declared].sort(), visited: [...visitedShards].sort() },
     diagnostics,
   };

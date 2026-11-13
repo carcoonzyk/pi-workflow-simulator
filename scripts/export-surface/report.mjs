@@ -63,6 +63,9 @@ export function buildReport(input) {
         exceptions: input.registry.exceptions.length,
         baseline: input.registry.baseline.length,
         reanchors: input.registry.reanchors.length,
+        // #101: the production cascade is its own frozen population, counted apart from
+        // legal and actionable so neither number can absorb it.
+        productionCascade: input.registry.productionCascade?.entries?.length ?? 0,
       },
       // Declared vs visited shards: the report proves the loader read the whole ledger,
       // not a prefix of it (#89 section 2, "each declared shard must be read").
@@ -75,6 +78,9 @@ export function buildReport(input) {
       baseline: input.baseline,
     },
     fingerprint: input.fingerprint,
+    // #101: the derivation is evidence, so the derived consumer set of every enrolled
+    // identity ships with the report instead of living only in the ledger.
+    productionCascade: input.productionCascade ?? { ok: true, enrolled: 0, candidates: 0, unusedFiles: null, records: [] },
     diff: input.diff,
     // Exception evidence (#99): the executed argv, the real child exit status and the
     // derived-vs-registered consumer accounting. A reader can audit an exception from the
@@ -129,7 +135,7 @@ export function formatConsole(report) {
     `export-surface: knip ${report.census.knipVersion ?? "unknown"} (${report.census.knipVersionSource}) · source ${report.census.source} · ${runs} · findings ${report.summary.findingsTotal}`,
   );
   lines.push(
-    `ledger: ${report.registry.ok ? "ok" : "invalid"} · contract ${report.registry.counts.publicContract} · exceptions ${report.registry.counts.exceptions} · baseline ${report.registry.counts.baseline} · reanchors ${report.registry.counts.reanchors}`,
+    `ledger: ${report.registry.ok ? "ok" : "invalid"} · contract ${report.registry.counts.publicContract} · exceptions ${report.registry.counts.exceptions} · cascade ${report.registry.counts.productionCascade} · baseline ${report.registry.counts.baseline} · reanchors ${report.registry.counts.reanchors}`,
   );
   const build = report.census.build;
   lines.push(
@@ -145,10 +151,15 @@ export function formatConsole(report) {
     const exact = (report.probes.results ?? []).every((item) => item.consumers?.ok !== false);
     lines.push(`probes: ${report.probes.passed}/${report.probes.total} passed · ${exact ? "consumer sets exact" : "consumer sets differ"}`);
   }
+  if ((report.productionCascade?.enrolled ?? 0) > 0 || (report.productionCascade?.candidates ?? 0) > 0) {
+    lines.push(
+      `production cascade: ${report.productionCascade.enrolled} enrolled · ${report.productionCascade.candidates} unenrolled candidate(s) · consumers derived from the tree`,
+    );
+  }
   if (report.diff.status !== "applied") lines.push(`diff: skipped (${report.diff.reason})`);
   else {
     lines.push(
-      `findings: actionable ${report.summary.actionable} · legal ${report.summary.legal} · new ${report.summary.newFindings} · unclassified ${report.summary.unclassified} · contract-expansion ${report.summary.contractExpansion} · new-profile ${report.summary.newProfile}`,
+      `findings: actionable ${report.summary.actionable} · legal ${report.summary.legal} · cascade ${report.summary.cascade} · new ${report.summary.newFindings} · unclassified ${report.summary.unclassified} · contract-expansion ${report.summary.contractExpansion} · new-profile ${report.summary.newProfile}`,
     );
   }
   const codes = Object.keys(report.summary.byCode);

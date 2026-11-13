@@ -41,7 +41,7 @@ export function diffFindings(input) {
   const matchedBaseline = new Set();
   const matchedExceptions = new Set();
   /** @type {Record<string, number>} */
-  const counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0 };
+  const counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0, cascade: 0, cascadeExpansion: 0 };
 
   const ordered = [...input.assignments.values()].sort((left, right) =>
     left.finding.identity === right.finding.identity ? 0 : left.finding.identity < right.finding.identity ? -1 : 1,
@@ -92,6 +92,27 @@ export function diffFindings(input) {
       }
       if (category === "actionable") counts.actionable += 1;
       else counts.legal += 1;
+      continue;
+    }
+    if (category === "cascade") {
+      // #101: the derivation already refused every record that lost its consumer set, and
+      // the record is not legal either - it is counted apart so "actionable = 0" is not
+      // reached by relabelling (#87 Q3 "no fake convergence").
+      counts.cascade += 1;
+      continue;
+    }
+    if (category === "cascade-expansion") {
+      counts.cascadeExpansion += 1;
+      diagnostics.push(
+        diagnostic("PRODUCTION_CASCADE_EXPANSION", "export's only consumers are modules the production census calls unused, and it is not enrolled", {
+          identity: finding.identity,
+          module: finding.module,
+          symbol: finding.symbol,
+          profiles: finding.profiles,
+          classification: "cascade-expansion",
+          hint: "either delete the dead export, or audit it into manifest.productionCascade with its derived consumer set",
+        }),
+      );
       continue;
     }
     if (category === "contract-expansion") {

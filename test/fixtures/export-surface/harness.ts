@@ -64,7 +64,9 @@ export interface DiagnosticRecord {
   readonly profiles?: readonly string[];
   readonly profile?: string;
   readonly declared?: readonly string[];
-  readonly actual?: string;
+  readonly actual?: string | readonly string[];
+  /** #101: the consumer set the tree derived, next to the one the ledger registered. */
+  readonly shipped?: readonly string[];
   readonly missing?: readonly string[];
   readonly where?: string;
   readonly input?: string;
@@ -139,6 +141,19 @@ export interface Report {
     } | null;
   };
   readonly fingerprint: { readonly ok: boolean };
+  /** #101: derived consumer sets, so the cascade claim is auditable from the report alone. */
+  readonly productionCascade: {
+    readonly ok: boolean;
+    readonly enrolled: number;
+    readonly candidates: number;
+    readonly unusedFiles: number | null;
+    readonly records: readonly {
+      readonly identity: string;
+      readonly module: string;
+      readonly symbol: string;
+      readonly consumers: readonly string[];
+    }[];
+  };
   /** Exception runtime probes (#99): executed argv, real exit code, consumer-set accounting. */
   readonly probes?: {
     readonly ok: boolean;
@@ -172,6 +187,9 @@ export interface Report {
     readonly diagnosticsTotal: number;
     readonly byCode: Readonly<Record<string, number>>;
     readonly legal: number;
+    /** #101: frozen production-cascade population, counted apart from legal and actionable. */
+    readonly cascade: number;
+    readonly cascadeExpansion: number;
     readonly actionable: number;
     readonly unclassified: number;
     readonly newFindings: number;

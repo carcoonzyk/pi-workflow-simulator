@@ -101,6 +101,7 @@ const MANIFEST_KEYS = [
   "baselineReview",
   "vendorParity",
   "censusChange",
+  "productionCascade",
 ];
 
 /**

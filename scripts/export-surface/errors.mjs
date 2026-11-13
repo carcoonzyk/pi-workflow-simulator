@@ -60,6 +60,13 @@ export const ERROR_CODES = Object.freeze({
     summary: "an exception's registered runtime consumer set is not exactly the set the tree reaches it through",
   },
   EXCEPTION_PROBE_FAILED: { summary: "an exception's read-only runtime probe did not run, finish, or exit as declared" },
+  PRODUCTION_CASCADE_EXPANSION: {
+    summary: "an export whose only consumers the production census calls unused is not enrolled in manifest.productionCascade",
+  },
+  PRODUCTION_CASCADE_UNCONSUMED: { summary: "an enrolled production-cascade identity has no shipped consumer left" },
+  PRODUCTION_CASCADE_CONSUMER_MISMATCH: { summary: "an enrolled production-cascade identity's derived consumer set differs from the ledger" },
+  PRODUCTION_CASCADE_CONSUMER_SHIPPED: { summary: "an enrolled production-cascade identity has a consumer inside the production graph" },
+  PRODUCTION_CASCADE_STALE: { summary: "an enrolled production-cascade identity is no longer reported by the census" },
   REANCHOR_INVALID: { summary: "a reanchor chain is not one-to-one and normalised" },
   REANCHOR_UNKNOWN_SOURCE: { summary: "a reanchor moves an identity that is not in the actionable baseline" },
   REANCHOR_OLD_PRESENT: { summary: "a reanchor claims a move while the old identity is still reported" },
