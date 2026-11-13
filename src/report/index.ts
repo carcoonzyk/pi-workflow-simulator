@@ -15,14 +15,13 @@
  * barrel: package exports expose only `.`, `./contracts` and `./package.json` (no report
  * subpath), and no caller invokes a V1 builder.
  */
-export { ARTIFACT_FILE_NAMES, ARTIFACTS_SUBDIR, artifactsRootFor, newRunId, reportLayout, scenarioIdFor, type ArtifactRole, type ReportLayout } from "./layout.ts";
+export { ARTIFACT_FILE_NAMES, ARTIFACTS_SUBDIR, artifactsRootFor, newRunId, reportLayout, scenarioIdFor } from "./layout.ts";
 export {
   SIMULATION_OUTCOME_CATEGORIES,
   categoryForVerdict,
   describeOutcome,
   exitCodeFor,
   refusedOutcome,
-  tallyChecks,
   usageOutcome,
   type CheckTally,
   type SimulationExitCode,

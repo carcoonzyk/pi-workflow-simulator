@@ -11,5 +11,5 @@ export {
   PreflightRefusedError,
   type BuildPreflightInput,
 } from "./build-preflight.ts";
-export { COMPATIBILITY_SOURCE, lockCompatibilitySource, type CompatibilityLock, type CompatibilityLockOptions } from "./compatibility.ts";
+export { type CompatibilityLock, type CompatibilityLockOptions } from "./compatibility.ts";
 

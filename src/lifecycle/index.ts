@@ -12,31 +12,11 @@
  * compiled under `tsconfig.strict.json`.
  */
 export type {
-  CandidateDocument,
-  DocumentTeeth,
-  LifecycleRefusal,
-  LifecycleRefusalCode,
-  LifecycleResult,
-  PromotionFaults,
-  PromotionReceipt,
-  PromotionRequest,
-  PromotionResult,
-  ReviewBinding,
-  ReviewComment,
-  ReviewSource,
   ReviewThreadResult,
-  ScenarioLocator,
-  TeethRerun,
-  TeethRunResult,
-  TeethRunner,
-  TeethTarget,
 } from "./types.ts";
 export { LIFECYCLE_REFUSAL_CODES } from "./types.ts";
-export { refusal } from "./refusal.ts";
-export { loadCandidateDocument } from "./candidate.ts";
 export { assessReview, parseReviewComment, type ReviewGateRequest } from "./review.ts";
 export { checkTeeth, type TeethGateRequest } from "./teeth.ts";
-export { createLocator, scanCandidates, scanCatalog, type LocatorInput, type ScenarioDirectoryEntry } from "./locator.ts";
-export { CATALOG_INDEX_FILE, commitTransaction, stageCatalog, type CommitInput, type StageInput, type StagedCatalog } from "./transaction.ts";
-export { snapshotCatalog, sameSnapshot, type CatalogSnapshot } from "./staging.ts";
+export { createLocator, scanCandidates, scanCatalog, type LocatorInput } from "./locator.ts";
+export { type CommitInput, type StageInput, type StagedCatalog } from "./transaction.ts";
 export { promoteCandidate } from "./promote.ts";

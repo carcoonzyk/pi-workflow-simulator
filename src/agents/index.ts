@@ -12,13 +12,3 @@ export * from "./digest.ts";
 export * from "./name-error.ts";
 export * from "./spawn-budget.ts";
 
-export {
-  findBlockingAgentDiagnostic,
-  resolveAgentName,
-  suggestAgentName,
-} from "../vendor/pi-subagents/agent-names.ts";
-export type {
-  AgentConfig,
-  AgentDiscoveryDiagnostic,
-  AgentSource,
-} from "../vendor/pi-subagents/agent-names.ts";

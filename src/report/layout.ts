@@ -30,8 +30,6 @@ export const ARTIFACT_FILE_NAMES = {
   summary: "summary.md",
 } as const;
 
-export type ArtifactRole = keyof typeof ARTIFACT_FILE_NAMES;
-
 /** Absolute paths of one run's directory and of the three files inside it. */
 export interface ReportLayout {
   readonly dir: string;
