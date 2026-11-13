@@ -16,12 +16,15 @@
  *   read: the actual launches, the target's result view, and the raw calls the
  *   kernel answered from reuse. No clock, no filesystem, no catalog, no kernel.
  *
+ * The record type a *second* evaluator used to return (`PredicateCheckRecord`) left
+ * with that evaluator in pi-workflow-simulator#95 wave 8: the pipeline's own
+ * `CheckRecord` (contracts/scenario.ts) is the only record shape a report consumes.
+ *
  * Versioning is per predicate, not per scenario: a report identifies the
  * assertion *implementation* by `predicateRegistryDigest` (see `registry.ts`)
  * while `scenarioSha256` identifies the rule content (ticket #42).
  */
 import type { CallProjection, ScenarioResultView } from "../contracts/scenario.ts";
-import type { CheckStatus } from "../contracts/verdict.ts";
 import type { ParamIssue, SchemaNode } from "./schema.ts";
 
 /** The five field operations every field-shaped predicate shares (#39 Q3). */
@@ -78,7 +81,7 @@ export interface Participant {
  * Carried as evidence so "reuse is not a launch" is observable rather than
  * asserted: `launch.count` must ignore these records (#39 Q7).
  */
-export interface ReusedRawCall {
+interface ReusedRawCall {
   readonly callId: string;
   readonly launchCallId: string;
   readonly key: string;
@@ -180,15 +183,15 @@ export interface ParticipantsParams {
 
 /** `exists`/`absent` over a *presence* fact (own property), never over a path inside a value. */
 export const PRESENCE_VALUES = ["exists", "absent"] as const;
-export type PresenceParam = (typeof PRESENCE_VALUES)[number];
+type PresenceParam = (typeof PRESENCE_VALUES)[number];
 
 /** The three lifecycle outcomes one actual launch may report (#39 comment 9661 section 2.1). */
 export const LAUNCH_OUTCOMES = ["fulfilled", "pending", "rejected"] as const;
-export type LaunchOutcomeParam = (typeof LAUNCH_OUTCOMES)[number];
+type LaunchOutcomeParam = (typeof LAUNCH_OUTCOMES)[number];
 
 /** The two execution outcomes the target's own result view may report (section 2.3). */
 export const RUN_OUTCOMES = ["completed", "rejected"] as const;
-export type RunOutcomeParam = (typeof RUN_OUTCOMES)[number];
+type RunOutcomeParam = (typeof RUN_OUTCOMES)[number];
 
 /**
  * `launch.lifecycle@1`: the child call's own lifecycle, read from three
@@ -284,15 +287,3 @@ export type PredicateSpecOf<K extends PredicateId> = {
  * whose `name` does not match its `evaluate` params type does not typecheck.
  */
 export type PredicateSpec = { [K in PredicateId]: PredicateSpecOf<K> }[PredicateId];
-
-/**
- * One evaluated check, carrying the predicate identity a ReportV2 check record
- * needs (#39 Resolution section 1: `CheckRecordV2.predicate`).
- */
-export interface PredicateCheckRecord {
-  readonly checkId: string;
-  readonly predicate: PredicateId;
-  readonly status: CheckStatus;
-  readonly message?: string;
-  readonly locator?: CheckLocator;
-}

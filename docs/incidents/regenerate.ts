@@ -29,8 +29,14 @@ import { INDEX_FILE_NAME, incidentFileName, renderIncidentDoc, renderIndex } fro
 /** How a caller rebuilds missing evidence by hand. */
 export const REGENERATE_HINT = "node tools/regenerate-evidence.mjs";
 
-/** Where the rendered pages live. */
-export const DOCS_DIR = join(REPO_ROOT, "docs", "incidents");
+/**
+ * Where the rendered pages live.
+ *
+ * Module-internal since pi-workflow-simulator#95 (wave 10): `writeDocs()` is the entry
+ * the tool calls, and the gate asserts the committed pages against *that* entry rather
+ * than against this directory constant.
+ */
+const DOCS_DIR = join(REPO_ROOT, "docs", "incidents");
 
 /**
  * Hermetic evidence root: agent catalog, empty home, transcripts.
@@ -246,14 +252,14 @@ export async function ensureEvidence(leg: LedgerLeg): Promise<{ readonly report:
   return { report, regenerated };
 }
 
-/** One rendered page. */
-export interface DocFile {
+/** One rendered page; the return shape of {@link renderDocs}, not a publishable type. */
+interface DocFile {
   readonly path: string;
   readonly content: string;
 }
 
 /** The pages the ledger renders, in commit order (incidents first, index last). */
-export function renderDocs(): readonly DocFile[] {
+function renderDocs(): readonly DocFile[] {
   return [
     ...INCIDENTS.map((incident) => ({ path: join(DOCS_DIR, incidentFileName(incident)), content: renderIncidentDoc(incident) })),
     { path: join(DOCS_DIR, INDEX_FILE_NAME), content: renderIndex(INCIDENTS) },

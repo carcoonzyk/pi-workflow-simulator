@@ -24,7 +24,7 @@ import { basename, extname, isAbsolute, join } from "node:path";
 export const ARTIFACTS_SUBDIR = "artifacts/runs";
 
 /** The three files of one run, by role. */
-export const ARTIFACT_FILE_NAMES = {
+const ARTIFACT_FILE_NAMES = {
   report: "report.json",
   trace: "trace.jsonl",
   summary: "summary.md",

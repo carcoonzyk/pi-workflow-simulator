@@ -3,9 +3,10 @@
  * 9661; construction ruling `#63` decision record): `launch.lifecycle@1`,
  * `launch.result@1` and `run.execution@1`.
  *
- * Every assertion here goes through the real pipeline (`compileChecks` ->
- * `evaluateChecks`), so a predicate that is not registered is refused at compile
- * time with its own name - which is exactly the TDD red this file starts from.
+ * Every assertion here goes through the real pipeline (`compileCheckSpecs` ->
+ * `compileJsonChecks`/`runChecks`), so a predicate that is not registered is refused
+ * at compile time with its own name - which is exactly the TDD red this file starts
+ * from.
  *
  * The two cross-predicate guards at the bottom are the permanent teeth against the
  * failure mode that made the eleven-predicate registry look stronger than it was:
@@ -14,12 +15,12 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compileChecks, type CompileIssue } from "../../src/predicates/index.ts";
+import { compileCheckSpecs, type CompileIssue } from "../../src/predicates/index.ts";
 import { call, completed, evidenceOf, failure, passed, rejectedResult, runCheck } from "./fixtures.ts";
 
 /** Compile one check and return the refusals; an accepted check yields none. */
 function refusals(predicate: string, params: unknown): readonly CompileIssue[] {
-  const compiled = compileChecks([{ id: "probe", predicate: predicate as never, params: params as never }]);
+  const compiled = compileCheckSpecs([{ id: "probe", predicate, params }]);
   return compiled.ok ? [] : compiled.issues;
 }
 
@@ -33,7 +34,7 @@ function refusalAt(predicate: string, params: unknown): CompileIssue {
 
 // ---------------------------------------------------------------- launch.lifecycle@1
 
-test("launch.lifecycle@1 positive: fulfilled and pending lifecycle facets", () => {
+test("launch.lifecycle@1 positive: fulfilled and pending lifecycle facets", async () => {
   const evidence = evidenceOf({
     calls: [
       call({ key: "lane-a", openedAt: 1, settledAt: 2, result: { ok: true, output: "done" } }),
@@ -41,50 +42,50 @@ test("launch.lifecycle@1 positive: fulfilled and pending lifecycle facets", () =
       call({ key: "lane-c", openedAt: 4, settledAt: 5, outcome: "rejected", result: undefined }),
     ],
   });
-  passed(runCheck("launch.lifecycle@1", { selector: { key: "lane-a" }, outcome: "fulfilled", settled: true, result: "exists" }, evidence));
-  passed(runCheck("launch.lifecycle@1", { selector: { key: "lane-b" }, outcome: "pending", settled: false, result: "absent" }, evidence));
-  passed(runCheck("launch.lifecycle@1", { selector: { key: "lane-c" }, outcome: "rejected", settled: true, result: "absent" }, evidence));
+  passed(await runCheck("launch.lifecycle@1", { selector: { key: "lane-a" }, outcome: "fulfilled", settled: true, result: "exists" }, evidence));
+  passed(await runCheck("launch.lifecycle@1", { selector: { key: "lane-b" }, outcome: "pending", settled: false, result: "absent" }, evidence));
+  passed(await runCheck("launch.lifecycle@1", { selector: { key: "lane-c" }, outcome: "rejected", settled: true, result: "absent" }, evidence));
 });
 
-test("launch.lifecycle@1 negative: outcome, settlement and own-result mismatches fail independently", () => {
+test("launch.lifecycle@1 negative: outcome, settlement and own-result mismatches fail independently", async () => {
   const pendingEvidence = evidenceOf({ calls: [call({ key: "lane-b", openedAt: 3, settledAt: null, outcome: "pending" })] });
 
   const outcomeMessage = failure(
-    runCheck("launch.lifecycle@1", { selector: { key: "lane-b" }, outcome: "fulfilled", settled: false, result: "absent" }, pendingEvidence),
+    await runCheck("launch.lifecycle@1", { selector: { key: "lane-b" }, outcome: "fulfilled", settled: false, result: "absent" }, pendingEvidence),
   );
   assert.match(outcomeMessage, /outcome/);
   assert.match(outcomeMessage, /pending/);
 
   const settledMessage = failure(
-    runCheck("launch.lifecycle@1", { selector: { key: "lane-b" }, outcome: "pending", settled: true, result: "absent" }, pendingEvidence),
+    await runCheck("launch.lifecycle@1", { selector: { key: "lane-b" }, outcome: "pending", settled: true, result: "absent" }, pendingEvidence),
   );
   assert.match(settledMessage, /settled/);
 
   // A fulfilled launch keeps its child result; claiming it absent is a third, separate failure.
   const settledEvidence = evidenceOf({ calls: [call({ key: "lane-a", openedAt: 1, settledAt: 2, result: { ok: true } })] });
   const resultMessage = failure(
-    runCheck("launch.lifecycle@1", { selector: { key: "lane-a" }, outcome: "fulfilled", settled: true, result: "absent" }, settledEvidence),
+    await runCheck("launch.lifecycle@1", { selector: { key: "lane-a" }, outcome: "fulfilled", settled: true, result: "absent" }, settledEvidence),
   );
   assert.match(resultMessage, /result/);
 
   // Settlement is read from the event, never inferred from the outcome.
   const liar = evidenceOf({ calls: [{ ...call({ key: "lane-a" }), outcome: "fulfilled", settledAt: null }] });
   const inferred = failure(
-    runCheck("launch.lifecycle@1", { selector: { key: "lane-a" }, outcome: "fulfilled", settled: true, result: "exists" }, liar),
+    await runCheck("launch.lifecycle@1", { selector: { key: "lane-a" }, outcome: "fulfilled", settled: true, result: "exists" }, liar),
   );
   assert.match(inferred, /settled/);
 });
 
-test("launch.lifecycle@1 missing: an unknown actual-launch selector fails", () => {
+test("launch.lifecycle@1 missing: an unknown actual-launch selector fails", async () => {
   const evidence = evidenceOf({ calls: [call({ key: "lane-a" })] });
   const message = failure(
-    runCheck("launch.lifecycle@1", { selector: { key: "lane-z" }, outcome: "pending", settled: false, result: "absent" }, evidence),
+    await runCheck("launch.lifecycle@1", { selector: { key: "lane-z" }, outcome: "pending", settled: false, result: "absent" }, evidence),
   );
   assert.match(message, /no actual launch/);
   assert.match(message, /lane-a@1/);
 });
 
-test("launch.lifecycle@1 invalid-params: selector, outcome, settled and result are strict", () => {
+test("launch.lifecycle@1 invalid-params: selector, outcome, settled and result are strict", async () => {
   const base = { selector: { key: "lane-a" }, outcome: "pending", settled: false, result: "absent" };
 
   const unknown = refusalAt("launch.lifecycle@1", { ...base, outcome: "settled" });
@@ -111,7 +112,7 @@ test("launch.lifecycle@1 invalid-params: selector, outcome, settled and result a
 
 // ---------------------------------------------------------------- launch.result@1
 
-test("launch.result@1 positive: reads output and non-output child fields verbatim", () => {
+test("launch.result@1 positive: reads output and non-output child fields verbatim", async () => {
   const evidence = evidenceOf({
     calls: [
       call({ key: "reviewer", openedAt: 1, settledAt: 2, result: { ok: true, output: "VERDICT: PASS", runId: "run-1" } }),
@@ -119,39 +120,39 @@ test("launch.result@1 positive: reads output and non-output child fields verbati
     ],
   });
   const reviewer = { key: "reviewer" };
-  passed(runCheck("launch.result@1", { selector: reviewer, path: "/output", op: "equals", expected: "VERDICT: PASS" }, evidence));
-  passed(runCheck("launch.result@1", { selector: reviewer, path: "/runId", op: "equals", expected: "run-1" }, evidence));
-  passed(runCheck("launch.result@1", { selector: reviewer, path: "/ok", op: "equals", expected: true }, evidence));
-  passed(runCheck("launch.result@1", { selector: { key: "worker" }, path: "/error", op: "equals", expected: "boom" }, evidence));
+  passed(await runCheck("launch.result@1", { selector: reviewer, path: "/output", op: "equals", expected: "VERDICT: PASS" }, evidence));
+  passed(await runCheck("launch.result@1", { selector: reviewer, path: "/runId", op: "equals", expected: "run-1" }, evidence));
+  passed(await runCheck("launch.result@1", { selector: reviewer, path: "/ok", op: "equals", expected: true }, evidence));
+  passed(await runCheck("launch.result@1", { selector: { key: "worker" }, path: "/error", op: "equals", expected: "boom" }, evidence));
 });
 
-test("launch.result@1 negative: unequal fields and present-at-absent paths fail", () => {
+test("launch.result@1 negative: unequal fields and present-at-absent paths fail", async () => {
   const evidence = evidenceOf({ calls: [call({ key: "reviewer", openedAt: 1, settledAt: 2, result: { output: "VERDICT: PASS" } })] });
   const selector = { key: "reviewer" };
 
-  const unequal = failure(runCheck("launch.result@1", { selector, path: "/output", op: "equals", expected: "VERDICT: FAIL" }, evidence));
+  const unequal = failure(await runCheck("launch.result@1", { selector, path: "/output", op: "equals", expected: "VERDICT: FAIL" }, evidence));
   assert.match(unequal, /\/output/);
   assert.match(unequal, /not equal/);
 
-  const present = failure(runCheck("launch.result@1", { selector, path: "/output", op: "absent" }, evidence));
+  const present = failure(await runCheck("launch.result@1", { selector, path: "/output", op: "absent" }, evidence));
   assert.match(present, /exists/);
 });
 
-test("launch.result@1 missing: missing selector or missing whole result fails even for op absent", () => {
+test("launch.result@1 missing: missing selector or missing whole result fails even for op absent", async () => {
   const noSelector = failure(
-    runCheck("launch.result@1", { selector: { key: "ghost" }, path: "/output", op: "absent" }, evidenceOf({ calls: [] })),
+    await runCheck("launch.result@1", { selector: { key: "ghost" }, path: "/output", op: "absent" }, evidenceOf({ calls: [] })),
   );
   assert.match(noSelector, /no actual launch/);
 
   const pending = evidenceOf({ calls: [call({ key: "lane-b", openedAt: 1, settledAt: null, outcome: "pending" })] });
-  const absentOnPending = failure(runCheck("launch.result@1", { selector: { key: "lane-b" }, path: "/output", op: "absent" }, pending));
+  const absentOnPending = failure(await runCheck("launch.result@1", { selector: { key: "lane-b" }, path: "/output", op: "absent" }, pending));
   assert.match(absentOnPending, /no child result/);
 
-  const existsOnPending = failure(runCheck("launch.result@1", { selector: { key: "lane-b" }, path: "/output", op: "exists" }, pending));
+  const existsOnPending = failure(await runCheck("launch.result@1", { selector: { key: "lane-b" }, path: "/output", op: "exists" }, pending));
   assert.match(existsOnPending, /no child result/);
 });
 
-test("launch.result@1 invalid-params: pointer and expected coupling are strict", () => {
+test("launch.result@1 invalid-params: pointer and expected coupling are strict", async () => {
   const selector = { key: "reviewer" };
 
   const badPointer = refusalAt("launch.result@1", { selector, path: "output", op: "equals", expected: "x" });
@@ -173,33 +174,33 @@ test("launch.result@1 invalid-params: pointer and expected coupling are strict",
 
 // ------------------------------------------------------------------ run.execution@1
 
-test("run.execution@1 positive: rejected error without value and completed value without error", () => {
-  passed(runCheck("run.execution@1", { outcome: "rejected", error: "exists", value: "absent" }, evidenceOf({ result: rejectedResult() })));
-  passed(runCheck("run.execution@1", { outcome: "completed", error: "absent", value: "exists" }, evidenceOf({ result: completed({ ok: true }) })));
+test("run.execution@1 positive: rejected error without value and completed value without error", async () => {
+  passed(await runCheck("run.execution@1", { outcome: "rejected", error: "exists", value: "absent" }, evidenceOf({ result: rejectedResult() })));
+  passed(await runCheck("run.execution@1", { outcome: "completed", error: "absent", value: "exists" }, evidenceOf({ result: completed({ ok: true }) })));
 });
 
-test("run.execution@1 negative: execution outcome and presence mismatches fail independently", () => {
+test("run.execution@1 negative: execution outcome and presence mismatches fail independently", async () => {
   const rejected = evidenceOf({ result: rejectedResult() });
 
-  const outcomeMessage = failure(runCheck("run.execution@1", { outcome: "completed", error: "exists", value: "absent" }, rejected));
+  const outcomeMessage = failure(await runCheck("run.execution@1", { outcome: "completed", error: "exists", value: "absent" }, rejected));
   assert.match(outcomeMessage, /outcome/);
   assert.match(outcomeMessage, /rejected/);
 
-  const errorMessage = failure(runCheck("run.execution@1", { outcome: "rejected", error: "absent", value: "absent" }, rejected));
+  const errorMessage = failure(await runCheck("run.execution@1", { outcome: "rejected", error: "absent", value: "absent" }, rejected));
   assert.match(errorMessage, /error/);
 
   const valueMessage = failure(
-    runCheck("run.execution@1", { outcome: "completed", error: "absent", value: "exists" }, evidenceOf({ result: completed() })),
+    await runCheck("run.execution@1", { outcome: "completed", error: "absent", value: "exists" }, evidenceOf({ result: completed() })),
   );
   assert.match(valueMessage, /value/);
 });
 
-test("run.execution@1 missing: required error or value evidence absence fails", () => {
-  const message = failure(runCheck("run.execution@1", { outcome: "rejected", error: "exists", value: "absent" }, evidenceOf({ result: completed({ ok: true }) })));
+test("run.execution@1 missing: required error or value evidence absence fails", async () => {
+  const message = failure(await runCheck("run.execution@1", { outcome: "rejected", error: "exists", value: "absent" }, evidenceOf({ result: completed({ ok: true }) })));
   assert.match(message, /outcome/);
 });
 
-test("run.execution@1 invalid-params: outcome and presence fields are strict", () => {
+test("run.execution@1 invalid-params: outcome and presence fields are strict", async () => {
   const base = { outcome: "completed", error: "absent", value: "exists" };
 
   const badOutcome = refusalAt("run.execution@1", { ...base, outcome: "pending" });
@@ -218,15 +219,15 @@ test("run.execution@1 invalid-params: outcome and presence fields are strict", (
 
 // ------------------------------------------------- cross-predicate guards (permanent)
 
-test("a path-level absent never stands in for a missing result value", () => {
+test("a path-level absent never stands in for a missing result value", async () => {
   const empty = evidenceOf({ result: completed({}) });
-  passed(runCheck("result.field@1", { path: "/x", op: "absent" }, empty), "the path really is absent");
-  const message = failure(runCheck("run.execution@1", { outcome: "completed", error: "absent", value: "absent" }, empty));
+  passed(await runCheck("result.field@1", { path: "/x", op: "absent" }, empty), "the path really is absent");
+  const message = failure(await runCheck("run.execution@1", { outcome: "completed", error: "absent", value: "absent" }, empty));
   assert.match(message, /value/);
 });
 
-test("a pending launch cannot satisfy launch.result absent", () => {
+test("a pending launch cannot satisfy launch.result absent", async () => {
   const pending = evidenceOf({ calls: [call({ key: "lane-b", openedAt: 1, settledAt: null, outcome: "pending" })] });
-  const message = failure(runCheck("launch.result@1", { selector: { key: "lane-b" }, path: "/x", op: "absent" }, pending));
+  const message = failure(await runCheck("launch.result@1", { selector: { key: "lane-b" }, path: "/x", op: "absent" }, pending));
   assert.match(message, /no child result/);
 });

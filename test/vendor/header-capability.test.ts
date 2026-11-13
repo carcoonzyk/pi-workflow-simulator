@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
+import { loadVendorManifest } from "../../src/vendor/manifest.ts";
+import { vendorRepoRoot } from "./root.ts";
 import { newFixture } from "./fixture.ts";
 import {
   availableUpstream,
@@ -27,7 +28,7 @@ import {
  * Every case here rewrites the header of a copied vendored file and re-records
  * its digest (`./fixture.ts`), so the header rule is the only detector left.
  */
-const ROOT = vendorRoot();
+const ROOT = vendorRepoRoot();
 const UPSTREAM = availableUpstream(ROOT);
 const AGENT_NAMES = "src/vendor/pi-subagents/agent-names.ts";
 const EDIT_DISTANCE = "src/vendor/pi-subagents/shared/edit-distance.ts";

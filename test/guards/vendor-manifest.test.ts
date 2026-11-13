@@ -3,16 +3,9 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { VendorManifestEntry } from "../../src/vendor/manifest.ts";
-import {
-  assertVendorManifestComplete,
-  auditVendorManifest,
-  listVendoredFiles,
-  loadVendorManifest,
-  parseVendorManifestEntry,
-  sha256Bytes,
-  vendorRoot,
-} from "../../src/vendor/manifest.ts";
+import { auditVendorManifest, listVendoredFiles, loadVendorManifest, sha256Bytes } from "../../src/vendor/manifest.ts";
 import { provenanceProblems } from "./provenance.ts";
+import { vendorRepoRoot } from "../vendor/root.ts";
 
 /** Temporary fixture root; the design forbids /tmp, so everything lives under /mnt/tmp. */
 const TMP_BASE = "/mnt/tmp";
@@ -69,7 +62,6 @@ test("a complete manifest reconciles with the vendored tree in both directions",
     fixture.addEntry("scripted-workflow.json", entryFor(workflow, "src/workflows/scripted-workflow.ts"));
 
     assert.deepEqual(auditVendorManifest(loadVendorManifest(fixture.root), listVendoredFiles(fixture.root)), []);
-    assert.doesNotThrow(() => assertVendorManifestComplete({ root: fixture.root }));
   } finally {
     fixture.dispose();
   }
@@ -84,7 +76,6 @@ test("an unregistered vendored file is named and fails the completeness gate", (
 
     const problems = auditVendorManifest(loadVendorManifest(fixture.root), listVendoredFiles(fixture.root));
     assert.ok(problems.includes(`vendored file has no manifest entry: ${orphanFile.path}`), problems.join("; "));
-    assert.throws(() => assertVendorManifestComplete({ root: fixture.root }), new RegExp(orphanFile.path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   } finally {
     fixture.dispose();
   }
@@ -148,7 +139,7 @@ test("authored files outside the vendored tree need no manifest entry", () => {
 });
 
 test("the repository vendored tree reconciles with its manifest, digests included", () => {
-  const root = vendorRoot();
+  const root = vendorRepoRoot();
   const entries = loadVendorManifest(root);
   const files = listVendoredFiles(root);
   // One entry per vendored file, in both directions. A1 landed the first copied
@@ -157,7 +148,7 @@ test("the repository vendored tree reconciles with its manifest, digests include
   // honest as each lane adds files.
   assert.equal(files.length, entries.length, "the vendored tree and the manifest must describe the same files");
   assert.deepEqual(provenanceProblems(root), []);
-  assert.doesNotThrow(() => assertVendorManifestComplete({ root }));
+  assert.deepEqual(auditVendorManifest(entries, files), [], "the repository tree and its manifest reconcile in both directions");
 });
 
 test("the repository provenance gate bites: a stale digest fails at the gate entry point", () => {
@@ -174,13 +165,20 @@ test("the repository provenance gate bites: a stale digest fails at the gate ent
       problems.some((problem) => problem.includes("digest mismatch") && problem.includes(file.path)),
       `expected a digest mismatch for ${file.path}, saw ${problems.join("; ")}`,
     );
-    assert.throws(() => assertVendorManifestComplete({ root: fixture.root }), /digest mismatch/u);
+    assert.deepEqual(
+      auditVendorManifest(loadVendorManifest(fixture.root), listVendoredFiles(fixture.root)),
+      [`vendored digest mismatch for ${file.path}: manifest ${sha256Bytes("tampered")}, actual ${file.sha256}`],
+      "the gate's own composition names the stale digest, so a silent pass is impossible",
+    );
   } finally {
     fixture.dispose();
   }
 });
 
-test("malformed entries are rejected at parse time", () => {
+test("malformed entries are rejected by the loader the gate calls", () => {
+  // The parser is module-internal (pi-workflow-simulator#95), so a refusal is asserted
+  // where the gate asks for it: a manifest directory on disk, read by
+  // `loadVendorManifest`. Four malformed shapes, one field each, all named.
   const base = {
     upstreamPath: "src/workflows/a.ts",
     upstreamSha256: sha256Bytes("a"),
@@ -188,9 +186,36 @@ test("malformed entries are rejected at parse time", () => {
     transformedRegion: "import header only",
     vendoredSha256: sha256Bytes("a"),
   };
-  assert.throws(() => parseVendorManifestEntry({ ...base, vendoredSha256: "abc" }, "bad.json"), /sha256/u);
-  assert.throws(() => parseVendorManifestEntry({ ...base, vendoredPath: "src/contracts/verdict.ts" }, "bad.json"), /must live under/u);
-  assert.throws(() => parseVendorManifestEntry({ ...base, transformedRegion: "  " }, "bad.json"), /transformedRegion/u);
-  assert.throws(() => parseVendorManifestEntry("not-an-object", "bad.json"), /must be a JSON object/u);
-  assert.doesNotThrow(() => parseVendorManifestEntry(base, "good.json"));
+  const cases: readonly { readonly name: string; readonly value: unknown; readonly problem: RegExp }[] = [
+    { name: "a short digest", value: { ...base, vendoredSha256: "abc" }, problem: /sha256/u },
+    { name: "an authored path", value: { ...base, vendoredPath: "src/contracts/verdict.ts" }, problem: /must live under/u },
+    { name: "a blank region", value: { ...base, transformedRegion: "  " }, problem: /transformedRegion/u },
+    { name: "a non-object", value: "not-an-object", problem: /must be a JSON object/u },
+  ];
+  for (const entry of cases) {
+    const fixture = makeFixture();
+    try {
+      mkdirSync(join(fixture.root, "src/vendor/manifest"), { recursive: true });
+      writeFileSync(join(fixture.root, "src/vendor/manifest/bad.json"), JSON.stringify(entry.value));
+      assert.throws(
+        () => loadVendorManifest(fixture.root),
+        (error: unknown) => {
+          assert.ok(error instanceof Error);
+          assert.match(error.message, new RegExp(`vendor manifest src/vendor/manifest/bad\\.json: `), `${entry.name}: the refusal must name the file`);
+          assert.match(error.message, entry.problem, entry.name);
+          return true;
+        },
+        entry.name,
+      );
+    } finally {
+      fixture.dispose();
+    }
+  }
+  const good = makeFixture();
+  try {
+    writeFileSync(join(good.root, "src/vendor/manifest/good.json"), JSON.stringify(base));
+    assert.equal(loadVendorManifest(good.root).length, 1, "the same entry parses when it is well formed");
+  } finally {
+    good.dispose();
+  }
 });

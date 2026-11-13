@@ -279,15 +279,15 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/predicates/**/*.ts",
     "src/preflight/compatibility.ts",
     "src/preflight/target.ts",
-    "src/report/build.ts",
+    // pi-workflow-simulator#95 wave 9: the retired ReportV1 builders (build.ts,
+    // summary.ts, write.ts) left the program with the code they contained; the layout,
+    // the outcome vocabulary and trace-file.ts (read by the V2 writer) stay.
     "src/report/index.ts",
     "src/report/layout.ts",
     "src/report/outcome.ts",
-    "src/report/summary.ts",
     "src/report/trace-file.ts",
-    // Lane A4 (#53): ReportV2 keeps the same kernel-free split the V1 builders have.
+    // Lane A4 (#53): ReportV2 keeps the same kernel-free split the V1 builders had.
     "src/report/v2/**/*.ts",
-    "src/report/write.ts",
     "src/scenario/checks.ts",
     // Lane A3 (pi-workflow-simulator#52): the compile layer reads contracts, the
     // A1 JSON loader and the A2 predicate registry only - no vendored byte - so the

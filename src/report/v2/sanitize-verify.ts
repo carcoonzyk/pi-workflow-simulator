@@ -23,8 +23,6 @@ import {
   type SanitizedReportV2,
 } from "./sanitize.ts";
 
-const ROW_PATTERN = /^\| \d+ \| `([^`]+)` \| `([a-z-]+)` \|/u;
-
 function owns(value: unknown, key: string): boolean {
   return isRecord(value) && Object.hasOwn(value, key);
 }
@@ -192,13 +190,3 @@ export function renderRemovedFieldsV2(input: { readonly document: SanitizedRepor
   ].join("\n")}\n`;
 }
 
-/** Reads the rows back out of the written table; a format change is a read-back failure. */
-export function readRemovedFieldRowsV2(markdown: string): readonly { readonly path: string; readonly policy: string }[] {
-  const rows: { path: string; policy: string }[] = [];
-  for (const line of markdown.split("\n")) {
-    const match = ROW_PATTERN.exec(line);
-    const [, path, policy] = match ?? [];
-    if (path !== undefined && policy !== undefined) rows.push({ path, policy });
-  }
-  return rows;
-}

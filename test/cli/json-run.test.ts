@@ -110,33 +110,15 @@ test("a report that cannot be written is exit 4 with the verdict kept and no art
   }
 });
 
-test("a corrupt artifact path is detected by the read-back, not published", async () => {
-  const fixture = fixtureWithDraft();
-  try {
-    const scenarioPath = fixture.base.pathOf(DRAFT);
-    const first = await run(fixture, ["run", scenarioPath, "--cwd", fixture.base.cwd]);
-    assert.ok(first.outcome.artifacts !== null && first.outcome.scenarioIdentity !== null);
-    // A tampered report on disk cannot be re-published: the read-back re-derives the
-    // layout from the report's own identity and refuses a moved file.
-    const report = JSON.parse(readFileSync(first.outcome.artifacts.reportPath, "utf8")) as Record<string, unknown>;
-    const tampered = { ...report, artifacts: { ...(report["artifacts"] as object), reportPath: "/mnt/tmp/elsewhere/report.json" } };
-    writeFileSync(first.outcome.artifacts.reportPath, `${JSON.stringify(tampered, null, 2)}\n`);
-    const layout = reportLayoutV2({
-      root: `${fixture.base.cwd}/artifacts/runs`,
-      identity: first.outcome.scenarioIdentity,
-      targetDigest: String((report["target"] as Record<string, unknown>)["sha256"]),
-      runId: PINNED_RUN_ID,
-    });
-    assert.equal(layout.reportPath, first.outcome.artifacts.reportPath);
-    const { verifyReportV2Artifacts } = await import("../../src/report/v2/write.ts");
-    assert.throws(
-      () => verifyReportV2Artifacts(layout, { layout, report: first.outcome.artifacts === null ? (undefined as never) : (report as never), events: [], summary: "" }),
-      /records|identity|layout/u,
-    );
-  } finally {
-    fixture.dispose();
-  }
-});
+// The read-back refusal "the report names artifacts somewhere else than this run
+// wrote them" used to be driven from here by importing the read-back itself. Since
+// pi-workflow-simulator#95 that function is module-internal (its only caller is the
+// write entry), and the CLI can never hand it a tampered file: the run derives the
+// layout, builds the report and writes it in one call. The same refusal is asserted
+// where a caller can reach it - through `writeReportV2Artifacts` - in
+// test/report/v2-write.test.ts ("the write entry refuses what it cannot read back as
+// the run it just made"), and the identity-directory derivation it guarded is
+// asserted above by "a .scenario.json run lands in the identity directory".
 
 test("a catalogId runs the published bytes and reports sourceKind catalog", async () => {
   const fixture = makeV2Fixture();

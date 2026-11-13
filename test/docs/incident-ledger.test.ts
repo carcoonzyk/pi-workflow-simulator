@@ -32,8 +32,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, dirname, join, relative, sep } from "node:path";
+import { dirname, join, sep } from "node:path";
 import {
   ALL_LEGS,
   INCIDENTS,
@@ -41,13 +42,8 @@ import {
   evidenceRunId,
   relativeReportPath,
 } from "../../docs/incidents/ledger.ts";
-import {
-  DOCS_DIR,
-  REGENERATE_HINT,
-  ensureEvidence,
-  renderDocs,
-} from "../../docs/incidents/regenerate.ts";
-import { MIGRATED_LEGS } from "../../docs/incidents/entries/migrated.ts";
+import { REGENERATE_HINT, ensureEvidence } from "../../docs/incidents/regenerate.ts";
+import { migratedLeg } from "../../docs/incidents/entries/migrated.ts";
 import { sha256Bytes } from "../../src/vendor/manifest.ts";
 import { LEG_ROWS } from "../scenario/r9-r13-pack.ts";
 import { censusLegs, selectionOf, type CensusLeg, type LegCensus } from "./leg-census.ts";
@@ -181,17 +177,41 @@ test("report paths are the production layout's, pinned, and inside the gitignore
   }
 });
 
-test("the committed pages are exactly the ledger's rendering", () => {
-  const docs = renderDocs();
-  for (const doc of docs) {
-    const rel = relative(REPO_ROOT, doc.path);
-    assert.ok(existsSync(doc.path), "missing page " + rel + "; re-run " + REGENERATE_HINT);
-    assert.equal(readFileSync(doc.path, "utf8"), doc.content, "page " + rel + " drifted from the ledger; re-run " + REGENERATE_HINT);
-  }
-  const committed = readdirSync(DOCS_DIR)
+/**
+ * Every committed page, as bytes, keyed by file name.
+ *
+ * The page *set* is read from disk, not from the renderer: that is the direction the
+ * old assertion covered, and it has to survive the renderer becoming module-internal
+ * (pi-workflow-simulator#95 wave 10).
+ */
+function pageSnapshot(): Map<string, string> {
+  const dir = join(REPO_ROOT, "docs", "incidents");
+  const pages = readdirSync(dir)
     .filter((name) => name.endsWith(".md"))
     .sort();
-  assert.deepEqual(committed, docs.map((doc) => basename(doc.path)).sort(), "a stale or orphaned page is still committed under docs/incidents");
+  return new Map(pages.map((name) => [name, readFileSync(join(dir, name), "utf8")]));
+}
+
+test("the committed pages are exactly what the real regenerate entry writes", () => {
+  // The renderer is module-internal now, so the assertion runs through the entry a
+  // human runs: `tools/regenerate-evidence.mjs --docs-only` writes every page from the
+  // ledger. If prose drifted from data, the tool rewrites the file and the snapshot
+  // moves - which is the failure, named per page below. A missing or orphaned page
+  // shows up as a key that only one side has.
+  const before = pageSnapshot();
+  const run = spawnSync(process.execPath, [join(REPO_ROOT, "tools", "regenerate-evidence.mjs"), "--docs-only"], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+  });
+  assert.equal(run.status, 0, "the regenerate entry must succeed: " + (run.stderr || run.stdout));
+  const after = pageSnapshot();
+
+  const added = [...after.keys()].filter((name) => !before.has(name));
+  const removed = [...before.keys()].filter((name) => !after.has(name));
+  assert.deepEqual(added, [], "the ledger renders a page that is not committed; re-run " + REGENERATE_HINT);
+  assert.deepEqual(removed, [], "a stale page is still committed under docs/incidents; re-run " + REGENERATE_HINT);
+  const drifted = [...before.keys()].filter((name) => before.get(name) !== after.get(name));
+  assert.deepEqual(drifted, [], "a page drifted from the ledger and was rewritten; commit the rendering (re-run " + REGENERATE_HINT + ")");
 });
 
 /** The ledger reduced to the census keys: the id it carries and the selection it names. */
@@ -200,20 +220,36 @@ function ledgerCensusRows(): CensusLeg[] {
 }
 
 /**
- * The two authored tables the ledger is built from, reduced to the same keys: the R1-R8
+ * The R1-R8 half, reached through the migration map's own accessor
+ * (pi-workflow-simulator#95 wave 10 made the map module-internal).
+ *
+ * The map is keyed by `scenarios/<incident>/<leg stem>.ts`, so asking the accessor for
+ * the path a ledger leg's **id** implies is exactly the id-vs-key comparison the census
+ * used to make: a renamed leg asks for a key that does not exist, and `migratedLeg`
+ * refuses by name. The row's selection is then compared with the leg's, which is the
+ * selection half.
+ */
+function migrationCensusRows(): CensusLeg[] {
+  const rows: CensusLeg[] = [];
+  for (const incident of INCIDENTS) {
+    for (const leg of incident.legs) {
+      const legacyPath = "scenarios/" + incident.id + "/" + leg.id + ".ts";
+      const row = migratedLeg(legacyPath);
+      assert.equal(row.document, leg.scenarioPath, legacyPath + " is keyed by this id but points at another document");
+      assert.equal(row.caseName, leg.caseName ?? null, legacyPath + " is keyed by this id but selects another case");
+      rows.push({ id: leg.id, document: row.document, caseName: row.caseName });
+    }
+  }
+  return rows;
+}
+
+/**
+ * The authored tables the ledger is built from, reduced to the census keys: the R1-R8
  * migration map (whose key stem *is* the leg id, so the id half is compared there) and
  * the R9-R13 carrier table (a selection with no id: its `carrier` is not the ledger id).
- * Nothing is re-typed here - both halves are read from the tables themselves.
  */
 function tableCensusRows(): CensusLeg[] {
-  return [
-    ...Object.entries(MIGRATED_LEGS).map(([legacyPath, row]) => ({
-      id: basename(legacyPath, ".ts"),
-      document: row.document,
-      caseName: row.caseName,
-    })),
-    ...LEG_ROWS.map((row) => ({ id: null, document: row.document, caseName: row.caseName })),
-  ];
+  return [...migrationCensusRows(), ...LEG_ROWS.map((row) => ({ id: null, document: row.document, caseName: row.caseName }))];
 }
 
 /** Sorted document paths of one side: exactly what the path-set census compared, and no more. */
@@ -239,9 +275,21 @@ test("the ledger and the two authored tables cover the same legs, by id and by s
   assert.deepEqual(census.mismatchedIds, [], "a leg's id is not the id its table keys it by: " + JSON.stringify(census.mismatchedIds));
   assert.equal(
     census.idChecked,
-    Object.keys(MIGRATED_LEGS).length,
+    migrationCensusRows().length,
     "every migration-map row must join a ledger leg, or the id half of the census compares nothing",
   );
+  assert.ok(census.idChecked > 0, "an id census over zero legs compares nothing");
+});
+
+test("the migration map refuses a path it does not key, by name", () => {
+  // The map is module-internal, so this refusal is the only way the census can be told
+  // that a leg's id is not the stem its row is keyed by; it has to bite.
+  assert.throws(
+    () => migratedLeg("scenarios/r1/not-a-ledger-leg.ts"),
+    /has no migrated catalog document/u,
+    "an unkeyed legacy path must be refused by name, not answered with undefined",
+  );
+  assert.throws(() => migratedLeg("scenarios/r99/defect-retry-loses-context.ts"), /has no migrated catalog document/u);
 });
 
 test("positive control: a repeated id, a fabricated leg and a renamed table row are each named", () => {

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import { buildReportV2 } from "../../src/report/v2/build.ts";
-import { readRemovedFieldRowsV2, renderRemovedFieldsV2, validateSanitizedReportV2 } from "../../src/report/v2/sanitize-verify.ts";
+import { renderRemovedFieldsV2, validateSanitizedReportV2 } from "../../src/report/v2/sanitize-verify.ts";
+import { readRemovedFieldRows } from "./sanitize-rows.ts";
 import { sanitizeReportV2 } from "../../src/report/v2/sanitize.ts";
 import type { ReportV2 } from "../../src/report/v2/types.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
@@ -159,7 +160,7 @@ test("the export documents what it deleted and why it is not evidence", async ()
     const markdown = renderRemovedFieldsV2({ document: built.sanitized.document, removals: built.sanitized.removals });
     assert.match(markdown, /^# Removed fields/u);
     assert.ok(markdown.includes("not evidence"));
-    const rows = readRemovedFieldRowsV2(markdown);
+    const rows = readRemovedFieldRows(markdown);
     assert.deepEqual(
       rows.map((row) => row.path),
       built.sanitized.removals.map((removal) => removal.path),

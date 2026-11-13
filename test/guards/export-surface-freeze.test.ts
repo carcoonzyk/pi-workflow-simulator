@@ -94,6 +94,13 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
   assert.equal(report.diff.status, "applied", `the classification must run: ${report.diff.reason}`);
   assert.equal(report.registry.ok, true);
   assert.equal(report.fingerprint.ok, true);
+  // The live tree's terminal state (pi-workflow-simulator#95, last wave). These are the
+  // only assertions in the suite that name *this repository's* population rather than a
+  // mechanism: a stray identity cannot hide behind "classified somewhere".
+  assert.equal(report.summary.unclassified, 0, "an identity the census cannot place is not a zero, it is an unread result");
+  assert.equal(report.summary.newFindings, 0, "an identity outside the ledger is new debt, never a rounding error");
+  assert.equal(report.summary.newProfile, 0, "a default-only finding spreading into production is new debt too");
+  assert.equal(report.summary.contractExpansion, 0, "an unaudited export on the published surface is a contract change, not cleanup");
 
   for (const profile of PROFILES) {
     assert.equal(report.census.runs[profile]?.status, "measured", `${profile} must be measured, never short-circuited`);
@@ -148,6 +155,34 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
   if (existsSync(join(REPO_ROOT, ".git"))) {
     assert.equal(anchor?.status, "ok", "in a git checkout the frozen baseline must be anchored to its committed copy");
   }
+});
+
+/**
+ * The two identities the #95 freeze could not close inside the lane's file domain.
+ *
+ * Both are `production-unreached`: real `src/` consumers, reached from library barrels
+ * (`src/dedupe/index.ts`, `src/lifecycle/index.ts`) that are not production entries.
+ * Closing them means adding those barrels as knip entries - a census-input change in
+ * `knip.json`, outside the lane's file domain, already measured as a net regression
+ * (+23 findings, #100) and refused. Naming them here is the strongest truthful terminal
+ * assertion: a third actionable identity fails, and one of these two disappearing
+ * without a re-signed ledger fails the freeze above (STALE_BASELINE).
+ */
+const CROSS_DOMAIN_RESIDUAL = [
+  "exports:src/predicates/digest.ts#sha256Hex",
+  "exports:src/scenario/compile/build.ts#buildScenarioPack",
+] as const;
+
+test("the only actionable identities on the live tree are the two declared cross-domain residuals", () => {
+  const report = expectReport(runEntry({ root: REPO_ROOT, reportPath: join(SANDBOX, "actionable.json") }));
+  const actionable = report.census.findings
+    .filter((finding) => finding.classification === "actionable")
+    .map((finding) => finding.identity)
+    .sort();
+  assert.deepEqual(actionable, [...CROSS_DOMAIN_RESIDUAL], "the actionable set is the declared residual, exactly");
+  assert.equal(report.summary.actionable, actionable.length, "the summary counts the same population this test enumerated");
+  assert.equal(report.registry.counts.publicContract, 21, "the published contract entries are audited, not inferred");
+  assert.equal(report.registry.counts.exceptions, 2, "no new exception may be pre-authorised by a cleanup wave");
 });
 
 test("every baseline line still matches a live finding with exactly the reviewed profiles", () => {
@@ -244,21 +279,20 @@ test("vendor parity is derived from the ADR boundary and does not swallow author
   assert.deepEqual(underVendor, [], "a vendored identity must be classified by parity, never frozen as debt");
   // Authored glue under src/vendor/ is debt, not vendored parity: ADR-001 decision 3 bounds the
   // authored tree to `src/vendor/pi-subagents/**`, and the manifest's parity prefix is that tree
-  // only. The #93 D2 wave removed the three unused glue exports (VENDOR_MANIFEST_DIR,
-  // VENDOR_TREE_DIR, VendorEntryRole), so what stays frozen is the *named* survivor set.
-  // Pinning names, not a count: `length === 3` would accept swapping one glue identity for
-  // another, which is the laundering this guard exists to stop.
+  // only.
+  //
+  // #93 narrowed VENDOR_MANIFEST_DIR / VENDOR_TREE_DIR / VendorEntryRole, and the #95 vendor wave
+  // closed the last three (assertVendorManifestComplete retired as a dead wrapper;
+  // parseVendorManifestEntry / vendorRoot narrowed to module scope, with the suite deriving its
+  // own root). The named survivor set is therefore **empty** - not a count of zero, which would
+  // accept a swap: any authored-glue identity reappearing is a new finding by construction.
   const manifestGlue = records
     .map((record) => record.identity)
     .filter((identity) => identity.startsWith("exports:src/vendor/manifest.ts#") || identity.startsWith("types:src/vendor/manifest.ts#"))
     .sort();
   assert.deepEqual(
     manifestGlue,
-    [
-      "exports:src/vendor/manifest.ts#assertVendorManifestComplete",
-      "exports:src/vendor/manifest.ts#parseVendorManifestEntry",
-      "exports:src/vendor/manifest.ts#vendorRoot",
-    ],
-    "authored glue inside src/vendor/ is debt, not vendored parity; the frozen survivors are named, not counted",
+    [],
+    "authored glue inside src/vendor/ is debt, not vendored parity; the survivor set is empty and named exactly",
   );
 });

@@ -2,12 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { listVendoredFiles, loadVendorManifest, vendorRoot } from "../../src/vendor/manifest.ts";
+import { listVendoredFiles, loadVendorManifest } from "../../src/vendor/manifest.ts";
+import { vendorRepoRoot } from "../vendor/root.ts";
 import { SCENARIO_LOADER_SITES, scanAuthoredSources, scanSource } from "./dispatch-scanner.ts";
 
 /** Temporary fixture roots; the design forbids /tmp, so everything lives under /mnt/tmp. */
 const TMP_BASE = "/mnt/tmp";
-const ROOT = vendorRoot();
+const ROOT = vendorRepoRoot();
 
 /** A manifest entry as the scanner sees it: the rule decides which lines are authored. */
 function manifestEntry(entry: {

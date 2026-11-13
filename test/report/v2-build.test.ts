@@ -4,7 +4,7 @@ import { PREDICATE_REGISTRY } from "../../src/predicates/index.ts";
 import type { PreflightResult } from "../../src/contracts/preflight.ts";
 import { buildReportV2 } from "../../src/report/v2/build.ts";
 import { scenarioRefSlug } from "../../src/report/v2/layout.ts";
-import { buildPreflightV2, validatePreflightV2 } from "../../src/report/v2/preflight.ts";
+import { validatePreflightV2 } from "../../src/report/v2/preflight.ts";
 import type { ReportInputV2, ReportV2 } from "../../src/report/v2/types.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { DRAFT_SINGLE, makeV2Fixture } from "./v2-fixtures.ts";
@@ -181,7 +181,11 @@ test("the preflight keeps its V1 evidence and replaces only the scenario half", 
   try {
     fixture.base.write(DRAFT_SINGLE, fixture.base.single());
     const input = await fixture.reportInput(DRAFT_SINGLE);
-    const converted = buildPreflightV2(input.preflight, input.identity);
+    // The composition is asserted on the only producer of a ReportV2: the assembly
+    // itself (pi-workflow-simulator#95). A standalone "convert a V1 preflight"
+    // helper had no production caller, and asserting through it made the tested
+    // bytes a second definition of the substitution.
+    const converted = buildReportV2(input).preflight;
     assert.deepEqual(converted.scenario, input.identity);
     const { scenario: _v1Scenario, ...v1Rest } = input.preflight;
     const { scenario: _v2Scenario, ...v2Rest } = converted;

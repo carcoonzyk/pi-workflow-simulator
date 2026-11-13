@@ -50,8 +50,12 @@ export interface ReportCheckV2 {
  * Preflight for a JSON run: the same evidence as {@link PreflightResult}, with the
  * scenario half replaced by the v2 identity. Nothing else changes, which is why the
  * V1 validator still guards every shared field (see `preflight.ts`).
+ *
+ * Module-internal since pi-workflow-simulator#95: deleting the standalone preflight
+ * conversion (its only importer) left this alias with exactly one reader, the
+ * `ReportV2` field below, so the export was a second name for a fact nobody imports.
  */
-export type PreflightResultV2 = Omit<PreflightResult, "scenario"> & {
+type PreflightResultV2 = Omit<PreflightResult, "scenario"> & {
   readonly scenario: JsonScenarioIdentityV2;
 };
 

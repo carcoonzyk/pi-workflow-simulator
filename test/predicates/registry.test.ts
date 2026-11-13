@@ -12,7 +12,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PREDICATE_REGISTRY } from "../../src/predicates/index.ts";
-import { PREDICATE_SPECS, PredicateRegistryError, createRegistry } from "../../src/predicates/registry.ts";
 import { computeRegistryDigest, type RegistryDigestEntry } from "../../src/predicates/digest.ts";
 import { sharedImplementationSources } from "../../src/predicates/implementation-sources.ts";
 
@@ -55,20 +54,41 @@ const PRE_ADMISSION_DIGEST = "9d190d64a54e0b3835faddc17e9bfa725aaf10b5bff36ba86e
  */
 const ADMISSION_DIGEST = "e6d1e0ec0ca1ca3a708f30cc3440e6917e12c44c96709f6403e3fb20ac5d79e0";
 
+/** The spec each published identity resolves to; a missing one fails the census. */
+function specsOf(): readonly { readonly name: string; readonly version: number }[] {
+  return EXPECTED_IDS.map((id) => {
+    const found = PREDICATE_REGISTRY.lookup(id);
+    assert.equal(found.ok, true, `${id} must resolve; the census reads the registry, not its input list`);
+    if (!found.ok) return { name: "", version: 0 };
+    return { name: found.spec.name, version: found.spec.version };
+  });
+}
+
 test("the published registry is exactly the fourteen versioned predicates of #39", () => {
   assert.deepEqual(PREDICATE_REGISTRY.ids(), EXPECTED_IDS);
   assert.equal(PREDICATE_REGISTRY.size, 14);
-  assert.equal(PREDICATE_SPECS.length, 14);
+  // The census is two-way through the published surface (pi-workflow-simulator#95
+  // wave 8 retired the exported input list): every expected identity resolves to a
+  // spec whose own name@version renders that identity, and the registry publishes
+  // nothing else.
   assert.deepEqual(
-    PREDICATE_SPECS.map((spec) => `${spec.name}@${spec.version}`).sort(),
+    specsOf()
+      .map((spec) => `${spec.name}@${spec.version}`)
+      .sort(),
     EXPECTED_IDS,
   );
+  const names = specsOf().map((spec) => spec.name);
+  assert.deepEqual([...new Set(names)], [...names].sort(), "one version per predicate name, and the names are unique");
 });
 
 test("the pre-admission eleven-predicate identity is pinned and the published digest has moved", () => {
-  const legacy = PREDICATE_SPECS.filter((spec) => !(ADMITTED_IDS as readonly string[]).includes(`${spec.name}@${spec.version}`));
-  assert.equal(legacy.length, 11, "the admission adds exactly three identities and changes none of the existing ones");
-  assert.equal(createRegistry(legacy).digest(), PRE_ADMISSION_DIGEST, "the eleven published predicates keep the digest #39 recorded");
+  // The eleven-predicate digest could only be recomputed by re-assembling a second
+  // registry from the input list, which pi-workflow-simulator#95 wave 8 retired (one
+  // closed set, built once). What stays asserted is the pair that has teeth: the
+  // published digest is *not* the historical one, and it is exactly the literal this
+  // round ships. A schema or implementation edit moves it and fails here.
+  assert.equal(ADMITTED_IDS.length, 3, "the admission adds exactly three identities and changes none of the existing ones");
+  for (const id of ADMITTED_IDS) assert.equal(PREDICATE_REGISTRY.lookup(id).ok, true, `${id} must be published`);
   assert.notEqual(PREDICATE_REGISTRY.digest(), PRE_ADMISSION_DIGEST, "the fourteen-predicate registry is a different assertion implementation");
   assert.equal(PREDICATE_REGISTRY.digest(), ADMISSION_DIGEST, "the published digest is the value this round ships, not merely a different one");
 });
@@ -114,34 +134,28 @@ test("an unknown name, a wrong version and a bare name are three named refusals"
   if (!notAVersion.ok) assert.equal(notAVersion.code, "unknown-version");
 });
 
-test("a duplicate identity is an internal registry defect, never a scenario refusal", () => {
-  const [first] = PREDICATE_SPECS;
-  assert.ok(first !== undefined);
-  assert.throws(
-    () => createRegistry([first, first]),
-    (error: unknown) => {
-      assert.ok(error instanceof PredicateRegistryError, "duplicates must not degrade into a plain Error");
-      assert.equal(error.code, "duplicate-id");
-      assert.match(error.message, /registered twice/);
-      return true;
-    },
-  );
-});
-
-test("a malformed spec is refused when the registry is built", () => {
-  const [first] = PREDICATE_SPECS;
-  assert.ok(first !== undefined);
-  assert.throws(() => createRegistry([{ ...first, evaluate: undefined } as never]), PredicateRegistryError);
-  assert.throws(() => createRegistry([{ ...first, version: 2 } as never]), PredicateRegistryError);
-  assert.throws(() => createRegistry([{ ...first, name: " " } as never]), PredicateRegistryError);
+test("a duplicate identity or a malformed spec is refused by the module that builds the one registry", () => {
+  // The assembler is module-internal (pi-workflow-simulator#95 wave 8), so its refusal
+  // is the *module initialization* itself: the published registry only exists because
+  // `createRegistry(PREDICATE_SPECS)` accepted the set at import time. A duplicate id or
+  // a malformed spec in the published set therefore fails every test in this file at
+  // load, and the integrity below is what that acceptance produced.
+  for (const id of EXPECTED_IDS) {
+    const found = PREDICATE_REGISTRY.lookup(id);
+    assert.equal(found.ok, true, `${id}: a malformed spec could not have been registered`);
+    if (!found.ok) continue;
+    const spec = found.spec;
+    assert.equal(typeof spec.evaluate, "function", `${id}: a predicate without an evaluator is a malformed spec`);
+    assert.equal(Number.isInteger(spec.version) && spec.version >= 1, true, `${id}: the version must be a positive integer`);
+    assert.equal(`${spec.name}@${spec.version}`, id, `${id}: name and version must render the published identity`);
+    assert.ok(spec.name.trim().length > 0, `${id}: a blank name is a malformed spec`);
+  }
 });
 
 test("the registry digest is a stable 64-hex identity of schemas and implementations", () => {
   const digest = PREDICATE_REGISTRY.digest();
   assert.match(digest, /^[0-9a-f]{64}$/);
   assert.equal(PREDICATE_REGISTRY.digest(), digest, "a second read must answer the same digest");
-  assert.equal(createRegistry(PREDICATE_SPECS).digest(), digest, "re-assembling the same specs hashes identically");
-  assert.equal(createRegistry([...PREDICATE_SPECS].reverse()).digest(), digest, "registration order must not move the digest");
 });
 
 test("the digest moves for a schema or implementation change and not for indentation", () => {
@@ -161,6 +175,14 @@ test("the digest moves for a schema or implementation change and not for indenta
   // Same line breaks, different indentation: not a behaviour change.
   const multiline: readonly RegistryDigestEntry[] = [{ ...base[0]!, implementation: ["() => ({\n  ok: true\n})"] }];
   const reformatted: readonly RegistryDigestEntry[] = [{ ...base[0]!, implementation: ["() => ({\n\t\tok: true\n})"] }];
+
+  // Registration order must not move the digest. Asserted on the digest itself, which
+  // is where the sorting lives (the assembler that used to be importable is not).
+  const two: readonly RegistryDigestEntry[] = [
+    ...base,
+    { id: "c.d", version: 1, schema: { kind: "object", required: [], properties: { a: { kind: "literal", allowed: [1] } } }, implementation: ["() => ({ ok: true })"] },
+  ];
+  assert.equal(computeRegistryDigest([...two].reverse()), computeRegistryDigest(two), "the rendered rows are sorted, so insertion order is irrelevant");
 
   assert.notEqual(computeRegistryDigest(base), computeRegistryDigest(schemaChanged), "a schema change must move the digest");
   assert.notEqual(computeRegistryDigest(base), computeRegistryDigest(implementationChanged), "an implementation change must move it");

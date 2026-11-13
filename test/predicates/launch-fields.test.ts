@@ -23,7 +23,7 @@ function taskWithTwoLedgers(): string {
   ].join("\n");
 }
 
-test("launch.param asserts over a launch's raw params with the shared FieldAssertion", () => {
+test("launch.param asserts over a launch's raw params with the shared FieldAssertion", async () => {
   const evidence = evidenceOf({
     calls: [
       call({
@@ -34,63 +34,63 @@ test("launch.param asserts over a launch's raw params with the shared FieldAsser
       }),
     ],
   });
-  passed(runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/agent", op: "equals", expected: "worker" }, evidence));
-  passed(runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/args/lanes", op: "length", expected: 2 }, evidence));
-  passed(runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/timeout", op: "absent" }, evidence));
+  passed(await runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/agent", op: "equals", expected: "worker" }, evidence));
+  passed(await runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/args/lanes", op: "length", expected: 2 }, evidence));
+  passed(await runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/timeout", op: "absent" }, evidence));
   const message = failure(
-    runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/agent", op: "equals", expected: "reviewer" }, evidence),
+    await runCheck("launch.param@1", { selector: { key: "lane-a" }, path: "/agent", op: "equals", expected: "reviewer" }, evidence),
   );
   assert.match(message, /lane-a@1/);
   assert.match(message, /\/agent/);
 });
 
-test("launch.param names a missing launch and lists what did launch", () => {
+test("launch.param names a missing launch and lists what did launch", async () => {
   const evidence = evidenceOf({ calls: [call({ key: "lane-a", openedAt: 1, settledAt: 2 })] });
-  const message = failure(runCheck("launch.param@1", { selector: { key: "lane-b" }, path: "/agent", op: "exists" }, evidence));
+  const message = failure(await runCheck("launch.param@1", { selector: { key: "lane-b" }, path: "/agent", op: "exists" }, evidence));
   assert.match(message, /no actual launch matches lane-b@1/);
   assert.match(message, /lane-a@1/);
 });
 
-test("launch.task.json reads the JSON after the last marker only", () => {
+test("launch.task.json reads the JSON after the last marker only", async () => {
   const evidence = evidenceOf({ calls: [launchedWithTask("lane-b", taskWithTwoLedgers())] });
-  passed(runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0/lane", op: "equals", expected: "stale" }, evidence));
+  passed(await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0/lane", op: "equals", expected: "stale" }, evidence));
   const stale = failure(
-    runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0/lane", op: "equals", expected: "lane-a" }, evidence),
+    await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0/lane", op: "equals", expected: "lane-a" }, evidence),
   );
   assert.match(stale, /not-equal|is not equal/, "the quoted older ledger must not be read as the current one");
-  passed(runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0/ok", op: "equals", expected: false }, evidence));
+  passed(await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0/ok", op: "equals", expected: false }, evidence));
 });
 
-test("launch.task.json reads exactly one line, so a multi-line body is malformed", () => {
+test("launch.task.json reads exactly one line, so a multi-line body is malformed", async () => {
   const evidence = evidenceOf({ calls: [launchedWithTask("lane-b", `${MARKER}\n{"lane":"a"}\n`)] });
   const message = failure(
-    runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/lane", op: "equals", expected: "a" }, evidence),
+    await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/lane", op: "equals", expected: "a" }, evidence),
   );
   assert.match(message, /malformed JSON/);
 });
 
-test("a missing marker and malformed JSON fail; neither becomes an evaluator error", () => {
+test("a missing marker and malformed JSON fail; neither becomes an evaluator error", async () => {
   const noMarker = evidenceOf({ calls: [launchedWithTask("lane-b", "no ledger here at all")] });
   const missing = failure(
-    runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0", op: "exists" }, noMarker),
+    await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/0", op: "exists" }, noMarker),
   );
   assert.match(missing, /carried no .*RESUME_LEDGER/);
 
   const malformed = evidenceOf({ calls: [launchedWithTask("lane-b", `${MARKER}{not json`)] });
   const message = failure(
-    runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/x", op: "exists" }, malformed),
+    await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/x", op: "exists" }, malformed),
   );
   assert.match(message, /malformed JSON/);
 
   const truncated = evidenceOf({ calls: [launchedWithTask("lane-b", `prose ${MARKER}`)] });
-  const empty = failure(runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/x", op: "exists" }, truncated));
+  const empty = failure(await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/x", op: "exists" }, truncated));
   assert.match(empty, /malformed JSON/);
 });
 
-test("a task that is not a string is a failed check, not a thrown TypeError", () => {
+test("a task that is not a string is a failed check, not a thrown TypeError", async () => {
   const evidence = evidenceOf({ calls: [launchedWithTask("lane-b", ["not", "a", "string"])] });
   const message = failure(
-    runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/x", op: "exists" }, evidence),
+    await runCheck("launch.task.json@1", { selector: { key: "lane-b" }, marker: MARKER, path: "/x", op: "exists" }, evidence),
   );
   assert.match(message, /a string/, "the message names the shape it needed");
   assert.match(message, /array/);

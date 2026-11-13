@@ -7,13 +7,17 @@
  * surfaces call, so a report can never be assembled from a second, parallel run.
  *
  * Since the hard cutover (pi-workflow-simulator#68) no production *code path* produces a
- * ReportV1 any more: new runs only ever write ReportV2. The V1 builders (`build.ts`,
- * `summary.ts`, `trace-file.ts`, `write.ts`) stay re-exported because the frozen V1
- * *contract* and the sanitizer's read-back still name their types, and
- * `test/fixtures/legacy-sanitize/` plus `scripts/legacy/sanitize-report-v1.mjs` keep the
- * old evidence readable. The retirement is enforced by the reachable surface, not by this
- * barrel: package exports expose only `.`, `./contracts` and `./package.json` (no report
- * subpath), and no caller invokes a V1 builder.
+ * ReportV1 any more: new runs only ever write ReportV2. The V1 *builders* are gone as of
+ * pi-workflow-simulator#95 (wave 9): `buildReportV1`, `renderSummary` and
+ * `writeReportArtifacts` had no production caller, so they and their three re-export
+ * edges were deleted. What stays is the part that is still load-bearing:
+ *
+ * - `src/contracts/report.ts` - the frozen V1 contract shape;
+ * - `src/report/layout.ts`, `outcome.ts`, `trace-file.ts` - the layout and outcome
+ *   vocabulary the JSON entry and the docs ledger use (`trace-file.ts` is read by
+ *   `src/report/v2/write.ts`);
+ * - `scripts/legacy/sanitize-report-v1.mjs` plus `test/fixtures/legacy-sanitize/` - the
+ *   retired evidence stays readable without the product being able to produce it.
  */
 
 export {
@@ -23,6 +27,3 @@ export {
   type SimulationExitCode,
   type SimulationOutcome,
 } from "./outcome.ts";
-export { buildReportV1 } from "./build.ts";
-export { renderSummary } from "./summary.ts";
-export { writeReportArtifacts } from "./write.ts";

@@ -4,7 +4,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runCli } from "./cli-harness.ts";
 import { sanitizeMain } from "../../src/cli/sanitize.ts";
-import { readRemovedFieldRowsV2, validateSanitizedReportV2 } from "../../src/report/v2/sanitize-verify.ts";
+import { validateSanitizedReportV2 } from "../../src/report/v2/sanitize-verify.ts";
+import { readRemovedFieldRows } from "../report/sanitize-rows.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { DRAFT_SINGLE, makeV2Fixture, PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";
 
@@ -62,7 +63,7 @@ test("a ReportV2 is exported by deletion, and the copy is not evidence", async (
     assert.equal(validateReportV2(document).valid, false, "a shared copy never validates as a report");
     assert.equal(document["sanitized"], true);
     assert.equal(document["sourceReportSchemaVersion"], 2);
-    const rows = readRemovedFieldRowsV2(readFileSync(fieldsPath, "utf8"));
+    const rows = readRemovedFieldRows(readFileSync(fieldsPath, "utf8"));
     assert.ok(rows.length > 0);
     assert.deepEqual(
       validateSanitizedReportV2(document, rows.map((row) => ({ path: row.path, policy: row.policy as "local-path" | "free-text-task" }))).problems,
