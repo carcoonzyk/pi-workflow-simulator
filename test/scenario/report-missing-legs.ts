@@ -21,7 +21,7 @@
  * quietly shrinking the domain.
  */
 import { readFileSync } from "node:fs";
-import { PACKAGE_ROOT } from "../../src/catalog/index.ts";
+import { PACKAGE_ROOT } from "../../src/catalog/paths.ts";
 import type { JsonScenarioTeeth } from "../../src/scenario/json/types.ts";
 import { packagePath, productLocator } from "./r14-r15-pack.ts";
 

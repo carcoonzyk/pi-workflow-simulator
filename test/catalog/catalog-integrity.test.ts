@@ -3,18 +3,13 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import {
-  CATALOG_INDEX_FILE, CATALOG_SUBDIR,
-  catalogDocuments, catalogIndexPathFor, catalogRootFor, parseCatalogIndex,
-  renderCatalogIndex,
-  verifyCatalogIndex,
-  writeCatalogIndex,
-  type CatalogIndex,
-  type CatalogIndexEntry,
-  type CatalogIndexVerification,
-  type CatalogIndexWriteResult,
-} from "../../src/catalog/index.ts";
-import { buildCatalogIndex } from "../../src/catalog/build.ts";
+import { CATALOG_INDEX_FILE, CATALOG_SUBDIR, type CatalogIndex, type CatalogIndexEntry } from "../../src/catalog/types.ts";
+import { catalogDocuments } from "../../src/catalog/documents.ts";
+import { catalogIndexPathFor, catalogRootFor } from "../../src/catalog/paths.ts";
+import { parseCatalogIndex } from "../../src/catalog/document.ts";
+import { buildCatalogIndex, renderCatalogIndex } from "../../src/catalog/build.ts";
+import { verifyCatalogIndex, type CatalogIndexVerification } from "../../src/catalog/integrity.ts";
+import { writeCatalogIndex, type CatalogIndexWriteResult } from "../../src/catalog/write.ts";
 import { compileScenarioCase } from "../../src/scenario/compile/index.ts";
 import { CATALOG_INDEX_RELATIVE, catalogEvidence, makeV2Fixture, type V2Fixture } from "../report/v2-fixtures.ts";
 

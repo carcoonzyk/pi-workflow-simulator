@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
-import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
+import { PACKAGE_ROOT } from "../../src/catalog/paths.ts";
+import { resolveCatalogReference } from "../../src/catalog/resolve.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import { failedChecksOf, makeRunRoot, packagePath, productLocator, ran } from "./r14-r15-pack.ts";
 

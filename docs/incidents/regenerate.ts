@@ -21,7 +21,7 @@ import { simulateJson } from "../../src/cli/json-simulation.ts";
 import type { SimulationVerdict } from "../../src/contracts/verdict.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
-import { categoryForVerdict, exitCodeFor, type SimulationOutcome } from "../../src/report/index.ts";
+import { categoryForVerdict, exitCodeFor, type SimulationOutcome } from "../../src/report/outcome.ts";
 import { INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, isJsonLeg, reportPathOf } from "./ledger.ts";
 import type { LedgerLeg } from "./types.ts";
 import { INDEX_FILE_NAME, incidentFileName, renderIncidentDoc, renderIndex } from "./render.ts";

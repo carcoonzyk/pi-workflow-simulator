@@ -17,9 +17,7 @@
  */
 
 export {
-  categoryForVerdict,
   describeOutcome,
-  exitCodeFor,
   refusedOutcome,
   usageOutcome,
   type SimulationExitCode,

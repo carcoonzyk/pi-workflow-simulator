@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { PACKAGE_ROOT, resolveCatalogReference } from "../../src/catalog/index.ts";
+import { PACKAGE_ROOT } from "../../src/catalog/paths.ts";
+import { resolveCatalogReference } from "../../src/catalog/resolve.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import { ROOT, makeRunRoot, packagePath, ran } from "./r14-r15-pack.ts";
 import {

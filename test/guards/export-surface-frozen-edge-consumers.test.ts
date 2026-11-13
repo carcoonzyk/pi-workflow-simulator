@@ -36,28 +36,13 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "artifacts", ".git"]);
  * They are frozen debt for the #95 waves, not a licence: the census now sees them.
  */
 const TEST_ONLY_EDGES = [
-  "exports:src/catalog/index.ts#CATALOG_INDEX_FILE",
   "exports:src/catalog/index.ts#CATALOG_INDEX_USAGE",
-  "exports:src/catalog/index.ts#CATALOG_SUBDIR",
-  "exports:src/catalog/index.ts#PACKAGE_ROOT",
-  "exports:src/catalog/index.ts#catalogDocuments",
-  "exports:src/catalog/index.ts#catalogIndexPathFor",
-  "exports:src/catalog/index.ts#catalogRootFor",
-  "exports:src/catalog/index.ts#parseCatalogIndex",
-  "exports:src/catalog/index.ts#renderCatalogIndex",
-  "exports:src/catalog/index.ts#resolveCatalogReference",
   "exports:src/catalog/index.ts#runCatalogIndexCommand",
-  "exports:src/catalog/index.ts#verifyCatalogIndex",
-  "exports:src/catalog/index.ts#writeCatalogIndex",
   "exports:src/predicates/index.ts#compileChecks",
   "exports:src/predicates/index.ts#evaluateChecks",
   "exports:src/report/index.ts#buildReportV1",
   "exports:src/report/index.ts#renderSummary",
   "exports:src/report/index.ts#writeReportArtifacts",
-  "types:src/catalog/index.ts#CatalogIndex",
-  "types:src/catalog/index.ts#CatalogIndexEntry",
-  "types:src/catalog/index.ts#CatalogIndexVerification",
-  "types:src/catalog/index.ts#CatalogIndexWriteResult",
 ].sort();
 
 interface Record_ {
