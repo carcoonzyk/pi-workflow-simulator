@@ -15,7 +15,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PREDICATE_REGISTRY } from "../../src/predicates/index.ts";
-import { LAUNCH_OUTCOMES, PRESENCE_VALUES, RUN_OUTCOMES, type LaunchLifecycleParams, type LaunchOutcomeParam, type PresenceParam, type RunExecutionParams, type RunOutcomeParam } from "../../src/predicates/types.ts";
+import {
+  LAUNCH_OUTCOMES,
+  PRESENCE_VALUES,
+  RUN_OUTCOMES,
+  type LaunchLifecycleParams,
+  type PredicateParamMap,
+  type RunExecutionParams,
+} from "../../src/predicates/types.ts";
+
+/**
+ * The three value unions are read off the published params contract instead of
+ * importing their aliases (pi-workflow-simulator#95 wave 8): `PredicateParamMap` is
+ * the single compile-time source, and the aliases were exported only for this file.
+ */
+type LaunchOutcomeOf = PredicateParamMap["launch.lifecycle@1"]["outcome"];
+type PresenceOf = PredicateParamMap["launch.lifecycle@1"]["result"];
+type RunOutcomeOf = PredicateParamMap["run.execution@1"]["outcome"];
 import type { SchemaNode } from "../../src/predicates/schema.ts";
 
 /** The `allowed` list of one literal property, or a named failure. */
@@ -57,8 +73,12 @@ test("run.execution@1 spells exactly the declared outcomes and presences", () =>
 test("the exported params contracts accept the shapes the registry publishes", () => {
   const lifecycle: LaunchLifecycleParams = { selector: { key: "lane-b" }, outcome: "pending", settled: false, result: "absent" };
   const execution: RunExecutionParams = { outcome: "rejected", error: "exists", value: "absent" };
-  const outcome: LaunchOutcomeParam = lifecycle.outcome;
-  const presence: PresenceParam = execution.value;
-  const runOutcome: RunOutcomeParam = execution.outcome;
+  const outcome: LaunchOutcomeOf = lifecycle.outcome;
+  const presence: PresenceOf = execution.value;
+  const runOutcome: RunOutcomeOf = execution.outcome;
   assert.deepEqual([outcome, presence, runOutcome], ["pending", "absent", "rejected"]);
+  // The same three unions, spelled by the registry: one source, two vocabularies.
+  assert.deepEqual(allowedValues("launch.lifecycle@1", "outcome"), [...LAUNCH_OUTCOMES]);
+  assert.deepEqual(allowedValues("launch.lifecycle@1", "result"), [...PRESENCE_VALUES]);
+  assert.deepEqual(allowedValues("run.execution@1", "outcome"), [...RUN_OUTCOMES]);
 });

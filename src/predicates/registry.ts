@@ -36,8 +36,14 @@ type RegistryLookup =
 
 type RegistryErrorCode = "duplicate-id" | "bad-spec";
 
-/** Registry-level defect: never derivable from scenario data, never a check record. */
-export class PredicateRegistryError extends Error {
+/**
+ * Registry-level defect: never derivable from scenario data, never a check record.
+ *
+ * Module-internal since pi-workflow-simulator#95: the published registry is built once
+ * at module initialization, so reaching this class from outside would mean building a
+ * second, private registry - which is exactly what "one closed set" forbids.
+ */
+class PredicateRegistryError extends Error {
   readonly code: RegistryErrorCode;
 
   constructor(code: RegistryErrorCode, message: string) {
@@ -84,7 +90,7 @@ function digestEntryOf(spec: PredicateSpec): RegistryDigestEntry {
  * version would need its own review, digest bump and differential evidence, and
  * silently accepting `@2` here would let it in through the back door.
  */
-export function createRegistry(specs: readonly PredicateSpec[]): PredicateRegistry {
+function createRegistry(specs: readonly PredicateSpec[]): PredicateRegistry {
   const byName = new Map<string, PredicateSpec>();
   const byId = new Map<string, { readonly id: PredicateId; readonly spec: PredicateSpec }>();
   for (const spec of specs) {
@@ -153,8 +159,14 @@ function lookupIn(
   return { ok: true, id: found.id, spec: found.spec };
 }
 
-/** The published set. Everything the plugin ships, in one place. */
-export const PREDICATE_SPECS: readonly PredicateSpec[] = [
+/**
+ * The published set. Everything the plugin ships, in one place.
+ *
+ * Module-internal since pi-workflow-simulator#95: it exists to be handed to
+ * `createRegistry` once, and the census reads the result (`PREDICATE_REGISTRY.ids()`,
+ * `lookup()`, `digest()`) instead of the input list.
+ */
+const PREDICATE_SPECS: readonly PredicateSpec[] = [
   ...LAUNCH_ORDER_SPECS,
   ...LAUNCH_FIELD_SPECS,
   ...LAUNCH_TEXT_SPECS,

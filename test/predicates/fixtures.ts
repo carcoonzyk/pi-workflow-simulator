@@ -1,18 +1,28 @@
 /**
  * Fixtures for the versioned predicate registry (lane A2, pi-workflow-simulator#50).
  *
- * The harness runs the *real* pipeline - `compileChecks` then `evaluateChecks` -
- * so a predicate test proves the path a scenario will take, not a private
- * function call. `call()` builds a `CallProjection` with kernel defaults
- * (pending means no settlement event), and every assertion goes through
- * `passed`/`failure`, which refuse the wrong status instead of coercing it.
+ * The harness runs the *real* pipeline - `compileJsonChecks` then `runChecks`, the two
+ * modules the scenario runner itself calls - so a predicate test proves the path a
+ * scenario takes, not a private function call. Before pi-workflow-simulator#95 it ran
+ * the registry's own record evaluator, which no production caller ever used; the
+ * assertion harness now goes through the same bridge the CLI does.
+ *
+ * `call()` builds a `CallProjection` with kernel defaults (pending means no
+ * settlement event), and every assertion goes through `passed`/`failure`, which refuse
+ * the wrong status instead of coercing it.
  */
 import assert from "node:assert/strict";
-import type { CallProjection, ScenarioResultView } from "../../src/contracts/scenario.ts";
+import type { CallProjection, CheckRecord, ScenarioResultView } from "../../src/contracts/scenario.ts";
 import type { PredicateEvidence } from "../../src/predicates/index.ts";
-import type { PredicateCheckRecord, PredicateId, PredicateParamMap, ReusedRawCall } from "../../src/predicates/types.ts";
-import { compileChecks, evaluateChecks } from "../../src/predicates/index.ts";
-import type { CheckSpec } from "../../src/predicates/types.ts";
+import type { PredicateId, PredicateParamMap } from "../../src/predicates/types.ts";
+import { runChecks } from "../../src/scenario/checks.ts";
+import { compileJsonChecks } from "../../src/scenario/compile/checks.ts";
+
+/**
+ * The element of `PredicateEvidence.reuses`. Derived instead of imported: the alias
+ * was exported only for this fixture (pi-workflow-simulator#95 wave 8).
+ */
+type ReusedRawCall = NonNullable<PredicateEvidence["reuses"]>[number];
 
 export interface CallSpec {
   readonly key: string;
@@ -64,28 +74,30 @@ export function evidenceOf(input: {
   };
 }
 
-/** Compile one check and evaluate it; a fixture that does not compile is a test bug. */
-export function runCheck<K extends PredicateId>(
+/**
+ * Compile one check and run it through the live bridge; a fixture that does not
+ * compile is a test bug.
+ *
+ * `runChecks` is async and classifies a thrown `AssertionError` as `failed` and any
+ * other throw as `error`, which is the split every predicate test asserts.
+ */
+export async function runCheck<K extends PredicateId>(
   predicate: K,
   params: PredicateParamMap[K],
   evidence: PredicateEvidence,
-): PredicateCheckRecord {
-  // The generic `K` keeps every call site's params checked against `PredicateParamMap`;
-  // `CheckSpec` is the union form of the same correspondence, which TypeScript
-  // cannot re-derive from an unresolved `K`.
-  const spec = { id: "check", predicate, params } as CheckSpec;
-  const compiled = compileChecks([spec]);
+): Promise<CheckRecord> {
+  const compiled = compileJsonChecks([{ name: "check", predicate: predicate as string, with: params as Readonly<Record<string, unknown>> }]);
   if (!compiled.ok) {
     assert.fail(`fixture params for ${predicate} must compile, got: ${JSON.stringify(compiled.issues)}`);
   }
-  const [record] = evaluateChecks(compiled.checks, evidence);
+  const [record] = await runChecks(compiled.compiled.checks, { calls: evidence.calls, result: evidence.result });
   assert.ok(record !== undefined, "one compiled check must yield exactly one record");
-  assert.equal(record.predicate, predicate, "the record must carry the predicate identity it was compiled from");
+  assert.equal(record.name, "check");
   return record;
 }
 
 /** The check passed; anything else fails the test with the record's own message. */
-export function passed(record: PredicateCheckRecord, note?: string): void {
+export function passed(record: CheckRecord, note?: string): void {
   const context = note === undefined ? "" : `${note}: `;
   assert.equal(record.status, "passed", `${context}expected a passed check, saw ${record.status}: ${record.message ?? ""}`);
 }
@@ -94,7 +106,7 @@ export function passed(record: PredicateCheckRecord, note?: string): void {
  * The check *failed* (not errored) and the message is returned, so the caller can
  * assert the mechanism it names.
  */
-export function failure(record: PredicateCheckRecord): string {
+export function failure(record: CheckRecord): string {
   assert.equal(record.status, "failed", `expected a failed check, saw ${record.status}: ${record.message ?? ""}`);
   return record.message ?? "";
 }

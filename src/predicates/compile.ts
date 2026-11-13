@@ -181,8 +181,3 @@ export function compileCheckSpecs(input: unknown, registry: PredicateRegistry = 
   if (issues.length > 0) return { ok: false, issues };
   return { ok: true, checks };
 }
-
-/** Typed entry point for in-repo callers and tests; the same engine behind it. */
-export function compileChecks(specs: readonly CheckSpec[], registry: PredicateRegistry = PREDICATE_REGISTRY): CompileResult {
-  return compileCheckSpecs(specs, registry);
-}

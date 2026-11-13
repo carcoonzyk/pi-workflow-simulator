@@ -16,7 +16,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compileCheckSpecs, compileChecks } from "../../src/predicates/index.ts";
+import { compileCheckSpecs } from "../../src/predicates/index.ts";
 import type { CheckSpec } from "../../src/predicates/types.ts";
 
 interface InvalidCase {
@@ -155,7 +155,7 @@ test("duplicate check ids and malformed records are named check-level refusals",
 });
 
 test("a check without an id gets a stable derived id, and valid checks carry their identity", () => {
-  const result = compileChecks([{ predicate: "launch.count@1", params: { key: "lane-a", expected: 0 } }]);
+  const result = compileCheckSpecs([{ predicate: "launch.count@1", params: { key: "lane-a", expected: 0 } }]);
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.checks.length, 1);

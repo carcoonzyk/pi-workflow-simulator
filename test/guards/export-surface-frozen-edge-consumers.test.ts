@@ -41,8 +41,6 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "artifacts", ".git"]);
  * down quietly.
  */
 const TEST_ONLY_EDGES = [
-  "exports:src/predicates/index.ts#compileChecks",
-  "exports:src/predicates/index.ts#evaluateChecks",
   "exports:src/report/index.ts#buildReportV1",
   "exports:src/report/index.ts#renderSummary",
   "exports:src/report/index.ts#writeReportArtifacts",

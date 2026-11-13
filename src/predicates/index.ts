@@ -2,12 +2,12 @@
  * Public surface of the versioned predicate registry (ticket #50).
  *
  * A3 (compilation/execution) and A4 (ReportV2/CLI) consume this barrel:
- * `compileCheckSpecs` turns authored JSON into typed checks or named issues,
- * `evaluateChecks` answers one record per check, and `PREDICATE_REGISTRY.digest()`
- * is the value ReportV2 carries as `predicateRegistryDigest`.
- *
- * Nothing else in the repository imports these modules yet, on purpose: the
- * registry owns its contract, and the integration ticket wires it in.
+ * `compileCheckSpecs` turns authored JSON into typed checks or named issues, and
+ * `PREDICATE_REGISTRY.digest()` is the value ReportV2 carries as
+ * `predicateRegistryDigest`. Evaluation is *not* here: a compiled check is executed
+ * by the scenario pipeline (`compileJsonChecks` -> `runChecks`), which owns the
+ * failed/error split (pi-workflow-simulator#95, wave 8: the second, record-shaped
+ * evaluator had no production caller and is gone).
  */
 export type {
   CheckLocator,
@@ -19,8 +19,6 @@ export {
 } from "./registry.ts";
 export {
   compileCheckSpecs,
-  compileChecks,
   type CompileIssue,
   type CompiledCheck,
 } from "./compile.ts";
-export { evaluateChecks } from "./evaluate.ts";
