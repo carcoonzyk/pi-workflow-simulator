@@ -13,7 +13,7 @@ import {
   writeProject,
   writeReplay,
 } from "../fixtures/export-surface/harness.ts";
-import { baselineLine, contractEntry, exceptionEntry, writeRegistry } from "../fixtures/export-surface/ledger.ts";
+import { baselineLine, contractEntry, exceptionEntry, populationOf, writeRegistry } from "../fixtures/export-surface/ledger.ts";
 
 /**
  * Registry teeth (pi-workflow-simulator#91; ADR #89 sections 2-3, teeth 5-6).
@@ -233,4 +233,61 @@ test("after the contract evidence is audited into the ledger the same finding pa
   assert.equal(reportOut.summary.legal, 1);
   assert.equal(reportOut.summary.actionable, 1);
   assert.equal(reportOut.summary.contractExpansion, 0);
+});
+
+/**
+ * #101 fix round 1 (review B1 / verifier F1): the production cascade is a **fourth**
+ * classification of the same identity namespace, so `registry.mjs` folds it into the
+ * one-identity-one-classification set. That fold had *wiring but no teeth*: the committed
+ * ledger holds no duplicate, so the verifier could empty the cascade branch of the check
+ * and all 69 targeted cases stayed green (`06b`). These three arms drive the real loader
+ * with an **authored** tree, one per existing classification, so removing the check is
+ * observable and the refusal names both places the identity was classified.
+ */
+function cascadeManifest(entries: readonly unknown[]): Record<string, unknown> {
+  return {
+    productionCascade: {
+      owner: "carcoonzyk",
+      reason: "collision probe: this identity is already classified elsewhere",
+      reviewTrigger: "never; a collision is a ledger defect, not a review state",
+      entries,
+    },
+  };
+}
+
+const CASCADE_ENTRY = { identity: DIGEST, consumers: ["src/dedupe/case-facts.ts"] };
+
+test("a cascade identity may not also be a legal entry or frozen debt: REGISTRY_DUPLICATE_CLASSIFICATION names both places", () => {
+  const arms = [
+    {
+      name: "cascade-vs-contract",
+      registry: { contractEntries: [contractEntry(DIGEST)], manifestPatch: cascadeManifest([CASCADE_ENTRY]) },
+      first: "public-contract.json",
+    },
+    {
+      name: "cascade-vs-exception",
+      registry: { exceptionEntries: [exceptionEntry(DIGEST)], manifestPatch: cascadeManifest([CASCADE_ENTRY]) },
+      first: "exceptions.json",
+    },
+    {
+      name: "cascade-vs-baseline",
+      registry: {
+        shardLines: { "baseline/01-core.jsonl": [baselineLine(DIGEST)] },
+        manifestPatch: { ...cascadeManifest([CASCADE_ENTRY]), baselinePopulation: populationOf([baselineLine(DIGEST)]) },
+      },
+      first: "baseline/01-core.jsonl:1",
+    },
+  ];
+  for (const arm of arms) {
+    const { root, replayDir } = prepare(arm.name, [exportsFinding("src/agents/digest.ts", "canonicalAgentDigestInput")]);
+    writeRegistry(root, arm.registry);
+    const reportOut = expectReport(run({ root, replayDir }));
+
+    const duplicate = diagnosticsFor(reportOut, "REGISTRY_DUPLICATE_CLASSIFICATION").find((item) => item.identity === DIGEST);
+    assert.ok(duplicate !== undefined, `${arm.name}: the ledger classified the identity twice and the loader must refuse it`);
+    assert.equal(duplicate.first, arm.first, `${arm.name}: the refusal must name the classification that already owns the identity`);
+    assert.equal(duplicate.second, "manifest.productionCascade", `${arm.name}: and the cascade enrollment that collides with it`);
+    assert.equal(reportOut.registry.ok, false, `${arm.name}: a colliding ledger is invalid, never silently resolved`);
+    assert.equal(reportOut.diff.status, "skipped", `${arm.name}: nothing may be classified against a colliding ledger`);
+  }
 });

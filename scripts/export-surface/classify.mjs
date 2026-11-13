@@ -139,7 +139,11 @@ function onContractSurface(module, surface) {
  * 3. vendor parity (derived from the ADR/manifest prefix, never a hand whitelist);
  * 4. the actionable baseline (or an explicitly unclassified ledger record);
  * 5. the published surface, which makes an undeclared export a contract expansion;
- * 6. otherwise it is new.
+ * 6. the frozen production cascade (#101): an export whose only consumers the production
+ *    census itself reports as unused files, derived from the tree and enrolled by name;
+ * 7. otherwise it is new - and a *new* export that satisfies the cascade derivation is
+ *    named `cascade-expansion` instead of the generic `new`, so the growth of that class is
+ *    a distinct, actionable failure rather than a rounding difference.
  *
  * @param {{
  *   findings: readonly object[],
@@ -148,9 +152,12 @@ function onContractSurface(module, surface) {
  *   baseline: readonly object[],
  *   vendorParity: readonly object[],
  *   surface: { modules: readonly string[], subtrees: readonly string[] },
+ *   cascade?: { records: Map<string, object>, candidates: Set<string> },
  * }} input
  */
 export function classifyFindings(input) {
+  const cascadeRecords = input.cascade?.records ?? new Map();
+  const cascadeCandidates = input.cascade?.candidates ?? new Set();
   const contractIndex = new Map(input.contract.map((entry) => [entry.identity, entry]));
   const exceptionIndex = new Map(input.exceptions.map((entry) => [entry.identity, entry]));
   const baselineIndex = new Map(input.baseline.map((entry) => [entry.identity, entry]));
@@ -184,6 +191,15 @@ export function classifyFindings(input) {
     }
     if (onContractSurface(finding.module, input.surface)) {
       assignments.set(finding.identity, { category: "contract-expansion", finding });
+      continue;
+    }
+    const cascadeRecord = cascadeRecords.get(finding.identity);
+    if (cascadeRecord !== undefined) {
+      assignments.set(finding.identity, { category: "cascade", finding, record: cascadeRecord });
+      continue;
+    }
+    if (cascadeCandidates.has(finding.identity)) {
+      assignments.set(finding.identity, { category: "cascade-expansion", finding });
       continue;
     }
     assignments.set(finding.identity, { category: "new", finding });

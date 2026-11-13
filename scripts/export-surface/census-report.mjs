@@ -88,7 +88,7 @@ function normalizeEntry(entry, kind, module, profile) {
 /**
  * @param {string} rawText exact bytes knip printed
  * @param {string} profile
- * @returns {{ ok: true, findings: object[], ignoredKinds: Record<string, number> } | { ok: false, diagnostic: object }}
+ * @returns {{ ok: true, findings: object[], ignoredKinds: Record<string, number>, unusedFiles: string[] } | { ok: false, diagnostic: object }}
  */
 export function normalizeReport(rawText, profile) {
   if (!PROFILES.includes(profile)) throw new TypeError(`unknown profile: ${profile}`);
@@ -116,6 +116,16 @@ export function normalizeReport(rawText, profile) {
   const findings = [];
   /** @type {Record<string, number>} */
   const ignoredKinds = {};
+  /**
+   * Files the profile reports as *unused* (knip's `files` kind, same shape #100 measured).
+   * #101: the production-unreached cascade is derived from this list - an export whose only
+   * consumers the same profile calls unused is the export-granularity shadow of an ignored
+   * finding, not an independent claim. Keeping the list (not just its count) is what makes
+   * the derivation checkable.
+   *
+   * @type {string[]}
+   */
+  const unusedFiles = [];
   /** @type {Map<string, object>} */
   const seen = new Map();
 
@@ -167,6 +177,13 @@ export function normalizeReport(rawText, profile) {
       }
       if (IGNORED_KINDS.includes(key)) {
         if (entries.length > 0) ignoredKinds[key] = (ignoredKinds[key] ?? 0) + entries.length;
+        // knip names the unused file on the issue whose `file` it is; a `files` entry with
+        // another name is a different (also ignored) fact and must not be mistaken for it.
+        if (key === "files") {
+          for (const entry of entries) {
+            if (typeof entry === "object" && entry !== null && entry.name === issueFile.file) unusedFiles.push(module);
+          }
+        }
         continue;
       }
       for (const entry of entries) {
@@ -191,7 +208,7 @@ export function normalizeReport(rawText, profile) {
   }
 
   findings.sort((left, right) => (left.identity === right.identity ? 0 : left.identity < right.identity ? -1 : 1));
-  return { ok: true, findings, ignoredKinds };
+  return { ok: true, findings, ignoredKinds, unusedFiles: [...new Set(unusedFiles)].sort() };
 }
 
 /**

@@ -20,6 +20,7 @@ import { compareBaseline, populationOf, readCommittedBaseline } from "./export-s
 import { resolveBaselineAnchor } from "./export-surface/anchor.mjs";
 import { prepareStage } from "./export-surface/build-state.mjs";
 import { classifyFindings, resolveContractSurface } from "./export-surface/classify.mjs";
+import { loadProductionCascade, productionCascadeReport } from "./export-surface/cascade.mjs";
 import { collectCensus, deriveCommandFingerprint, detectKnipVersion } from "./export-surface/census.mjs";
 import { diffFindings } from "./export-surface/diff.mjs";
 import { applyReanchors } from "./export-surface/reanchor.mjs";
@@ -203,10 +204,20 @@ function run(options) {
     };
   }
 
+  // #101: the production cascade is *derived* (a consumer walk over the shipped tree) and
+  // *frozen* (named one identity at a time in manifest.productionCascade). It is computed
+  // before the diff because classification needs it, and its own diagnostics are failures:
+  // an enrolled identity that lost its consumer set must be refused, not silently absorbed.
+  let cascade = { ok: true, diagnostics: [], records: new Map(), candidates: new Set(), derived: new Map(), counts: { enrolled: 0, candidates: 0 }, unusedFiles: null };
+  if (buildState.ok && registry.ok) {
+    cascade = loadProductionCascade({ root: where.root, manifest: registry.manifest, findings: census.findings, profiles: census.profiles });
+    diagnostics.push(...cascade.diagnostics);
+  }
+
   const censusTrustworthy = !census.diagnostics.some((item) => item.code.startsWith("CENSUS_"));
   // `buildState.ok` is a first-class gate: an unprepared tree must never be classified,
   // whether it failed on a missing contract, a failed build or a surviving clean-probe.
-  const diffReady = buildState.ok && censusTrustworthy && registry.ok && fingerprint.ok && surface.ok && baselineIntact;
+  const diffReady = buildState.ok && censusTrustworthy && registry.ok && fingerprint.ok && surface.ok && baselineIntact && cascade.ok;
   let assignments = new Map();
   let diff = { status: "skipped", reason: "" };
   let counts = { legal: 0, actionable: 0, unclassified: 0, newFindings: 0, contractExpansion: 0, newProfile: 0 };
@@ -228,6 +239,7 @@ function run(options) {
         baseline: reanchored.records,
         vendorParity: registry.manifest.vendorParity ?? [],
         surface,
+        cascade,
       });
       const compared = diffFindings({
         assignments,
@@ -240,7 +252,10 @@ function run(options) {
       diff = { status: "applied", reason: "" };
     }
   } else {
-    diff = { status: "skipped", reason: skipReason({ buildOk: buildState.ok, censusTrustworthy, registry, fingerprint, surface, baselineIntact, baselineCodes }) };
+    diff = {
+      status: "skipped",
+      reason: skipReason({ buildOk: buildState.ok, censusTrustworthy, registry, fingerprint, surface, baselineIntact, baselineCodes, cascadeOk: cascade.ok }),
+    };
   }
 
   const report = buildReport({
@@ -261,6 +276,7 @@ function run(options) {
     diff,
     counts,
     probes,
+    productionCascade: productionCascadeReport(cascade),
     diagnostics,
   });
 
@@ -271,12 +287,13 @@ function run(options) {
 }
 
 /**
- * @param {{ buildOk: boolean, censusTrustworthy: boolean, registry: object, fingerprint: object, surface: object, baselineIntact: boolean, baselineCodes: readonly string[] }} state
+ * @param {{ buildOk: boolean, censusTrustworthy: boolean, registry: object, fingerprint: object, surface: object, baselineIntact: boolean, baselineCodes: readonly string[], cascadeOk: boolean }} state
  */
 function skipReason(state) {
   if (!state.buildOk) return "the canonical census build state is unavailable (see CENSUS_BUILD_STATE_UNAVAILABLE)";
   if (!state.censusTrustworthy) return "the census is not trustworthy (see CENSUS_* diagnostics)";
   if (!state.registry.ok) return "the ledger is invalid or missing (see REGISTRY_* diagnostics)";
+  if (state.cascadeOk === false) return "the production-cascade ledger no longer matches the tree (see PRODUCTION_CASCADE_* diagnostics)";
   if (state.baselineCodes.includes("BASELINE_ANCHOR_UNAVAILABLE")) {
     return "the actionable baseline has no usable anchor commit (see BASELINE_ANCHOR_UNAVAILABLE)";
   }

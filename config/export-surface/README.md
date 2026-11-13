@@ -99,6 +99,42 @@ Boundary: only `package.json` scripts are recognised. A consumer reached from an
 accepting an unverifiable claim. Widening it (for example a declared script path plus a parser)
 is a separate mechanism change, tracked with the S5 backlog below.
 
+## Production cascade (manifest.productionCascade, #101)
+
+The class exists for one measured fact: an export declared in a module the production graph
+reaches, whose *only* consumers are modules the same production profile reports as **unused
+files**. #95 left exactly two of them actionable (`src/predicates/digest.ts#sha256Hex`,
+`src/scenario/compile/build.ts#buildScenarioPack`); their consumers are `src/dedupe/**` and
+`src/lifecycle/**`, which are not addressable through `package.json#exports`,
+`pi.extensions`, `bin` or a script, so #100 refused to manufacture entry roots for them.
+Rooting the two barrels was measured (#95 S4f): actionable 2 -> 19, because an entry's own
+unused surface becomes findings, and none of the 19 can reach zero without an exception.
+Global `includeEntryExports=false` was measured too: it hides 21 contract + 2 exception
+identities and *still* leaves two actionable.
+
+So the class is **derived, frozen and not legal**:
+
+- **derived**: `scripts/export-surface/consumers-graph.mjs` walks the shipped tree (`src/`,
+  the `tsconfig.build.json` rootDir) every run and computes the consumer set; `src/` is the
+  only tree whose imports count, because a test reference is precisely what the production
+  profile exists to ignore;
+- **verified**: every consumer must be reported as an unused file by the production profile.
+  A shipped consumer is `PRODUCTION_CASCADE_CONSUMER_SHIPPED`, an empty consumer set is
+  `PRODUCTION_CASCADE_UNCONSUMED` (the negative control: an export nobody consumes can never
+  be parked here), a changed set is `PRODUCTION_CASCADE_CONSUMER_MISMATCH`, and a record whose
+  finding disappeared is `PRODUCTION_CASCADE_STALE`;
+- **frozen**: the identity list is reviewed, one exact `kind:module#symbol` at a time, with a
+  single `owner`/`reason`/`reviewTrigger` block. An identity that satisfies the derivation but
+  is not enrolled fails as `PRODUCTION_CASCADE_EXPANSION`, so the class cannot grow by adding
+  a dead export next to a dead consumer;
+- **not legal**: the count ships as `summary.cascade` and is excluded from both `legal` and
+  `actionable`, so "actionable = 0" is never a relabelling and the legal population
+  (21 contract + 2 exceptions + 55 vendor parity = 78) does not inflate.
+
+Leaving the class is a normal reduction: make a consumer production-reachable (it then has a
+shipped consumer, so the record is refused and must be deleted) or delete the export. Both are
+visible as ledger changes in the same commit, exactly like a baseline removal.
+
 ## Declared gaps (not silent)
 
 - **Legal categories are not profile-checked.** `public-contract` and `vendor-parity` findings

@@ -45,12 +45,27 @@
     }
   ],
   "baselinePopulation": {
-    "count": 2,
-    "digest": "59bc52dc9d4a2bd69ed32ec20f295eb5e438ca0ed70cc325894291d15b52ab3f"
+    "count": 0,
+    "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "baselineReview": {
     "owner": "carcoonzyk",
-    "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
+    "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual, #101 production cascade); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
+  },
+  "productionCascade": {
+    "owner": "carcoonzyk",
+    "reason": "pi-workflow-simulator#101: the two identities the #95 handoff left actionable are exports of modules the production graph reaches, consumed only by src/dedupe/** and src/lifecycle/** — modules the same production census reports as unused files because they are not addressable through package.json#exports, pi.extensions, bin or a script (#100 disposition). Rooting those barrels was measured and refused (+19 entry findings, no compliant path to zero); legalising them would inflate the legal class and hide the fact. The class is derived from the tree every run, frozen one identity at a time, and counted apart from legal and actionable.",
+    "reviewTrigger": "re-review when a consumer becomes production-reachable (PRODUCTION_CASCADE_CONSUMER_SHIPPED), moves or disappears (PRODUCTION_CASCADE_CONSUMER_MISMATCH / PRODUCTION_CASCADE_UNCONSUMED), when the identity stops being reported (PRODUCTION_CASCADE_STALE), or when a new identity satisfies the derivation (PRODUCTION_CASCADE_EXPANSION)",
+    "entries": [
+      {
+        "identity": "exports:src/predicates/digest.ts#sha256Hex",
+        "consumers": ["src/dedupe/case-facts.ts"]
+      },
+      {
+        "identity": "exports:src/scenario/compile/build.ts#buildScenarioPack",
+        "consumers": ["src/dedupe/scan.ts", "src/lifecycle/candidate.ts"]
+      }
+    ]
   },
   "censusChange": {
     "ticket": "pi-workflow-simulator#100",

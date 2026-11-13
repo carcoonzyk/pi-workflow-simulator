@@ -123,9 +123,9 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
   // entry itself stays green, which is a guard defect rather than a finding.
   assert.equal(report.summary.legal, publicContract + vendor + exceptions);
   assert.equal(
-    report.summary.actionable + report.summary.legal,
+    report.summary.actionable + report.summary.legal + report.summary.cascade,
     findings.length,
-    "every finding carries exactly one category; an unclassified finding would be a silent bypass",
+    "every finding carries exactly one category (legal, actionable or the frozen production cascade); a finding that fits none would be a silent bypass",
   );
   assert.equal(report.registry.shards.declared.length, report.registry.shards.visited.length);
   assert.deepEqual(report.registry.shards.declared, report.registry.shards.visited);
@@ -158,31 +158,42 @@ test("the frozen ledger classifies the live census of this commit as clean", () 
 });
 
 /**
- * The two identities the #95 freeze could not close inside the lane's file domain.
+ * The terminal state of the #95/#101 chain: actionable = 0 with an empty, signed ledger.
  *
- * Both are `production-unreached`: real `src/` consumers, reached from library barrels
- * (`src/dedupe/index.ts`, `src/lifecycle/index.ts`) that are not production entries.
- * Closing them means adding those barrels as knip entries - a census-input change in
- * `knip.json`, outside the lane's file domain, already measured as a net regression
- * (+23 findings, #100) and refused. Naming them here is the strongest truthful terminal
- * assertion: a third actionable identity fails, and one of these two disappearing
- * without a re-signed ledger fails the freeze above (STALE_BASELINE).
+ * #95 handed off two identities (`sha256Hex`, `buildScenarioPack`) as a *scoped* closure
+ * and made #101 responsible for the real terminal state. #101 refused the two shortcuts
+ * (rooting the two library barrels was measured as +19 entry findings with no compliant
+ * path to zero; a global `includeEntryExports=false` hides 23 legal identities and still
+ * leaves debt) and classified them by derivation instead: their only consumers are modules
+ * the production census itself reports as unused files.
+ *
+ * This guard is the live-tree terminal assertion, so it names *this* repository's
+ * population: any actionable identity at all fails, the cascade population must be exactly
+ * the enrolled two, and the legal class must be unchanged (21 contract + 2 exceptions +
+ * 55 vendor parity = 78).
  */
-const CROSS_DOMAIN_RESIDUAL = [
+const PRODUCTION_CASCADE_IDENTITIES = [
   "exports:src/predicates/digest.ts#sha256Hex",
   "exports:src/scenario/compile/build.ts#buildScenarioPack",
 ] as const;
 
-test("the only actionable identities on the live tree are the two declared cross-domain residuals", () => {
+test("the live tree is at the terminal state: actionable = 0, an empty signed baseline, and the frozen cascade named exactly", () => {
   const report = expectReport(runEntry({ root: REPO_ROOT, reportPath: join(SANDBOX, "actionable.json") }));
-  const actionable = report.census.findings
-    .filter((finding) => finding.classification === "actionable")
-    .map((finding) => finding.identity)
-    .sort();
-  assert.deepEqual(actionable, [...CROSS_DOMAIN_RESIDUAL], "the actionable set is the declared residual, exactly");
-  assert.equal(report.summary.actionable, actionable.length, "the summary counts the same population this test enumerated");
+  const byCategory = (category: string): string[] =>
+    report.census.findings.filter((finding) => finding.classification === category).map((finding) => finding.identity).sort();
+
+  assert.deepEqual(byCategory("actionable"), [], "no actionable identity may survive the terminal state");
+  assert.equal(report.summary.actionable, 0, "summary.actionable is the acceptance number: zero, not 'zero for now'");
+  assert.deepEqual(byCategory("cascade"), [...PRODUCTION_CASCADE_IDENTITIES], "the production cascade is exactly the two audited identities");
+  assert.equal(report.summary.cascade, 2, "and the summary counts the same population this test enumerated");
+  assert.equal(report.summary.cascadeExpansion, 0, "no unenrolled identity may satisfy the cascade derivation");
+  assert.equal(report.summary.unclassified, 0);
+  assert.deepEqual(byCategory("unclassified"), []);
+  assert.equal(report.registry.counts.baseline, 0, "the actionable baseline is empty");
+  assert.equal(report.registry.baseline?.signed?.count, 0, "and signed as empty, so an unsigned line cannot appear later");
   assert.equal(report.registry.counts.publicContract, 21, "the published contract entries are audited, not inferred");
   assert.equal(report.registry.counts.exceptions, 2, "no new exception may be pre-authorised by a cleanup wave");
+  assert.equal(report.summary.legal, 78, "legal does not inflate: the cascade is counted apart, never as legal");
 });
 
 test("every baseline line still matches a live finding with exactly the reviewed profiles", () => {

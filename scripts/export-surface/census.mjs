@@ -153,6 +153,9 @@ export function collectCensus({ root, knipBin, replayDir }) {
       exitCode: measured.exitCode,
       findings: normalised.findings.length,
       ignoredKinds: normalised.ignoredKinds,
+      // #101: the production cascade is derived from the profile's own unused-file verdict,
+      // so the list travels with the measurement instead of being re-derived from a file walk.
+      unusedFiles: normalised.unusedFiles,
       rawSha256: sha256(measured.raw),
       findingsSha256: populationDigest(normalised.findings),
       stderrExcerpt: measured.stderrExcerpt,

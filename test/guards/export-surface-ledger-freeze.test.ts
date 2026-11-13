@@ -111,7 +111,17 @@ test("one identity carries exactly one classification in the whole ledger", () =
   const baseline = baselineRecords();
 
   assert.equal(duplicatesOf(baseline.map((record) => record.identity)).length, 0, "a baseline line is declared twice");
-  const all = [...contract.map((entry) => entry.identity), ...exceptions.map((entry) => entry.identity), ...baseline.map((record) => record.identity)];
+  // #101: the production cascade is a fourth classification of the same namespace, so it
+  // joins the one-identity-one-classification rule instead of living beside it.
+  const cascade = (readJson<Manifest & { productionCascade?: { entries: Record_[] } }>("manifest.json").productionCascade?.entries ?? []).map(
+    (entry) => entry.identity,
+  );
+  const all = [
+    ...contract.map((entry) => entry.identity),
+    ...exceptions.map((entry) => entry.identity),
+    ...baseline.map((record) => record.identity),
+    ...cascade,
+  ];
   assert.deepEqual(duplicatesOf(all), [], "an identity is classified in more than one category");
   // #95 fix round 1 (review B3): requiring a non-empty baseline forbade the terminal state
   // this ticket exists to reach. The legal side stays non-vacuous; the debt side is pinned by
