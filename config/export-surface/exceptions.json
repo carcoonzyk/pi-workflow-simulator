@@ -17,7 +17,22 @@
       "profiles": [
         "default",
         "production"
-      ]
+      ],
+      "runtimeProbe": {
+        "argv": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "const m = await import('./src/catalog/index.ts'); if (typeof m.catalogIndexScript !== 'function') process.exit(3); m.catalogIndexScript(['verify'], { packageRoot: process.cwd() });",
+          "--"
+        ],
+        "expectExit": 0,
+        "timeout": 60000,
+        "consumers": [
+          "package.json#scripts.catalog:index",
+          "package.json#scripts.catalog:check"
+        ]
+      }
     },
     {
       "identity": "exports:src/catalog/index.ts#catalogIndexScript",
@@ -35,7 +50,22 @@
       "profiles": [
         "default",
         "production"
-      ]
+      ],
+      "runtimeProbe": {
+        "argv": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "const m = await import('./src/catalog/index.ts'); if (typeof m.catalogIndexScript !== 'function') process.exit(3); m.catalogIndexScript(['verify'], { packageRoot: process.cwd() });",
+          "--"
+        ],
+        "expectExit": 0,
+        "timeout": 60000,
+        "consumers": [
+          "package.json#scripts.catalog:index",
+          "package.json#scripts.catalog:check"
+        ]
+      }
     }
   ]
 }

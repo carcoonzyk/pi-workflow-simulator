@@ -85,6 +85,13 @@ export interface DiagnosticRecord {
   readonly chainTarget?: string;
   readonly cycleAt?: string;
   readonly reanchoredFrom?: string;
+  /** Exception probe evidence (pi-workflow-simulator#99). */
+  readonly exitCode?: number | null;
+  readonly expectExit?: number;
+  readonly timedOut?: boolean;
+  readonly timeoutMs?: number;
+  readonly extra?: readonly string[];
+  readonly registered?: readonly string[];
 }
 
 export interface Report {
@@ -117,6 +124,33 @@ export interface Report {
     } | null;
   };
   readonly fingerprint: { readonly ok: boolean };
+  /** Exception runtime probes (#99): executed argv, real exit code, consumer-set accounting. */
+  readonly probes?: {
+    readonly ok: boolean;
+    readonly results: readonly {
+      readonly identity: string;
+      readonly status: string;
+      readonly probe: {
+        readonly argv: readonly string[];
+        readonly expectExit: number;
+        readonly timeoutMs: number;
+        readonly exitCode: number | null;
+        readonly signal: string | null;
+        readonly timedOut: boolean;
+      };
+      readonly consumers: {
+        readonly ok: boolean;
+        readonly registered: readonly string[];
+        readonly actual: readonly string[];
+        readonly missing: readonly string[];
+        readonly extra: readonly string[];
+      };
+    }[];
+  };
+  /** Declared governance gaps that are deliberately not silent (#99 item 4). */
+  readonly policies?: {
+    readonly legalProfileCheck: { readonly enforced: boolean; readonly deferredTo: string; readonly reason: string };
+  };
   readonly diff: { readonly status: string; readonly reason: string };
   readonly summary: {
     readonly findingsTotal: number;
@@ -206,6 +240,12 @@ export function writeProject(root: string): void {
         type: "module",
         main: "./dist/index.js",
         exports: { ".": "./dist/index.js", "./contracts": "./dist/contracts/index.js" },
+        // One script-level dynamic import, the shape #92 audited. Exception fixtures use it
+        // as the consumer their `runtimeProbe.consumers` names (#99), so an authored ledger
+        // is consistent with the tree instead of tripping the consumer-set comparison.
+        scripts: {
+          probe: `node --input-type=module -e "const m = await import('./src/probe.ts'); m.probeExport();" --`,
+        },
       },
       null,
       2,
@@ -213,6 +253,7 @@ export function writeProject(root: string): void {
   );
   writeText(root, "tsconfig.build.json", `${JSON.stringify({ compilerOptions: { rootDir: "src", outDir: "dist" } }, null, 2)}\n`);
   writeText(root, "knip.json", `${JSON.stringify({}, null, 2)}\n`);
+  writeText(root, "src/probe.ts", "export function probeExport(): void {}\n");
 }
 
 /** Copy a fixture replay directory into the workspace so tests can mutate one profile. */

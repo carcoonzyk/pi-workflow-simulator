@@ -25,6 +25,7 @@ import { diffFindings } from "./export-surface/diff.mjs";
 import { applyReanchors } from "./export-surface/reanchor.mjs";
 import { diagnostic } from "./export-surface/errors.mjs";
 import { compareFingerprints, fingerprintInputs } from "./export-surface/fingerprint.mjs";
+import { runExceptionProbes } from "./export-surface/probe.mjs";
 import { loadRegistry } from "./export-surface/registry.mjs";
 import { buildReport, formatConsole, writeReportFile } from "./export-surface/report.mjs";
 
@@ -109,6 +110,16 @@ function run(options) {
 
   const registry = loadRegistry({ registryDir: where.registryDir });
   diagnostics.push(...registry.diagnostics);
+
+  // Exception evidence (#99): every audited exception must prove its runtime path with a
+  // read-only probe and name exactly the consumers the tree reaches it through. This runs
+  // on the loaded ledger, before classification, because an exception that cannot be proven
+  // is not a legal category at all - it must fail by name whether or not the census is clean.
+  let probes = { ok: true, results: [], diagnostics: [] };
+  if (registry.ok) {
+    probes = runExceptionProbes({ root: where.root, exceptions: registry.exceptions });
+    diagnostics.push(...probes.diagnostics);
+  }
 
   let fingerprint = { ok: false, reason: "no ledger manifest" };
   if (registry.manifest !== null) {
@@ -235,6 +246,7 @@ function run(options) {
     fingerprint,
     diff,
     counts,
+    probes,
     diagnostics,
   });
 

@@ -71,6 +71,28 @@ export function buildReport(input) {
     },
     fingerprint: input.fingerprint,
     diff: input.diff,
+    // Exception evidence (#99): the executed argv, the real child exit status and the
+    // derived-vs-registered consumer accounting. A reader can audit an exception from the
+    // report alone instead of trusting that "some probe ran".
+    probes: {
+      ok: input.probes?.ok ?? true,
+      total: input.probes?.results?.length ?? 0,
+      passed: (input.probes?.results ?? []).filter((item) => item.status === "passed").length,
+      results: input.probes?.results ?? [],
+    },
+    // Declared governance gaps (#99 item 4). A gap is written down here, in the machine
+    // report and in config/export-surface/README.md, instead of being silently skipped:
+    // public-contract / vendor-parity findings are legal by publication and parity evidence,
+    // and demanding a reviewed profile set for them would require a profiles field on every
+    // public-contract entry (a ledger re-freeze), which is S5 work, not #99 work.
+    policies: {
+      legalProfileCheck: {
+        enforced: false,
+        deferredTo: "S5",
+        reason:
+          "public-contract and vendor-parity findings are legal by publication/parity evidence, not by a reviewed profile set; enforcing NEW_PROFILE on them needs a profiles field on every public-contract entry and a re-signed ledger, so the gap is declared here and tracked for S5",
+      },
+    },
     summary: {
       findingsTotal: findings.length,
       diagnosticsTotal: diagnostics.length,
@@ -105,6 +127,11 @@ export function formatConsole(report) {
     `ledger: ${report.registry.ok ? "ok" : "invalid"} · contract ${report.registry.counts.publicContract} · exceptions ${report.registry.counts.exceptions} · baseline ${report.registry.counts.baseline} · reanchors ${report.registry.counts.reanchors}`,
   );
   lines.push(`fingerprint: ${report.fingerprint.ok ? "ok" : "mismatched"}`);
+  if ((report.probes?.total ?? 0) > 0) {
+    // Two independent facts: did the probe run as declared, and is the consumer set exact?
+    const exact = (report.probes.results ?? []).every((item) => item.consumers?.ok !== false);
+    lines.push(`probes: ${report.probes.passed}/${report.probes.total} passed · ${exact ? "consumer sets exact" : "consumer sets differ"}`);
+  }
   if (report.diff.status !== "applied") lines.push(`diff: skipped (${report.diff.reason})`);
   else {
     lines.push(

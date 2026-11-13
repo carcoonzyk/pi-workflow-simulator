@@ -8,6 +8,7 @@
  */
 import { diagnostic } from "./errors.mjs";
 import { parseIdentity } from "./identity.mjs";
+import { validateRuntimeProbe } from "./probe-schema.mjs";
 import { isNonEmptyString, isPlainObject, rejectUnknownKeys, validateProfiles, validateStringList } from "./schema.mjs";
 
 /**
@@ -57,8 +58,10 @@ function validateEntry(entry, where, withProfiles) {
   if (!isPlainObject(entry)) {
     return { ok: false, diagnostics: [diagnostic("REGISTRY_SCHEMA_INVALID", `${where} entries must be objects`, { where })] };
   }
+  // An exception carries executable runtime evidence (#99); a public-contract entry is
+  // audited by publication evidence instead, so the probe key belongs to the exception side.
   const keys = withProfiles
-    ? ["identity", "owner", "reason", "evidence", "reviewTrigger", "profiles", "expiresWhen"]
+    ? ["identity", "owner", "reason", "evidence", "reviewTrigger", "profiles", "expiresWhen", "runtimeProbe"]
     : ["identity", "evidence", "reviewTrigger"];
   const diagnostics = rejectUnknownKeys(keys, entry, where);
   const identity = validateIdentity(entry.identity, where);
@@ -95,6 +98,21 @@ function validateEntry(entry, where, withProfiles) {
     }
     if (entry.expiresWhen !== undefined && !isNonEmptyString(entry.expiresWhen)) {
       diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}: expiresWhen must be a non-empty string`, { where }));
+    }
+    // #99: an exception without an executable probe is exactly the permanent whitelist
+    // #87 D4 forbids, so the missing field is an incomplete exception, never a default.
+    if (entry.runtimeProbe === undefined) {
+      diagnostics.push(
+        diagnostic("REGISTRY_EXCEPTION_INCOMPLETE", `${where}: exception is missing runtimeProbe`, {
+          where,
+          identity: entry.identity,
+          missing: ["runtimeProbe"],
+        }),
+      );
+    } else {
+      const probe = validateRuntimeProbe(entry.runtimeProbe, where);
+      if (probe.ok === false) diagnostics.push(...probe.diagnostics);
+      else extra.runtimeProbe = probe.value;
     }
     if (isNonEmptyString(entry.owner)) extra.owner = entry.owner;
     if (isNonEmptyString(entry.reason)) extra.reason = entry.reason;

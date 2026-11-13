@@ -51,6 +51,12 @@ export function diffFindings(input) {
     const category = assignment.category;
     const record = assignment.record;
     if (category === "public-contract" || category === "vendor-parity") {
+      // Legal categories are deliberately **not** profile-checked: their evidence is the
+      // publication chain / vendor parity, not a reviewed profile set. Enforcing
+      // profilesBeyond here would demand a `profiles` field on every public-contract entry
+      // (a ledger re-freeze), so the gap is declared in the machine report
+      // (report.policies.legalProfileCheck) and in config/export-surface/README.md, and is
+      // tracked for S5 rather than left silent.
       counts.legal += 1;
       continue;
     }

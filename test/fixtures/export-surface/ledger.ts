@@ -138,6 +138,28 @@ export function contractEntry(identity: string, overrides: Readonly<Record<strin
   return { identity, evidence: ["package.json#exports"], reviewTrigger: "contract version bump", ...overrides };
 }
 
+/**
+ * A complete exception, including the structured runtime evidence #99 made mandatory.
+ * The default probe reaches the fixture's own `src/probe.ts` through the same string
+ * dynamic import its `package.json` script uses, so the authored ledger is consistent with
+ * the tree unless the test deliberately breaks one of the two.
+ */
+export function runtimeProbe(overrides: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
+  return {
+    argv: [
+      "node",
+      "--input-type=module",
+      "-e",
+      "const m = await import('./src/probe.ts'); if (typeof m.probeExport !== 'function') process.exit(3);",
+      "--",
+    ],
+    expectExit: 0,
+    timeout: 10_000,
+    consumers: ["package.json#scripts.probe"],
+    ...overrides,
+  };
+}
+
 export function exceptionEntry(identity: string, overrides: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
   return {
     identity,
@@ -146,6 +168,7 @@ export function exceptionEntry(identity: string, overrides: Readonly<Record<stri
     evidence: ["docs/incidents/example.md"],
     reviewTrigger: "entry changes",
     profiles: [...PROFILES],
+    runtimeProbe: runtimeProbe(),
     ...overrides,
   };
 }
