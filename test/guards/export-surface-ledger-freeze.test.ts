@@ -24,6 +24,8 @@ interface Record_ {
   readonly profiles?: readonly string[];
   readonly evidence?: readonly string[];
   readonly reviewTrigger?: string;
+  /** Structured, executable runtime evidence (#99); shape-checked, behaviour owned by probe.mjs. */
+  readonly runtimeProbe?: unknown;
 }
 
 interface Manifest {
@@ -171,10 +173,22 @@ test("the frozen ledger holds only complete exceptions, no unclassified record a
   const baseline = baselineRecords();
   // An exception ledger is a first-class category (ADR #89 section 2, #87 D4), so it may
   // hold entries; what it may not hold is an incomplete entry that would act as a whitelist.
+  // #99: an exception also needs executable runtime evidence. The *consumer-level* proof
+  // (probe execution + derived-vs-registered consumer set) is owned by the production guard
+  // (scripts/export-surface/probe.mjs, STALE_EXCEPTION_CONSUMER / EXCEPTION_PROBE_FAILED);
+  // what is checked here is the data shape, so a stripped ledger cannot look complete.
   const incompleteExceptions = exceptions
-    .filter((entry) => !entry.owner || !entry.reason || !entry.reviewTrigger || (entry.evidence ?? []).length === 0 || (entry.profiles ?? []).length === 0)
+    .filter(
+      (entry) =>
+        !entry.owner ||
+        !entry.reason ||
+        !entry.reviewTrigger ||
+        (entry.evidence ?? []).length === 0 ||
+        (entry.profiles ?? []).length === 0 ||
+        entry.runtimeProbe === undefined,
+    )
     .map((entry) => entry.identity);
-  assert.deepEqual(incompleteExceptions, [], "an exception needs owner, reason, evidence, review trigger and profile(s)");
+  assert.deepEqual(incompleteExceptions, [], "an exception needs owner, reason, evidence, review trigger, profile(s) and a runtimeProbe");
 
   const unclassified = baseline.filter((record) => record.classification !== "actionable").map((record) => record.identity);
   assert.deepEqual(unclassified, [], "actionable=0 cannot be reached by relabelling a record");

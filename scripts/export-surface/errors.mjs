@@ -33,7 +33,9 @@ export const ERROR_CODES = Object.freeze({
   REGISTRY_SHARD_UNREAD: { summary: "a declared baseline shard was never visited by the loader (first-N read)" },
   REGISTRY_BROAD_GLOB: { summary: "a ledger entry uses a glob/prefix instead of one exact identity" },
   REGISTRY_DUPLICATE_CLASSIFICATION: { summary: "one identity is classified more than once" },
-  REGISTRY_EXCEPTION_INCOMPLETE: { summary: "an exception lacks owner, reason, evidence, review trigger or profile" },
+  REGISTRY_EXCEPTION_INCOMPLETE: {
+    summary: "an exception lacks owner, reason, evidence, review trigger, profile or executable runtime probe",
+  },
   CONTRACT_SURFACE_UNRESOLVED: { summary: "package.json exports do not resolve to any authored module" },
   CONTRACT_SURFACE_EXPANSION: { summary: "an unpublished contract-surface export must be audited into the ledger" },
   NEW_FINDING: { summary: "an identity is reported that the ledger does not declare anywhere" },
@@ -51,6 +53,10 @@ export const ERROR_CODES = Object.freeze({
     summary: "a reviewed census re-freeze contradicts the census or its own evidence (signature is a review record, never a whitelist)",
   },
   STALE_EXCEPTION: { summary: "an exception no longer matches any finding (permanent whitelist risk)" },
+  STALE_EXCEPTION_CONSUMER: {
+    summary: "an exception's registered runtime consumer set is not exactly the set the tree reaches it through",
+  },
+  EXCEPTION_PROBE_FAILED: { summary: "an exception's read-only runtime probe did not run, finish, or exit as declared" },
   REANCHOR_INVALID: { summary: "a reanchor chain is not one-to-one and normalised" },
   REANCHOR_UNKNOWN_SOURCE: { summary: "a reanchor moves an identity that is not in the actionable baseline" },
   REANCHOR_OLD_PRESENT: { summary: "a reanchor claims a move while the old identity is still reported" },
