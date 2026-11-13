@@ -16,6 +16,9 @@ import {
   CATALOG_BARREL_IDENTITY,
   CATALOG_CONSUMERS,
   CATALOG_MODULE_IDENTITY,
+  CATALOG_SCRIPTS,
+  EXTRA_CATALOG_CONSUMER,
+  EXTRA_CATALOG_SCRIPT,
   PROBE_ARGV,
   runtimeProbe,
   writeProbeProject,
@@ -148,6 +151,32 @@ test("registering a consumer the tree does not have is a named STALE_EXCEPTION_C
   }
 });
 
+test("a consumer the tree gained but the ledger never registered is a named STALE_EXCEPTION_CONSUMER", () => {
+  // The mirror image of the ghost case: nothing was removed, the tree simply reaches the
+  // export through one more script than the ledger declares. Both directions must be
+  // pinned separately - a guard that only compares `missing` passes this tree silently
+  // (#95 N6 regression, #99 review N5).
+  const { result, report } = run(buildCase("extra-consumer", { scripts: [...CATALOG_SCRIPTS, EXTRA_CATALOG_SCRIPT] }));
+
+  // The report is asserted first on purpose: `extra` is the half-axis this tooth exists
+  // for, so it must be the assertion that dies when the half-axis is removed.
+  assert.equal(report.probes?.results.length, 2, "both catalog exceptions must still be probed");
+  for (const record of report.probes?.results ?? []) {
+    assert.deepEqual(record.consumers.extra, [EXTRA_CATALOG_CONSUMER], `${record.identity}: the consumer only the tree has must be reported`);
+    assert.deepEqual(record.consumers.missing, [], `${record.identity}: nothing was removed, so nothing may be unproven`);
+    assert.deepEqual(record.consumers.registered, [...CATALOG_CONSUMERS].sort(), `${record.identity}: the ledger still declares two consumers`);
+  }
+
+  assert.equal(result.status, 1, "a consumer the ledger never registered must fail the gate");
+  assert.deepEqual(codes(report), ["STALE_EXCEPTION_CONSUMER"], "the refusal must name the consumer mechanism, not a generic failure");
+  const named = diagnosticsFor(report, "STALE_EXCEPTION_CONSUMER");
+  assert.deepEqual(identitiesOf(named), [CATALOG_MODULE_IDENTITY, CATALOG_BARREL_IDENTITY].sort(), "every exception reached through it must be named");
+  for (const item of named) {
+    assert.deepEqual(item.extra, [EXTRA_CATALOG_CONSUMER], `${item.identity}: the diagnostic must name the extra consumer`);
+    assert.deepEqual(item.missing, [], `${item.identity}: the missing direction stays empty for an extra-only drift`);
+  }
+});
+
 test("a probe that exits non-zero is EXCEPTION_PROBE_FAILED with the real exit code", () => {
   const exceptions = [CATALOG_MODULE_IDENTITY, CATALOG_BARREL_IDENTITY].map((identity) =>
     exceptionEntry(identity, { runtimeProbe: runtimeProbe({ argv: ["node", "-e", "process.exit(1)", "--"] }) }),
@@ -210,6 +239,11 @@ test("a shell string instead of an argv array is refused by the schema", () => {
   assert.deepEqual(codes(report), ["REGISTRY_SCHEMA_INVALID"]);
   const [item] = diagnosticsFor(report, "REGISTRY_SCHEMA_INVALID");
   assert.match(item?.message ?? "", /runtimeProbe\.argv/u, "the refusal must name the field that is illegal");
+  // No usable ledger means no audited exception, so no probe ran at all. The report must
+  // distinguish "nothing was proven" from "everything passed" (#99 review N7): a reader who
+  // only sees `total: 0` next to `ok: true` reads an empty set as a pass.
+  assert.equal(report.probes?.ok, false, "an unrun probe set must never read as a pass");
+  assert.equal(report.probes?.results.length, 0, "an invalid ledger executes no probe");
 });
 
 test("an exception without runtimeProbe is incomplete, never silently whitelisted", () => {

@@ -115,7 +115,10 @@ function run(options) {
   // read-only probe and name exactly the consumers the tree reaches it through. This runs
   // on the loaded ledger, before classification, because an exception that cannot be proven
   // is not a legal category at all - it must fail by name whether or not the census is clean.
-  let probes = { ok: true, results: [], diagnostics: [] };
+  // No usable ledger means no audited exception, so no probe can run. The default is
+  // `ok: false` on purpose: a report that says "0 probes, ok" reads as a clean pass where
+  // nothing was actually proven (#99 review N7).
+  let probes = { ok: false, results: [], diagnostics: [] };
   if (registry.ok) {
     probes = runExceptionProbes({ root: where.root, exceptions: registry.exceptions });
     diagnostics.push(...probes.diagnostics);

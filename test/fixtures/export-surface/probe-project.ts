@@ -33,10 +33,26 @@ export const PROBE_ARGV = [
 /** The two package scripts that reach `catalogIndexScript`; both must be audited. */
 export const CATALOG_CONSUMERS = ["package.json#scripts.catalog:index", "package.json#scripts.catalog:check"] as const;
 
+/** Script *names* behind `CATALOG_CONSUMERS`, so a test can hand the writer a script list. */
+export const CATALOG_SCRIPTS = ["catalog:index", "catalog:check"] as const;
+
+/**
+ * A third script that reaches the same export without the ledger knowing about it.
+ *
+ * The fixture ships it but does not authorise it: the consumer comparison has two
+ * half-axes, and a tree that gained a consumer the ledger never registered is the one the
+ * pre-#99 guard could not see at all (#99 review N5).
+ */
+export const EXTRA_CATALOG_SCRIPT = "catalog:audit";
+
+/** That third script's consumer id, spelled exactly the way the guard spells consumers. */
+export const EXTRA_CATALOG_CONSUMER = "package.json#scripts.catalog:audit";
+
 /** Script bodies shaped exactly like the repository's catalog scripts (string dynamic import). */
 const SCRIPT_BODIES: Readonly<Record<string, string>> = {
   "catalog:index": "node --input-type=module -e \"const m = await import('./src/catalog/index.ts'); m.catalogIndexScript(['build']);\" --",
   "catalog:check": "node --input-type=module -e \"const m = await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify']);\" --",
+  "catalog:audit": "node --input-type=module -e \"const m = await import('./src/catalog/index.ts'); m.catalogIndexScript(['audit']);\" --",
 };
 
 export interface ProbeProjectSpec {
@@ -46,7 +62,9 @@ export interface ProbeProjectSpec {
 
 /** Write the fixture project (package.json + a barrel -> declaration chain). */
 export function writeProbeProject(root: string, spec: ProbeProjectSpec = {}): void {
-  const scripts = spec.scripts ?? Object.keys(SCRIPT_BODIES);
+  // Default = the two authorised scripts; a test that passes one more is deliberately
+  // building a tree the ledger does not describe.
+  const scripts = spec.scripts ?? CATALOG_SCRIPTS;
   const packageJson = {
     name: "export-surface-probe-fixture",
     private: true,
