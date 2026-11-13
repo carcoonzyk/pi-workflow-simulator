@@ -29,15 +29,18 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "artifacts", ".git"]);
 /**
  * The reviewed set: frozen barrel edges whose only consumers are tests.
  *
- * #98 adds the `src/catalog/index.ts` surface. The barrel was outside the production graph
+ * #98 added the `src/catalog/index.ts` surface. The barrel was outside the production graph
  * under the old census input (it was a non-`!` entry, so knip's production mode skipped it and
  * the whole catalog module was measured as one unused file); with the audited runtime entry in
- * place its re-export edges are measured, and every one of them is read only by the test suite.
- * They are frozen debt for the #95 waves, not a licence: the census now sees them.
+ * place its re-export edges are measured, and every one of them was read only by the test suite.
+ * They were frozen debt for the #95 waves, not a licence: the census now sees them.
+ *
+ * #95 (S4d catalog command wave) deleted those two catalog edges: the barrel now publishes
+ * exactly `catalogIndexScript`, and the tests reach it as the shell does. The set shrinks per
+ * wave and becomes empty at the terminal state, which is why it is asserted rather than edited
+ * down quietly.
  */
 const TEST_ONLY_EDGES = [
-  "exports:src/catalog/index.ts#CATALOG_INDEX_USAGE",
-  "exports:src/catalog/index.ts#runCatalogIndexCommand",
   "exports:src/predicates/index.ts#compileChecks",
   "exports:src/predicates/index.ts#evaluateChecks",
   "exports:src/report/index.ts#buildReportV1",

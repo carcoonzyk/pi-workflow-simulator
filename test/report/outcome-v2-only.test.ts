@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runCli } from "../../src/cli/index.ts";
-import { createSimulateWorkflowTool, STRUCTURED_OUTCOME_FIELDS } from "../../src/extension/index.ts";
+import { runCli } from "../cli/cli-harness.ts";
+import { simulateTool } from "../extension/extension-harness.ts";
 import { usageOutcome, type SimulationOutcome } from "../../src/report/index.ts";
 import { DRAFT_SINGLE, PINNED_NOW, PINNED_RUN_ID, makeV2Fixture } from "../report/v2-fixtures.ts";
 
@@ -67,7 +67,7 @@ test("the Codemode payload has exactly the declared fields, and none of them is 
   const fixture = makeV2Fixture();
   try {
     fixture.base.write(DRAFT_SINGLE, fixture.base.single());
-    const tool = createSimulateWorkflowTool({ env: {}, homeDir: fixture.base.homeDir, packageRoot: fixture.packageRoot });
+    const tool = simulateTool({ env: {}, homeDir: fixture.base.homeDir, packageRoot: fixture.packageRoot });
     const result = await tool.execute(
       "identity-1",
       { scenario: fixture.base.pathOf(DRAFT_SINGLE), context: { cwd: fixture.base.cwd } },
@@ -76,7 +76,11 @@ test("the Codemode payload has exactly the declared fields, and none of them is 
       undefined,
     );
     const payload = result.structuredContent as Record<string, unknown>;
-    assert.deepEqual(Object.keys(payload).sort(), [...STRUCTURED_OUTCOME_FIELDS].sort(), "the payload's keys are the declared field list");
+    // The declared field list is the tool's own outputSchema (pi-workflow-simulator#95 removed
+    // the second copy): the payload a script receives must match it key for key.
+    const output = tool.outputSchema as { readonly required?: readonly string[] };
+    assert.deepEqual(Object.keys(payload).sort(), [...(output.required ?? [])].sort(), "the payload's keys are the declared field list");
+    assert.deepEqual(Object.keys(payload).sort(), Object.keys((output as { readonly properties?: object }).properties ?? {}).sort(), "and the schema closes over the same set");
     withoutRemoved(payload, "codemode");
     assert.equal(Object.hasOwn(payload, "scenarioIdentity"), true);
   } finally {

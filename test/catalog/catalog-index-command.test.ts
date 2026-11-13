@@ -4,7 +4,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { CATALOG_INDEX_USAGE, runCatalogIndexCommand } from "../../src/catalog/index.ts";
 import { catalogDocuments } from "../../src/catalog/documents.ts";
 import { verifyCatalogIndex } from "../../src/catalog/integrity.ts";
 import { CATALOG_INDEX_RELATIVE, catalogEvidence, makeV2Fixture, type V2Fixture } from "../report/v2-fixtures.ts";
@@ -18,10 +17,44 @@ import { CATALOG_INDEX_RELATIVE, catalogEvidence, makeV2Fixture, type V2Fixture 
  * passed" cannot mean two different things. Exit codes are the contract: 0 wrote or
  * verified, 1 refused with named issues, 2 the call itself was wrong.
  *
+ * pi-workflow-simulator#95 (S4d, catalog command wave): the only published surface of
+ * `src/catalog/index.ts` is `catalogIndexScript` - the exact function the two package
+ * scripts call. The assertions below therefore run *that* function in a real child
+ * process, so exit code, stdout and stderr are the ones a shell sees rather than the
+ * return value of an internal command helper.
+ *
  * The last test asks the question the gate actually needs answered about *this*
  * repository: either its index verifies, or there is nothing published to index.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const CATALOG_ENTRY = join(ROOT, "src/catalog/index.ts");
+
+interface CommandOutcome {
+  readonly exitCode: number;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+/**
+ * Run the published entry exactly the way `package.json#scripts.catalog:index|check`
+ * does: string dynamic import of the barrel, then `catalogIndexScript(argv, options)`.
+ * `process.exitCode` set inside the script is the exit code read here.
+ */
+function runCatalogIndexScript(argv: readonly string[], packageRoot: string): CommandOutcome {
+  const body =
+    "const m = await import(" +
+    JSON.stringify(CATALOG_ENTRY) +
+    "); m.catalogIndexScript(" +
+    JSON.stringify(argv) +
+    ", { packageRoot: " +
+    JSON.stringify(packageRoot) +
+    " });";
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", body], {
+    encoding: "utf8",
+    timeout: 120_000,
+  });
+  return { exitCode: result.status ?? -1, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
+}
 
 function publishedFixture(): V2Fixture {
   const fixture = makeV2Fixture();
@@ -36,13 +69,13 @@ function lines(text: string): readonly string[] {
 test("build then check are two real commands, and both say what they did", () => {
   const fixture = publishedFixture();
   try {
-    const built = runCatalogIndexCommand(["build"], { packageRoot: fixture.packageRoot });
+    const built = runCatalogIndexScript(["build"], fixture.packageRoot);
     assert.equal(built.exitCode, 0, built.stderr);
     assert.match(built.stdout, /catalog\.index\.json/u);
     assert.match(built.stdout, /1 row/u, "the human line counts the rows it wrote");
     assert.equal(existsSync(join(fixture.packageRoot, CATALOG_INDEX_RELATIVE)), true);
 
-    const checked = runCatalogIndexCommand(["verify"], { packageRoot: fixture.packageRoot });
+    const checked = runCatalogIndexScript(["verify"], fixture.packageRoot);
     assert.equal(checked.exitCode, 0, checked.stderr);
     assert.match(checked.stdout, /1 row/u);
     assert.match(checked.stdout, /1 document/u);
@@ -55,10 +88,10 @@ test("build then check are two real commands, and both say what they did", () =>
 test("a refusal is exit 1 with the named issue on stderr", () => {
   const fixture = publishedFixture();
   try {
-    assert.equal(runCatalogIndexCommand(["build"], { packageRoot: fixture.packageRoot }).exitCode, 0);
+    assert.equal(runCatalogIndexScript(["build"], fixture.packageRoot).exitCode, 0);
     const path = join(fixture.packageRoot, "scenarios/catalog/workflow-closeout/one.scenario.json");
     writeFileSync(path, readFileSync(path, "utf8").replace('"Single draft scenario"', '"edited"'));
-    const checked = runCatalogIndexCommand(["verify"], { packageRoot: fixture.packageRoot });
+    const checked = runCatalogIndexScript(["verify"], fixture.packageRoot);
     assert.equal(checked.exitCode, 1);
     assert.equal(checked.stdout, "", "a refusal writes nothing to stdout: the outcome is the exit code");
     assert.match(checked.stderr, /invalid-value/u, "the refusal names the issue code");
@@ -73,15 +106,18 @@ test("a wrong call is exit 2 with the usage text", () => {
   const fixture = publishedFixture();
   try {
     for (const argv of [[], ["frobnicate"], ["verify", "--root"], ["verify", "--root", "a", "--root", "b"]]) {
-      const result = runCatalogIndexCommand(argv, { packageRoot: fixture.packageRoot });
+      const result = runCatalogIndexScript(argv, fixture.packageRoot);
       assert.equal(result.exitCode, 2, argv.join(" ") + " must be a usage error, saw " + result.exitCode);
       assert.match(result.stderr, /usage:\s+catalog:index/u);
       assert.equal(result.stdout, "");
     }
-    // --help is not a refusal.
-    const help = runCatalogIndexCommand(["--help"], { packageRoot: fixture.packageRoot });
+    // --help is not a refusal: it prints the usage and exits 0.
+    const help = runCatalogIndexScript(["--help"], fixture.packageRoot);
     assert.equal(help.exitCode, 0);
-    assert.equal(help.stdout.trim(), CATALOG_INDEX_USAGE);
+    const usage = help.stdout.trim();
+    assert.match(usage, /^usage: catalog:index build {2}\[--root <package-root>\]/u, usage);
+    assert.match(usage, /^ {7}catalog:check {5}\[--root <package-root>\]/mu, usage);
+    assert.match(usage, /exit codes: 0 index written\/verified, 1 refused \(named issues on stderr\), 2 usage error/u, usage);
   } finally {
     fixture.dispose();
   }
@@ -91,11 +127,11 @@ test("--root verifies a staged promotion worktree instead of the caller's direct
   const indexed = publishedFixture();
   const empty = makeV2Fixture();
   try {
-    assert.equal(runCatalogIndexCommand(["build"], { packageRoot: indexed.packageRoot }).exitCode, 0);
+    assert.equal(runCatalogIndexScript(["build"], indexed.packageRoot).exitCode, 0);
     // The caller's package root has no index; --root must be the one that is read.
-    const staged = runCatalogIndexCommand(["verify", "--root", indexed.packageRoot], { packageRoot: empty.packageRoot });
+    const staged = runCatalogIndexScript(["verify", "--root", indexed.packageRoot], empty.packageRoot);
     assert.equal(staged.exitCode, 0, staged.stderr);
-    const missing = runCatalogIndexCommand(["verify"], { packageRoot: empty.packageRoot });
+    const missing = runCatalogIndexScript(["verify"], empty.packageRoot);
     assert.equal(missing.exitCode, 1);
     assert.match(missing.stderr, /unreadable-source/u);
   } finally {
@@ -122,7 +158,7 @@ test("this repository is either fully indexed or has nothing published to index"
 test("the npm script wiring runs the same command: npm run catalog:check on a staged root", () => {
   const fixture = publishedFixture();
   try {
-    assert.equal(runCatalogIndexCommand(["build"], { packageRoot: fixture.packageRoot }).exitCode, 0);
+    assert.equal(runCatalogIndexScript(["build"], fixture.packageRoot).exitCode, 0);
     const good = spawnSync("npm", ["run", "catalog:check", "--", "--root", fixture.packageRoot], { cwd: ROOT, encoding: "utf8", timeout: 180_000 });
     assert.equal(good.status, 0, "npm run catalog:check failed: " + (good.stderr ?? "") + (good.stdout ?? ""));
     const path = join(fixture.packageRoot, "scenarios/catalog/workflow-closeout/one.scenario.json");

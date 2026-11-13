@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { loadJsonScenario, resolveScenarioCwd } from "../../../src/scenario/json/index.ts";
-import { compileScenarioSchema } from "../../../src/scenario/json/schema.ts";
 import { CANDIDATE_RELATIVE, CATALOG_RELATIVE, DRAFT_RELATIVE, catalogDocument, draftDocument, json, makeJsonScenarioFixture } from "./fixtures.ts";
 
 /**
@@ -113,14 +112,88 @@ test("cwd precedence is caller, then scenario context, then a named refusal", ()
   }
 });
 
-test("compiled schemas are cached by content sha, and the profile bytes are part of that address", () => {
-  const first = compileScenarioSchema("draft");
-  const second = compileScenarioSchema("draft");
-  assert.equal(first, second, "the same schema bytes must not be recompiled");
+test("the profile's own bytes decide what a document may say, and the answer is stable", () => {
+  // pi-workflow-simulator#95: the schema compiler is internal to the loader, so the claims
+  // are measured where a caller can see them - the same bytes always produce the same
+  // identity, a draft document loads, and the same document carrying a field the profile
+  // does not allow is refused with a located schema issue rather than silently widened.
+  const fixture = makeJsonScenarioFixture("pws-profile-schema-");
+  try {
+    const draftPath = fixture.write(DRAFT_RELATIVE, json(draftDocument()));
 
-  assert.match(first.digest, /^[0-9a-f]{64}$/);
-  assert.notEqual(compileScenarioSchema("catalog").digest, first.digest, "the profile bytes are part of the cache key");
+    const first = loadJsonScenario({ path: draftPath });
+    const second = loadJsonScenario({ path: draftPath });
+    assert.equal(first.ok, true, JSON.stringify(first));
+    assert.equal(second.ok, true, JSON.stringify(second));
+    if (!first.ok || !second.ok) return;
+    assert.deepEqual(first.scenario.identity, second.scenario.identity, "the same bytes must decide the same identity");
+    assert.match(first.scenario.identity.sha256, /^[0-9a-f]{64}$/u);
 
-  assert.equal(first.validate(draftDocument()), true);
-  assert.equal(first.validate({ ...draftDocument(), provenance: "x" }), false);
+    // The profile's rule, not a permissive parse: a field outside the document contract is
+    // refused (the old direct-validate assertion, observed now as the located refusal a
+    // caller actually receives).
+    const withProvenance = fixture.write(DRAFT_RELATIVE, json({ ...draftDocument(), provenance: "x" }));
+    const refused = loadJsonScenario({ path: withProvenance });
+    assert.equal(refused.ok, false, "a field the profile does not declare must be refused");
+    if (refused.ok) return;
+    assert.equal(refused.issues[0]?.kind, "schema", JSON.stringify(refused.issues));
+    assert.equal(refused.issues[0]?.code, "unknown-field", JSON.stringify(refused.issues));
+    assert.equal(refused.issues[0]?.pointer, "/provenance", JSON.stringify(refused.issues));
+
+    // A catalog document still loads from its own root: the profile comes from the path and
+    // the same validator answers for it.
+    const catalogPath = fixture.write(CATALOG_RELATIVE, json(catalogDocument()));
+    const catalog = loadJsonScenario({ path: catalogPath });
+    assert.equal(catalog.ok, true, JSON.stringify(catalog));
+    if (catalog.ok) assert.equal(catalog.scenario.identity.sourceKind, "catalog");
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("the two profiles are two addresses: a draft-only document is not a catalog document", () => {
+  // pi-workflow-simulator#95 review B1 (profile-cache-coverage-gap). The compiled validator
+  // is cached across calls, so the *content* of both schema files has to be part of the cache
+  // address. The discriminating document is the one the two profiles disagree about: the
+  // catalog profile requires `source`, `teeth` and `reviewRef` and narrows `target.path` to
+  // `scenarios/catalog/**`, while the draft profile requires none of that.
+  //
+  // Both halves are asserted in one case, in one process, draft first: if the cache ever
+  // collapses the two profiles into one slot, then either the draft-only document is refused
+  // where it must be accepted, or it is accepted where it must be refused - whichever profile
+  // happened to compile first. A single-direction assertion would depend on test order.
+  const fixture = makeJsonScenarioFixture("pws-profile-cache-");
+  try {
+    const bytes = json(draftDocument());
+
+    const asDraft = loadJsonScenario({ path: fixture.write(DRAFT_RELATIVE, bytes) });
+    assert.equal(
+      asDraft.ok,
+      true,
+      "the draft profile accepts a document that carries none of the catalog evidence fields: " + JSON.stringify(asDraft),
+    );
+
+    const asCatalog = loadJsonScenario({ path: fixture.write(CATALOG_RELATIVE, bytes) });
+    assert.equal(
+      asCatalog.ok,
+      false,
+      "the catalog profile must refuse the very document the draft profile just accepted: the profile bytes are part of the validator's address",
+    );
+    if (asCatalog.ok) return;
+    assert.equal(asCatalog.issues[0]?.kind, "schema", JSON.stringify(asCatalog.issues));
+    assert.deepEqual(
+      asCatalog.issues
+        .filter((issue) => issue.code === "missing-required")
+        .map((issue) => issue.pointer)
+        .sort(),
+      ["/reviewRef", "/source", "/teeth"],
+      "the catalog profile's own required fields are what refuse it: " + JSON.stringify(asCatalog.issues),
+    );
+    assert.ok(
+      asCatalog.issues.some((issue) => issue.code === "invalid-value" && issue.pointer === "/target/path"),
+      "and the catalog-only asset grammar refuses the draft target path: " + JSON.stringify(asCatalog.issues),
+    );
+  } finally {
+    fixture.dispose();
+  }
 });

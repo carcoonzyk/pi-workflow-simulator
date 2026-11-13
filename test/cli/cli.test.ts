@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { runCli } from "../../src/cli/index.ts";
+import { runCli } from "./cli-harness.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { DRAFT_SINGLE, PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";
 import { makeExitLegs, type ExitLegFixture } from "./json-legs.ts";

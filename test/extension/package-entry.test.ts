@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
-import piWorkflowSimulatorExtension, { type SimulatorToolDefinition } from "../../src/extension/index.ts";
+import piWorkflowSimulatorExtension from "../../src/extension/index.ts";
+import type { SimulatorToolDefinition } from "../../src/extension/types.ts";
 
 interface PackageManifest {
   readonly main: string;

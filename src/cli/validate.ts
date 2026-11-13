@@ -157,14 +157,24 @@ interface ValidateCliResult {
   readonly outcome: ValidationOutcome | null;
 }
 
-interface ValidateCliInput {
-  readonly argv: readonly string[];
+/**
+ * The injectable/observable seams of one `validate` call (pi-workflow-simulator#95).
+ *
+ * `io` is the text channel and `onResult` is the structured result; the bin passes
+ * nothing. Module-local on purpose - a seam on the entry, not a second export surface.
+ */
+interface ValidateSeams {
   readonly io?: ValidateIo;
-  /** Test seam, symmetric with `runCli`: the package root a `--catalog-id` resolves against. */
+  /** The package root a `--catalog-id` resolves against. */
   readonly packageRoot?: string;
+  readonly onResult?: (result: ValidateCliResult) => void;
 }
 
-export async function runValidateCli(input: ValidateCliInput): Promise<ValidateCliResult> {
+interface ValidateCliInput extends ValidateSeams {
+  readonly argv: readonly string[];
+}
+
+async function runValidateCli(input: ValidateCliInput): Promise<ValidateCliResult> {
   const io = input.io ?? STDIO;
   const parsed = parseCliArgs(input.argv);
   if (parsed.kind === "help") {
@@ -193,7 +203,9 @@ export async function runValidateCli(input: ValidateCliInput): Promise<ValidateC
 }
 
 /** Bin entry for the subcommand; the exit code is the only signal a shell needs. */
-export async function validateMain(argv: readonly string[]): Promise<SimulationExitCode> {
-  const result = await runValidateCli({ argv });
+export async function validateMain(argv: readonly string[], seams: ValidateSeams = {}): Promise<SimulationExitCode> {
+  const { onResult, ...input } = seams;
+  const result = await runValidateCli({ ...input, argv });
+  onResult?.(result);
   return result.exitCode;
 }

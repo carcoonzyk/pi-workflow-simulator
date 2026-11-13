@@ -32,10 +32,7 @@ import {
 } from "./schemas.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
-export const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
-
-// Re-exported from the schema module so the surface that always had it keeps it.
-export { STRUCTURED_OUTCOME_FIELDS } from "./schemas.ts";
+const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
 
 /**
  * The structured payload a Codemode script receives (matches the outputSchema).
@@ -176,5 +173,4 @@ export function createSimulateWorkflowTool(options: SimulateWorkflowToolOptions 
   };
 }
 
-/** Production registration: the process environment, no overrides. */
-export const SIMULATE_WORKFLOW_TOOL: SimulatorToolDefinition = createSimulateWorkflowTool();
+

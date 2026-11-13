@@ -43,7 +43,19 @@ function refuse(io: SanitizeIo, message: string): SanitizeResult {
   return { exitCode: 2, dir: null, removedFieldCount: 0, message };
 }
 
-export async function runSanitizeCli(input: { readonly argv: readonly string[]; readonly io?: SanitizeIo }): Promise<SanitizeResult> {
+/**
+ * The injectable/observable seams of one `sanitize` call (pi-workflow-simulator#95).
+ *
+ * `io` is the text channel and `onResult` is the structured result, for the same
+ * reason the run command has them: the bin passes nothing, a harness passes both.
+ * Module-local on purpose - a seam on the entry, not a second export surface.
+ */
+interface SanitizeSeams {
+  readonly io?: SanitizeIo;
+  readonly onResult?: (result: SanitizeResult) => void;
+}
+
+async function runSanitizeCli(input: { readonly argv: readonly string[]; readonly io?: SanitizeIo }): Promise<SanitizeResult> {
   const io = input.io ?? STDIO;
   const parsed = parseSanitizeArgs(input.argv);
   if (parsed.kind === "help") {
@@ -90,7 +102,8 @@ export async function runSanitizeCli(input: { readonly argv: readonly string[]; 
 }
 
 /** Bin entry for the subcommand; the exit code is the only signal a shell needs. */
-export async function sanitizeMain(argv: readonly string[]): Promise<SimulationExitCode> {
-  const result = await runSanitizeCli({ argv });
+export async function sanitizeMain(argv: readonly string[], seams: SanitizeSeams = {}): Promise<SimulationExitCode> {
+  const result = await runSanitizeCli({ argv, ...(seams.io === undefined ? {} : { io: seams.io }) });
+  seams.onResult?.(result);
   return result.exitCode;
 }

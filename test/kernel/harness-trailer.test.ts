@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createSimulationKernel, type SimulationRunResult } from "../../src/kernel/index.ts";
-import { appendHarnessTrailer, stripHarnessTrailer } from "../../src/kernel/launch-bridge.ts";
 import type { SimulationKernelOptions } from "../../src/kernel/simulation-kernel.ts";
 import { childResult, programmableLaunch } from "../support/programmable-launch.ts";
 
@@ -28,6 +27,18 @@ const BINDING = "/absolute/project/.pi/agent/sessions/out/review.md";
 /** The figures the host derives from the file it just wrote; recomputed here independently. */
 function hostFigures(bytes: string): { readonly kb: string; readonly lines: number } {
 	return { kb: (new TextEncoder().encode(bytes).length / 1024).toFixed(1), lines: bytes.split("\n").length };
+}
+
+/**
+ * The one line the host appends for `body`, built from the figures above.
+ *
+ * The kernel's tail helpers are internal (pi-workflow-simulator#95), so the cases below
+ * build the expected line from an independently computed figure pair and compare it with
+ * what the *kernel* returned - a helper that agreed with itself would prove nothing.
+ */
+function hostTail(body: string): string {
+	const figures = hostFigures(body);
+	return `\n\nOutput saved to: ${BINDING} (${figures.kb} KB, ${figures.lines} lines). Read this file if needed.`;
 }
 
 async function runReview(options: Partial<SimulationKernelOptions> = {}, output = BLOCK): Promise<SimulationRunResult> {
@@ -87,24 +98,27 @@ test("the switch reproduces the pre-#33 simulator: the same criterion passes whe
 	assert.deepEqual(result.value, { atEnd: true, status: "PASS" }, "without the trailer the block really is last, so the scenario is green on a dispatch the host would reject");
 });
 
-test("the modelled trailer is stripped exactly, and a user's own same-shape line is not touched", () => {
-	const hostOutput = appendHarnessTrailer(BLOCK, BINDING);
-	assert.equal(stripHarnessTrailer(hostOutput), BLOCK, "the host trailer comes off, leaving the body byte for byte");
-
+test("a user's own same-shape line is prose: the host appends after it and edits nothing", async () => {
 	// The user's own prose that *looks* like a trailer but whose figures do not describe the
 	// body in front of it. The host derived its numbers from the file it wrote, so a suffix
-	// whose numbers are wrong was written by the script - stripping it would edit the script's
-	// own text and could delete the machine block it was about to parse.
+	// whose numbers are wrong was written by the script - treating it as the host tail would
+	// edit the script's own text and could delete the machine block it was about to parse.
 	const written = BLOCK + "\n\nOutput saved to: /notes/review.md (9.9 KB, 4096 lines). Read this file if needed.";
-	assert.equal(stripHarnessTrailer(written), written, "a same-shape line with figures that do not describe the body is prose, not the host");
+	assert.equal(
+		(await runReview({}, written)).value,
+		written + hostTail(written),
+		"the prose survives byte for byte and the host's own line is appended after it",
+	);
 
+	// The host appends at the end, so the same words mid-string are not a tail either.
 	const midString = "Output saved to: /notes/review.md (1.2 KB, 41 lines). Read this file if needed." + "\n" + BLOCK;
-	assert.equal(stripHarnessTrailer(midString), midString, "the host appends at the end, so the same words mid-string are untouched");
+	assert.equal((await runReview({}, midString)).value, midString + hostTail(midString), "the same words mid-string are untouched");
 });
 
 test("the host appends its trailer once: a body that already ends with one does not gain a second", async () => {
-	const already = appendHarnessTrailer(BLOCK, BINDING);
-	const result = await runReview({}, already);
-	assert.equal(result.value, already, "one output has one saved-file line, exactly like the host writes it");
+	// Byte-exact recognition: the tail's own figures describe BLOCK, so this is the host's
+	// line and a second one would be a duplicate, not a repair.
+	const already = BLOCK + hostTail(BLOCK);
+	assert.equal((await runReview({}, already)).value, already, "one output has one saved-file line, exactly like the host writes it");
 });
 

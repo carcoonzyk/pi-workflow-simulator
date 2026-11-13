@@ -122,7 +122,7 @@ function trailerFigures(body: string): { readonly kb: string; readonly lines: nu
 }
 
 /** The exact line the host appends after saving an output-bound agent's result. */
-export function appendHarnessTrailer(output: string, outputPath: string): string {
+function appendHarnessTrailer(output: string, outputPath: string): string {
 	const figures = trailerFigures(output);
 	return `${output}\n\nOutput saved to: ${outputPath} (${figures.kb} KB, ${figures.lines} lines). ${TRAILER_HINT}`;
 }
@@ -138,8 +138,13 @@ const TRAILER_PATTERN = /(?:\r?\n){2}Output saved to: (.+) \((\d+\.\d) KB, (\d+)
  * remaining body was written by the user, not by the host, and is returned untouched.
  * That is what keeps a machine block criterion independent of "is this the last thing
  * in the string?" without ever editing prose the script wrote itself.
+ *
+ * Both halves are internal to this bridge (pi-workflow-simulator#95, kernel wave): the
+ * only production consumer is {@link withHarnessTrailer}, which appends once and asks
+ * this function whether a verified tail is already there. The behaviour is measured
+ * through the kernel's returned launch result, which is what a scenario sees.
  */
-export function stripHarnessTrailer(output: string): string {
+function stripHarnessTrailer(output: string): string {
 	const match = TRAILER_PATTERN.exec(output);
 	if (match === null) return output;
 	const body = output.slice(0, match.index);

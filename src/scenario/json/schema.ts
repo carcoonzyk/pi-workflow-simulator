@@ -67,8 +67,14 @@ function compile(sourceKind: JsonScenarioSourceKind, baseBytes: Uint8Array, prof
   };
 }
 
-/** Returns the compiled validator for one profile, compiling once per content sha. */
-export function compileScenarioSchema(sourceKind: JsonScenarioSourceKind): CompiledScenarioSchema {
+/**
+ * Returns the compiled validator for one profile, compiling once per content sha.
+ *
+ * Internal to {@link validateDocumentAgainstProfile} (pi-workflow-simulator#95,
+ * scenario-helper wave): the profile's own bytes are measured through the loader, which
+ * is the only caller that decides what a document is allowed to say.
+ */
+function compileScenarioSchema(sourceKind: JsonScenarioSourceKind): CompiledScenarioSchema {
   const baseBytes = readSchema(SCHEMA_FILES.base);
   const profileBytes = readSchema(SCHEMA_FILES[sourceKind]);
   const digest = sha256(Buffer.concat([baseBytes, Buffer.from("\n", "utf8"), profileBytes]));

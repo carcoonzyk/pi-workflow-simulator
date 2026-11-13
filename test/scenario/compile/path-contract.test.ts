@@ -22,7 +22,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildScenarioPack, compileScenarioCase } from "../../../src/scenario/compile/build.ts";
 import { validatePackCaseAgainstProfile } from "../../../src/scenario/compile/pack-schema.ts";
-import { packageRootOf, packageRelativePathProblems, resolveAssetPath } from "../../../src/scenario/compile/path.ts";
+import { packageRootOf, resolveAssetPath } from "../../../src/scenario/compile/path.ts";
 import { makeJsonScenarioFixture } from "../json/fixtures.ts";
 
 const TARGET_BYTES = "export default async function run() {\n  return { ok: true };\n}\n";
@@ -140,12 +140,34 @@ test("a catalog document refuses a package-relative path that leaves scenarios/c
 });
 
 test("the segment grammar refuses dot, empty, backslash and drive-letter shapes", () => {
-  const refused = ["../x.js", "a/../b.js", "./x.js", "a//b.js", ".", "..", "a/x.js/", "C:/x.js", "a\\b.js"];
-  for (const value of refused) {
-    assert.ok(packageRelativePathProblems(value).length > 0, value + " must not be a canonical package-relative path");
+  // The grammar is measured through the resolver the pipeline calls (pi-workflow-simulator#95):
+  // a refused shape is a named `invalid-path` problem, not an empty string list, and the
+  // accepted shapes resolve to a real file instead of merely returning no complaints.
+  const fixture = makeJsonScenarioFixture("pws-asset-grammar-");
+  try {
+    const documentPath = join(fixture.root, "scenarios/drafts/asset-paths/grammar.scenario.json");
+    const refused = ["../x.js", "a/../b.js", "./x.js", "a//b.js", ".", "..", "a/x.js/", "C:/x.js", "a\\b.js"];
+    for (const value of refused) {
+      const resolution = resolveAssetPath({ scenarioPath: documentPath, value, profile: "draft" });
+      assert.equal(resolution.ok, false, value + " must not be a canonical package-relative path");
+      if (resolution.ok) continue;
+      assert.deepEqual(
+        resolution.problems.map((problem) => problem.code),
+        ["invalid-path"],
+        value + " must be refused by the grammar, naming invalid-path: " + JSON.stringify(resolution.problems),
+      );
+      assert.notEqual((resolution.problems[0]?.message ?? "").trim(), "", value + " must say why");
+    }
+
+    write(fixture.root, "scenarios/catalog/a/targets/target.mjs", TARGET_BYTES);
+    write(fixture.root, ".hidden/target.mjs", TARGET_BYTES);
+    for (const value of ["scenarios/catalog/a/targets/target.mjs", ".hidden/target.mjs"]) {
+      const resolution = resolveAssetPath({ scenarioPath: documentPath, value, profile: "draft" });
+      assert.equal(resolution.ok, true, value + " must resolve: " + JSON.stringify(resolution));
+    }
+  } finally {
+    fixture.dispose();
   }
-  assert.deepEqual(packageRelativePathProblems("scenarios/catalog/a/targets/target.mjs"), []);
-  assert.deepEqual(packageRelativePathProblems(".hidden/target.mjs"), []);
 });
 
 test("a draft may not escape the package root, lexically or through a symlink", () => {

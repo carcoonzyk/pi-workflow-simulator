@@ -8,7 +8,7 @@
       "evidence": [
         "package.json:34 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
         "package.json:35 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
-        "src/catalog/index.ts:16 re-exports catalogIndexScript from ./command.ts (#95 fix round 1: the barrel lost the 15 re-export edges only the test suite read, so this anchor moved)",
+        "src/catalog/index.ts:15 re-exports catalogIndexScript from ./command.ts (#95 fix round 1: the barrel lost the 15 re-export edges only the test suite read, so this anchor moved)",
         "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
         "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step",
         "knip.json:6 \"src/catalog/index.ts!\" makes the barrel a production entry (pi-workflow-simulator#98): knip 6.44.2 adopts only !-suffixed entries in production mode, so the default entry alone left this dynamic runtime path outside the production graph"
@@ -41,7 +41,7 @@
       "evidence": [
         "package.json:34 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
         "package.json:35 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
-        "src/catalog/index.ts:16 re-exports catalogIndexScript from ./command.ts (#95 fix round 1: the barrel lost the 15 re-export edges only the test suite read, so this anchor moved)",
+        "src/catalog/index.ts:15 re-exports catalogIndexScript from ./command.ts (#95 fix round 1: the barrel lost the 15 re-export edges only the test suite read, so this anchor moved)",
         "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
         "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step",
         "knip.json:6 \"src/catalog/index.ts!\" makes the barrel a production entry (pi-workflow-simulator#98): knip 6.44.2 adopts only !-suffixed entries in production mode, so the default entry alone left this dynamic runtime path outside the production graph"

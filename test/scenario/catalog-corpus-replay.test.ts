@@ -22,8 +22,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { runCli } from "../../src/cli/index.ts";
-import { createSimulateWorkflowTool } from "../../src/extension/index.ts";
+import { runCli } from "../cli/cli-harness.ts";
+import { simulateTool } from "../extension/extension-harness.ts";
 import { runJsonScenarioCase } from "../../src/scenario/run-json-case.ts";
 import { PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";
 import { makeRunRoot, ROOT } from "./r9-r13-pack.ts";
@@ -132,7 +132,7 @@ const REPRESENTATIVES = [
 ] as const;
 
 test("a representative case per family runs the same on the CLI and in Codemode", async () => {
-  const tool = createSimulateWorkflowTool({ env: {}, homeDir: root.homeDir, packageRoot: ROOT });
+  const tool = simulateTool({ env: {}, homeDir: root.homeDir, packageRoot: ROOT });
   for (const catalogId of REPRESENTATIVES) {
     const cli = await runCli({
       argv: ["run", "--catalog-id", catalogId, "--cwd", root.cwd],

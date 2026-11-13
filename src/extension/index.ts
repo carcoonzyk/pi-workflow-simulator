@@ -14,28 +14,36 @@
  * The registration is exercised by test/extension/registration.test.ts with a fake
  * host object, so "the tools are registered with these names and this exposure" is a
  * measured fact rather than a reading of this file.
+ *
+ * pi-workflow-simulator#95 (S4d, extension wave): this module publishes the default
+ * registration and nothing else. The tool names, the payload field list and the two
+ * factories are the *tool modules'* own facts, reachable through the registered
+ * definition a host actually receives; re-exporting them here made a second address
+ * for the same fact that only the test suite read.
  */
-import { SIMULATE_WORKFLOW_TOOL } from "./tool.ts";
-import { VALIDATE_WORKFLOW_SCENARIO_TOOL } from "./validate-tool.ts";
+import { createSimulateWorkflowTool, type SimulateWorkflowToolOptions } from "./tool.ts";
+import { createValidateWorkflowScenarioTool, type ValidateWorkflowScenarioToolOptions } from "./validate-tool.ts";
 import type { ExtensionApi } from "./types.ts";
 
-/** Stable extension identity, used by the registration test and by the package manifest. */
-export const EXTENSION_NAME = "pi-workflow-simulator";
+/**
+ * The run context a registration may inject (pi-workflow-simulator#95).
+ *
+ * The pi host passes none of it, so production registers tools bound to the real
+ * environment, the real home directory and the package root the process runs from. A
+ * harness passes both halves so the tools it measures read a fixture instead of the
+ * machine - the same seam the CLI entry exposes.
+ */
+interface ExtensionRunOptions {
+  readonly simulate?: SimulateWorkflowToolOptions;
+  readonly validate?: ValidateWorkflowScenarioToolOptions;
+}
 
 /** Registers the simulator's tools; separated from the default export so it can be re-run. */
-function registerWorkflowSimulatorTools(pi: ExtensionApi): void {
-  pi.registerTool(SIMULATE_WORKFLOW_TOOL);
-  pi.registerTool(VALIDATE_WORKFLOW_SCENARIO_TOOL);
+function registerWorkflowSimulatorTools(pi: ExtensionApi, options: ExtensionRunOptions): void {
+  pi.registerTool(createSimulateWorkflowTool(options.simulate ?? {}));
+  pi.registerTool(createValidateWorkflowScenarioTool(options.validate ?? {}));
 }
 
-export default function piWorkflowSimulatorExtension(pi: ExtensionApi): void {
-  registerWorkflowSimulatorTools(pi);
+export default function piWorkflowSimulatorExtension(pi: ExtensionApi, options: ExtensionRunOptions = {}): void {
+  registerWorkflowSimulatorTools(pi, options);
 }
-
-export {
-  SIMULATE_WORKFLOW_TOOL_NAME,
-  STRUCTURED_OUTCOME_FIELDS,
-  createSimulateWorkflowTool,
-} from "./tool.ts";
-
-export type { ExtensionApi, SimulatorToolDefinition } from "./types.ts";

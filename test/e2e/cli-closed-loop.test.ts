@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createSimulateWorkflowTool } from "../../src/extension/index.ts";
+import { simulateTool } from "../extension/extension-harness.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { makeExitLegs, type ExitLeg, type ExitLegFixture } from "../cli/json-legs.ts";
 
@@ -120,7 +120,7 @@ test("exit codes 0/1/2/3/4 agree with the report and with the Codemode tool", as
       }
 
       // The Codemode tool is the same pipeline: same category, same code, same verdict.
-      const tool = createSimulateWorkflowTool({ env: {}, homeDir: legs.fixture.base.homeDir, packageRoot: legs.fixture.packageRoot });
+      const tool = simulateTool({ env: {}, homeDir: legs.fixture.base.homeDir, packageRoot: legs.fixture.packageRoot });
       const toolResult = await tool.execute(
         "e2e-call",
         { scenario: entry.scenarioPath, context: { cwd: legs.fixture.base.cwd } },

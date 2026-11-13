@@ -4,9 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runCli } from "../../src/cli/index.ts";
-import { runSanitizeCli } from "../../src/cli/sanitize/run.ts";
-import { SANITIZE_INVALID_REPORT_V2_CODE } from "../../src/cli/sanitize/v2.ts";
+import { runCli, runSanitizeCli } from "./cli-harness.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { DRAFT_SINGLE, makeV2Fixture, PINNED_NOW, PINNED_RUN_ID } from "../report/v2-fixtures.ts";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -26,6 +24,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
  */
 const SILENT = { write: () => undefined, writeError: () => undefined };
 const TMP = "/mnt/tmp";
+
+/**
+ * The stable refusal name a forged ReportV2 gets, spelled out here rather than imported
+ * from `src/cli/sanitize/v2.ts` (pi-workflow-simulator#95: the constant is the module's
+ * own, not a second published surface). Pinning the literal is the stronger assertion:
+ * the contract is the string a publication path emits, so a renamed constant that kept
+ * the message would still fail here.
+ */
+const SANITIZE_INVALID_REPORT_V2_CODE = "invalid-report-v2";
 
 function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");

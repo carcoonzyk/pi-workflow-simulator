@@ -15,19 +15,19 @@ import type { ValidationIssue } from "../scenario/json/issues.ts";
 import { verifyCatalogIndex } from "./integrity.ts";
 import { writeCatalogIndex } from "./write.ts";
 
-export const CATALOG_INDEX_USAGE = [
+const CATALOG_INDEX_USAGE = [
   "usage: catalog:index build  [--root <package-root>]   write scenarios/catalog/catalog.index.json from the real bytes",
   "       catalog:check     [--root <package-root>]   verify the committed index against the bytes it describes",
   "",
   "exit codes: 0 index written/verified, 1 refused (named issues on stderr), 2 usage error",
 ].join("\n");
 
-export interface CatalogIndexCommandOptions {
+interface CatalogIndexCommandOptions {
   /** Package/repository root used when `--root` is not given. */
   readonly packageRoot: string;
 }
 
-export interface CatalogIndexCommandResult {
+interface CatalogIndexCommandResult {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
@@ -85,7 +85,7 @@ function renderCatalogRefusal(issues: readonly ValidationIssue[]): string {
   return lines.join("\n") + "\n";
 }
 
-export function runCatalogIndexCommand(argv: readonly string[], options: CatalogIndexCommandOptions): CatalogIndexCommandResult {
+function runCatalogIndexCommand(argv: readonly string[], options: CatalogIndexCommandOptions): CatalogIndexCommandResult {
   if (argv[0] === "--help" || argv[0] === "-h" || argv[0] === "help") {
     return { exitCode: 0, stdout: CATALOG_INDEX_USAGE + "\n", stderr: "" };
   }

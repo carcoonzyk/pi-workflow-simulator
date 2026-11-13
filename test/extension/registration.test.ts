@@ -2,14 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import piWorkflowSimulatorExtension, {
-  EXTENSION_NAME,
-  SIMULATE_WORKFLOW_TOOL_NAME,
-  STRUCTURED_OUTCOME_FIELDS,
-  createSimulateWorkflowTool,
-  type SimulatorToolDefinition,
-} from "../../src/extension/index.ts";
+import { readFileSync } from "node:fs";
+import piWorkflowSimulatorExtension from "../../src/extension/index.ts";
+import type { SimulatorToolDefinition } from "../../src/extension/types.ts";
 import { SIMULATION_OUTCOME_CATEGORIES } from "../../src/report/outcome.ts";
+import { simulateTool } from "./extension-harness.ts";
 import { makeExitLegs, type ExitLegFixture } from "../cli/json-legs.ts";
 
 /**
@@ -35,7 +32,10 @@ function fakeHost(): Registered {
 }
 
 test("the factory registers exactly the two codemode tools", () => {
-  assert.equal(EXTENSION_NAME, "pi-workflow-simulator");
+  // The extension's identity has one source of truth: the package manifest the host reads
+  // before it ever calls the factory (pi-workflow-simulator#95 removed the second copy).
+  const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { readonly name?: string };
+  assert.equal(pkg.name, "pi-workflow-simulator");
   const { tools } = fakeHost();
   assert.deepEqual(
     tools.map((tool) => tool.name),
@@ -44,7 +44,6 @@ test("the factory registers exactly the two codemode tools", () => {
   );
   const tool = tools[0];
   assert.ok(tool);
-  assert.equal(tool.name, SIMULATE_WORKFLOW_TOOL_NAME);
   assert.equal(tool.name, "simulate_workflow");
   assert.equal(tool.exposure, "codemode", "on-demand discovery, not a resident model tool");
   assert.equal(tool.namespace?.name, "pi-workflow-simulator");
@@ -80,10 +79,12 @@ test("the output schema is derived from the shared category and payload lists", 
     [...SIMULATION_OUTCOME_CATEGORIES],
     "the enum is the category list itself, in order and without extra members",
   );
-  assert.deepEqual([...(output.required ?? [])], [...STRUCTURED_OUTCOME_FIELDS], "required is the payload field list");
+  // The payload field list is the schema's own `required`, and the schema is closed: every
+  // required field has a property and every property is required of the payload. Measured
+  // without a second copy of the list (pi-workflow-simulator#95).
   assert.deepEqual(
     Object.keys(output.properties ?? {}).sort(),
-    [...STRUCTURED_OUTCOME_FIELDS].sort(),
+    [...(output.required ?? [])].sort(),
     "every payload field has a schema and every schema belongs to a payload field",
   );
   assert.equal(
@@ -99,7 +100,7 @@ test("the output schema is derived from the shared category and payload lists", 
  * `~/.pi` would measure the machine instead of the code.
  */
 function executableTool(legs: ExitLegFixture): SimulatorToolDefinition {
-  return createSimulateWorkflowTool({ env: {}, homeDir: legs.fixture.base.homeDir, packageRoot: legs.fixture.packageRoot });
+  return simulateTool({ env: {}, homeDir: legs.fixture.base.homeDir, packageRoot: legs.fixture.packageRoot });
 }
 
 /** The five exit-code legs, as JSON drafts (pi-workflow-simulator#68). */

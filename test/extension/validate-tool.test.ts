@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
-import { createValidateWorkflowScenarioTool, VALIDATE_WORKFLOW_SCENARIO_TOOL } from "../../src/extension/validate-tool.ts";
+import { validateTool } from "./extension-harness.ts";
 import { makeV2Fixture, catalogEvidence, type V2Fixture } from "../report/v2-fixtures.ts";
 
 /**
@@ -16,7 +16,7 @@ import { makeV2Fixture, catalogEvidence, type V2Fixture } from "../report/v2-fix
 const DRAFT = "scenarios/drafts/incident/run-1/single.scenario.json";
 
 function toolFor(fixture: V2Fixture) {
-  return createValidateWorkflowScenarioTool({ packageRoot: fixture.packageRoot });
+  return validateTool({ packageRoot: fixture.packageRoot });
 }
 
 function fixtureWithDraft(): V2Fixture {
@@ -117,7 +117,10 @@ test("a catalogId is validated through the index, and a stale entry is refused",
 });
 
 test("the registered definition is the production one", () => {
-  assert.equal(VALIDATE_WORKFLOW_SCENARIO_TOOL.name, "validate_workflow_scenario");
-  assert.equal(VALIDATE_WORKFLOW_SCENARIO_TOOL.exposure, "codemode");
-  assert.deepEqual(VALIDATE_WORKFLOW_SCENARIO_TOOL.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+  // pi-workflow-simulator#95: the definition is what the extension *registers*, which is
+  // the object a host receives - not a module-level constant beside it.
+  const registered = validateTool();
+  assert.equal(registered.name, "validate_workflow_scenario");
+  assert.equal(registered.exposure, "codemode");
+  assert.deepEqual(registered.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
 });
