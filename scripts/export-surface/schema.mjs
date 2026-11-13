@@ -6,6 +6,7 @@
  * nothing else is accepted. An unknown key is an error, because a misspelt `owner`
  * must not silently become an entry nobody owns.
  */
+import { validateCensusBuild } from "./build-state.mjs";
 import { diagnostic } from "./errors.mjs";
 import { GOVERNED_KINDS, PROFILES, parseIdentity } from "./identity.mjs";
 
@@ -93,6 +94,7 @@ const MANIFEST_KEYS = [
   "issueKinds",
   "profiles",
   "commandFingerprint",
+  "censusBuild",
   "inputs",
   "baselineShards",
   "baselinePopulation",
@@ -160,6 +162,16 @@ export function validateManifest(value) {
         );
       }
     }
+  }
+  // #100: the ledger must state how the measurement tree is prepared. Without it the census
+  // population depends on whether the caller happened to build first (measured 57 vs 75 at
+  // the same commit), so a missing contract is a schema error rather than a silent skip.
+  if (value.censusBuild === undefined) {
+    diagnostics.push(
+      diagnostic("REGISTRY_SCHEMA_INVALID", "manifest.censusBuild must declare the canonical census build state", { where: "manifest" }),
+    );
+  } else {
+    diagnostics.push(...validateCensusBuild(value.censusBuild));
   }
   if (value.baselinePopulation !== undefined) diagnostics.push(...validateBaselinePopulation(value.baselinePopulation));
   if (value.baselineReview !== undefined) diagnostics.push(...validateBaselineReview(value.baselineReview));

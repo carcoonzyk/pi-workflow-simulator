@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 
 import {
+  FIXTURE_BUILD_SCRIPT,
   KNIP_BIN,
   REPO_ROOT,
   cleanup,
@@ -14,6 +15,7 @@ import {
   runEntry,
   runEntryRaw,
   workspace,
+  writeText,
 } from "../fixtures/export-surface/harness.ts";
 import { baselineLine, contractEntry, writeRegistry } from "../fixtures/export-surface/ledger.ts";
 
@@ -54,6 +56,10 @@ function materialiseLiveProject(root: string): void {
   for (const fixture of LIVE_FILES) {
     materialise(join("live-project", fixture), fixture.slice(0, -".txt".length), root);
   }
+  // #100: the ledger declares a canonical clean build, so the measured tree must be able to
+  // run it. Without the script the guard refuses by name (CENSUS_BUILD_STATE_UNAVAILABLE)
+  // and measures nothing, which is the correct behaviour and would hide this control.
+  writeText(root, "build.mjs", FIXTURE_BUILD_SCRIPT);
 }
 
 test("the real local knip measures the nested fixture tree through the public entry", () => {

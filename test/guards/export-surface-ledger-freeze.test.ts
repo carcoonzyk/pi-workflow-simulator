@@ -248,18 +248,27 @@ test("fixture and scaffold debts are frozen as debt instead of being excused as 
   // #95 (S4) closed the last two non-src identities at their origin instead of freezing them:
   // `R8_UNBOUNDED_TARGET` was a zero-reference declaration in docs/incidents/entries/shared.ts
   // (no importer, no re-export, no namespace holder) and `regenerate.ts` carried a dead
-  // `export { ALL_LEGS }` edge whose every consumer reads `docs/incidents/ledger.ts`. The
-  // terminal assertion is therefore the empty set, and it is stronger than a named survivor
-  // list: the shard stays declared (empty), so any non-src identity that reappears is a new
-  // finding rather than a slot that can be swapped for another name.
-  const scaffoldExpected: readonly string[] = [];
+  // `export { ALL_LEGS }` edge whose every consumer reads `docs/incidents/ledger.ts`.
+  //
+  // #100 re-opened exactly four of them, and the names below are the reviewed record of that
+  // re-freeze, not a relaxation: `tools/regenerate-evidence.mjs!` is now an audited
+  // production runtime root, so knip's production profile walks the tool's import graph
+  // (docs/incidents/ledger.ts -> regenerate.ts / entries/migrated.ts) and reports the exports
+  // nothing on that graph consumes. The set stays *exact* in both directions - a fifth
+  // non-src identity is a new finding, and dropping one of these four is a stale ledger.
+  const scaffoldExpected: readonly string[] = [
+    "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
+    "exports:docs/incidents/regenerate.ts#DOCS_DIR",
+    "exports:docs/incidents/regenerate.ts#renderDocs",
+    "types:docs/incidents/regenerate.ts#DocFile",
+  ];
   const nonSrc = identities
     .filter((identity) => !identity.slice(identity.indexOf(":") + 1).startsWith("src/"))
     .sort();
   assert.deepEqual(
     nonSrc,
     scaffoldExpected,
-    "the non-src/scaffold population is empty: a dead non-shipped export is debt, never a fixture exemption, and #95 closed the last two at their origin",
+    "the non-src/scaffold population is exactly the four identities the #100 runtime-root correction exposed: a dead non-shipped export is debt, never a fixture exemption",
   );
 
   const shards = readJson<Manifest>("manifest.json").baselineShards;
@@ -273,6 +282,6 @@ test("fixture and scaffold debts are frozen as debt instead of being excused as 
     .sort();
   assert.deepEqual([...scaffoldIdentities].filter((identity) => !nonSrc.includes(identity)), [], `${shardName} must only hold non-src debt`);
   assert.deepEqual([...nonSrc].filter((identity) => !scaffoldIdentities.includes(identity)), [], `${shardName} must hold every non-src identity`);
-  assert.deepEqual(scaffoldIdentities, scaffoldExpected, `${shardName} must be empty at the terminal state`);
+  assert.deepEqual(scaffoldIdentities, scaffoldExpected, `${shardName} must hold exactly the reviewed non-src identities`);
   assert.deepEqual(readdirSync(join(REGISTRY, "baseline")).filter((name) => !shards.includes(`baseline/${name}`)), []);
 });

@@ -1,0 +1,295 @@
+{
+  "ticket": "pi-workflow-simulator#100",
+  "baseRef": "f16a1662a3e1c0982632804a50b37e569c3c97f5",
+  "note": "Reviewed census re-freeze (ADR #89 section 5, oracle #95/9982 Q2/Q4). Both sides are measured with the same canonical clean build (manifest.censusBuild), the same knip 6.44.2 and the same argv; the only input that moved is knip.json's audited runtime roots. The four raw JSON files below are the untouched reporter output; their digests are bound here and re-checked by test/guards/export-surface-census-change.test.ts.",
+  "raw": {
+    "files": {
+      "old": {
+        "default": "config/export-surface/census-change/raw/old-default.json",
+        "production": "config/export-surface/census-change/raw/old-production.json"
+      },
+      "new": {
+        "default": "config/export-surface/census-change/raw/new-default.json",
+        "production": "config/export-surface/census-change/raw/new-production.json"
+      }
+    },
+    "digests": {
+      "old": {
+        "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
+        "production": "22eb3d61d31ec3db71aaea8f7e29ca1a9a4f359f20d314af354ce775b7d18091"
+      },
+      "new": {
+        "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
+        "production": "88e692c2cb0a10e414810f94fe77570aa1b42bf11952caa98404c03a36cbf481"
+      }
+    },
+    "populations": {
+      "old": {
+        "default": 57,
+        "production": 134,
+        "union": 134
+      },
+      "new": {
+        "default": 57,
+        "production": 140,
+        "union": 140
+      }
+    }
+  },
+  "rawDiff": {
+    "added": [
+      "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
+      "exports:docs/incidents/regenerate.ts#DOCS_DIR",
+      "exports:docs/incidents/regenerate.ts#renderDocs",
+      "exports:src/extension/index.ts#EXTENSION_NAME",
+      "exports:src/extension/index.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "exports:src/extension/index.ts#STRUCTURED_OUTCOME_FIELDS",
+      "exports:src/extension/index.ts#createSimulateWorkflowTool",
+      "exports:src/extension/index.ts#default",
+      "types:docs/incidents/regenerate.ts#DocFile",
+      "types:src/extension/index.ts#ExtensionApi",
+      "types:src/extension/index.ts#SimulatorToolDefinition"
+    ],
+    "removed": [
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "exports:src/report/layout.ts#ARTIFACTS_SUBDIR",
+      "exports:src/report/layout.ts#reportLayout",
+      "types:src/extension/types.ts#ExtensionApi"
+    ],
+    "migrations": []
+  },
+  "registryDiff": {
+    "added": [
+      "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
+      "exports:docs/incidents/regenerate.ts#DOCS_DIR",
+      "exports:docs/incidents/regenerate.ts#renderDocs",
+      "exports:src/extension/index.ts#EXTENSION_NAME",
+      "exports:src/extension/index.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "exports:src/extension/index.ts#STRUCTURED_OUTCOME_FIELDS",
+      "exports:src/extension/index.ts#createSimulateWorkflowTool",
+      "exports:src/extension/index.ts#default",
+      "types:docs/incidents/regenerate.ts#DocFile",
+      "types:src/extension/index.ts#ExtensionApi",
+      "types:src/extension/index.ts#SimulatorToolDefinition"
+    ],
+    "removed": [
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "exports:src/report/layout.ts#ARTIFACTS_SUBDIR",
+      "exports:src/report/layout.ts#reportLayout",
+      "types:src/extension/types.ts#ExtensionApi"
+    ],
+    "migrations": []
+  },
+  "classificationDiff": {
+    "unclassified": [],
+    "stale": [],
+    "vendorParity": 55,
+    "accounting": {
+      "raw": 140,
+      "baseline": 64,
+      "contract": 19,
+      "exceptions": 2,
+      "vendorParity": 55
+    },
+    "baselinePopulation": {
+      "count": 64,
+      "digest": "7788ada591d095265cf460a72006e0b1f9fef305d492819894dc18c7648a84b0"
+    },
+    "profileCheck": "legal categories (public-contract / vendor-parity) are not profile-checked (diff.mjs:53-60) and the guard declares that gap in report.policies.legalProfileCheck; this re-freeze changed 0 profiles and the four raw files prove it"
+  },
+  "dispositions": [
+    {
+      "identity": "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "tools/regenerate-evidence.mjs! (the tool imports docs/incidents/ledger.ts:32, which uses ARTIFACTS_SUBDIR and reportLayout): the tool is a real runtime entry, so the production profile now walks its import graph (#100); the symbol is unused on that graph, so it is debt, not a fixture exemption (#95 closed the earlier non-src debt at its origin; #100 re-opens these four because the root correction made them visible)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:docs/incidents/regenerate.ts#DOCS_DIR",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "tools/regenerate-evidence.mjs! (the tool imports docs/incidents/ledger.ts:32, which uses ARTIFACTS_SUBDIR and reportLayout): the tool is a real runtime entry, so the production profile now walks its import graph (#100); the symbol is unused on that graph, so it is debt, not a fixture exemption (#95 closed the earlier non-src debt at its origin; #100 re-opens these four because the root correction made them visible)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:docs/incidents/regenerate.ts#renderDocs",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "tools/regenerate-evidence.mjs! (the tool imports docs/incidents/ledger.ts:32, which uses ARTIFACTS_SUBDIR and reportLayout): the tool is a real runtime entry, so the production profile now walks its import graph (#100); the symbol is unused on that graph, so it is debt, not a fixture exemption (#95 closed the earlier non-src debt at its origin; #100 re-opens these four because the root correction made them visible)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/index.ts#EXTENSION_NAME",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/index.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/index.ts#STRUCTURED_OUTCOME_FIELDS",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/index.ts#createSimulateWorkflowTool",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/index.ts#default",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:docs/incidents/regenerate.ts#DocFile",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "tools/regenerate-evidence.mjs! (the tool imports docs/incidents/ledger.ts:32, which uses ARTIFACTS_SUBDIR and reportLayout): the tool is a real runtime entry, so the production profile now walks its import graph (#100); the symbol is unused on that graph, so it is debt, not a fixture exemption (#95 closed the earlier non-src debt at its origin; #100 re-opens these four because the root correction made them visible)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/extension/index.ts#ExtensionApi",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/extension/index.ts#SimulatorToolDefinition",
+      "direction": "added",
+      "disposition": "frozen-actionable",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); nothing in production consumes this entry export, so it is debt, not a contract (#87 D3: an entry does not blanket-protect its own exports)",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "direction": "removed",
+      "disposition": "root-consumed",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); production now consumes the symbol through the audited root",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "direction": "removed",
+      "disposition": "root-consumed",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); production now consumes the symbol through the audited root",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/report/layout.ts#ARTIFACTS_SUBDIR",
+      "direction": "removed",
+      "disposition": "root-consumed",
+      "owner": "carcoonzyk",
+      "evidence": "tools/regenerate-evidence.mjs! (the tool imports docs/incidents/ledger.ts:32, which uses ARTIFACTS_SUBDIR and reportLayout): the tool is a real runtime entry, so the production profile now walks its import graph (#100); replayed in an isolated copy with --docs-only",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/report/layout.ts#reportLayout",
+      "direction": "removed",
+      "disposition": "root-consumed",
+      "owner": "carcoonzyk",
+      "evidence": "tools/regenerate-evidence.mjs! (the tool imports docs/incidents/ledger.ts:32, which uses ARTIFACTS_SUBDIR and reportLayout): the tool is a real runtime entry, so the production profile now walks its import graph (#100); replayed in an isolated copy with --docs-only",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/extension/types.ts#ExtensionApi",
+      "direction": "removed",
+      "disposition": "root-consumed",
+      "owner": "carcoonzyk",
+      "evidence": "src/extension/index.ts! (package.json#pi.extensions -> ./dist -> src/index.ts:5 default -> src/extension/index.ts:18-31 import/register/default): the barrel is a real extension runtime root, so knip's production profile now walks it and reports its own re-exports (#100); production now consumes the symbol through the audited root",
+      "profiles": [
+        "production"
+      ]
+    }
+  ],
+  "rejected": {
+    "src/dedupe/index.ts! + src/lifecycle/index.ts!": {
+      "replayed": "dist/dedupe/index.js and dist/lifecycle/index.js are importable and run against a real scenario tree in an isolated copy (/mnt/tmp evidence, see the report), so the historical #61/9603 and #62/9601 paths reproduce",
+      "measured": {
+        "default": 57,
+        "production": 157,
+        "added": 30,
+        "removed": 7
+      },
+      "decision": "not adopted in this ticket: neither barrel is addressable through package.json#exports (the publish gate), pi.extensions, bin or a script, so declaring them knip entries would manufacture an entry surface no external caller can reach and would freeze 23 net new identities against 2 genuinely dead ones. The two dead identities stay frozen as actionable debt for #95 instead of being 'resolved' by inventing a root",
+      "owner": "carcoonzyk",
+      "replay": {
+        "evidence": "/mnt/tmp/evidence/pws-s4c-100/S4c/C100/evidence/prod-r1-09-dist-replay (cmd.txt, stdout-stderr.log, rc.txt, t0.txt, t1.txt)",
+        "checks": 10,
+        "passed": 10,
+        "detail": {
+          "dist/dedupe/index.js exports analyzeScenarioTree": "analyzeScenarioTree",
+          "dist/dedupe/index.js analyses the real scenario tree read-only": "scanned={\"files\":118,\"cases\":166} cases=166 groups=118 findings=6 refusals=0 kinds=[\"exact-duplicate\",\"mechanism-candidate\"]",
+          "dist/lifecycle/index.js exports the promotion surface": "assessReview,checkTeeth,createLocator,parseReviewComment,promoteCandidate,scanCandidates,scanCatalog",
+          "scanCandidates locates the candidate through dist/lifecycle": "[\"delivery-declaration-gate/parallel-chains-r2-defect-replay\"]",
+          "scanCatalog reads the published catalog through dist/lifecycle": "entries=166",
+          "assessReview accepts a fresh PASS bound to the candidate bytes": "{\"round\":1}",
+          "checkTeeth reruns the declared witness and matches the failure set": "[\"delivery-declaration-gate/witness-undelivered-counted\"]",
+          "promoteCandidate moves the reviewed bytes through dist/lifecycle": "{\"reference\":\"delivery-declaration-gate/parallel-chains-r2-defect-replay\",\"sha256\":\"8845b3ed2cc4\",\"round\":1,\"indexEntries\":167}",
+          "buildScenarioPack is callable on the lifecycle path": "exports=2",
+          "sha256Hex is callable on the dedupe path": "sha256Hex(x)=2d711642b726"
+        }
+      },
+      "verdict": "the historical paths reproduce (10/10: dedupe analyses 166 cases over 118 documents; lifecycle scans 166 catalog entries, accepts a fresh PASS, reruns the declared witness, and promotes 8845b3ed… bytes into an index of 167 entries), so the replay is not the reason to reject the root. The reason is reachability: neither barrel is addressable through package.json#exports (the publish gate), pi.extensions, bin or a script, so no external consumer exists; declaring them entries would manufacture a surface that no caller can reach and would freeze 23 net new identities (source: the measured V2 variant below) against 2 genuinely dead ones"
+    }
+  }
+}
