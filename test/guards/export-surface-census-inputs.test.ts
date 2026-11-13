@@ -31,13 +31,6 @@ import { KNIP_BIN, REPO_ROOT } from "../fixtures/export-surface/harness.ts";
 /** The same explicit kind set the census uses (#88 D2 - never the `--exports` shortcut). */
 const INCLUDE = "exports,types,nsExports,nsTypes";
 
-const GOVERNED_KINDS = ["exports", "types", "nsExports", "nsTypes"] as const;
-
-interface RawEntry {
-  readonly name?: string;
-  readonly namespace?: string;
-}
-
 interface RawIssue {
   readonly file: string;
   readonly files?: readonly { readonly name?: string }[];
@@ -97,24 +90,6 @@ function unusedFiles(issues: readonly RawIssue[]): Set<string> {
   return unused;
 }
 
-/** Logical `kind:module#symbol` identities, the identity grammar of #88 D4. */
-function identities(issues: readonly RawIssue[]): Set<string> {
-  const found = new Set<string>();
-  for (const issue of issues) {
-    for (const kind of GOVERNED_KINDS) {
-      const entries = issue[kind];
-      if (!Array.isArray(entries)) continue;
-      for (const entry of entries as RawEntry[]) {
-        if (typeof entry.name !== "string") continue;
-        const symbol =
-          typeof entry.namespace === "string" ? `${entry.namespace}.${entry.name}` : entry.name;
-        found.add(`${kind}:${issue.file}#${symbol}`);
-      }
-    }
-  }
-  return found;
-}
-
 test("the published ./contracts module is measured by the production profile, not skipped as an unused file", () => {
   const production = runProfile("production");
   const unused = unusedFiles(production.issues);
@@ -126,22 +101,31 @@ test("the published ./contracts module is measured by the production profile, no
   );
 });
 
-test("the audited runtime entry keeps its place in the production graph", () => {
+test("the audited runtime entry keeps its module chain in the production graph", () => {
   const production = runProfile("production");
-  const found = identities(production.issues);
-  const identity = "exports:src/catalog/index.ts#catalogIndexScript";
-  assert.equal(
-    found.has(identity),
-    true,
-    `${identity} is the runtime entry package.json scripts catalog:index/catalog:check reach through a string dynamic import; ` +
-      "the production profile no longer reports it, which means knip.json's audited `!` suffix on src/catalog/index.ts was withdrawn " +
-      "(knip 6.44.2 adopts only `!`-suffixed entries in production mode; `start` is the only script it adopts by itself)",
-  );
-  assert.equal(
-    unusedFiles(production.issues).has("src/catalog/index.ts"),
-    false,
-    "src/catalog/index.ts is a runtime entry, so it must never be measured as an unused production file",
-  );
+  const unused = unusedFiles(production.issues);
+  // Reachability, not a debt identity (#98 review N7). The earlier version asserted that
+  // `exports:src/catalog/index.ts#catalogIndexScript` was still reported as an unused export,
+  // which is a frozen-debt identity: the #95 waves may legitimately clean it, and the guard
+  // would then go red for a reason that has nothing to do with the census input.
+  //
+  // What the `!` actually buys is that knip's production mode walks the barrel at all. Two
+  // modules on the runtime path can never be legitimately dead while
+  // package.json#scripts.catalog:index/catalog:check exist:
+  //   - the barrel the scripts import by string, and
+  //   - src/catalog/command.ts, which implements catalogIndexScript and is reached only
+  //     through that barrel.
+  // Withdraw the `!` and knip's production mode drops the whole subtree, so both come back
+  // as unused *files* - measured, and this assertion names the module that returned.
+  for (const module of ["src/catalog/index.ts", "src/catalog/command.ts"]) {
+    assert.equal(
+      unused.has(module),
+      false,
+      `${module} is on the runtime path of package.json#scripts.catalog:index/catalog:check (string import of src/catalog/index.ts -> catalogIndexScript in src/catalog/command.ts); ` +
+        "it is an unused production file again, which means knip.json's audited `!` suffix on src/catalog/index.ts was withdrawn " +
+        "(knip 6.44.2 adopts only `!`-suffixed entries in production mode; `start` is the only script it adopts by itself)",
+    );
+  }
 });
 
 test("only the entries with runtime evidence carry the production suffix", () => {
