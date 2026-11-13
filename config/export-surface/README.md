@@ -2,7 +2,10 @@
 
 This directory is the **review fact source** for the export-surface guard
 (`scripts/check-export-surface.mjs`, ADR #89 sections 2-5). The raw knip JSON is generated
-evidence; the files here are what a reviewer signed.
+evidence; the files here are what a reviewer signed. The long-term rationale, the nine
+rulings behind this contract and the upgrade procedure are
+[ADR-002](../../docs/decisions/ADR-002-export-surface-governance.md); this page documents
+what the directory *is* and how to read a refusal.
 
 | File | Holds |
 | --- | --- |
@@ -12,6 +15,83 @@ evidence; the files here are what a reviewer signed.
 | `baseline/*.jsonl` | actionable debt only: one structured finding per line, shrink-only |
 | `reanchors.jsonl` | explicit one-to-one moves of a frozen identity |
 | `census-change/**` | reviewed census re-freezes: the summary record plus the raw knip reports it is signed against |
+
+## Running it, and reading the report
+
+```bash
+npm run check:exports    # also reached through check:deep -> gate -> CI
+npm run check:exports -- --baseline-ref <40-hex-commit>   # pin the ratchet's upper bound
+npm run check:exports -- --replay <dir>                  # measure captured default/production JSON
+```
+
+Exit codes are the contract: **0** clean, **1** at least one diagnostic, **2** usage error.
+The machine report goes to `artifacts/runs/export-surface/report.json` (gitignored) and keeps
+**every** finding and every diagnostic — grouped by code, with the derived census
+populations, the build receipt, the executed probes, the derived cascade consumer sets and the
+declared policies. The console prints a summary by code plus that path; it never prints a
+"first N" slice.
+
+`--root`, `--registry` and `--report` relocate the measured tree, this ledger and the report
+(that is how the guard is exercised against a copy without moving the reviewed bytes).
+
+## Baseline, anchor and reanchor
+
+`manifest.baselinePopulation` is a count **and** a digest over the canonical lines
+`identity|classification|profiles|owner` (sorted); reason text is outside it. Add, remove,
+relabel or re-profile a line and the run is `BASELINE_MUTATED` until the manifest is re-signed
+in the same change. The working ledger is also compared with its own copy at a commit that
+predates the change (`--baseline-ref`, else `PWS_EXPORT_BASELINE_REF`, else
+`git merge-base HEAD origin/main`): an identity that exists now but not at the anchor is
+growth even after a re-sign, an identity that disappeared is the cleanup, and an anchor that
+cannot be resolved is `BASELINE_ANCHOR_UNAVAILABLE` rather than a self-comparison against
+`HEAD`.
+
+`reanchors.jsonl` is the only way a rename or a move keeps its history: one-to-one, source in
+the baseline, old absent, new present, same issue kind, no profile widening, and net-neutral.
+The current baseline is **empty**, so a new actionable identity has nowhere to hide.
+
+## Drift codes
+
+Every code is an error; there are no warnings. The code names the mechanism, the diagnostic
+names the identity and profile, and the hint names the edit.
+
+| Code | Meaning | What clears it |
+| --- | --- | --- |
+| `CENSUS_TOOL_FAILURE` | knip could not run, or its output could not be trusted | fix the toolchain (`npm ci`), never the ledger |
+| `CENSUS_SCHEMA_INVALID` | knip output parsed but does not match the report schema | a reviewed re-freeze (`manifest.censusChange`) |
+| `CENSUS_INPUT_CHANGED` | version/config/argv/build fingerprint no longer matches the manifest | revert the input, or re-freeze under review |
+| `CENSUS_BUILD_STATE_UNAVAILABLE` | the measurement tree was not prepared as `manifest.censusBuild` declares | run the declared build; a stale/absent/reused build is refused |
+| `CENSUS_DUPLICATE_IDENTITY` | one profile reported the same logical identity twice | fix the normaliser or the tool output |
+| `REGISTRY_MISSING` | this directory, its manifest or a declared file is absent | restore the file |
+| `REGISTRY_SCHEMA_INVALID` | malformed JSON, wrong type or unknown key | fix the record to the schema |
+| `REGISTRY_SHARD_MISSING` / `_EXTRA` / `_DUPLICATE` / `_UNREAD` | the declared shard set and the disk (or the visited set) disagree | make `manifest.baselineShards` equal the directory, one entry each |
+| `REGISTRY_BROAD_GLOB` | a glob or prefix stands in for one exact identity | name the identity |
+| `REGISTRY_DUPLICATE_CLASSIFICATION` | one identity is classified twice | keep one home |
+| `REGISTRY_EXCEPTION_INCOMPLETE` | an exception lacks owner, reason, evidence, review trigger, profiles, probe or consumers | complete it — an incomplete exception is a whitelist |
+| `CONTRACT_SURFACE_UNRESOLVED` | `package.json#exports` does not map to authored modules | fix the publish chain |
+| `CONTRACT_SURFACE_EXPANSION` | an export on the published surface is not audited | add its publish-chain evidence to `public-contract.json` |
+| `NEW_FINDING` | an identity the ledger declares nowhere | delete the export, or classify it |
+| `NEW_PROFILE` | a declared identity gained a scan profile | review it, then extend that record's `profiles` |
+| `UNCLASSIFIED_FINDING` | a record with no legal category | classify it |
+| `STALE_BASELINE` | an actionable line whose finding disappeared | delete the line in the same change |
+| `STALE_EXCEPTION` | an exception whose finding disappeared | re-review or delete it |
+| `STALE_EXCEPTION_CONSUMER` | the registered consumer set is not the set the tree reaches (both `missing` and `extra` are named) | fix the consumer list, or restore the consumer |
+| `EXCEPTION_PROBE_FAILED` | the read-only probe could not start, timed out or exited differently | fix the runtime path or the declared `expectExit` |
+| `BASELINE_MUTATED` | the population changed without a re-sign, or grew against the anchor | re-sign in the same change, or drop the growth |
+| `BASELINE_ANCHOR_UNAVAILABLE` | the base commit cannot be resolved or read | provide a usable `--baseline-ref` |
+| `CENSUS_CHANGE_EVIDENCE_CHANGED` | a signed re-freeze's evidence bytes moved | restore the evidence, or re-sign |
+| `CENSUS_CHANGE_INCONSISTENT` | the re-freeze contradicts its own evidence or the real growth since its base | fix the signature; it is a review record, not a whitelist |
+| `REANCHOR_INVALID` | a chain that is not one-to-one and normalised | state one source and one target |
+| `REANCHOR_UNKNOWN_SOURCE` | the move's source is not in the actionable baseline | reanchor actionable debt only |
+| `REANCHOR_OLD_PRESENT` | the old identity is still reported | finish the move |
+| `REANCHOR_NEW_ABSENT` | the new identity is not reported | point at the identity that exists |
+| `REANCHOR_PROFILE_EXPANSION` | the move would widen the reviewed profile set | keep the narrower set or review it |
+| `REANCHOR_NET_INCREASE` / `_NET_DECREASE` | the ledger size changed through a reanchor | a move is quantity-neutral; a shrink is a cleanup |
+| `PRODUCTION_CASCADE_EXPANSION` | an export satisfies the cascade derivation but is not enrolled | delete the export, or audit it into `manifest.productionCascade` |
+| `PRODUCTION_CASCADE_UNCONSUMED` | an enrolled identity has no shipped consumer | retire the record |
+| `PRODUCTION_CASCADE_CONSUMER_MISMATCH` | the derived consumer set differs from the ledger | update the record (or restore the consumer) |
+| `PRODUCTION_CASCADE_CONSUMER_SHIPPED` | a consumer is inside the production graph | the export is shipped code: leave the class |
+| `PRODUCTION_CASCADE_STALE` | the census stopped reporting the identity | delete the record |
 
 ## Canonical build state (`manifest.censusBuild`, #100)
 
@@ -139,9 +219,11 @@ visible as ledger changes in the same commit, exactly like a baseline removal.
 
 - **Legal categories are not profile-checked.** `public-contract` and `vendor-parity` findings
   are legal by publication-chain / parity evidence, so `diff.mjs` does not run the
-  `profilesBeyond` check on them. Enforcing it would require a `profiles` field on every
-  `public-contract.json` entry and a re-signed ledger, which is S5 work. The gap is declared in
-  every machine report as `policies.legalProfileCheck` (`enforced: false`, `deferredTo: "S5"`).
+  `profilesBeyond` check on them. Enforcing it needs a `profiles` field on every
+  `public-contract.json` entry **plus** a re-signed ledger and a `diff.mjs` change — a code +
+  ledger re-freeze, not a documentation change. The gap is declared in every machine report as
+  `policies.legalProfileCheck` (`enforced: false`, `deferredTo: "S5"`); `pi-workflow-simulator#96`
+  was scoped to documentation, so the pointer is historical and the gap is **still open**.
 - **Consumer grammar is limited to `package.json#scripts.*`** (see the boundary above); S5.
 - **Per-consumer invalidation was the #95 N6 hole**: the ledger guard reduced two script
   consumers of one export to an identity set. The production guard now owns the consumer-level
