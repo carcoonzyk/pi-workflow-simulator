@@ -65,8 +65,14 @@ interface AssetPathProblem {
   readonly message: string;
 }
 
-/** Every reason a value is not a canonical package-relative POSIX path. */
-export function packageRelativePathProblems(value: string): readonly string[] {
+/**
+ * Every reason a value is not a canonical package-relative POSIX path.
+ *
+ * Internal to the resolver below (pi-workflow-simulator#95, scenario-helper wave): the
+ * grammar is measured through {@link resolveAssetPath}, which turns each reason into a
+ * named `invalid-path` problem a caller can branch on.
+ */
+function packageRelativePathProblems(value: string): readonly string[] {
   if (value === "") return ["must be a non-empty path"];
   if (value.includes("\\")) return ["must use POSIX separators instead of backslashes"];
   if (value.startsWith("/")) return ["must be package-relative, not an absolute path"];

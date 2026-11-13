@@ -11,8 +11,13 @@ import type { TraceRawCallRecord } from "../kernel/trace.ts";
  * instead of being thrown as prose. A report reader can therefore tell "the
  * table asked for a launch the script never made" (unconsumed-entry) apart from
  * "the script launched something the table never described" (unknown-call).
+ *
+ * The list is the module's own (pi-workflow-simulator#95, scenario-helper wave): the
+ * closed vocabulary is reachable from outside as the `ScenarioFaultCode` type, which is
+ * what a caller can branch on, and the census test pins it with an exhaustive record
+ * rather than by reading this array back.
  */
-export const SCENARIO_FAULT_CODES = [
+const SCENARIO_FAULT_CODES = [
   "invalid-entry",
   "duplicate-entry",
   "control-target-missing",
