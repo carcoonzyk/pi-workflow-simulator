@@ -150,3 +150,50 @@ test("the profile's own bytes decide what a document may say, and the answer is 
     fixture.dispose();
   }
 });
+
+test("the two profiles are two addresses: a draft-only document is not a catalog document", () => {
+  // pi-workflow-simulator#95 review B1 (profile-cache-coverage-gap). The compiled validator
+  // is cached across calls, so the *content* of both schema files has to be part of the cache
+  // address. The discriminating document is the one the two profiles disagree about: the
+  // catalog profile requires `source`, `teeth` and `reviewRef` and narrows `target.path` to
+  // `scenarios/catalog/**`, while the draft profile requires none of that.
+  //
+  // Both halves are asserted in one case, in one process, draft first: if the cache ever
+  // collapses the two profiles into one slot, then either the draft-only document is refused
+  // where it must be accepted, or it is accepted where it must be refused - whichever profile
+  // happened to compile first. A single-direction assertion would depend on test order.
+  const fixture = makeJsonScenarioFixture("pws-profile-cache-");
+  try {
+    const bytes = json(draftDocument());
+
+    const asDraft = loadJsonScenario({ path: fixture.write(DRAFT_RELATIVE, bytes) });
+    assert.equal(
+      asDraft.ok,
+      true,
+      "the draft profile accepts a document that carries none of the catalog evidence fields: " + JSON.stringify(asDraft),
+    );
+
+    const asCatalog = loadJsonScenario({ path: fixture.write(CATALOG_RELATIVE, bytes) });
+    assert.equal(
+      asCatalog.ok,
+      false,
+      "the catalog profile must refuse the very document the draft profile just accepted: the profile bytes are part of the validator's address",
+    );
+    if (asCatalog.ok) return;
+    assert.equal(asCatalog.issues[0]?.kind, "schema", JSON.stringify(asCatalog.issues));
+    assert.deepEqual(
+      asCatalog.issues
+        .filter((issue) => issue.code === "missing-required")
+        .map((issue) => issue.pointer)
+        .sort(),
+      ["/reviewRef", "/source", "/teeth"],
+      "the catalog profile's own required fields are what refuse it: " + JSON.stringify(asCatalog.issues),
+    );
+    assert.ok(
+      asCatalog.issues.some((issue) => issue.code === "invalid-value" && issue.pointer === "/target/path"),
+      "and the catalog-only asset grammar refuses the draft target path: " + JSON.stringify(asCatalog.issues),
+    );
+  } finally {
+    fixture.dispose();
+  }
+});
