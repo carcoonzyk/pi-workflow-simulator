@@ -71,7 +71,7 @@ names the identity and profile, and the hint names the edit.
 | `CONTRACT_SURFACE_UNRESOLVED` | `package.json#exports` does not map to authored modules | fix the publish chain |
 | `CONTRACT_SURFACE_EXPANSION` | an export on the published surface is not audited | add its publish-chain evidence to `public-contract.json` |
 | `NEW_FINDING` | an identity the ledger declares nowhere | delete the export, or classify it |
-| `NEW_PROFILE` | a declared identity gained a scan profile | review it, then extend that record's `profiles` |
+| `NEW_PROFILE` | a declared identity gained a scan profile — actionable **or** legal (`public-contract` / `vendor-parity`, since #102) | review it, then extend that record's `profiles` (or the vendor rule's) |
 | `UNCLASSIFIED_FINDING` | a record with no legal category | classify it |
 | `STALE_BASELINE` | an actionable line whose finding disappeared | delete the line in the same change |
 | `STALE_EXCEPTION` | an exception whose finding disappeared | re-review or delete it |
@@ -128,6 +128,16 @@ Rules:
 - a replay (`--replay`) records `build.status = "replayed"` — it measures captured knip output,
   so the tree's build state cannot leak into it.
 
+## Contract entries (`public-contract.json`)
+
+Every entry needs `identity`, `evidence`, `reviewTrigger` **and** `profiles` — the scan
+profile(s) the contract review actually covered. A missing `profiles` field is
+`REGISTRY_SCHEMA_INVALID` naming the field, and a finding reported in a profile the entry
+does not declare is `NEW_PROFILE`. Vendor parity follows the same rule with one declaration
+per `modulePrefix` in `manifest.vendorParity[].profiles`, because parity is derived by prefix
+rather than hand-listed per identity. The policy ships in every report as
+`policies.legalProfileCheck`.
+
 ## Exception contract (`exceptions.json`)
 
 Every entry needs `identity`, `owner`, `reason`, `evidence`, `reviewTrigger`, `profiles`
@@ -142,8 +152,11 @@ silently whitelisted.
   nothing about the runtime path, so the mismatch is `EXCEPTION_PROBE_FAILED`.
 - `timeout` — a bounded budget in milliseconds (1..600000). A hanging probe fails the gate; it
   never blocks CI.
-- `consumers` — stable consumer identifiers, grammar `package.json#scripts.<name>`.
-  Duplicates and any other grammar are `REGISTRY_SCHEMA_INVALID`.
+- `consumers` — stable consumer identifiers. Three derivable forms, and nothing else:
+  `package.json#scripts.<name>`, `package.json#pi.extensions.<index>` and
+  `file#<bin|tools|scripts>/<path>`. Duplicates, an unregistered root (`src/`, `test/`,
+  `dist/`) or any other grammar is `REGISTRY_SCHEMA_INVALID`, and the refusal echoes the
+  legal grammar.
 
 The probe must be **read-only**. It exists to prove that the runtime path an exception claims
 is real, not to mutate the tree being audited; a probe that writes would make the guard's own
@@ -160,24 +173,29 @@ with the stable code:
 
 ## Consumer derivation
 
-The real set is measured, not trusted:
+The real set is measured, not trusted. Three forms are derived, and each one ends in the same
+chain walk (`export { x } from`, `export * from`) to the module that declares the symbol,
+because knip reports the barrel edge and the declaration edge as two identities:
 
-1. every `package.json` script is scanned for the string dynamic import the census cannot see
-   (`await import('./m.ts'); m.symbol(...)`);
-2. the imported module is followed through its re-export list (`export { x } from`,
-   `export * from`) down to the module that declares the symbol, because knip reports the
-   barrel edge and the declaration edge as two identities;
-3. an exception's consumers are the scripts whose chain contains the exception's module.
+1. **scripts** — every `package.json` script is scanned for the string dynamic import the
+   census cannot see (`await import('./m.ts'); m.symbol(...)`);
+2. **extension routes** — every `package.json#pi.extensions.<index>` entry is mapped back to
+   its authored module through `tsconfig.build.json` (`outDir` → `rootDir`, so `./dist` →
+   `dist/index.js` → `src/index.ts`). This is the only legal way to name a `dist` consumer:
+   `file#dist/…` is refused, because `dist` is a build mirror and the authored file is the
+   fact;
+3. **runtime files** — a `bin/`, `tools/` or `scripts/` file counts when one of the modules it
+   imports or re-exports reaches the symbol through the exception's module. Files outside
+   those roots cannot be named (`src/` is the census body, `test/` is not shipment evidence).
 
 The comparison is bidirectional and exact: a registered consumer the tree no longer reaches
 (`missing`) and a consumer the tree reaches that is not registered (`extra`) both fail. That is
 what makes "delete just one of two equivalent consumers" fail by name.
 
-Boundary: only `package.json` scripts are recognised. A consumer reached from another file
-(a standalone `.mjs`, a CI config) cannot be registered, because no consumer identifier outside
-`package.json#scripts.*` can be verified — the grammar is closed on purpose rather than
-accepting an unverifiable claim. Widening it (for example a declared script path plus a parser)
-is a separate mechanism change, tracked with the S5 backlog below.
+Derivation is fail-closed: an unparseable `package.json`, an extension route that maps to no
+authored module, or an unreadable runtime root contributes an empty derived set **and a reason**,
+so an exception whose consumers cannot be proven shows up as `STALE_EXCEPTION_CONSUMER` with its
+reasons attached instead of passing quietly.
 
 ## Production cascade (manifest.productionCascade, #101)
 
@@ -217,14 +235,20 @@ visible as ledger changes in the same commit, exactly like a baseline removal.
 
 ## Declared gaps (not silent)
 
-- **Legal categories are not profile-checked.** `public-contract` and `vendor-parity` findings
-  are legal by publication-chain / parity evidence, so `diff.mjs` does not run the
-  `profilesBeyond` check on them. Enforcing it needs a `profiles` field on every
-  `public-contract.json` entry **plus** a re-signed ledger and a `diff.mjs` change — a code +
-  ledger re-freeze, not a documentation change. The gap is declared in every machine report as
-  `policies.legalProfileCheck` (`enforced: false`, `deferredTo: "S5"`); `pi-workflow-simulator#96`
-  was scoped to documentation, so the pointer is historical and the gap is **still open**.
-- **Consumer grammar is limited to `package.json#scripts.*`** (see the boundary above); S5.
+Both policies that `#96` declared here are **executed** since `#102`; this section now records
+only the reading of them, not an open gap:
+
+- **Legal categories are profile-checked.** `diff.mjs` runs `profilesBeyond` on
+  `public-contract` and `vendor-parity` too. The declared side is
+  `public-contract.json#entries[].profiles` (one reviewed set per identity) and
+  `manifest.vendorParity[].profiles` (one reviewed set per derived `modulePrefix`). An
+  out-of-ledger profile is `NEW_PROFILE` naming identity / beyond / declared / classification
+  and is not counted as legal; a record with no `profiles` is `REGISTRY_SCHEMA_INVALID`.
+  The machine report states it as `policies.legalProfileCheck { enforced: true, code,
+  checkedCategories, derivation }`.
+- **The consumer grammar is the three derivable forms above**, not just
+  `package.json#scripts.*`; the `src`/`test`/`dist` roots are refused by name with the grammar
+  echoed.
 - **Per-consumer invalidation was the #95 N6 hole**: the ledger guard reduced two script
   consumers of one export to an identity set. The production guard now owns the consumer-level
   comparison; the ledger guard's identity-level claim is unchanged and no longer the only proof.

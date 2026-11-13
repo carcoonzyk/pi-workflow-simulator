@@ -12,18 +12,82 @@
  *   proves nothing about the runtime path.
  * - `timeout`: a bounded budget in milliseconds, so a hanging probe fails the gate instead
  *   of blocking CI.
- * - `consumers`: stable consumer identifiers (`package.json#scripts.<name>`). The guard
- *   derives the real set from the tree and compares it with this list in both directions.
- *
- * The grammar of a consumer identifier is deliberately narrow: the derivation below only
- * understands package.json scripts, so a wider grammar would let an entry claim a consumer
- * nothing could ever verify. Widening it is a separate, reviewable change.
+ * - `consumers`: stable consumer identifiers. The grammar is closed to the three forms
+ *   the guard can **derive** from the tree (pi-workflow-simulator#102):
+ *     1. `package.json#scripts.<name>` - a script whose body carries the string dynamic
+ *        import the static census cannot see;
+ *     2. `package.json#pi.extensions.<index>` - the package's own extension route, and the
+ *        only legal way to name a `dist` consumer: the route is mapped through
+ *        `tsconfig.build.json` (outDir -> rootDir) back to the authored module, then along
+ *        that module's re-export chain to the declaration;
+ *     3. `file#<bin|tools|scripts>/<path>` - a first-party runtime file outside the census
+ *        that imports or re-exports the symbol.
+ *   A root that cannot be verified - `src/` (the census body the guard already measures),
+ *   `test/` (not shipment evidence), `dist/` (a build mirror of `src/`) or anything
+ *   unregistered - is refused by name with this grammar echoed back, because an identifier
+ *   nothing can verify is a whitelist with extra steps (#87 D4).
  */
 import { diagnostic } from "./errors.mjs";
 import { isNonEmptyString, isPlainObject, rejectUnknownKeys } from "./schema.mjs";
 
 const PROBE_KEYS = ["argv", "expectExit", "timeout", "consumers"];
-const CONSUMER_ID = /^package\.json#scripts\.[A-Za-z0-9:_.-]+$/u;
+
+/** The closed set of consumer forms, in the order the refusal echoes them. */
+const CONSUMER_GRAMMAR = Object.freeze([
+  "package.json#scripts.<script name>",
+  "package.json#pi.extensions.<index>",
+  "file#<bin|tools|scripts>/<repository-relative path>",
+]);
+
+/** The first-party runtime roots a `file#` consumer may name (never `src/`, never `test/`). */
+export const FILE_CONSUMER_ROOTS = Object.freeze(["bin", "tools", "scripts"]);
+
+const SCRIPT_CONSUMER = /^package\.json#scripts\.([A-Za-z0-9:_.-]+)$/u;
+const EXTENSION_CONSUMER = /^package\.json#pi\.extensions\.(0|[1-9][0-9]*)$/u;
+const FILE_CONSUMER = /^file#(.+)$/u;
+const CONSUMER_PATH = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/u;
+
+/** Roots that exist but can never be a verdict about consumption, with the reason why. */
+const REFUSED_ROOTS = Object.freeze({
+  src: "the shipped tree is the census body: the guard already measures it, so naming it as a runtime consumer adds nothing to verify",
+  test: "a test that imports the symbol is not shipment evidence (the production profile exists precisely to stop that)",
+  dist: "dist is a build mirror of src: name the authored module (file#<root>/...) or the package.json route (package.json#pi.extensions.<index>)",
+});
+
+/** The legal grammar, for refusals that must echo it. */
+function consumerGrammar() {
+  return [...CONSUMER_GRAMMAR];
+}
+
+/**
+ * Classify one consumer identifier.
+ *
+ * @param {unknown} id
+ * @returns {{ ok: true, kind: "script" | "extension" | "file" } | { ok: false, message: string }}
+ */
+function validateConsumerId(id) {
+  if (!isNonEmptyString(id)) return { ok: false, message: "a consumer identifier must be a non-empty string" };
+  if (SCRIPT_CONSUMER.test(id)) return { ok: true, kind: "script" };
+  if (EXTENSION_CONSUMER.test(id)) return { ok: true, kind: "extension" };
+  const file = FILE_CONSUMER.exec(id);
+  if (file !== null) {
+    const path = file[1] ?? "";
+    if (!CONSUMER_PATH.test(path) || path.startsWith("/") || path.includes("\\") || path.split("/").includes("..")) {
+      return { ok: false, message: `${id} is not a normalised repository-relative path` };
+    }
+    const [root] = path.split("/");
+    const refused = Object.prototype.hasOwnProperty.call(REFUSED_ROOTS, root ?? "") ? REFUSED_ROOTS[root ?? ""] : undefined;
+    if (refused !== undefined) return { ok: false, message: `${id} is refused: ${refused}` };
+    if (!FILE_CONSUMER_ROOTS.includes(root ?? "")) {
+      return {
+        ok: false,
+        message: `${id} is not a registered consumer grammar: the file root "${String(root)}" is unregistered (registered roots: ${FILE_CONSUMER_ROOTS.join(", ")})`,
+      };
+    }
+    return { ok: true, kind: "file" };
+  }
+  return { ok: false, message: `${id} is not a registered consumer grammar` };
+}
 /** One minute would already fail a gate; ten minutes is the outer bound a reviewer accepts. */
 const MAX_TIMEOUT_MS = 600_000;
 const MAX_EXIT = 255;
@@ -97,14 +161,15 @@ export function validateRuntimeProbe(value, where) {
       }),
     );
   } else {
-    const bad = value.consumers.filter((item) => !isNonEmptyString(item) || !CONSUMER_ID.test(item));
+    const bad = value.consumers.filter((item) => validateConsumerId(item).ok === false);
     if (bad.length > 0) {
+      const reasons = bad.map((item) => validateConsumerId(item).message);
       diagnostics.push(
-        diagnostic("REGISTRY_SCHEMA_INVALID", `${probeWhere}.consumers holds an identifier nothing can verify`, {
+        diagnostic("REGISTRY_SCHEMA_INVALID", `${probeWhere}.consumers holds an identifier nothing can verify: ${reasons.join("; ")}`, {
           where: probeWhere,
           field: "consumers",
           illegal: bad,
-          grammar: "package.json#scripts.<script name>",
+          grammar: consumerGrammar(),
         }),
       );
     }

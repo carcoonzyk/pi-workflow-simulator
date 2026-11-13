@@ -1,31 +1,38 @@
 /**
- * The real runtime consumer set of an exception (pi-workflow-simulator#99).
+ * The real runtime consumer set of an exception (pi-workflow-simulator#99, widened by #102).
  *
  * #95's review (N6) found the hole this module closes: the ledger guard reduced two script
  * consumers of the same export to one *identity*, so removing either call site left the gate
  * green. An exception must therefore name its consumers one by one, and the guard must derive
- * the real set from the tree rather than trust the ledger:
+ * the real set from the tree rather than trust the ledger.
  *
- * 1. every `package.json` script is scanned for the string dynamic import the census cannot
- *    see (`await import('./m.ts'); m.symbol(...)`) - all of them, no first-N, no break;
- * 2. the imported module is followed through its re-export list (`export { x } from`,
- *    `export * from`) down to the module that declares the symbol, because knip reports the
- *    barrel edge and the declaration edge as two identities and both are audited;
- * 3. an exception's consumer set is every script whose chain contains the exception's module.
+ * Since #102 the derivation understands all three grammar forms the ledger accepts
+ * (`consumer-sites.mjs` enumerates them):
  *
- * Derivation is fail-closed: a script whose chain cannot be resolved contributes nothing and
- * says why, so a broken chain shows up as an unproven registered consumer instead of silence.
+ * 1. **script** - the site is the string dynamic import the census cannot see
+ *    (`await import('./m.ts'); m.symbol(...)`); the imported module is followed through its
+ *    re-export list (`export { x } from`, `export * from`) down to the module that declares
+ *    the symbol, because knip reports the barrel edge and the declaration edge as two
+ *    identities and both are audited;
+ * 2. **extension route** - `package.json#pi.extensions.<index>` is mapped back to the authored
+ *    module and the same chain walk decides whether that route really reaches the symbol. This
+ *    is the only way a `dist` consumer may be claimed;
+ * 3. **runtime file** - a `bin/`, `tools/` or `scripts/` file counts when one of the modules it
+ *    imports or re-exports resolves to the exception's module through the symbol chain.
+ *
+ * Derivation is fail-closed: a tree that cannot be read (unparseable `package.json`, an
+ * extension route that maps to no authored module, unreadable runtime roots) contributes
+ * nothing and says why, so a broken derivation shows up as an unproven registered consumer
+ * instead of silence. The comparison itself stays bidirectional in `probe.mjs`.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 
+import { deriveConsumerSites } from "./consumer-sites.mjs";
 import { parseIdentity } from "./identity.mjs";
-import { consumerIdForScript } from "./probe-schema.mjs";
 
-/** `await import('./src/catalog/index.ts'); m.catalogIndexScript(...)` - the audited shape. */
-const SCRIPT_SITE = /await import\('\.\/([^']+)'\);\s*([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)/gu;
 const REEXPORT_LIST = /export\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/u;
-const REEXPORT_STAR = /export\s+\*\s+from\s*["']([^"']+)["']/u;
+const REEXPORT_STAR = /export\s+\*\s*from\s*["']([^"']+)["']/u;
 const LOCAL_LIST = /export\s+(?:type\s+)?\{([^}]*)\}/u;
 const MAX_HOPS = 12;
 
@@ -49,18 +56,6 @@ function exportedNames(list) {
     names.push((parts[parts.length - 1] ?? item).trim());
   }
   return names;
-}
-
-/**
- * The script regex already anchors on `'./`, so the captured specifier is repository
- * relative. Normalise it; a path that escapes the root is not a first-party consumer.
- *
- * @param {string} specifier
- */
-function moduleFromImport(specifier) {
-  const normalized = posix.normalize(specifier);
-  if (normalized.length === 0 || normalized === "." || normalized.startsWith("..") || normalized.startsWith("/")) return null;
-  return normalized;
 }
 
 /**
@@ -88,7 +83,7 @@ function originChain(input) {
   if (seen.has(module)) return { ok: true, modules: new Set() };
   seen.add(module);
   const file = join(root, module);
-  if (!existsSync(file)) return { ok: false, reason: `the module a script imports is not on disk: ${module}` };
+  if (!existsSync(file)) return { ok: false, reason: `the module a consumer imports is not on disk: ${module}` };
   const text = String(readFileSync(file, "utf8"));
   const declaration = new RegExp(
     `export\\s+(?:declare\\s+)?(?:async\\s+)?(?:function|class|const|let|var|interface|type|enum)\\s+${escapeRegExp(symbol)}\\b`,
@@ -124,43 +119,8 @@ function originChain(input) {
     const localList = LOCAL_LIST.exec(chunk);
     if (localList !== null && exportedNames(localList[1] ?? "").includes(symbol)) modules.add(module);
   }
-  if (modules.size === 0) return { ok: false, reason: `${module} does not export ${symbol}, so the script's import chain is broken` };
+  if (modules.size === 0) return { ok: false, reason: `${module} does not export ${symbol}, so the import chain is broken` };
   return { ok: true, modules };
-}
-
-/**
- * Every string dynamic import in every `package.json` script.
- *
- * @param {{ root: string }} input
- * @returns {{ ok: true, sites: { consumer: string, module: string, symbol: string }[] } | { ok: false, reason: string }}
- */
-function scriptConsumerSites({ root }) {
-  const file = join(root, "package.json");
-  let text;
-  try {
-    text = readFileSync(file, "utf8");
-  } catch (error) {
-    return { ok: false, reason: `package.json is unreadable: ${error instanceof Error ? error.message : String(error)}` };
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (error) {
-    return { ok: false, reason: `package.json is not JSON: ${error instanceof Error ? error.message : String(error)}` };
-  }
-  const scripts = parsed !== null && typeof parsed === "object" ? (parsed.scripts ?? {}) : {};
-  const sites = [];
-  for (const name of Object.keys(scripts).sort()) {
-    const command = scripts[name];
-    if (typeof command !== "string") continue;
-    for (const match of command.matchAll(SCRIPT_SITE)) {
-      const module = moduleFromImport(match[1] ?? "");
-      const symbol = match[3] ?? "";
-      if (module === null || symbol.length === 0) continue;
-      sites.push({ consumer: consumerIdForScript(name), module, symbol });
-    }
-  }
-  return { ok: true, sites };
 }
 
 /**
@@ -170,29 +130,63 @@ function scriptConsumerSites({ root }) {
  * @returns {{ ok: true, byIdentity: Map<string, { actual: string[], reasons: string[] }>, sites: object[] } | { ok: false, reason: string }}
  */
 export function deriveConsumerSets({ root, exceptions }) {
-  const sites = scriptConsumerSites({ root });
+  const sites = deriveConsumerSites({ root });
   if (sites.ok === false) return sites;
+  /** @type {Map<string, { ok: true, modules: Set<string> } | { ok: false, reason: string }>} */
   const chains = new Map();
+  const chainFor = (module, symbol) => {
+    const key = `${module}#${symbol}`;
+    let chain = chains.get(key);
+    if (chain === undefined) {
+      chain = originChain({ root, module, symbol });
+      chains.set(key, chain);
+    }
+    return chain;
+  };
   const byIdentity = new Map();
   for (const entry of exceptions) {
     const parsed = parseIdentity(entry.identity);
     const actual = new Set();
     const reasons = [];
-    for (const site of sites.sites) {
+    // 1. Scripts: the site names the module the script reaches, so a broken chain is a real
+    //    derivation failure and is reported.
+    for (const site of sites.scripts) {
       if (site.symbol !== parsed.symbol) continue;
-      const key = `${site.module}#${site.symbol}`;
-      let chain = chains.get(key);
-      if (chain === undefined) {
-        chain = originChain({ root, module: site.module, symbol: site.symbol });
-        chains.set(key, chain);
-      }
+      const chain = chainFor(site.module, site.symbol);
       if (chain.ok === false) {
         reasons.push(`${site.consumer}: ${chain.reason}`);
         continue;
       }
       if (chain.modules.has(parsed.module)) actual.add(site.consumer);
     }
+    // 2. Extension routes: the site is the route; the chain starts at the authored module the
+    //    route maps to. A module that does not export the symbol is simply not a consumer.
+    for (const site of sites.modules) {
+      const chain = chainFor(site.module, parsed.symbol);
+      if (chain.ok === false) continue;
+      if (chain.modules.has(parsed.module)) actual.add(site.consumer);
+    }
+    // 3. Runtime files: a file counts when one of its imports/re-exports reaches the symbol
+    //    through the exception's module.
+    for (const site of sites.files) {
+      for (const module of site.modules) {
+        const chain = chainFor(module, parsed.symbol);
+        if (chain.ok === false) continue;
+        if (chain.modules.has(parsed.module)) {
+          actual.add(site.consumer);
+          break;
+        }
+      }
+    }
     byIdentity.set(entry.identity, { actual: [...actual].sort(), reasons: [...new Set(reasons)].sort() });
   }
-  return { ok: true, byIdentity, sites: sites.sites };
+  return {
+    ok: true,
+    byIdentity,
+    sites: [
+      ...sites.scripts.map((site) => ({ consumer: site.consumer, module: site.module, symbol: site.symbol })),
+      ...sites.modules.map((site) => ({ consumer: site.consumer, module: site.module })),
+      ...sites.files.map((site) => ({ consumer: site.consumer, modules: site.modules })),
+    ],
+  };
 }
