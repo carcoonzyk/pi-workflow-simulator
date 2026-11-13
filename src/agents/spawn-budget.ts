@@ -14,11 +14,8 @@
  */
 
 /** Upstream default: `DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN` (src/shared/types.ts:3071, v0.82.0). */
-export const DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN = 64;
+const DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN = 64;
 const MAX_SPAWN_BUDGET_ENV = "PI_SUBAGENT_MAX_SPAWNS_PER_RUN";
-/** Provenance string recorded next to a resolved budget so the number is auditable. */
-export const MAX_SPAWN_BUDGET_SOURCE =
-  "pi-subagents v0.82.0 d85cc77024c745df19a84ed5b676ae2327331091 src/shared/types.ts:3071 DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN";
 
 export interface SpawnBudgetOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
@@ -37,7 +34,7 @@ interface SpawnBudget {
  * `normalizeNonNegativeInteger` does (src/shared/types.ts:3003), because the env
  * layer hands over strings. 0, negatives, fractions and junk mean "unset".
  */
-export function normalizeMaxSubagentSpawnsPerRun(value: unknown): number | undefined {
+function normalizeMaxSubagentSpawnsPerRun(value: unknown): number | undefined {
   const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : Number.NaN;
   if (!Number.isInteger(parsed) || parsed <= 0) return undefined;
   return parsed;
@@ -49,7 +46,7 @@ export function resolveMaxSubagentSpawnsPerRun(options: SpawnBudgetOptions = {})
 }
 
 /** Same resolution, but also reports which layer supplied the value. */
-export function describeSpawnBudget(options: SpawnBudgetOptions = {}): SpawnBudget {
+function describeSpawnBudget(options: SpawnBudgetOptions = {}): SpawnBudget {
   const env = options.env ?? process.env;
   const fromEnv = normalizeMaxSubagentSpawnsPerRun(env[MAX_SPAWN_BUDGET_ENV]);
   if (fromEnv !== undefined) return { limit: fromEnv, source: "env" };

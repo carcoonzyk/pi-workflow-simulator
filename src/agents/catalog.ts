@@ -15,10 +15,9 @@
  * 2. an unsupported construct (a `package:` scoped definition, whose runtime name
  *    upstream rewrites to `<package>.<name>`) is a diagnostic, not a guess.
  *
- * Diagnostics are not decoration: `assertAgentCatalogUsable` refuses a catalog
- * with any, and the same records are fed to `findBlockingAgentDiagnostic` so a
- * broken user definition blocks a name that a builtin would otherwise satisfy —
- * which is what the real run does.
+ * Diagnostics are not decoration: the same records are fed to
+ * `findBlockingAgentDiagnostic` so a broken user definition blocks a name that a
+ * builtin would otherwise satisfy — which is what the real run does.
  */
 
 import { readFileSync } from "node:fs";
@@ -85,15 +84,6 @@ export interface DiscoverAgentCatalogOptions extends Partial<AgentPathEnvironmen
   readonly cwd: string;
 }
 
-export class AgentCatalogError extends Error {
-  readonly diagnostics: readonly AgentCatalogDiagnostic[];
-  constructor(message: string, diagnostics: readonly AgentCatalogDiagnostic[]) {
-    super(message);
-    this.name = "AgentCatalogError";
-    this.diagnostics = diagnostics;
-  }
-}
-
 /**
  * Discovers, parses and merges agent definitions for `cwd` with scope `both`.
  *
@@ -141,13 +131,6 @@ export function discoverAgentCatalog(options: DiscoverAgentCatalogOptions): Agen
     maxSubagentSpawnsPerRun: resolveMaxSubagentSpawnsPerRun({ env: paths.env }),
     ok: orderedDiagnostics.length === 0,
   };
-}
-
-/** Every diagnostic in one throwing gate; a preflight that ignores it cannot start. */
-export function assertAgentCatalogUsable(catalog: AgentCatalog): void {
-  if (catalog.diagnostics.length === 0) return;
-  const lines = catalog.diagnostics.map((diagnostic) => `- ${diagnostic.path}: ${diagnostic.error}`);
-  throw new AgentCatalogError(`agent catalog is not usable:\n${lines.join("\n")}`, catalog.diagnostics);
 }
 
 /** Projects definitions onto the minimal config shape the vendored resolver reads. */
