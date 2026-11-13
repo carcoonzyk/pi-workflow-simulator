@@ -51,7 +51,7 @@ function declarationIndex(participants: readonly Participant[], problems: string
   return declared;
 }
 
-export const LAUNCH_DECLARATIONS_SPEC = {
+const LAUNCH_DECLARATIONS_SPEC = {
   name: "launch.declarations",
   version: 1,
   summary: "every launch is declared exactly once, with its real agent and a consistent role/write set",
@@ -90,7 +90,7 @@ export const LAUNCH_DECLARATIONS_SPEC = {
   },
 } satisfies PredicateSpecOf<"launch.declarations@1">;
 
-export const WRITES_NO_OVERLAP_SPEC = {
+const WRITES_NO_OVERLAP_SPEC = {
   name: "writes.no_overlap",
   version: 1,
   summary: "no two declared writers share a cwd, a write path and an overlapping lifetime",

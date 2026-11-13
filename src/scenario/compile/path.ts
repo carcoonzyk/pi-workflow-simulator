@@ -29,9 +29,9 @@ import { dirname, basename, join } from "node:path";
 import { validationIssue, type ValidationIssue } from "../json/issues.ts";
 
 /** The directory whose children are the three scenario profiles. */
-export const SCENARIOS_DIRECTORY = "scenarios";
+const SCENARIOS_DIRECTORY = "scenarios";
 /** The published catalog subdirectory; the only namespace a shipped document may name. */
-export const CATALOG_DIRECTORY = "scenarios/catalog";
+const CATALOG_DIRECTORY = "scenarios/catalog";
 
 const PROFILE_DIRECTORIES: readonly string[] = ["drafts", "candidates", "catalog"];
 const SEGMENT = /^[A-Za-z0-9._-]+$/u;
@@ -60,7 +60,7 @@ export function packageRootOf(scenarioPath: string): string | null {
   }
 }
 
-export interface AssetPathProblem {
+interface AssetPathProblem {
   readonly code: "invalid-path" | "unreadable-source" | "invalid-value";
   readonly message: string;
 }
@@ -80,7 +80,7 @@ export function packageRelativePathProblems(value: string): readonly string[] {
 }
 
 /** A resolved asset: the realpath that was proven to exist inside its containment root. */
-export interface ResolvedAsset {
+interface ResolvedAsset {
   readonly absolute: string;
   readonly containmentRoot: string;
 }

@@ -16,7 +16,7 @@ import { SCENARIO_OR_CASE_REFERENCE_PATTERN } from "../../scenario/compile/refer
 import { JSON_SCENARIO_SOURCE_KINDS } from "../../scenario/json/types.ts";
 
 /** The closed field set, in the order a report writes it. */
-export const SCENARIO_IDENTITY_V2_FIELDS = ["path", "contractVersion", "sha256", "sourceKind", "reference"] as const;
+const SCENARIO_IDENTITY_V2_FIELDS = ["path", "contractVersion", "sha256", "sourceKind", "reference"] as const;
 
 const REFERENCE = new RegExp(SCENARIO_OR_CASE_REFERENCE_PATTERN, "u");
 

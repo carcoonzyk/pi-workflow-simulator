@@ -94,7 +94,7 @@ export function tracedHostSurfaceCapability(operation: string, key: string): Uns
  * drive. The kernel's worker sandbox exposes none of them, so a script can only
  * reach a timer by *reading* one of these names.
  */
-export const UNMODELLED_TIMER_GLOBALS: readonly string[] = [
+const UNMODELLED_TIMER_GLOBALS: readonly string[] = [
 	"setTimeout",
 	"clearTimeout",
 	"setInterval",

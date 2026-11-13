@@ -25,7 +25,7 @@ import { validateScenarioIdentityV2 } from "./identity.ts";
 import { validatePreflightV2 } from "./preflight.ts";
 
 /** The closed top-level field set of a ReportV2. */
-export const REPORT_V2_FIELDS = [
+const REPORT_V2_FIELDS = [
   "reportSchemaVersion",
   "scenario",
   "target",

@@ -17,7 +17,7 @@ export interface LaunchEngineOptions {
   readonly endRun: (error: Error) => void;
 }
 
-export interface FinalizeInput {
+interface FinalizeInput {
   readonly outcome: ExecutionOutcome;
   readonly unsupported: boolean;
   readonly watchdogFired: boolean;

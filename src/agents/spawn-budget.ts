@@ -15,7 +15,7 @@
 
 /** Upstream default: `DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN` (src/shared/types.ts:3071, v0.82.0). */
 export const DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN = 64;
-export const MAX_SPAWN_BUDGET_ENV = "PI_SUBAGENT_MAX_SPAWNS_PER_RUN";
+const MAX_SPAWN_BUDGET_ENV = "PI_SUBAGENT_MAX_SPAWNS_PER_RUN";
 /** Provenance string recorded next to a resolved budget so the number is auditable. */
 export const MAX_SPAWN_BUDGET_SOURCE =
   "pi-subagents v0.82.0 d85cc77024c745df19a84ed5b676ae2327331091 src/shared/types.ts:3071 DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN";
@@ -26,7 +26,7 @@ export interface SpawnBudgetOptions {
   readonly configured?: number;
 }
 
-export interface SpawnBudget {
+interface SpawnBudget {
   readonly limit: number;
   /** Where the number came from; `default` names the upstream constant above. */
   readonly source: "env" | "configured" | "default";

@@ -106,8 +106,3 @@ export function resolveCatalogReference(input: ResolveCatalogInput): CatalogReso
     resolved: { indexPath, path, entry, caseName: isPackPath(entry.path) ? entry.case : null },
   };
 }
-
-/** True when a document is a catalog index at all (used by the read-back and by tests). */
-export function looksLikeCatalogIndex(value: unknown): boolean {
-  return isRecord(value) && typeof value["indexVersion"] === "number";
-}

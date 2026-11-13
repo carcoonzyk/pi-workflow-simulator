@@ -20,7 +20,7 @@ import type {
 import { isRecord } from "../../../src/contracts/primitives.ts";
 
 /** The two coordinates the run must name; `reason` is asserted non-empty separately. */
-export interface ExpectedCapability {
+interface ExpectedCapability {
   readonly feature: string;
   readonly operation: string;
 }

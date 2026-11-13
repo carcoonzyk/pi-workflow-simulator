@@ -8,7 +8,7 @@
  */
 import { SIMULATION_OUTCOME_CATEGORIES } from "../report/index.ts";
 
-export const NULLABLE_STRING = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
+const NULLABLE_STRING = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
 
 export const SCENARIO_IDENTITY_SCHEMA = {
   anyOf: [
@@ -47,7 +47,7 @@ export const VALIDATION_ISSUES_SCHEMA = {
   },
 } as const;
 
-export const ARTIFACTS_SCHEMA = {
+const ARTIFACTS_SCHEMA = {
   anyOf: [
     {
       type: "object",

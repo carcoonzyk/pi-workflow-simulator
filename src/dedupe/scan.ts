@@ -19,7 +19,7 @@ import { validationIssue, type ValidationIssue } from "../scenario/json/issues.t
 import { caseFacts } from "./case-facts.ts";
 import type { DedupeCase, DedupeDocumentKind, DedupeRefusal } from "./types.ts";
 
-export interface DedupeScan {
+interface DedupeScan {
   /** Documents walked, refused ones included: the denominator of the census. */
   readonly files: number;
   readonly cases: readonly DedupeCase[];

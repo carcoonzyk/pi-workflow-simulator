@@ -36,7 +36,7 @@
  */
 
 /** Named outcomes; every one of them is reachable from a stated fact. */
-export type MergeDeltaVerdict =
+type MergeDeltaVerdict =
   /** The merge brings no path change and every commit is patch-paired (or the branch is empty). */
   | "ancestry-only"
   /** The merge brings paths, all of them inside the allowed set. */

@@ -36,7 +36,7 @@ export interface StaticValidationOutcome {
 }
 
 /** The smallest configured budget at which the vendored validator reports no spawn-budget error. */
-export function staticLaunchMinimum(script: string): number {
+function staticLaunchMinimum(script: string): number {
   const reportsBudget = (budget: number): boolean =>
     validateWorkflowScript(script, { maxSubagentSpawnsPerRun: budget }).errors.some((issue) => issue.kind === "spawn-budget");
 

@@ -57,7 +57,7 @@ function literalText(value: unknown): string | undefined {
 }
 
 /** Every boundary violation in one source text, as `file ref: description`. */
-export function violationsIn(source: string, fileName: string): string[] {
+function violationsIn(source: string, fileName: string): string[] {
   const violations: string[] = [];
   // The scan parses JavaScript, so the types are stripped first: the guard is about
   // runtime constructs only, and a type annotation can never execute.

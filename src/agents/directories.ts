@@ -25,14 +25,14 @@ import { dirname, join, resolve, sep } from "node:path";
 import type { AgentSource } from "../vendor/pi-subagents/agent-names.ts";
 import { compareText } from "./ordering.ts";
 
-export const AGENT_DIRECTORY_STATES = ["absent", "empty", "candidates", "not-directory", "unreadable"] as const;
-export type AgentDirectoryState = (typeof AGENT_DIRECTORY_STATES)[number];
+const AGENT_DIRECTORY_STATES = ["absent", "empty", "candidates", "not-directory", "unreadable"] as const;
+type AgentDirectoryState = (typeof AGENT_DIRECTORY_STATES)[number];
 
 /** `$PI_AGENT_DIR` (this ticket) with upstream's `PI_CODING_AGENT_DIR` as fallback. */
-export const AGENT_DIR_ENV = "PI_AGENT_DIR";
-export const UPSTREAM_AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
+const AGENT_DIR_ENV = "PI_AGENT_DIR";
+const UPSTREAM_AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 /** Explicit opt-in for the builtin agent set; unset means "never read pi-subagents". */
-export const BUILTIN_AGENTS_DIR_ENV = "PI_WORKFLOW_SIMULATOR_BUILTIN_AGENTS_DIR";
+const BUILTIN_AGENTS_DIR_ENV = "PI_WORKFLOW_SIMULATOR_BUILTIN_AGENTS_DIR";
 
 export interface AgentDefinitionDirectory {
   readonly source: AgentSource;
@@ -54,14 +54,14 @@ export interface AgentPathEnvironment {
 }
 
 /** Resolves the user agent config directory: `$PI_AGENT_DIR` → `$PI_CODING_AGENT_DIR` → `~/<config>/agent`. */
-export function agentConfigDir(input: AgentPathEnvironment): string {
+function agentConfigDir(input: AgentPathEnvironment): string {
   const configured = input.env[AGENT_DIR_ENV] ?? input.env[UPSTREAM_AGENT_DIR_ENV];
   if (configured !== undefined && configured !== "") return expandHome(configured, input.homeDir);
   return join(input.homeDir, ".pi", "agent");
 }
 
 /** Nearest project root for `cwd`, or null when there is none (home is never a project). */
-export function findProjectRoot(cwd: string, homeDir: string): string | null {
+function findProjectRoot(cwd: string, homeDir: string): string | null {
   const home = resolve(homeDir);
   let current = resolve(cwd);
   for (;;) {
@@ -106,7 +106,7 @@ export function resolveAgentDirectoryScans(cwd: string, input: AgentPathEnvironm
 }
 
 /** Recursive census of one definition directory; never throws, reports why instead. */
-export function scanAgentDefinitionDirectory(dir: string): { state: AgentDirectoryState; files: string[] } {
+function scanAgentDefinitionDirectory(dir: string): { state: AgentDirectoryState; files: string[] } {
   const root = resolve(dir);
   let rootStat;
   try {
@@ -149,7 +149,7 @@ export function scanAgentDefinitionDirectory(dir: string): { state: AgentDirecto
 }
 
 /** True for `*.md` definition files; chains and legacy skill paths are not agents. */
-export function isAgentDefinitionFile(filePath: string): boolean {
+function isAgentDefinitionFile(filePath: string): boolean {
   return filePath.endsWith(".md") && !filePath.endsWith(".chain.md") && !isLegacyAgentSkillPath(filePath);
 }
 

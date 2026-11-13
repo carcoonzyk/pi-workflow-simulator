@@ -55,7 +55,7 @@ export interface AgentDefinition {
 }
 
 /** A definition file that could not become an agent, with the reason and its origin. */
-export interface AgentCatalogDiagnostic {
+interface AgentCatalogDiagnostic {
   readonly source: AgentSource;
   readonly path: string;
   readonly error: string;

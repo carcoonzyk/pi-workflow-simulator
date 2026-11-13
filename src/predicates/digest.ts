@@ -34,7 +34,7 @@ function trimLine(line: string): string {
  * literal (a message, a path prefix) still moves the digest, while a reformat of
  * the same implementation does not.
  */
-export function compactSource(source: string): string {
+function compactSource(source: string): string {
   return source
     .split("\n")
     .map(trimLine)

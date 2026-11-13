@@ -21,7 +21,7 @@ export const DRAFTS_REVISIONS_DIR = "revisions";
 export const DRAFT_TEMP_SUFFIX = ".tmp";
 
 /** Closed vocabulary of draft refusals; each one names a distinct broken rule. */
-export const DRAFT_REFUSAL_CODES = [
+const DRAFT_REFUSAL_CODES = [
   "invalid-root",
   "invalid-segment",
   "path-escape",
@@ -71,14 +71,14 @@ export interface DraftPaths {
 }
 
 /** A draft file as read from disk: the bytes and the digest of exactly those bytes. */
-export interface DraftFile {
+interface DraftFile {
   readonly path: string;
   readonly bytes: Uint8Array;
   readonly sha256: string;
 }
 
 /** created = first write, updated = replaced bytes, unchanged = the no-op. */
-export type DraftWriteMode = "created" | "updated" | "unchanged";
+type DraftWriteMode = "created" | "updated" | "unchanged";
 
 /** What one write did, spelled so a caller never has to re-read the file to know. */
 export interface DraftWriteReceipt {

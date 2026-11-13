@@ -30,7 +30,7 @@ const RUN_EXECUTION_SCHEMA: SchemaNode = {
   required: ["outcome", "error", "value"],
 };
 
-export const RUN_EXECUTION_SPEC = {
+const RUN_EXECUTION_SPEC = {
   name: "run.execution",
   version: 1,
   summary: "the run reports the declared execution outcome and its own error/value presence",

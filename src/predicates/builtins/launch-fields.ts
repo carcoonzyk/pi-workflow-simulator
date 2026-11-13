@@ -29,7 +29,7 @@ function failureOf(call: { readonly key: string; readonly occurrence: number }, 
   };
 }
 
-export const LAUNCH_PARAM_SPEC = {
+const LAUNCH_PARAM_SPEC = {
   name: "launch.param",
   version: 1,
   summary: "a FieldAssertion over one launch's raw params",
@@ -51,7 +51,7 @@ export const LAUNCH_PARAM_SPEC = {
   },
 } satisfies PredicateSpecOf<"launch.param@1">;
 
-export const LAUNCH_TASK_JSON_SPEC = {
+const LAUNCH_TASK_JSON_SPEC = {
   name: "launch.task.json",
   version: 1,
   summary: "a FieldAssertion over the single-line JSON after the last marker in the task text",

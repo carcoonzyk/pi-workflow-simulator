@@ -15,7 +15,7 @@ import { sha256Bytes } from "../vendor/manifest.ts";
  * a line-ending or encoding change is a different target rather than a silent
  * match.
  */
-export class TargetReadError extends Error {
+class TargetReadError extends Error {
   readonly targetPath: string;
 
   constructor(targetPath: string, message: string) {

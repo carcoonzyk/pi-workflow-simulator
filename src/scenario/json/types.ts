@@ -7,7 +7,7 @@
  * place that turns `unknown` into this shape.
  */
 export const JSON_SCENARIO_CONTRACT_VERSION = 2;
-export type JsonScenarioContractVersion = typeof JSON_SCENARIO_CONTRACT_VERSION;
+type JsonScenarioContractVersion = typeof JSON_SCENARIO_CONTRACT_VERSION;
 
 /** draft (scenarios/drafts) and catalog (scenarios/candidates + scenarios/catalog) profiles. */
 export const JSON_SCENARIO_SOURCE_KINDS = ["draft", "catalog"] as const;
@@ -32,13 +32,13 @@ export interface JsonScenarioSelector {
   readonly occurrence?: number;
 }
 
-export interface JsonThrownError {
+interface JsonThrownError {
   readonly name: string;
   readonly message: string;
 }
 
 /** Fault is a label only; it never classifies the simulated result. */
-export interface JsonScenarioFault {
+interface JsonScenarioFault {
   readonly kind: string;
 }
 
@@ -73,14 +73,14 @@ export interface JsonControlStep {
   readonly stop?: string;
 }
 
-export interface JsonScenarioIncidentSource {
+interface JsonScenarioIncidentSource {
   readonly kind: "incident";
   readonly issues?: readonly string[];
   readonly runId?: string;
   readonly note?: string;
 }
 
-export interface JsonScenarioSyntheticSource {
+interface JsonScenarioSyntheticSource {
   readonly kind: "synthetic";
   readonly rationale: string;
 }
@@ -88,7 +88,7 @@ export interface JsonScenarioSyntheticSource {
 export type JsonScenarioSource = JsonScenarioIncidentSource | JsonScenarioSyntheticSource;
 
 /** One rerunnable defect/mutation witness; `report` is this run's evidence only. */
-export interface JsonTeethControl {
+interface JsonTeethControl {
   readonly kind: "defect-reproduction" | "mutation";
   readonly scenario: string;
   readonly report: string;

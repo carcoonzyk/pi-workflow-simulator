@@ -27,7 +27,7 @@ interface MutableGroup {
   readonly cases: DedupeCase[];
 }
 
-export function packGroupKey(entry: DedupeCase): string {
+function packGroupKey(entry: DedupeCase): string {
   return [entry.family, entry.carrier, entry.targetSha256, entry.argsDigest].join(SEP);
 }
 

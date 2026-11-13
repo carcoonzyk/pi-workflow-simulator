@@ -118,7 +118,7 @@ export interface DiskReport {
  * and regenerating evidence from a mechanism that no longer exists would either
  * crash deeper down or - worse - produce an outcome nobody can reproduce.
  */
-export async function runLeg(leg: LedgerLeg): Promise<SimulationOutcome> {
+async function runLeg(leg: LedgerLeg): Promise<SimulationOutcome> {
   if (!isJsonLeg(leg)) {
     throw new Error(
       leg.id + " names " + leg.scenarioPath + ", which is not a .scenario.json/.pack.json carrier: the ReportV1 module pipeline retired in pi-workflow-simulator#68",
@@ -137,7 +137,7 @@ export async function runLeg(leg: LedgerLeg): Promise<SimulationOutcome> {
 }
 
 /** Verifies the outcome a fresh run returned against the declaration. */
-export function verifyOutcome(leg: LedgerLeg, outcome: SimulationOutcome): void {
+function verifyOutcome(leg: LedgerLeg, outcome: SimulationOutcome): void {
   const problems: string[] = [];
   if (outcome.outcomeCategory !== "expectation-matched") {
     problems.push("outcome " + outcome.outcomeCategory + " (" + outcome.message + ")");
@@ -161,7 +161,7 @@ export function verifyOutcome(leg: LedgerLeg, outcome: SimulationOutcome): void 
  * `SyntaxError`: the production ReportV1 validator decides whether the bytes are
  * a report at all, and the message says how to replace them.
  */
-export function reportOnDisk(leg: LedgerLeg): DiskReport | null {
+function reportOnDisk(leg: LedgerLeg): DiskReport | null {
   const path = reportPathOf(leg);
   if (!existsSync(path)) return null;
   let parsed: unknown;
@@ -183,7 +183,7 @@ export function reportOnDisk(leg: LedgerLeg): DiskReport | null {
 }
 
 /** Verifies a landed report against the declaration (verdict, red checks, digest, exit, path). */
-export function verifyReport(leg: LedgerLeg, report: DiskReport): void {
+function verifyReport(leg: LedgerLeg, report: DiskReport): void {
   const problems: string[] = [];
   if (report.verdict !== leg.verdict) problems.push("report verdict " + report.verdict + ", declared " + leg.verdict);
   if (report.scenario.path !== join(REPO_ROOT, leg.scenarioPath)) {

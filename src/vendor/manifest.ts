@@ -13,8 +13,8 @@ import { fileURLToPath } from "node:url";
  * an unregistered vendored file and an entry without a file are both failures
  * (docs/vendor-manifest.md, ADR-001).
  */
-export const VENDOR_MANIFEST_DIR = "src/vendor/manifest";
-export const VENDOR_TREE_DIR = "src/vendor/pi-subagents";
+const VENDOR_MANIFEST_DIR = "src/vendor/manifest";
+const VENDOR_TREE_DIR = "src/vendor/pi-subagents";
 const VENDOR_TREE_PREFIX = `${VENDOR_TREE_DIR}/`;
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
@@ -58,7 +58,7 @@ export const VENDOR_SOURCE_IDENTITY = {
  * census stays data-driven: adding a shell file is a manifest change a reviewer
  * sees, not a hidden exception in the gate.
  */
-export type VendorEntryRole = "vendored" | "authored";
+type VendorEntryRole = "vendored" | "authored";
 
 export interface VendorManifestEntry {
   /** Defaults to `vendored` when the JSON omits it. */

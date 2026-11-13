@@ -58,7 +58,7 @@ function joined(problems: readonly string[]): PredicateVerdict {
   return { ok: false, message: `${shown}${rest}`, locator: { kind: "result" } };
 }
 
-export const RESULT_FIELD_SPEC = {
+const RESULT_FIELD_SPEC = {
   name: "result.field",
   version: 1,
   summary: "a FieldAssertion over the target's returned value",
@@ -82,7 +82,7 @@ export const RESULT_FIELD_SPEC = {
   },
 } satisfies PredicateSpecOf<"result.field@1">;
 
-export const DISPATCH_SHAPE_SPEC = {
+const DISPATCH_SHAPE_SPEC = {
   name: "dispatch.shape",
   version: 1,
   summary: "every launch carries a non-empty task and none of the forbidden params",
@@ -109,7 +109,7 @@ export const DISPATCH_SHAPE_SPEC = {
   },
 } satisfies PredicateSpecOf<"dispatch.shape@1">;
 
-export const OUTPUT_BINDINGS_SPEC = {
+const OUTPUT_BINDINGS_SPEC = {
   name: "output.bindings",
   version: 1,
   summary: "launch outputs are non-empty absolute paths, unique after lexical normalization",
