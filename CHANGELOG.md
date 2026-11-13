@@ -11,8 +11,9 @@
   `npm run check:exports` — mechanism boundary, the reviewed ledger, the published contract and
   vendor parity, the shrink-only actionable baseline, reanchor, input fingerprints and reviewed
   re-freezes, exception runtime probes, the `production-cascade` class, and the nine teeth with
-  their diagnostics contract — plus the measured state at the S5 freeze and the two declared
-  gaps (`legalProfileCheck` and the closed consumer grammar).
+  their diagnostics contract — plus the measured state at the S5 freeze. The two policies #96
+  could only declare there (`legalProfileCheck` and the closed consumer grammar) are executed
+  since #102, so the ADR now records their derivation instead of an open gap.
 - `CONTEXT.md` gains the export-surface vocabulary (Export Surface, Scan Profile, Logical
   Finding, Actionable / Legal / Unclassified, Production Cascade, Reanchor, Census Change,
   Census Build, Export-Surface Ledger) so the ADR, the ledger and the term list share one
@@ -43,6 +44,22 @@
 
 ### Changed
 
+- Legal export categories are profile-checked (pi-workflow-simulator#102):
+  `public-contract.json#entries[].profiles` carries one reviewed profile set per audited
+  identity and `manifest.vendorParity[].profiles` one per derived `modulePrefix`, so the
+  vendor class is bound by a rule instead of 55 hand-written entries. `diff.mjs` runs
+  `profilesBeyond` on both legal categories; an out-of-ledger profile is `NEW_PROFILE`
+  (identity / beyond / declared / classification) counted as `newProfile`, never as legal,
+  and a record without `profiles` is `REGISTRY_SCHEMA_INVALID`. `policies.legalProfileCheck`
+  now reports `enforced: true` with the derivation of each side and no pointer at a closed
+  ticket. The measured population is unchanged: legal 78 (21 + 2 + 55), `newProfile` 0.
+- The exception consumer grammar has three derivable forms (pi-workflow-simulator#102):
+  `package.json#scripts.<name>`, `package.json#pi.extensions.<index>` (mapped back through
+  `tsconfig.build.json` `outDir`→`rootDir`, the only legal way to name a `dist` consumer) and
+  `file#<bin|tools|scripts>/<path>` for a first-party runtime file. `file#src/…`,
+  `file#test/…`, `file#dist/…` and any unregistered root are `REGISTRY_SCHEMA_INVALID` with the
+  grammar echoed; an unresolvable derivation fails closed with a reason on
+  `STALE_EXCEPTION_CONSUMER` instead of silently shrinking the set.
 - `config/export-surface/README.md` documents the current mechanism instead of the frozen one:
   how to run the guard and read its report, the baseline/anchor/reanchor contract, and a table of
   all 39 drift codes with what clears each. `README.md` now names `npm run check:exports` next

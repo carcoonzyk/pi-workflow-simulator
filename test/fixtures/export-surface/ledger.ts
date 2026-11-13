@@ -162,8 +162,13 @@ export function baselineLine(identity: string, overrides: Readonly<Record<string
   return { identity, classification: "actionable", owner: "carcoonzyk", reason: "historical debt", profiles: [...PROFILES], ...overrides };
 }
 
+/**
+ * A contract entry that is valid unless the test overrides a field (#102). `profiles` is part
+ * of the record because the legal categories are profile-checked: the default covers both scan
+ * profiles, so a test that wants a profile refusal has to *narrow* it explicitly.
+ */
 export function contractEntry(identity: string, overrides: Readonly<Record<string, unknown>> = {}): Record<string, unknown> {
-  return { identity, evidence: ["package.json#exports"], reviewTrigger: "contract version bump", ...overrides };
+  return { identity, evidence: ["package.json#exports"], reviewTrigger: "contract version bump", profiles: [...PROFILES], ...overrides };
 }
 
 /**

@@ -238,7 +238,7 @@ function validateVendorParity(value) {
       diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where} entries must be objects`, { where }));
       continue;
     }
-    diagnostics.push(...rejectUnknownKeys(["modulePrefix", "evidence", "reviewTrigger"], entry, where));
+    diagnostics.push(...rejectUnknownKeys(["modulePrefix", "evidence", "reviewTrigger", "profiles"], entry, where));
     if (!isNonEmptyString(entry.modulePrefix) || !entry.modulePrefix.endsWith("/")) {
       diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.modulePrefix must be a directory prefix ending with '/'`, { where }));
     }
@@ -247,6 +247,20 @@ function validateVendorParity(value) {
     }
     if (!isNonEmptyString(entry.reviewTrigger)) {
       diagnostics.push(diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.reviewTrigger is required`, { where }));
+    }
+    // #102: parity is a derived class, so the profile binding is declared once per prefix
+    // instead of 55 times per identity. The diff still checks every derived identity against it.
+    if (entry.profiles === undefined) {
+      diagnostics.push(
+        diagnostic("REGISTRY_SCHEMA_INVALID", `${where}.profiles must bind the scan profile(s) the derived prefix covers`, {
+          where,
+          field: "profiles",
+          hint: "vendor parity is profile-checked; one declaration per modulePrefix replaces one per derived identity",
+        }),
+      );
+    } else {
+      const profiles = validateProfiles(entry.profiles, where);
+      for (const item of profiles.diagnostics ?? []) diagnostics.push(item);
     }
   }
   return diagnostics;

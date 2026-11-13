@@ -51,12 +51,26 @@ export function diffFindings(input) {
     const category = assignment.category;
     const record = assignment.record;
     if (category === "public-contract" || category === "vendor-parity") {
-      // Legal categories are deliberately **not** profile-checked: their evidence is the
-      // publication chain / vendor parity, not a reviewed profile set. Enforcing
-      // profilesBeyond here would demand a `profiles` field on every public-contract entry
-      // (a ledger re-freeze), so the gap is declared in the machine report
-      // (report.policies.legalProfileCheck) and in config/export-surface/README.md, and is
-      // tracked for S5 rather than left silent.
+      // #102: legal categories are profile-checked too. Their evidence is the publication
+      // chain / vendor parity, but the *set of profiles* a review covered is a separate claim:
+      // a contract entry reviewed in `production` only must not legalise the same identity in
+      // `default`. The declared side is one reviewed profile set per contract identity and one
+      // per vendor `modulePrefix` (a derived class, so 55 identities are bound by one rule, not
+      // 55 hand-written entries). `policies.legalProfileCheck` states that this runs.
+      const declared = record?.profiles ?? [];
+      const beyond = profilesBeyond(finding, declared);
+      if (beyond.length > 0) {
+        counts.newProfile += 1;
+        diagnostics.push(
+          diagnostic("NEW_PROFILE", `${category} identity was reported in a profile the ledger does not cover`, {
+            identity: finding.identity,
+            profiles: beyond,
+            declared,
+            classification: category,
+          }),
+        );
+        continue;
+      }
       counts.legal += 1;
       continue;
     }

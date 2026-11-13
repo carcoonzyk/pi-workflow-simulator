@@ -41,7 +41,11 @@
         "src/vendor/manifest.ts:17 VENDOR_TREE_DIR = \"src/vendor/pi-subagents\"",
         "src/vendor/manifest/*.json: one provenance entry per vendored file, reconciled in both directions by test/guards/vendor-manifest.test.ts"
       ],
-      "reviewTrigger": "upstream pi-subagents version/commit or the vendored tree manifest changes (ADR-001 upgrade procedure)"
+      "reviewTrigger": "upstream pi-subagents version/commit or the vendored tree manifest changes (ADR-001 upgrade procedure)",
+      "profiles": [
+        "default",
+        "production"
+      ]
     }
   ],
   "baselinePopulation": {

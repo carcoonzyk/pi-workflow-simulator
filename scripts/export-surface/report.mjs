@@ -91,17 +91,24 @@ export function buildReport(input) {
       passed: (input.probes?.results ?? []).filter((item) => item.status === "passed").length,
       results: input.probes?.results ?? [],
     },
-    // Declared governance gaps (#99 item 4). A gap is written down here, in the machine
-    // report and in config/export-surface/README.md, instead of being silently skipped:
-    // public-contract / vendor-parity findings are legal by publication and parity evidence,
-    // and demanding a reviewed profile set for them would require a profiles field on every
-    // public-contract entry (a ledger re-freeze), which is S5 work, not #99 work.
+    // Executed policy (#102). #99 declared this as a gap with a `deferredTo: "S5"` pointer;
+    // #96 was documentation-only, so the pointer dangled at a closed ticket. The policy now
+    // runs, and the report states *how* each legal side derives its declared profile set:
+    // every public-contract entry carries its own reviewed profiles, and the vendor class
+    // carries one declaration per modulePrefix because parity is derived by prefix rather
+    // than hand-listed per identity.
     policies: {
       legalProfileCheck: {
-        enforced: false,
-        deferredTo: "S5",
+        enforced: true,
+        code: "NEW_PROFILE",
+        checkedCategories: ["public-contract", "vendor-parity"],
+        derivation: {
+          "public-contract": "public-contract.json#entries[].profiles - one reviewed profile set per audited identity",
+          "vendor-parity":
+            "manifest.json#vendorParity[].profiles - one reviewed profile set per derived modulePrefix, so the parity identities are bound by one rule instead of one entry each",
+        },
         reason:
-          "public-contract and vendor-parity findings are legal by publication/parity evidence, not by a reviewed profile set; enforcing NEW_PROFILE on them needs a profiles field on every public-contract entry and a re-signed ledger, so the gap is declared here and tracked for S5",
+          "legal is about publication/parity evidence, not about which scan profiles a review covered; a legal identity reported in a profile its ledger record does not declare is NEW_PROFILE and is not counted as legal",
       },
     },
     summary: {

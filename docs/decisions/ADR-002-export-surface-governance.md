@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-11-13
 - Issues: planning map `pi-workflow-simulator#85` (closed); decisions `#86`-`#90`;
-  construction `#91`-`#95`; final acceptance `#96`; mechanism corrections `#97`-`#101`
+  construction `#91`-`#95`; final acceptance `#96`; mechanism corrections `#97`-`#101`;
+  mechanism closure `#102` (legal-profile enforcement and the consumer grammar)
 - Deciders: HITL rulings recorded in `#87` (comment 9877), `#88` (9873), `#89` (9884),
   `#90` (9890); corrections measured in `#92`-`#101`
 - Complements [ADR-001](ADR-001-vendoring.md) (vendored bytes are the audit property)
@@ -64,7 +65,7 @@ generated evidence and may not be hand-edited.
 | File | Holds |
 | --- | --- |
 | `manifest.json` | schema version, exact knip version, governed kinds, profiles, input digests, profile/argv/command fingerprint, the complete shard list, the signed baseline population, vendor parity, the production cascade, the reviewed census change and the canonical build contract |
-| `public-contract.json` | audited published exports, each with the publish-chain evidence that publishes it |
+| `public-contract.json` | audited published exports, each with the publish-chain evidence that publishes it and the scan profile(s) the review covered |
 | `exceptions.json` | dynamic entry / fixture / compatibility exceptions, each with executable runtime evidence |
 | `baseline/*.jsonl` | actionable debt only, one structured finding per line, split by semantic domain |
 | `reanchors.jsonl` | explicit one-to-one identity moves |
@@ -102,6 +103,16 @@ finding rows, and the parity guard still fails any byte that bypasses the manife
 Legal categories are *not* exceptions. Only dynamic entries, fixtures and special
 compatibility belong in `exceptions.json`, each with owner, reason, evidence, review
 trigger, applicable profiles and an executable probe (section 7).
+
+Being legal is a statement about **evidence** (publication chain, parity), never about
+which scan profiles a review covered; since `#102` the two are separate claims and both
+are enforced. Every `public-contract.json` entry declares the profiles it was reviewed in,
+and `manifest.vendorParity` declares one profile set per `modulePrefix` — the vendor class
+is derived by prefix, so 55 identities are bound by one rule instead of 55 hand-written
+entries. A legal identity reported in a profile its record does not declare is
+`NEW_PROFILE` (identity, beyond, declared, classification) and is not counted as legal.
+The machine report states the enforcement and the derivation of each side under
+`policies.legalProfileCheck`, so a reader audits the policy from the report alone.
 
 ### 4. The actionable baseline only shrinks
 
@@ -188,11 +199,18 @@ identity, owner, reason, evidence, review trigger, profiles and a structured
 - `expectExit` is the exit status the probe must produce (a probe that ran but failed
   proves nothing), `timeout` is a bounded budget (1..600000 ms) so a hanging probe fails
   the gate instead of blocking CI;
-- `consumers` is the exactly-registered consumer set. The guard re-derives it from the
-  tree every run: it scans `package.json` scripts for the string dynamic import the
-  census cannot see, follows re-export lists to the declaring module, and compares in both
-  directions, which is what makes "delete just one of two equivalent consumers" fail by
-  name;
+- `consumers` is the exactly-registered consumer set, written in one of three
+  **derivable** forms (`#102`): `package.json#scripts.<name>` for the string dynamic
+  import the census cannot see; `package.json#pi.extensions.<index>` for the package's own
+  extension route, which is the only legal way to name a `dist` consumer (the route is
+  mapped back through `tsconfig.build.json` from `outDir` to `rootDir` and then along the
+  module's re-export chain); and `file#<bin|tools|scripts>/<path>` for a first-party
+  runtime file that imports or re-exports the symbol. `file#src/…` (the census body),
+  `file#test/…` (not shipment evidence), `file#dist/…` (a build mirror of `src/`) and any
+  unregistered root are `REGISTRY_SCHEMA_INVALID` with the grammar echoed back. The guard
+  derives the real set from the tree every run and compares in both directions, which is
+  what makes "delete just one of two equivalent consumers" fail by name; a derivation it
+  cannot resolve fails closed with a reason rather than shrinking the set;
 - the probe is **read-only by contract**. It proves a runtime path exists; it may not
   mutate the tree it is auditing, because the guard's own measurement would become
   untrustworthy.
@@ -246,7 +264,7 @@ process and reads the machine report it wrote):
 | # | Mutation | Named refusal |
 | --- | --- | --- |
 | 1 | an identity the ledger never declared | `NEW_FINDING` (identity + profile named) |
-| 2 | a declared identity spreads into a second profile | `NEW_PROFILE` (never `NEW_FINDING`) |
+| 2 | a declared identity spreads into a second profile, `actionable` **or** legal | `NEW_PROFILE` (never `NEW_FINDING`; legal categories included since `#102`) |
 | 3 | finding gone but the ledger line kept / record with no category | `STALE_BASELINE` / `UNCLASSIFIED_FINDING` |
 | 4 | rename without a claim; an illegal claim; a legal claim | `NEW_FINDING`+`STALE_BASELINE`; `REANCHOR_*`; clean-pass |
 | 5 | an unaudited export on the published surface; the audited enrolment | `CONTRACT_SURFACE_EXPANSION`; clean-pass |
@@ -324,19 +342,29 @@ name.
 | Auto-`--fix` or automatic reanchors from name similarity | Source and ledger changes are reviewed edits; similarity may suggest but never apply |
 | Regenerate the ledger on every knip upgrade | Accepts a new population without a diff; the reviewed re-freeze exists to prevent exactly that |
 
+## Enforced policies (`#102` closed two declared gaps)
+
+`#96` closed with two policies *declared* rather than executed, and the pointer it left
+(`policies.legalProfileCheck.deferredTo: "S5"`) named a documentation ticket that then
+closed. `#102` executed both; neither is a gap any more, and their derivations are stated
+here because that is what a reviewer has to be able to audit:
+
+- **Legal categories are profile-checked** (`diff.mjs` runs `profilesBeyond` on both).
+  Declared side: `public-contract.json#entries[].profiles` (one reviewed set per audited
+  identity) and `manifest.json#vendorParity[].profiles` (one reviewed set per derived
+  `modulePrefix`, so the parity class is bound by a rule instead of 55 entries). Refusal:
+  `NEW_PROFILE` naming identity, beyond, declared and classification, counted as
+  `summary.newProfile` and never as legal; a record without `profiles` is
+  `REGISTRY_SCHEMA_INVALID`. The policy ships in every machine report as
+  `policies.legalProfileCheck { enforced: true, code, checkedCategories, derivation }`.
+- **The consumer grammar has three derivable forms** (section 7): the script dynamic
+  import, the `pi.extensions` route mapped back through the build contract, and a
+  first-party runtime file under `bin/`, `tools/` or `scripts/`. Every form is derived
+  from the tree in both directions; an identifier outside the grammar — including the
+  `src/`, `test/` and `dist/` roots — is refused with the grammar echoed.
+
 ## Declared gaps
 
-- **Legal categories are not profile-checked.** `public-contract` and `vendor-parity`
-  findings are legal by publication/parity evidence, not by a reviewed profile set, so the
-  `profilesBeyond` check does not run on them. Closing it needs a `profiles` field on
-  every `public-contract.json` entry plus a re-signed ledger and a `diff.mjs` change —
-  a ledger re-freeze, deliberately outside a documentation-only ticket. The gap is
-  declared in every machine report (`policies.legalProfileCheck`) and in
-  [`config/export-surface/README.md`](../../config/export-surface/README.md); it remains
-  open and needs its own construction ticket.
-- **Consumer grammar is closed.** Only `package.json#scripts.<name>` can be registered as
-  an exception consumer, because no identifier outside that grammar can be verified.
-  Widening it (a declared script path plus a parser) is a separate mechanism change.
 - **The cascade class is frozen by review, not derived to zero.** Its two identities are
   re-reviewed on the triggers recorded in `manifest.productionCascade`; the class exists
   as long as the measured fact does.

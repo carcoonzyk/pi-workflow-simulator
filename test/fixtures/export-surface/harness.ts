@@ -94,6 +94,11 @@ export interface DiagnosticRecord {
   readonly timeoutMs?: number;
   readonly extra?: readonly string[];
   readonly registered?: readonly string[];
+  /** #102: the illegal consumer identifier(s) and the legal grammar echoed back. */
+  readonly illegal?: readonly string[];
+  readonly grammar?: readonly string[];
+  /** #102: why a consumer derivation could not resolve (fail-closed channel). */
+  readonly reasons?: readonly string[];
 }
 
 export interface Report {
@@ -177,9 +182,19 @@ export interface Report {
       };
     }[];
   };
-  /** Declared governance gaps that are deliberately not silent (#99 item 4). */
+  /**
+   * #102: the policy is executed, not declared as a gap. The two legal categories carry a
+   * reviewed profile set and the diff runs `profilesBeyond` on both of them; the report
+   * states the enforcement and the derivation path each side reads.
+   */
   readonly policies?: {
-    readonly legalProfileCheck: { readonly enforced: boolean; readonly deferredTo: string; readonly reason: string };
+    readonly legalProfileCheck: {
+      readonly enforced: boolean;
+      readonly code: string;
+      readonly checkedCategories: readonly string[];
+      readonly derivation: Readonly<Record<string, string>>;
+      readonly reason: string;
+    };
   };
   readonly diff: { readonly status: string; readonly reason: string };
   readonly summary: {

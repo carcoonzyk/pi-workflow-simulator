@@ -257,10 +257,16 @@ test("an exception without runtimeProbe is incomplete, never silently whiteliste
   assert.deepEqual(item?.missing, ["runtimeProbe"], "the refusal must name the missing runtime evidence");
 });
 
-test("the report declares that legal categories are not profile-checked (deferred to S5)", () => {
+test("the report declares the legal-profile policy as enforced, not deferred (#102)", () => {
   const { report } = run(buildCase("legal-profile-policy"));
 
-  assert.equal(report.policies?.legalProfileCheck.enforced, false, "the gap must be stated, never silent");
-  assert.equal(report.policies?.legalProfileCheck.deferredTo, "S5");
-  assert.ok((report.policies?.legalProfileCheck.reason ?? "").length > 0, "the policy needs a reason a reader can audit");
+  // #99 shipped this as a declared gap with a `deferredTo: "S5"` pointer; #96 was
+  // documentation-only, so that pointer was dangling. The policy now runs, and the report is
+  // the place a reader can see it: enforced, naming the refusal code and the two derivations.
+  const policy = report.policies?.legalProfileCheck;
+  assert.equal(policy?.enforced, true, "the policy must be executed, never deferred to a closed ticket");
+  assert.equal((policy as unknown as Record<string, unknown> | undefined)?.deferredTo, undefined, "no dangling pointer may survive");
+  assert.equal(policy?.code, "NEW_PROFILE");
+  assert.deepEqual(policy?.checkedCategories, ["public-contract", "vendor-parity"]);
+  assert.ok((policy?.reason ?? "").length > 0, "the policy needs a reason a reader can audit");
 });

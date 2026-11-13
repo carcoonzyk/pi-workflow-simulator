@@ -60,9 +60,12 @@ function validateEntry(entry, where, withProfiles) {
   }
   // An exception carries executable runtime evidence (#99); a public-contract entry is
   // audited by publication evidence instead, so the probe key belongs to the exception side.
+  // #102: a public-contract entry binds the scan profile(s) it was reviewed for, exactly like
+  // an exception does. Without it the legal categories skipped the profile check entirely, so a
+  // single-profile review could silently become two-profile legality.
   const keys = withProfiles
     ? ["identity", "owner", "reason", "evidence", "reviewTrigger", "profiles", "expiresWhen", "runtimeProbe"]
-    : ["identity", "evidence", "reviewTrigger"];
+    : ["identity", "evidence", "reviewTrigger", "profiles"];
   const diagnostics = rejectUnknownKeys(keys, entry, where);
   const identity = validateIdentity(entry.identity, where);
   if (identity.ok === false) diagnostics.push(...identity.diagnostics);
@@ -117,6 +120,21 @@ function validateEntry(entry, where, withProfiles) {
     if (isNonEmptyString(entry.owner)) extra.owner = entry.owner;
     if (isNonEmptyString(entry.reason)) extra.reason = entry.reason;
     if (entry.expiresWhen !== undefined) extra.expiresWhen = entry.expiresWhen;
+  } else {
+    if (entry.profiles === undefined) {
+      diagnostics.push(
+        diagnostic("REGISTRY_SCHEMA_INVALID", `${where}: public-contract entry must declare \`profiles\` - the scan profile(s) it was reviewed for`, {
+          where,
+          identity: entry.identity,
+          field: "profiles",
+          hint: "the legal categories are profile-checked; without a declared profile set the entry would legalise every profile by omission",
+        }),
+      );
+    } else {
+      const profiles = validateProfiles(entry.profiles, where);
+      if (profiles.ok === false) diagnostics.push(...profiles.diagnostics);
+      else extra.profiles = profiles.value;
+    }
   }
   if (diagnostics.length > 0) return { ok: false, diagnostics };
   return {

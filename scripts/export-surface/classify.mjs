@@ -35,7 +35,7 @@ function readJson(file, label) {
  *
  * @param {string} root
  */
-function readBuildLayout(root) {
+export function readBuildLayout(root) {
   const layout = { rootDir: "src", outDir: "dist" };
   const read = readJson(join(root, "tsconfig.build.json"), "tsconfig.build.json");
   if (read.ok === false) return layout;
