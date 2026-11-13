@@ -23,12 +23,6 @@ export interface SpawnBudgetOptions {
   readonly configured?: number;
 }
 
-interface SpawnBudget {
-  readonly limit: number;
-  /** Where the number came from; `default` names the upstream constant above. */
-  readonly source: "env" | "configured" | "default";
-}
-
 /**
  * Accepts a strictly positive integer, coercing numeric strings the way upstream
  * `normalizeNonNegativeInteger` does (src/shared/types.ts:3003), because the env
@@ -40,17 +34,21 @@ function normalizeMaxSubagentSpawnsPerRun(value: unknown): number | undefined {
   return parsed;
 }
 
-/** Resolves the configured child-launch ceiling: env → configured → upstream default. */
+/**
+ * Resolves the configured child-launch ceiling: env → configured → upstream default.
+ *
+ * #95 fix round 1 (review N5): this used to delegate to a `describeSpawnBudget` that
+ * also reported *which* layer won as a `source` label. Nothing ever read that label —
+ * the one caller here reads the number — so the label was dead data with a live
+ * function wrapped around it. The order it described is what matters, and that order
+ * is pinned by this function's own cases; the label is gone rather than exported to
+ * keep a test able to see it.
+ */
 export function resolveMaxSubagentSpawnsPerRun(options: SpawnBudgetOptions = {}): number {
-  return describeSpawnBudget(options).limit;
-}
-
-/** Same resolution, but also reports which layer supplied the value. */
-function describeSpawnBudget(options: SpawnBudgetOptions = {}): SpawnBudget {
   const env = options.env ?? process.env;
   const fromEnv = normalizeMaxSubagentSpawnsPerRun(env[MAX_SPAWN_BUDGET_ENV]);
-  if (fromEnv !== undefined) return { limit: fromEnv, source: "env" };
+  if (fromEnv !== undefined) return fromEnv;
   const configured = normalizeMaxSubagentSpawnsPerRun(options.configured);
-  if (configured !== undefined) return { limit: configured, source: "configured" };
-  return { limit: DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN, source: "default" };
+  if (configured !== undefined) return configured;
+  return DEFAULT_MAX_SUBAGENT_SPAWNS_PER_RUN;
 }

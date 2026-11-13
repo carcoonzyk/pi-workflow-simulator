@@ -10,8 +10,12 @@ import { validateDocumentAgainstProfile } from "../../../src/scenario/json/schem
  * pointer addressing, and the fact that a pack schema is not the single-scenario
  * schema.
  *
- * The profile distinction is now asserted through the two validation surfaces
- * instead of through a digest nobody reads.
+ * The pack/single-scenario distinction is asserted here at the validation surfaces
+ * instead of through a digest nobody reads. The *draft vs catalog* profile pair is
+ * pinned where it is actually observable — `test/scenario/compile/pack-build.test.ts`
+ * (the catalog pack's `/cases/0/teeth` pointer) and
+ * `test/scenario/compile/path-contract.test.ts` — not by this file, which only
+ * exercises the draft profile.
  */
 
 const MALFORMED_PACK = {
