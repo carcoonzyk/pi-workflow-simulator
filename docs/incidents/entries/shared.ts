@@ -95,12 +95,6 @@ export const R8_BOUNDED_TARGET: TargetBytes = {
   targetSha256: "848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0",
 };
 
-/** R8's authored unbounded form; used by the test that proves the virtual watchdog. */
-export const R8_UNBOUNDED_TARGET: TargetBytes = {
-  targetPath: "scenarios/catalog/review-loop-budget/targets/unbounded-review.js",
-  targetSha256: "f16346158b656a243dc4f55c49539e30cc06bd01626809ecc869f398f9e02161",
-};
-
 /**
  * One leg.
  *

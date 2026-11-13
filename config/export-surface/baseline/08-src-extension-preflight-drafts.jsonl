@@ -1,1 +1,0 @@
-{"identity":"exports:src/extension/tool.ts#readToolRequest","classification":"actionable","owner":"carcoonzyk","reason":"unused exported value (knip exports) observed in default; frozen at pi-workflow-simulator#92, cleanup owned by the #93-#95 waves","profiles":["default"]}

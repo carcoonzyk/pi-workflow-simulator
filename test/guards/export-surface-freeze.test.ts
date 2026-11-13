@@ -145,7 +145,22 @@ test("every baseline line still matches a live finding with exactly the reviewed
   const report = expectReport(runEntry({ root: REPO_ROOT, reportPath: join(SANDBOX, "profiles.json") }));
   const byIdentity = new Map(report.census.findings.map((finding) => [finding.identity, finding]));
   const records = baselineRecords();
-  assert.ok(records.length > 0, "the freeze must hold the actionable population, not an empty ledger");
+  // #95 fix round 1 (review B3): the ticket's terminal state is an *empty* ledger, so a
+  // "must not be empty" assertion pointed this guard at the opposite of its target - it made
+  // the double zero unreachable. Non-vacuity moves to the measurement and to the one-to-one
+  // accounting: the census must have measured a population, and every actionable finding must
+  // own exactly one frozen line. An empty ledger over a dirty census is not silent either -
+  // the clean-pass test above fails on NEW_FINDING.
+  assert.ok(
+    report.census.findings.length > 0,
+    "the census must measure a non-empty population; an empty measurement cannot prove an empty ledger",
+  );
+  assert.equal(report.summary.actionable, records.length, "the frozen lines and the actionable findings must be the same population");
+  // The literal "actionable === 0 with an empty ledger" acceptance is asserted where it can
+  // be non-vacuous: test/guards/export-surface-terminal-state.test.ts drives the public entry
+  // over an authored empty ledger. Asserting it here as an implication of the line above would
+  // be a tautology (review round 1, N6), so this file keeps only the measurement and the
+  // one-to-one accounting, and the terminal guard owns the zero.
   const claimed = reanchorSources();
 
   const drifted = records

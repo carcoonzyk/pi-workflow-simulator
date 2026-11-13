@@ -22,7 +22,7 @@ import type { SimulationVerdict } from "../../src/contracts/verdict.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { categoryForVerdict, exitCodeFor, type SimulationOutcome } from "../../src/report/index.ts";
-import { ALL_LEGS, INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, isJsonLeg, reportPathOf } from "./ledger.ts";
+import { INCIDENTS, REPO_ROOT, artifactsRoot, evidenceRunId, isJsonLeg, reportPathOf } from "./ledger.ts";
 import type { LedgerLeg } from "./types.ts";
 import { INDEX_FILE_NAME, incidentFileName, renderIncidentDoc, renderIndex } from "./render.ts";
 
@@ -269,6 +269,3 @@ export function writeDocs(): readonly string[] {
   }
   return written;
 }
-
-/** Every leg, re-exported so the script and the test iterate one list. */
-export { ALL_LEGS };
