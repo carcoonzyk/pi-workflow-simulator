@@ -1,12 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-	appendHarnessTrailer,
-	createSimulationKernel,
-	stripHarnessTrailer,
-	type SimulationKernelOptions,
-	type SimulationRunResult,
-} from "../../src/kernel/index.ts";
+import { createSimulationKernel, type SimulationRunResult } from "../../src/kernel/index.ts";
+import { appendHarnessTrailer, stripHarnessTrailer } from "../../src/kernel/launch-bridge.ts";
+import type { SimulationKernelOptions } from "../../src/kernel/simulation-kernel.ts";
 import { childResult, programmableLaunch } from "../support/programmable-launch.ts";
 
 /**

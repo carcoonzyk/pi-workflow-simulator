@@ -8,7 +8,7 @@
  * exit codes downstream (2 for both, but a different repair: fix the call vs fix
  * the file), so they are different values here rather than one prose message.
  */
-export const SCENARIO_USAGE_CODES = [
+const SCENARIO_USAGE_CODES = [
   "unsupported-document",
   "case-required",
   "case-not-allowed",

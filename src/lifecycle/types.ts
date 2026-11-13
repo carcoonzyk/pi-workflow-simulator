@@ -20,7 +20,7 @@
 import type { JsonScenarioReviewRef, JsonScenarioTeeth } from "../scenario/json/types.ts";
 
 /** Closed vocabulary of promotion refusals; each names a distinct broken rule. */
-export const LIFECYCLE_REFUSAL_CODES = [
+const LIFECYCLE_REFUSAL_CODES = [
   "candidate-missing",
   "candidate-outside-candidates",
   "candidate-symlink",
@@ -93,7 +93,7 @@ export interface ReviewBinding {
 }
 
 /** One review thread, or the named reason it could not be read. */
-export type ReviewThreadResult =
+type ReviewThreadResult =
   | { readonly ok: true; readonly comments: readonly ReviewComment[] }
   | { readonly ok: false; readonly refusal: LifecycleRefusal };
 

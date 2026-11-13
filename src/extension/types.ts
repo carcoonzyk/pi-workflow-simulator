@@ -18,7 +18,7 @@
  * receives instead of text (the host substitutes it when `outputSchema` is present).
  */
 
-export interface TextContent {
+interface TextContent {
   readonly type: "text";
   readonly text: string;
 }

@@ -25,10 +25,4 @@
  * is the barrel the CLI and the tests import.
  */
 
-export { LEGACY_REPORT_V1_SCRIPT, REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE } from "./sanitize/files.ts";
-
-export { SANITIZE_USAGE_TEXT, parseSanitizeArgs } from "./sanitize/command.ts";
-export type { ParsedSanitize, SanitizeCommand } from "./sanitize/command.ts";
-
-export { runSanitizeCli, sanitizeMain } from "./sanitize/run.ts";
-export type { SanitizeIo, SanitizeResult } from "./sanitize/run.ts";
+export { sanitizeMain } from "./sanitize/run.ts";

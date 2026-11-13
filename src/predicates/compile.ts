@@ -20,7 +20,7 @@ import { validateToSchema } from "./schema.ts";
 import { isRecord } from "../contracts/primitives.ts";
 import { PREDICATE_REGISTRY, type PredicateRegistry, type PredicateSpec } from "./registry.ts";
 
-export type CompileIssueCode = "unknown-predicate" | "unknown-version" | "invalid-params" | "duplicate-check-id" | "invalid-check";
+type CompileIssueCode = "unknown-predicate" | "unknown-version" | "invalid-params" | "duplicate-check-id" | "invalid-check";
 
 /** One refusal, addressed to the authored check that caused it. */
 export interface CompileIssue {

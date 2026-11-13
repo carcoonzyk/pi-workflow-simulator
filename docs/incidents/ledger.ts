@@ -118,4 +118,4 @@ export const ALL_LEGS: readonly LedgerLeg[] = [
 ];
 
 export { INCIDENTS };
-export type { LedgerIncident, LedgerLeg, LegKind } from "./types.ts";
+export type { LedgerLeg } from "./types.ts";

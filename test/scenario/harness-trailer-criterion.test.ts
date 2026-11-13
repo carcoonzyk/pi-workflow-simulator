@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { CheckContext } from "../../src/contracts/scenario.ts";
-import { stripHarnessTrailer } from "../../src/scenario/index.ts";
+import { stripHarnessTrailer } from "../../src/kernel/launch-bridge.ts";
 import { scenarioHarness } from "./fixtures.ts";
 
 /**

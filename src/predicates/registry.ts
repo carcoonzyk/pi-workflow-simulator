@@ -30,11 +30,11 @@ import { RUN_EXECUTION_SPECS } from "./builtins/run-execution.ts";
 
 export type { PredicateSpec } from "./types.ts";
 
-export type RegistryLookup =
+type RegistryLookup =
   | { readonly ok: true; readonly id: PredicateId; readonly spec: PredicateSpec }
   | { readonly ok: false; readonly code: "unknown-predicate" | "unknown-version"; readonly message: string };
 
-export type RegistryErrorCode = "duplicate-id" | "bad-spec";
+type RegistryErrorCode = "duplicate-id" | "bad-spec";
 
 /** Registry-level defect: never derivable from scenario data, never a check record. */
 export class PredicateRegistryError extends Error {

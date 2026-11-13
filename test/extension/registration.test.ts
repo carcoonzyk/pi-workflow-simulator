@@ -9,7 +9,7 @@ import piWorkflowSimulatorExtension, {
   createSimulateWorkflowTool,
   type SimulatorToolDefinition,
 } from "../../src/extension/index.ts";
-import { SIMULATION_OUTCOME_CATEGORIES } from "../../src/report/index.ts";
+import { SIMULATION_OUTCOME_CATEGORIES } from "../../src/report/outcome.ts";
 import { makeExitLegs, type ExitLegFixture } from "../cli/json-legs.ts";
 
 /**

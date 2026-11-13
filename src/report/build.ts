@@ -57,7 +57,7 @@ export interface ReportInput {
   readonly artifacts: ReportArtifacts;
 }
 
-export function reportRuntime(preflight: PreflightResult): ReportRuntime {
+function reportRuntime(preflight: PreflightResult): ReportRuntime {
   return {
     name: RUNTIME_IDENTITY.name,
     version: RUNTIME_IDENTITY.version,

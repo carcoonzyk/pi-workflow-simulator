@@ -1,11 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  clearPackSchemaCache,
-  packSchemaDigest,
-  validatePackCaseAgainstProfile,
-  validatePackDocumentAgainstProfile,
-} from "../../../src/scenario/compile/index.ts";
+import { clearPackSchemaCache, packSchemaDigest } from "../../../src/scenario/compile/index.ts";
+import { validatePackCaseAgainstProfile, validatePackDocumentAgainstProfile } from "../../../src/scenario/compile/pack-schema.ts";
 import { scenarioSchemaSha256 } from "../../../src/scenario/json/index.ts";
 
 const SHA256 = /^[0-9a-f]{64}$/u;

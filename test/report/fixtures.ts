@@ -8,7 +8,7 @@
 import type { ReportArtifacts } from "../../src/contracts/report.ts";
 import type { CallProjection, CheckRecord } from "../../src/contracts/scenario.ts";
 import type { TraceRawCallRecord } from "../../src/kernel/trace.ts";
-import type { ReportInput } from "../../src/report/index.ts";
+import type { ReportInput } from "../../src/report/build.ts";
 import { validPreflight } from "../contracts/fixtures.ts";
 
 export const TARGET_DIGEST = "b".repeat(64);

@@ -29,7 +29,7 @@ export function packCaseReference(family: string, carrier: string, caseName: str
   return `${family}/${packCaseName(carrier, caseName)}`;
 }
 
-export interface ParsedCaseReference {
+interface ParsedCaseReference {
   readonly family: string;
   readonly carrier: string;
   /** Case name when the reference names a pack case; null for a single scenario. */

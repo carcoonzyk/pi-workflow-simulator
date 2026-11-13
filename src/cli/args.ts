@@ -18,7 +18,7 @@
 const COMMAND_NAMES = ["run", "validate"] as const;
 type CommandName = (typeof COMMAND_NAMES)[number];
 
-export interface SelectorCommand {
+interface SelectorCommand {
   readonly kind: CommandName;
   /** Absolute scenario path, or null when `--catalog-id` selected the file. */
   readonly scenarioPath: string | null;
@@ -29,7 +29,7 @@ export interface SelectorCommand {
 }
 
 type RunCommand = SelectorCommand & { readonly kind: "run" };
-export type ValidateCommand = SelectorCommand & { readonly kind: "validate" };
+type ValidateCommand = SelectorCommand & { readonly kind: "validate" };
 
 interface HelpCommand {
   readonly kind: "help";

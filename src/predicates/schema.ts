@@ -13,7 +13,7 @@
  */
 import { isRecord } from "../contracts/primitives.ts";
 
-export type ParamIssueCode =
+type ParamIssueCode =
   | "missing-required"
   | "unexpected-property"
   | "wrong-type"

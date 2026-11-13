@@ -35,7 +35,7 @@ import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 export const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
 
 export { readToolRequest };
-export type { ToolRequest } from "./request.ts";
+
 // Re-exported from the schema module so the surface that always had it keeps it.
 export { STRUCTURED_OUTCOME_FIELDS } from "./schemas.ts";
 
@@ -46,7 +46,7 @@ export { STRUCTURED_OUTCOME_FIELDS } from "./schemas.ts";
  * field added to one side without the other is a type error instead of a host-side
  * rejection of structuredContent in production.
  */
-export function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<StructuredOutcomeField, unknown>> {
+function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<StructuredOutcomeField, unknown>> {
   return {
     outcomeCategory: outcome.outcomeCategory,
     exitCode: outcome.exitCode,

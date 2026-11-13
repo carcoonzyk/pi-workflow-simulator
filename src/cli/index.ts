@@ -29,19 +29,19 @@ import { sanitizeMain } from "./sanitize.ts";
 import { sourceKindOf, unsupportedFormatIssue } from "./source-kind.ts";
 import { validateMain } from "./validate.ts";
 
-export interface CliIo {
+interface CliIo {
   readonly write: (text: string) => void;
   readonly writeError: (text: string) => void;
 }
 
-export interface RunCliInput extends Omit<JsonSimulationRequest, "scenarioPath" | "packageRoot"> {
+interface RunCliInput extends Omit<JsonSimulationRequest, "scenarioPath" | "packageRoot"> {
   readonly argv: readonly string[];
   readonly io?: CliIo;
   /** Test seam: the package root a `--catalog-id` is resolved against. */
   readonly packageRoot?: string;
 }
 
-export interface CliResult {
+interface CliResult {
   readonly exitCode: SimulationExitCode;
   /**
    * Null only for `--help`, which is not an outcome, and for a command this adapter
@@ -60,7 +60,7 @@ const STDIO: CliIo = {
 };
 
 /** Human-facing lines; every value is already in the structured outcome. */
-export function renderCliOutcome(outcome: SimulationOutcome): string {
+function renderCliOutcome(outcome: SimulationOutcome): string {
   const lines = [`outcome: ${outcome.outcomeCategory} (exit ${outcome.exitCode})`];
   if (outcome.verdict !== null) lines.push(`verdict: ${outcome.verdict}`);
   if (outcome.expectationMatched !== null) lines.push(`expectation matched: ${outcome.expectationMatched}`);
@@ -175,18 +175,3 @@ export async function main(argv: readonly string[]): Promise<number> {
   const result = await runCli({ argv });
   return result.exitCode;
 }
-
-export { parseCliArgs, USAGE_TEXT } from "./args.ts";
-export type { SelectorCommand, ValidateCommand } from "./args.ts";
-export { REMOVED_FIELDS_FILE, SANITIZED_REPORT_FILE, runSanitizeCli, sanitizeMain } from "./sanitize.ts";
-export { simulateJson, type JsonSimulationRequest } from "./json-simulation.ts";
-export {
-  JSON_PACK_SUFFIX,
-  JSON_SCENARIO_SUFFIX,
-  JSON_SCENARIO_SUFFIXES,
-  UNSUPPORTED_FORMAT_CODE,
-  sourceKindOf,
-  unsupportedFormatIssue,
-  type SourceKind,
-} from "./source-kind.ts";
-export { runValidateCli, validateScenario, type ValidateCliInput, type ValidateCliResult, type ValidateRequest } from "./validate.ts";

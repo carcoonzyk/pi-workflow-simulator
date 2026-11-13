@@ -26,7 +26,7 @@ import type { ReportLayout } from "./layout.ts";
 import { ARTIFACT_FILE_NAMES } from "./layout.ts";
 import { readTraceSequences, renderTraceLines } from "./trace-file.ts";
 
-export type ReportWriteStage = "check" | "mkdir" | "write" | "readback" | "stat";
+type ReportWriteStage = "check" | "mkdir" | "write" | "readback" | "stat";
 
 export class ReportWriteError extends Error {
   readonly stage: ReportWriteStage;

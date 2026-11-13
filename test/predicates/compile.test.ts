@@ -16,7 +16,8 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compileCheckSpecs, compileChecks, type CheckSpec } from "../../src/predicates/index.ts";
+import { compileCheckSpecs, compileChecks } from "../../src/predicates/index.ts";
+import type { CheckSpec } from "../../src/predicates/types.ts";
 
 interface InvalidCase {
   readonly predicate: string;

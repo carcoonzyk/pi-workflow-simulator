@@ -7,20 +7,17 @@
 export type {
   CatalogIndex,
   CatalogIndexEntry,
-  CatalogResolved,
 } from "./types.ts";
 export { CATALOG_INDEX_FILE, CATALOG_SUBDIR } from "./types.ts";
 export { PACKAGE_ROOT, catalogIndexPathFor, catalogRootFor } from "./paths.ts";
 export { parseCatalogIndex } from "./document.ts";
-export { renderCatalogIndex, type CatalogBuildInput, type CatalogBuildResult } from "./build.ts";
+export { renderCatalogIndex } from "./build.ts";
 export { catalogDocuments } from "./documents.ts";
-export { verifyCatalogIndex, type CatalogIndexVerification, type CatalogIndexVerificationInput } from "./integrity.ts";
-export { writeCatalogIndex, type CatalogIndexWriteInput, type CatalogIndexWriteResult } from "./write.ts";
+export { verifyCatalogIndex, type CatalogIndexVerification } from "./integrity.ts";
+export { writeCatalogIndex, type CatalogIndexWriteResult } from "./write.ts";
 export {
   CATALOG_INDEX_USAGE,
   catalogIndexScript,
   runCatalogIndexCommand,
-  type CatalogIndexCommandOptions,
-  type CatalogIndexCommandResult,
 } from "./command.ts";
-export { resolveCatalogReference, type ResolveCatalogInput } from "./resolve.ts";
+export { resolveCatalogReference } from "./resolve.ts";

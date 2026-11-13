@@ -22,7 +22,7 @@ const SCHEMA_FILES = {
   catalog: "scenario.catalog.schema.json",
 } as const;
 
-export interface CompiledScenarioSchema {
+interface CompiledScenarioSchema {
   readonly sourceKind: JsonScenarioSourceKind;
   /** sha256 over the exact base + profile bytes this validator was compiled from. */
   readonly digest: string;

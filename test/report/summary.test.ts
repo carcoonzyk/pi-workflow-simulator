@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildReportV1, renderSummary, reportLayout } from "../../src/report/index.ts";
+import { buildReportV1, renderSummary } from "../../src/report/index.ts";
+import { reportLayout } from "../../src/report/layout.ts";
 import type { ScenarioFault } from "../../src/scenario/types.ts";
 import { TARGET_DIGEST, artifactsUnder, callProjection, checkRecord, rawCall, reportInput } from "./fixtures.ts";
 

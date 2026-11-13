@@ -16,10 +16,10 @@ import { readToolRequest } from "./request.ts";
 import { SCENARIO_IDENTITY_SCHEMA, VALIDATION_ISSUES_SCHEMA, closedOutputSchema } from "./schemas.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
-export const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
+const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
 
 /** Fields of the structured payload, in one place (payload and schema both derive from it). */
-export const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
+const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
 
 type ValidationOutcomeField = (typeof VALIDATE_OUTCOME_FIELDS)[number];
 
@@ -31,7 +31,7 @@ const FIELD_SCHEMAS: Readonly<Record<ValidationOutcomeField, unknown>> = {
   message: { type: "string" },
 };
 
-export function structuredValidationOutcome(outcome: ValidationOutcome): Readonly<Record<ValidationOutcomeField, unknown>> {
+function structuredValidationOutcome(outcome: ValidationOutcome): Readonly<Record<ValidationOutcomeField, unknown>> {
   return {
     status: outcome.status,
     exitCode: outcome.exitCode,

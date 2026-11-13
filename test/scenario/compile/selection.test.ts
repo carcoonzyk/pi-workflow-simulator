@@ -1,13 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  PACK_REFERENCE_PATTERN,
-  documentKindOf,
-  packCaseName,
-  packCaseReference,
-  parseCaseReference,
-  selectScenarioCase,
-} from "../../../src/scenario/compile/index.ts";
+import { PACK_REFERENCE_PATTERN, packCaseName, packCaseReference, parseCaseReference } from "../../../src/scenario/compile/reference.ts";
+import { documentKindOf, selectScenarioCase } from "../../../src/scenario/compile/selection.ts";
 import { DRAFT_PACK, DRAFT_SINGLE, makeCompileFixture } from "./fixtures.ts";
 import { usageOf } from "./outcomes.ts";
 

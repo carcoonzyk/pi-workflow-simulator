@@ -20,7 +20,7 @@ export const SANITIZE_USAGE_TEXT = [
   "exit codes: 0 export written and read back, 2 refused before writing, 4 write or read-back failure",
 ].join("\n");
 
-export interface SanitizeCommand {
+interface SanitizeCommand {
   readonly kind: "sanitize";
   readonly reportPath: string;
   readonly outDir: string;

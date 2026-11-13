@@ -9,7 +9,8 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertionIssues, deepEqualJson, evaluateFieldAssertion, parseJsonPointer, resolveJsonPointer } from "../../src/predicates/index.ts";
+import { assertionIssues, deepEqualJson, evaluateFieldAssertion } from "../../src/predicates/field-assertion.ts";
+import { parseJsonPointer, resolveJsonPointer } from "../../src/predicates/json-path.ts";
 
 function failureOf(assertion: Parameters<typeof evaluateFieldAssertion>[0], root: unknown): string {
   const outcome = evaluateFieldAssertion(assertion, root);

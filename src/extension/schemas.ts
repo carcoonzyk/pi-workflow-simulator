@@ -6,7 +6,7 @@
  * identity and issue schemas - a second hand-written copy would be exactly the drift
  * this project refuses to ship.
  */
-import { SIMULATION_OUTCOME_CATEGORIES } from "../report/index.ts";
+import { SIMULATION_OUTCOME_CATEGORIES } from "../report/outcome.ts";
 
 const NULLABLE_STRING = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
 

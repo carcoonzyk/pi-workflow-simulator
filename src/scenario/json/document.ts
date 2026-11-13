@@ -12,7 +12,7 @@ import { validationIssue, type ValidationIssue } from "./issues.ts";
  * refused *before* decoding, because `Buffer.toString("utf8")` would silently
  * replace them and hand a different document to the schema.
  */
-export interface ScenarioByteSnapshot {
+interface ScenarioByteSnapshot {
   /** realpath of the file: symlink/alias spellings collapse to one identity. */
   readonly path: string;
   readonly bytes: Uint8Array;

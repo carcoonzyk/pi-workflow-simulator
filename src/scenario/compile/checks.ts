@@ -31,7 +31,7 @@ import { pointerJoin, validationIssue, type ValidationIssue } from "../json/issu
 import type { JsonScenarioCheck } from "../json/types.ts";
 import type { CompiledCheckIdentity } from "./types.ts";
 
-export interface CompiledJsonChecks {
+interface CompiledJsonChecks {
   readonly checks: Readonly<Record<string, InvariantCheck>>;
   readonly identities: readonly CompiledCheckIdentity[];
 }

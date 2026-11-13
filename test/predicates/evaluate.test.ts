@@ -9,15 +9,10 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  CHECK_MESSAGE_LIMIT,
-  PREDICATE_SPECS,
-  compileCheckSpecs,
-  compileChecks,
-  createRegistry,
-  evaluateChecks,
-  type PredicateSpec,
-} from "../../src/predicates/index.ts";
+import { compileCheckSpecs, compileChecks, evaluateChecks } from "../../src/predicates/index.ts";
+import { CHECK_MESSAGE_LIMIT } from "../../src/predicates/evaluate.ts";
+import { PREDICATE_SPECS, createRegistry } from "../../src/predicates/registry.ts";
+import type { PredicateSpec } from "../../src/predicates/types.ts";
 import { call, evidenceOf, failure, launchedWithTask, passed, runCheck } from "./fixtures.ts";
 
 test("every check runs, in authored order, even after a failure", () => {

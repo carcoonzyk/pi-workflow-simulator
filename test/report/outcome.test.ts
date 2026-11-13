@@ -1,16 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SIMULATION_VERDICTS, type SimulationVerdict } from "../../src/contracts/verdict.ts";
-import {
-  SIMULATION_OUTCOME_CATEGORIES,
-  categoryForVerdict,
-  describeOutcome,
-  exitCodeFor,
-  usageOutcome,
-  type SimulationExitCode,
-  type SimulationOutcome,
-  type SimulationOutcomeCategory,
-} from "../../src/report/index.ts";
+import { describeOutcome, usageOutcome, type SimulationExitCode, type SimulationOutcome } from "../../src/report/index.ts";
+import { SIMULATION_OUTCOME_CATEGORIES, categoryForVerdict, exitCodeFor, type SimulationOutcomeCategory } from "../../src/report/outcome.ts";
 
 /**
  * The outcome table (pi-workflow-simulator#20 item 2, design #7 section 4).

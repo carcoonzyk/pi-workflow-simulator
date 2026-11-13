@@ -36,7 +36,7 @@ import { USAGE_TEXT, parseCliArgs } from "./args.ts";
 import { resolveJsonRequest, usageIssue } from "./json-request.ts";
 import { sourceKindOf, unsupportedFormatIssue } from "./source-kind.ts";
 
-export interface ValidateRequest {
+interface ValidateRequest {
   readonly scenarioPath?: string | undefined;
   readonly catalogId?: string | undefined;
   readonly caseName?: string | undefined;
@@ -151,13 +151,13 @@ function renderValidationOutcome(outcome: ValidationOutcome): string {
   return `${lines.join("\n")}\n`;
 }
 
-export interface ValidateCliResult {
+interface ValidateCliResult {
   readonly exitCode: SimulationExitCode;
   /** Null only for `--help`, which is not an outcome. */
   readonly outcome: ValidationOutcome | null;
 }
 
-export interface ValidateCliInput {
+interface ValidateCliInput {
   readonly argv: readonly string[];
   readonly io?: ValidateIo;
   /** Test seam, symmetric with `runCli`: the package root a `--catalog-id` resolves against. */

@@ -21,7 +21,8 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { delivered, scenarioHarness } from "./fixtures.ts";
-import { createLaunchEngine, prepareScenarioData } from "../../src/scenario/index.ts";
+import { createLaunchEngine } from "../../src/scenario/launch-engine.ts";
+import { prepareScenarioData } from "../../src/scenario/data.ts";
 import { simulateJson } from "../../src/cli/json-simulation.ts";
 // The R5 lane keys are part of the published carrier
 // (scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json); the legacy

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SCENARIO_FAULT_CODES } from "../../src/scenario/index.ts";
-import { createResultTable, ScenarioTableError } from "../../src/scenario/index.ts";
+import { SCENARIO_FAULT_CODES } from "../../src/scenario/types.ts";
+import { createResultTable } from "../../src/scenario/table.ts";
+import { ScenarioTableError } from "../../src/scenario/errors.ts";
 import { delivered, faultCodes, scenarioHarness } from "./fixtures.ts";
 
 /**

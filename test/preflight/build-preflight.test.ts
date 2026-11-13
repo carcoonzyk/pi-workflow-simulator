@@ -4,12 +4,8 @@ import { join } from "node:path";
 import { validatePreflightResult, type CompatibilitySource } from "../../src/contracts/preflight.ts";
 import { discoverAgentCatalog } from "../../src/agents/index.ts";
 import { COMPATIBILITY_SOURCE } from "../../src/preflight/compatibility.ts";
-import {
-  assertPreflightOk,
-  buildPreflight,
-  PreflightRefusedError,
-  type BuildPreflightInput,
-} from "../../src/preflight/index.ts";
+import { assertPreflightOk, buildPreflight, PreflightRefusedError } from "../../src/preflight/index.ts";
+import type { BuildPreflightInput } from "../../src/preflight/build-preflight.ts";
 import { DEFAULT_SCRIPT, makePreflightFixture, type PreflightFixture } from "./fixtures.ts";
 
 const BUDGET_ENV = "PI_SUBAGENT_MAX_SPAWNS_PER_RUN";

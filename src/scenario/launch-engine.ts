@@ -6,7 +6,7 @@ import { selectorOf } from "./table.ts";
 import type { ScenarioControlRecord, ScenarioFault, ScenarioFaultCode } from "./types.ts";
 
 /** The structurally identical projection of the kernel's injected launch. */
-export type EngineLaunch = (request: LaunchRequest, signal: AbortSignal) => Promise<LaunchOutcome>;
+type EngineLaunch = (request: LaunchRequest, signal: AbortSignal) => Promise<LaunchOutcome>;
 
 export interface LaunchEngineOptions {
   readonly table: ResultTable;

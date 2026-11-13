@@ -9,8 +9,10 @@
  */
 import assert from "node:assert/strict";
 import type { CallProjection, ScenarioResultView } from "../../src/contracts/scenario.ts";
-import type { PredicateCheckRecord, PredicateEvidence, PredicateId, PredicateParamMap, ReusedRawCall } from "../../src/predicates/index.ts";
-import { compileChecks, evaluateChecks, type CheckSpec } from "../../src/predicates/index.ts";
+import type { PredicateEvidence } from "../../src/predicates/index.ts";
+import type { PredicateCheckRecord, PredicateId, PredicateParamMap, ReusedRawCall } from "../../src/predicates/types.ts";
+import { compileChecks, evaluateChecks } from "../../src/predicates/index.ts";
+import type { CheckSpec } from "../../src/predicates/types.ts";
 
 export interface CallSpec {
   readonly key: string;

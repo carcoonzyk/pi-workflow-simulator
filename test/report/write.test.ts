@@ -2,15 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  ReportWriteError,
-  buildReportV1,
-  renderSummary,
-  reportLayout,
-  verifyWrittenArtifacts,
-  writeReportArtifacts,
-  type WriteReportInput,
-} from "../../src/report/index.ts";
+import { buildReportV1, renderSummary, writeReportArtifacts } from "../../src/report/index.ts";
+import { ReportWriteError, verifyWrittenArtifacts, type WriteReportInput } from "../../src/report/write.ts";
+import { reportLayout } from "../../src/report/layout.ts";
 import { validateReportV1 } from "../../src/contracts/report.ts";
 import type { SimulationTraceEvent } from "../../src/kernel/trace.ts";
 import { TARGET_DIGEST, artifactsUnder, callProjection, rawCall, reportInput } from "./fixtures.ts";

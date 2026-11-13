@@ -24,8 +24,6 @@ import { LEGACY_REPORT_V1_SCRIPT } from "./files.ts";
 import { runSanitizeV2Export, validateReportV2ForExport } from "./v2.ts";
 import type { SanitizeIo, SanitizeResult } from "./types.ts";
 
-export type { SanitizeIo, SanitizeResult } from "./types.ts";
-
 const STDIO: SanitizeIo = {
   write: (text) => {
     process.stdout.write(text);

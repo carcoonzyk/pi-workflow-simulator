@@ -12,12 +12,9 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { renderAgentFile } from "../../agents/fixtures.ts";
-import {
-  buildScenarioPack,
-  compileScenarioCase,
-  type ScenarioCompileOutcome,
-  type ScenarioPackBuildOutcome,
-} from "../../../src/scenario/compile/index.ts";
+import { compileScenarioCase } from "../../../src/scenario/compile/index.ts";
+import { buildScenarioPack } from "../../../src/scenario/compile/build.ts";
+import type { ScenarioCompileOutcome, ScenarioPackBuildOutcome } from "../../../src/scenario/compile/types.ts";
 import type { JsonScenarioCheck } from "../../../src/scenario/json/types.ts";
 import { runJsonScenarioCase, type RunJsonScenarioOutcome } from "../../../src/scenario/run-json-case.ts";
 

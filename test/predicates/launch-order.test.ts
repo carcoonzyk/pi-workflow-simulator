@@ -10,7 +10,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { ReusedRawCall } from "../../src/predicates/index.ts";
+import type { ReusedRawCall } from "../../src/predicates/types.ts";
 import { call, evidenceOf, failure, passed, runCheck } from "./fixtures.ts";
 
 test("launch.sequence compares the whole actual order, including an empty expectation", () => {

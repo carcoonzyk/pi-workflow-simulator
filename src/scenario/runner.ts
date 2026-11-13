@@ -14,7 +14,7 @@ import type { ScenarioEvidence, ScenarioFault, ScenarioRunBase } from "./types.t
 import { compareExpectation, composeVerdict } from "./verdict.ts";
 
 /** Watchdog budget: a backstop for the simulator's own hang, never scenario timing. */
-export const DEFAULT_WATCHDOG_MS = 15_000;
+const DEFAULT_WATCHDOG_MS = 15_000;
 
 export interface RunScenarioInput {
   /** Path to the scenario module; relative paths resolve against `cwd`. */

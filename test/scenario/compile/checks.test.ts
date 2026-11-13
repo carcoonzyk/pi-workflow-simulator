@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { AssertionError } from "node:assert";
 import type { CheckContext } from "../../../src/contracts/scenario.ts";
 import type { JsonScenarioCheck } from "../../../src/scenario/json/types.ts";
-import { checkParamsOf, compileJsonChecks } from "../../../src/scenario/compile/index.ts";
+import { checkParamsOf, compileJsonChecks } from "../../../src/scenario/compile/checks.ts";
 import { countCheck, passCheck } from "./fixtures.ts";
 import { issueCodes, issuePointers } from "./outcomes.ts";
 
