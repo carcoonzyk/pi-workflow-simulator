@@ -189,8 +189,10 @@ test("a pack catalogId needs a case, and a single scenario refuses one", () => {
 test("the entry's expected reference is the packCaseReference spelling, not a second one", () => {
   // #95 fix round 1: expectedReference is module-internal; the refusal it drives names
   // the expected spelling on the wire, so the same three claims are asserted there.
-  const promisedBy = (target: unknown, reference: string): string => {
-    const verdict = verifyCatalogSnapshot(target as never, identityOf({ reference }));
+  // #95 fix round 2 (review N7): the parameter is the real entry type, so a caller
+  // that hands over the wrong shape is a typecheck failure instead of a cast.
+  const promisedBy = (target: CatalogIndexEntry, reference: string): string => {
+    const verdict = verifyCatalogSnapshot(target, identityOf({ reference }));
     assert.equal(verdict.ok, false, "a mismatched reference must be refused");
     if (verdict.ok) assert.fail("unreachable");
     const hit = verdict.issues.map((issue) => issue.message).find((message) => message.includes("promises \""));
