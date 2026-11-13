@@ -5,7 +5,7 @@ import { buildCatalogIndex } from "../../src/catalog/build.ts";
 import { parseCatalogIndex } from "../../src/catalog/document.ts";
 import { resolveCatalogReference } from "../../src/catalog/resolve.ts";
 import type { CatalogIndexEntry } from "../../src/catalog/types.ts";
-import { expectedReference, verifyCatalogSnapshot } from "../../src/catalog/verify.ts";
+import { verifyCatalogSnapshot } from "../../src/catalog/verify.ts";
 import { resolveJsonRequest } from "../../src/cli/json-request.ts";
 import { packCaseReference } from "../../src/scenario/compile/reference.ts";
 import type { JsonScenarioIdentityV2 } from "../../src/scenario/json/types.ts";
@@ -187,11 +187,21 @@ test("a pack catalogId needs a case, and a single scenario refuses one", () => {
 });
 
 test("the entry's expected reference is the packCaseReference spelling, not a second one", () => {
+  // #95 fix round 1: expectedReference is module-internal; the refusal it drives names
+  // the expected spelling on the wire, so the same three claims are asserted there.
+  const promisedBy = (target: unknown, reference: string): string => {
+    const verdict = verifyCatalogSnapshot(target as never, identityOf({ reference }));
+    assert.equal(verdict.ok, false, "a mismatched reference must be refused");
+    if (verdict.ok) assert.fail("unreachable");
+    const hit = verdict.issues.map((issue) => issue.message).find((message) => message.includes("promises \""));
+    if (hit === undefined) assert.fail(`the refusal must name the expected reference: ${JSON.stringify(verdict.issues)}`);
+    return /promises "([^"]+)"/u.exec(hit)?.[1] ?? "";
+  };
   const packEntry = entry({ case: "passing" });
-  assert.equal(expectedReference(packEntry), packCaseReference("workflow-closeout", "carrier", "passing"));
-  assert.equal(expectedReference(packEntry), "workflow-closeout/carrier--passing");
+  assert.equal(promisedBy(packEntry, "workflow-closeout/carrier--failing"), packCaseReference("workflow-closeout", "carrier", "passing"));
+  assert.equal(promisedBy(packEntry, "workflow-closeout/carrier--failing"), "workflow-closeout/carrier--passing");
   const singleEntry = entry({ reference: "workflow-closeout/one", path: SINGLE_PATH, case: "one" });
-  assert.equal(expectedReference(singleEntry), "workflow-closeout/one", "a single scenario keeps <family>/<name>");
+  assert.equal(promisedBy(singleEntry, "workflow-closeout/other"), "workflow-closeout/one", "a single scenario keeps <family>/<name>");
 });
 
 test("the snapshot cross-check compares against the entry's own case", () => {

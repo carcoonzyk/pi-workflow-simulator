@@ -12,7 +12,7 @@ const KEBAB = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*";
 const FAMILY = `${KEBAB}(?:\\.${KEBAB})*`;
 
 export const SCENARIO_REFERENCE_PATTERN = `^${FAMILY}/${KEBAB}$`;
-export const PACK_REFERENCE_PATTERN = `^${FAMILY}/${KEBAB}--${KEBAB}$`;
+const PACK_REFERENCE_PATTERN = `^${FAMILY}/${KEBAB}--${KEBAB}$`;
 /** Either grammar, for evidence fields (`teeth.controls[].scenario`) that may name both. */
 export const SCENARIO_OR_CASE_REFERENCE_PATTERN = `^${FAMILY}/${KEBAB}(?:--${KEBAB})?$`;
 
