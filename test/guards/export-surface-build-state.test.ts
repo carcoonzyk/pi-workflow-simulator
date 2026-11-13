@@ -40,8 +40,16 @@ import { baselineLine, censusBuild, writeRegistry } from "../fixtures/export-sur
 const SANDBOX = makeSandboxRoot("export-surface-build");
 after(() => cleanup(SANDBOX));
 
-/** The reviewed base this lane is anchored to; the ledger's own re-freeze names it. */
-const BASE_REF = "f16a1662a3e1c0982632804a50b37e569c3c97f5";
+/**
+ * The commit this lane is based on.
+ *
+ * It moves with the lane (pi-workflow-simulator#100 pinned f16a166, the S4c merge; #95 builds
+ * on 227cff0, the S4c merge commit). The A/B case anchors the copy at the commit the working
+ * ledger is a shrink of - an older pin would compare this tree against a population it has
+ * already legitimately cleaned, and the signed re-freeze of #100 becomes a "delta that did
+ * not happen". Every assertion below is unchanged.
+ */
+const BASE_REF = "227cff06f91230c1b5ac07fe0c3a361e8a7a0a80";
 
 /** Top-level entries a measurement copy must not inherit from the caller. */
 const NOT_INHERITED = new Set(["node_modules", "dist", "artifacts"]);

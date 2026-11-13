@@ -133,6 +133,3 @@ export function createValidateWorkflowScenarioTool(options: ValidateWorkflowScen
     execute: (_toolCallId: string, params: unknown): Promise<ToolResult> => Promise.resolve(runTool(options, params)),
   };
 }
-
-/** Production registration: the published catalog, no overrides. */
-export const VALIDATE_WORKFLOW_SCENARIO_TOOL: SimulatorToolDefinition = createValidateWorkflowScenarioTool();

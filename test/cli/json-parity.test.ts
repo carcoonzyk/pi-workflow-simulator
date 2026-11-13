@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { runCli } from "./cli-harness.ts";
-import { createSimulateWorkflowTool } from "../../src/extension/index.ts";
+import { simulateTool } from "../extension/extension-harness.ts";
 import type { SimulationOutcome } from "../../src/report/index.ts";
 import { DRAFT_SINGLE, PINNED_NOW, PINNED_RUN_ID, catalogEvidence, makeV2Fixture, type V2Fixture } from "../report/v2-fixtures.ts";
 
@@ -49,7 +49,7 @@ async function runBoth(fixture: V2Fixture, params: { readonly relativePath?: str
     io: SILENT,
   });
   assert.ok(cli.outcome !== null, "the CLI produced a structured outcome");
-  const tool = createSimulateWorkflowTool({ env: {}, homeDir: fixture.base.homeDir, packageRoot: fixture.packageRoot });
+  const tool = simulateTool({ env: {}, homeDir: fixture.base.homeDir, packageRoot: fixture.packageRoot });
   const toolResult = await tool.execute(
     "parity-1",
     {
