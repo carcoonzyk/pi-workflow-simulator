@@ -33,7 +33,7 @@ import type { ReportCheckV2, ReportInputV2, ReportV2 } from "./types.ts";
 const RUNTIME_IDENTITY_V2 = { name: "pi-workflow-simulator", version: "0.1.0" } as const;
 
 /** A report that cannot be built is a report failure, never a verdict. */
-export class ReportContractErrorV2 extends Error {
+class ReportContractErrorV2 extends Error {
   readonly problems: readonly string[];
 
   constructor(problems: readonly string[]) {

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PREDICATE_REGISTRY } from "../../src/predicates/index.ts";
 import type { PreflightResult } from "../../src/contracts/preflight.ts";
-import { ReportContractErrorV2, buildReportV2 } from "../../src/report/v2/build.ts";
+import { buildReportV2 } from "../../src/report/v2/build.ts";
 import { scenarioRefSlug } from "../../src/report/v2/layout.ts";
 import { buildPreflightV2, validatePreflightV2 } from "../../src/report/v2/preflight.ts";
 import type { ReportInputV2, ReportV2 } from "../../src/report/v2/types.ts";
@@ -29,8 +29,11 @@ async function withInput(run: (input: ReportInputV2) => void | Promise<void>): P
 
 /** The problems a refusal names, so an assertion can address the failing field. */
 function problemsOf(error: unknown): readonly string[] {
-  assert.ok(error instanceof ReportContractErrorV2, `expected a ReportContractErrorV2, saw ${String(error)}`);
-  return error.problems;
+  // #95 fix round 1: the class is module-internal, so the pin is the observable
+  // shape a caller can branch on — the name and the problems it carries.
+  assert.ok(error instanceof Error, `expected a ReportContractErrorV2, saw ${String(error)}`);
+  assert.equal(error.name, "ReportContractErrorV2", `expected a ReportContractErrorV2, saw ${String(error)}`);
+  return (error as Error & { readonly problems: readonly string[] }).problems;
 }
 
 test("a real JSON run becomes a ReportV2 whose identity halves agree", async () => {

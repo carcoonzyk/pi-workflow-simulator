@@ -292,7 +292,3 @@ export class TraceProjector {
 	}
 }
 
-/** Pending calls are exactly the launches whose record never settled. */
-export function pendingCalls(calls: readonly TraceCallRecord[]): readonly TraceCallRecord[] {
-	return calls.filter((call) => call.outcome === "pending");
-}

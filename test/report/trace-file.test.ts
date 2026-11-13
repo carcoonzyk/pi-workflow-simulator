@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TraceFileError, readTraceSequences, renderTraceLines } from "../../src/report/trace-file.ts";
+import { readTraceSequences, renderTraceLines } from "../../src/report/trace-file.ts";
 import type { SimulationTraceEvent } from "../../src/kernel/trace.ts";
 
 /**
@@ -36,7 +36,10 @@ test("a broken order is refused instead of written into evidence", () => {
   ];
   for (const { events, message } of cases) {
     assert.throws(() => renderTraceLines(events), (error: unknown) => {
-      assert.ok(error instanceof TraceFileError, "a broken trace is a named failure");
+      // #95 fix round 1: the class is module-internal; what a caller can observe and
+      // depend on is the `name` it puts on the wire plus the problems in the message.
+      assert.ok(error instanceof Error, "a broken trace is a named failure");
+      assert.equal(error.name, "TraceFileError", "a broken trace is a named failure");
       assert.match(error.message, message);
       return true;
     });
