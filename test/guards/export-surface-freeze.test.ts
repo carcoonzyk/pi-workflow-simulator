@@ -161,6 +161,14 @@ test("every baseline line still matches a live finding with exactly the reviewed
     "the census must measure a non-empty population; an empty measurement cannot prove an empty ledger",
   );
   assert.equal(report.summary.actionable, records.length, "the frozen lines and the actionable findings must be the same population");
+  // The double zero itself (#95 fix round 1, review N8): an empty ledger and a zero actionable
+  // count are one state, not two independent numbers. Red if either half drifts - a ledger
+  // emptied ahead of the cleanup, or a count zeroed while lines remain.
+  assert.equal(
+    records.length === 0,
+    report.summary.actionable === 0,
+    "an empty actionable baseline and a zero actionable count must be the same terminal state",
+  );
   const claimed = reanchorSources();
 
   const drifted = records
