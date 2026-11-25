@@ -1,7 +1,7 @@
 {
 	"toolkit": "pi-ts-toolkit",
-	"version": "0.1.0",
-	"installedAt": "2026-11-10T04:21:56.407Z",
+	"version": "0.3.0",
+	"installedAt": "2026-11-25T09:27:42.884Z",
 	"operation": "retrofit",
 	"name": "pi-workflow-simulator",
 	"flavors": [],
@@ -10,34 +10,35 @@
 		"src/tools/greet.ts",
 		"test/smoke.test.ts"
 	],
+	"baselineRefreshedAt": "2026-11-10T05:13:48.578Z",
 	"files": [
 		{
 			"path": ".github/workflows/ci.yml",
-			"hash": "2b33a8a90ca908404350dd419a438aed4ac04eac8865d8d486b26ad94fc39d6e"
+			"hash": "3abf030233922efaa2f05d38b88239a0b28df8316181b9120baed509e7daa79e"
 		},
 		{
 			"path": ".gitignore",
-			"hash": "4353d1f31fd53bae62f172d6bdc96b8dea5da6714f0c7ffb8938f660c5c24848"
+			"hash": "0361beedf841fa9f8f65dd824f1d5d2a6e9cf352ca10bdb24dc3c82ef75d26e8"
 		},
 		{
 			"path": ".husky/pre-commit",
-			"hash": "144d75b5ca61989c27d2ee0f4c160c33a04d2dd10d92f6641200ace239a6e736"
+			"hash": "29b1a09197a367e18a392d0d06560d44e28faf7898a5591ee960a41bfd8798d8"
 		},
 		{
 			"path": "biome.json",
-			"hash": "22fa18ed145e2e61d4be9254adbe322d9acbf430aa92930618beb0a8087736b4"
+			"hash": "5dcb8f23c6effc462e54b34b42561e48de80dec9280a460a5656bc5503785850"
 		},
 		{
 			"path": "CHANGELOG.md",
-			"hash": "315e4e23264de08e204941fbbabf602c532f1c298989b3302a5cf84a216b9b56"
+			"hash": "ccd7184a2444a1c96e9bd5ea3078508854dcb8d96b4805c394fa06de5ca011c2"
 		},
 		{
 			"path": "docs/agents/workflow-simulator.md",
-			"hash": "279b305a0f2d35acf968544d5a979e68d3e8e48f75532b3d392c7504445089f7"
+			"hash": "c9a3cfc5299a45af10e79d9fd744c95c596f54516359f2a28349a9f3c9a86e3f"
 		},
 		{
 			"path": "knip.json",
-			"hash": "30a267a3c74f2106d11cb1ff3e92431b2f7c8da0801df7047ef6a4203cbf5687"
+			"hash": "f2d43cf898d4c8ec927a2de2e46d12ff83a0e8082f313653cb06827584141bc0"
 		},
 		{
 			"path": "LICENSE",
@@ -45,23 +46,23 @@
 		},
 		{
 			"path": "package.json",
-			"hash": "dd6605f0b4c5ddd4ee5db308ad5f95ca4636e6242c67ba8f702248dc3cd829fc"
+			"hash": "8d8a968eb9011091c9de9d9410ad1e8fad76de7f7d1646ea1c423240efe286f6"
 		},
 		{
 			"path": "README.md",
-			"hash": "03fe875f2f7f20c7749de9f4774d102a881e0a1881e933e1e4f4f8f652945ac5"
+			"hash": "667f77062930f247320d16693534d87062009518bb5ce1bd937e5c431a66eead"
 		},
 		{
 			"path": "RETROFIT.md",
-			"hash": "3a90cbfa3906980210873eedb9c6be550f9bd6e8df9760255c4625ef67767d0c"
+			"hash": "d8c1031b020a4262159ac6eeae3f00fd1f73e79c1de81094314fbaea8ed0b8e3"
 		},
 		{
 			"path": "scripts/check-md-links.mjs",
-			"hash": "3d7e96862e91f390e1140df30e13d384e6e4f5de326a91688af7d1b49e6111a2"
+			"hash": "e314ba18a938b7c47adc37703f999c71b2a226a95decae602f6d6d795882338a"
 		},
 		{
 			"path": "src/index.ts",
-			"hash": "298c8e50f9e9da34bb070a11e24dd6e133d73ab67fae691658c9c874d1c069f6"
+			"hash": "acc3afc418a0210d840d932740e1512db2e0f617c6fa73c5f305d6531befe92f"
 		},
 		{
 			"path": "test/toolkit-guard.test.ts",
@@ -69,8 +70,7 @@
 		},
 		{
 			"path": "tsconfig.json",
-			"hash": "8b58204fe8b3e2972ce2ad805601a1cc49f2d80893c3e7416ceacff84b65db47"
+			"hash": "a22c685b5407cf35333627b46da19c2254407c58641ef38f1ebbe93fa497cc34"
 		}
-	],
-	"baselineRefreshedAt": "2026-11-10T05:13:48.578Z"
+	]
 }
