@@ -6,7 +6,15 @@ dist/
 .pi-ts-toolkit-backup-*/
 .pi-extension-toolkit-backup-*/
 
-# Simulation run artifacts (design: artifacts/runs/<scenario-id>/<target-digest>/<run-id>/)
+# Simulation run artifacts (pi-workflow-simulator#105): the default root is
+# .pi/artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/.
+# Narrow rule on purpose: .pi/workflows/ is tracked orchestration asset, not scratch.
+.pi/artifacts/
+
+# The pre-#105 root is abandoned but its evidence is still on disk (29M under
+# <root>/artifacts/runs/). Kept as its own narrow rule beside the one above, never
+# replaced by it: while unignored, a single `git add -A` by a later lane commits the
+# debris (host review on pi-workflow-simulator#105).
 artifacts/runs/
 
 # Draft / candidate atomic-write fragments (lifecycle #40 section 2; ticket #60 ruling 1).

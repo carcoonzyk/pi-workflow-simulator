@@ -24,7 +24,7 @@
       "node_modules",
       ".pi-ts-toolkit-manifest.json",
       ".ruff_cache",
-      "artifacts",
+      ".pi/artifacts",
       "src/vendor",
       "test/fixtures"
     ]
