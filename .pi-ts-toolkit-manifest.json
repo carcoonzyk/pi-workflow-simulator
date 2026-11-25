@@ -1,7 +1,7 @@
 {
 	"toolkit": "pi-ts-toolkit",
 	"version": "0.3.0",
-	"installedAt": "2026-11-25T09:27:42.884Z",
+	"installedAt": "2026-11-25T14:12:04.571Z",
 	"operation": "retrofit",
 	"name": "pi-workflow-simulator",
 	"flavors": [],
@@ -11,6 +11,9 @@
 		"test/smoke.test.ts"
 	],
 	"baselineRefreshedAt": "2026-11-10T05:13:48.578Z",
+	"baselineKind": "rendered",
+	"legacyBaselineMigratedAt": "2026-11-25T14:12:04.571Z",
+	"legacyBaselineMigratedCount": 1,
 	"files": [
 		{
 			"path": ".github/workflows/ci.yml",
@@ -46,7 +49,7 @@
 		},
 		{
 			"path": "package.json",
-			"hash": "8d8a968eb9011091c9de9d9410ad1e8fad76de7f7d1646ea1c423240efe286f6"
+			"hash": "d48d4430542ee4688d7c5934dd4b429c6ad6f3a5f3fd24f470dd0d16775862d3"
 		},
 		{
 			"path": "README.md",
@@ -66,7 +69,7 @@
 		},
 		{
 			"path": "test/toolkit-guard.test.ts",
-			"hash": "162e6246c639ce2810073b1a934578a3c0026ca5c0f853ad6cf881390a4eaaa6"
+			"hash": "032e39fd254286f77efde97807db70e9de505bbd47b7409c3ec6c4395626e9a6"
 		},
 		{
 			"path": "tsconfig.json",
