@@ -8,7 +8,7 @@
  * ignore-patch dialect each). The root therefore moved to `<cwd>/.pi/artifacts/runs`,
  * under the orchestration-carrier directory a consuming repository already ignores.
  *
- * Four facts are pinned here, because four of them can be true in prose and false on
+ * Five facts are pinned here, because five of them can be true in prose and false on
  * disk:
  *
  * - **G1** the model-visible tool description quotes the root the layout module
@@ -22,7 +22,12 @@
  *   compatibility" cannot pass quietly;
  * - **G5** the repository's own `biome` configuration ignores the artifacts tree
  *   (biome does not read `.gitignore`) while `.pi/workflows` - the orchestration
- *   carrier that is tracked on purpose - stays checkable.
+ *   carrier that is tracked on purpose - stays checkable;
+ * - **G6** `.gitignore` ignores *both* artifact roots - the shipped one and the
+ *   abandoned `<root>/artifacts/runs` whose 29M of reports are still on disk - without
+ *   widening to the whole `artifacts/` directory. #105 replaced the old rule instead of
+ *   keeping it beside the new one, which left that debris untracked *and* unignored: one
+ *   `git add -A` by any later lane would have committed it (host review on #105).
  *
  * This file lives in `test/e2e/` rather than `test/guards/` for one measured reason:
  * `tsconfig.strict.json` compiles `test/guards/**` with `exactOptionalPropertyTypes`, and
@@ -147,6 +152,87 @@ test("G3 an artifactsRoot override is honoured and the default root is not writt
     rmSync(override, { recursive: true, force: true });
     fixture.dispose();
   }
+});
+
+/** What `git check-ignore` answers for one path, and which rule produced that answer. */
+interface IgnoreVerdict {
+  readonly ignored: boolean;
+  /** `<source>:<line>:<pattern>` from `git check-ignore -v`; "" when no rule matched. */
+  readonly rule: string;
+}
+
+/**
+ * Ask git - not the `.gitignore` text - whether `path` would be committed.
+ *
+ * `git check-ignore` is the resolver `git add` itself uses, so this measures the fact
+ * rather than a spelling of it. Exit 0 means ignored, 1 means not ignored; anything else
+ * (not a work tree, no `git` on PATH, unreadable config) throws, because a guard that
+ * cannot see the fact must not report it green, and a textual fallback would assert
+ * exactly the spelling this fact is not about.
+ */
+function ignoreVerdict(path: string): IgnoreVerdict {
+  const run = spawnSync("git", ["check-ignore", "-v", "--", path], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+  });
+  if (run.error !== undefined) {
+    throw new Error(`git is required to read .gitignore behaviour: ${run.error.message}`);
+  }
+  const out = run.stdout.trim();
+  if (run.status !== 0 && run.status !== 1) {
+    throw new Error(`git check-ignore ${path} failed with ${String(run.status)}: ${out}${run.stderr}`);
+  }
+  return { ignored: run.status === 0, rule: out.split("\t")[0] ?? "" };
+}
+
+/** The winning rule must be this repository's own `.gitignore`, not a personal exclude file. */
+function assertRepositoryRule(verdict: IgnoreVerdict, path: string): void {
+  const source = verdict.rule.split(":")[0] ?? "";
+  assert.ok(
+    source.endsWith(".gitignore") && !source.startsWith("/"),
+    `${path} must be ignored by a .gitignore inside the repository: ${verdict.rule}`,
+  );
+}
+
+test("G6 .gitignore keeps both artifact roots ignored - the shipped one and the abandoned debris", () => {
+  // The shipped root. `knip` reads `.gitignore`, so this rule is also what keeps a run's
+  // evidence out of the unused-file census (biome needs its own copy of the fact; see G5).
+  const shippedPath = ".pi/artifacts/runs/probe/report.json";
+  const shipped = ignoreVerdict(shippedPath);
+  assert.equal(shipped.ignored, true, `${shippedPath} must stay ignored: ${shipped.rule}`);
+  assertRepositoryRule(shipped, shippedPath);
+
+  // The abandoned root: the load-bearing half. Deleting this rule is the regression this
+  // guard exists for, and it reds here, not in a path comparison.
+  const legacyPath = "artifacts/runs/probe/report.json";
+  const legacy = ignoreVerdict(legacyPath);
+  assert.equal(
+    legacy.ignored,
+    true,
+    `${legacyPath} must stay ignored while the debris is on disk: ${legacy.rule}`,
+  );
+  assertRepositoryRule(legacy, legacyPath);
+
+  // Narrow, not a grab bag: the rule has to be `artifacts/runs/` and not the whole
+  // `artifacts/` directory, so a blanket rule standing in for the real one shows up here.
+  const siblingPath = "artifacts/probe-not-a-run.json";
+  const sibling = ignoreVerdict(siblingPath);
+  assert.equal(
+    sibling.ignored,
+    false,
+    `the ignore must stay narrow (artifacts/runs/): ${sibling.rule}`,
+  );
+
+  // The control: a harness that answers "ignored" to everything - wrong cwd, another
+  // repository, a blanket pattern - would satisfy both probes above vacuously, so a
+  // tracked source file has to stay committable.
+  const trackedPath = "src/index.ts";
+  const tracked = ignoreVerdict(trackedPath);
+  assert.equal(
+    tracked.ignored,
+    false,
+    `${trackedPath} is tracked and must stay committable: ${tracked.rule}`,
+  );
 });
 
 /** The shipped biome entry point; the wrapper resolves its own platform binary. */
