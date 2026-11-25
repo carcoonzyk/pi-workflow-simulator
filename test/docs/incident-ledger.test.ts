@@ -15,7 +15,7 @@
  *    scenario module's own `expect`;
  * 4. **reports** - the `report.json` at the ledger's path exists and agrees with the
  *    declaration (verdict, the exact red checks, digest, scenario path, exit code,
- *    and every control step naming a target). `artifacts/runs/` is gitignored, so a
+ *    and every control step naming a target). `.pi/artifacts/runs/` is gitignored, so a
  *    missing report is **regenerated here** and then verified; if regeneration is
  *    impossible the case fails with the command that fixes it. It never skips;
  * 5. **pages** - `docs/incidents/*.md` are exactly what the ledger renders, so prose
@@ -170,7 +170,7 @@ test("every leg's report exists (or is regenerated here) and agrees with its dec
 test("report paths are the production layout's, pinned, and inside the gitignored artifacts tree", () => {
   for (const leg of ALL_LEGS) {
     const rel = relativeReportPath(leg);
-    assert.ok(rel.startsWith("artifacts/runs/"), leg.id + ": reports live under artifacts/runs, got " + rel);
+    assert.ok(rel.startsWith(".pi/artifacts/runs/"), leg.id + ": reports live under .pi/artifacts/runs, got " + rel);
     assert.equal(rel.includes("\\"), false, leg.id + ": report paths are POSIX");
     assert.equal(evidenceRunId(leg), "evidence-" + leg.id, leg.id + ": the run id is pinned to the leg id");
     assert.ok(rel.includes("/" + leg.targetSha256 + "/" + evidenceRunId(leg) + "/report.json"), leg.id + ": the path must carry the target digest and the pinned run id");

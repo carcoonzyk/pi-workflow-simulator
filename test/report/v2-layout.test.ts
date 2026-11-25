@@ -5,7 +5,7 @@ import { V2_ARTIFACT_FILE_NAMES, reportLayoutV2, scenarioRefSlug } from "../../s
 /**
  * The identity layout (identity #42 section 4; lane A4, ticket #53).
  *
- * `artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/`
+ * `.pi/artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/`
  * has one segment per fact that must keep two runs apart. Each case below removes
  * one of those facts from the value and requires the directory to move, so "the
  * path encodes the identity" is measured rather than read off the code.

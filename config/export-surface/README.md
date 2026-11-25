@@ -25,7 +25,7 @@ npm run check:exports -- --replay <dir>                  # measure captured defa
 ```
 
 Exit codes are the contract: **0** clean, **1** at least one diagnostic, **2** usage error.
-The machine report goes to `artifacts/runs/export-surface/report.json` (gitignored) and keeps
+The machine report goes to `.pi/artifacts/runs/export-surface/report.json` (gitignored) and keeps
 **every** finding and every diagnostic — grouped by code, with the derived census
 populations, the build receipt, the executed probes, the derived cascade consumer sets and the
 declared policies. The console prints a summary by code plus that path; it never prints a

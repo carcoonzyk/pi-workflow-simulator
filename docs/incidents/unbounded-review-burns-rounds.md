@@ -21,9 +21,9 @@
 
 | 腿 | 角色 | 场景 | 目标（SHA-256） | verdict / exit | 精准失败 check | 报告 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `defect-prompt-budget-missing` | 缺陷腿 | `scenarios/catalog/review-loop-budget/parallel-chains-r8-defect.scenario.json` | `scenarios/catalog/retry-context-continuity/targets/parallel-chains-defect.js`<br>`e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3` | VIOLATION / 0 | `review-prompt-carries-executable-budget` | `artifacts/runs/catalog/review-loop-budget--parallel-chains-r8-defect/701c3d20f2b4bf57df02338b93915997b6f45474875f77f213142b22dd567a53/e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3/evidence-defect-prompt-budget-missing/report.json` |
-| `fix-bounded-rounds-exhausted` | 修复腿 | `scenarios/catalog/review-loop-budget/bounded-review.pack.json` | `scenarios/catalog/review-loop-budget/targets/bounded-review.js`<br>`848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0` | PASS / 0 | — | `artifacts/runs/catalog/review-loop-budget--bounded-review--fix-bounded-rounds-exhausted/8bc66bb1954bb601b515a8582343187207041f76c8582ac739b6789a9ecf8ba6/848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0/evidence-fix-bounded-rounds-exhausted/report.json` |
-| `control-pass-first-round` | 控制腿 | `scenarios/catalog/review-loop-budget/bounded-review.pack.json` | `scenarios/catalog/review-loop-budget/targets/bounded-review.js`<br>`848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0` | PASS / 0 | — | `artifacts/runs/catalog/review-loop-budget--bounded-review--control-pass-first-round/8bc66bb1954bb601b515a8582343187207041f76c8582ac739b6789a9ecf8ba6/848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0/evidence-control-pass-first-round/report.json` |
+| `defect-prompt-budget-missing` | 缺陷腿 | `scenarios/catalog/review-loop-budget/parallel-chains-r8-defect.scenario.json` | `scenarios/catalog/retry-context-continuity/targets/parallel-chains-defect.js`<br>`e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3` | VIOLATION / 0 | `review-prompt-carries-executable-budget` | `.pi/artifacts/runs/catalog/review-loop-budget--parallel-chains-r8-defect/701c3d20f2b4bf57df02338b93915997b6f45474875f77f213142b22dd567a53/e07aa67e69f5d4fd4be75292c15721f7ee13fcb81ea0cbdfad26475ade851cd3/evidence-defect-prompt-budget-missing/report.json` |
+| `fix-bounded-rounds-exhausted` | 修复腿 | `scenarios/catalog/review-loop-budget/bounded-review.pack.json` | `scenarios/catalog/review-loop-budget/targets/bounded-review.js`<br>`848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0` | PASS / 0 | — | `.pi/artifacts/runs/catalog/review-loop-budget--bounded-review--fix-bounded-rounds-exhausted/8bc66bb1954bb601b515a8582343187207041f76c8582ac739b6789a9ecf8ba6/848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0/evidence-fix-bounded-rounds-exhausted/report.json` |
+| `control-pass-first-round` | 控制腿 | `scenarios/catalog/review-loop-budget/bounded-review.pack.json` | `scenarios/catalog/review-loop-budget/targets/bounded-review.js`<br>`848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0` | PASS / 0 | — | `.pi/artifacts/runs/catalog/review-loop-budget--bounded-review--control-pass-first-round/8bc66bb1954bb601b515a8582343187207041f76c8582ac739b6789a9ecf8ba6/848419a047727890252fd3d97fdce598147acee44ed5f3fd71bef0d8d7a662d0/evidence-control-pass-first-round/report.json` |
 
 ## 复现
 
@@ -33,6 +33,6 @@ node bin/pi-workflow-simulator.mjs run "$PWD/scenarios/catalog/review-loop-budge
 npm test                                    # 报告缺失时就地重生成校验；报告与声明不一致即红
 ~~~
 
-`artifacts/runs/` 被 `.gitignore` 忽略：**报告路径是可重生成的相对路径，不是提交物**。
+`.pi/artifacts/runs/` 被 `.gitignore` 忽略：**报告路径是可重生成的相对路径，不是提交物**。
 台账声明的 verdict / exit / 精准失败 check 与报告一致才算证据；路径由生产布局函数
 `src/report/layout.ts` 计算，运行 id 固定为 `evidence-<腿 id>`，因此在任何机器上重建都落在同一目录。

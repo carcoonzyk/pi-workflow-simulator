@@ -10,12 +10,12 @@ import { ARTIFACTS_SUBDIR, artifactsRootFor, newRunId, reportLayout } from "../.
  * target bytes and which run, in that order, and every path is absolute so a report
  * can be opened from anywhere.
  */
-const ROOT = "/mnt/tmp/pws-layout/artifacts/runs";
+const ROOT = "/mnt/tmp/pws-layout/.pi/artifacts/runs";
 const DIGEST = "c".repeat(64);
 
-test("the default root is <cwd>/artifacts/runs and must be absolute", () => {
+test("the default root is <cwd>/.pi/artifacts/runs and must be absolute", () => {
   assert.equal(artifactsRootFor("/mnt/tmp/project"), `/mnt/tmp/project/${ARTIFACTS_SUBDIR}`);
-  assert.equal(ARTIFACTS_SUBDIR, "artifacts/runs");
+  assert.equal(ARTIFACTS_SUBDIR, ".pi/artifacts/runs");
   assert.throws(() => artifactsRootFor("relative/project"), /absolute/u);
 });
 
@@ -55,7 +55,7 @@ test("the three artifact paths live under scenario id / target digest / run id",
 test("a layout refuses a fake digest, a relative root and a run id that is a path", () => {
   const base = { root: ROOT, scenarioPath: "/mnt/tmp/scenarios/captured.ts", targetDigest: DIGEST };
   assert.throws(() => reportLayout({ ...base, targetDigest: "not-a-digest" }), /sha256/u);
-  assert.throws(() => reportLayout({ ...base, root: "artifacts/runs" }), /absolute/u);
+  assert.throws(() => reportLayout({ ...base, root: ".pi/artifacts/runs" }), /absolute/u);
   for (const runId of ["", "a/b", "..", ".hidden"]) {
     assert.throws(() => reportLayout({ ...base, runId }), /path segment/u, runId);
   }

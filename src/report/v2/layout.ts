@@ -2,7 +2,7 @@
  * Identity artifact layout for ReportV2 (identity #42 section 4).
  *
  * ```text
- * artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/
+ * .pi/artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/
  * ```
  *
  * Five segments, each present for one reason:

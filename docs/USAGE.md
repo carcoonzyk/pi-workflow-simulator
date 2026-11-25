@@ -161,10 +161,10 @@ v0.1 未建模（逐条见 `docs/evidence/B/unsupported.md`）：
 
 ## 6. 报告目录与三个文件
 
-默认根目录是 `<cwd>/artifacts/runs`（项目内可审查，且已被 `.gitignore` 忽略）：
+默认根目录是 `<cwd>/.pi/artifacts/runs`（项目内可审查；`.pi/` 是被模拟项目自己的编排载体目录，本仓已被 `.gitignore` 忽略）：
 
 ```text
-artifacts/runs/<scenario-id>/<target-sha256>/<run-id>/
+.pi/artifacts/runs/<scenario-id>/<target-sha256>/<run-id>/
 ├── report.json     # 机器真源：身份、上下文、调用投影、逐项 check、verdict、expectation、产物路径
 ├── trace.jsonl     # 内核事件流原文：call.opened / call.settled / call.reused / emit，seq 单调递增
 └── summary.md      # 人读摘要：判定、逐项 check、launches、control steps、faults、产物路径
@@ -186,7 +186,7 @@ artifacts/runs/<scenario-id>/<target-sha256>/<run-id>/
 
 ```bash
 # 只导出 ReportV2（现役报告）
-pi-workflow-simulator sanitize /abs/artifacts/runs/<sourceKind>/<ref>/<sha>/<targetSha>/<run>/report.json --out /abs/shared-copy
+pi-workflow-simulator sanitize /abs/.pi/artifacts/runs/<sourceKind>/<ref>/<sha>/<targetSha>/<run>/report.json --out /abs/shared-copy
 # 旧的 ReportV1 报告：用仓内只读脚本，产品 CLI 会具名拒绝并指到这里
 node scripts/legacy/sanitize-report-v1.mjs /abs/old/report.json --out /abs/shared-copy
 ```
@@ -356,7 +356,7 @@ exit 2 + `scenario.unsupported-format`，不存在会写 ReportV1 的运行路�
 ### 产物目录
 
 ```text
-artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/
+.pi/artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/
 ```
 
 五段各自防一种混版：草稿与固化同字节不共目录；同名不同 family 不共目录；改字节即换目录；

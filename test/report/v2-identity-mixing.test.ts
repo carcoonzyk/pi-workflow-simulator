@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
 import { simulateJson } from "../../src/cli/json-simulation.ts";
+import { artifactsRootFor } from "../../src/report/layout.ts";
 import type { SimulationOutcome } from "../../src/report/index.ts";
 import { buildReportV2 } from "../../src/report/v2/build.ts";
 import { writeReportV2Artifacts } from "../../src/report/v2/write.ts";
@@ -35,7 +36,7 @@ function reportAt(path: string): Record<string, unknown> {
 }
 
 function segments(fixture: V2Fixture, reportPath: string): readonly string[] {
-  return relative(`${fixture.base.cwd}/artifacts/runs`, reportPath).split("/");
+  return relative(artifactsRootFor(fixture.base.cwd), reportPath).split("/");
 }
 
 async function run(fixture: V2Fixture, relativePath: string, runId: string = PINNED_RUN_ID, caseName?: string): Promise<SimulationOutcome> {
@@ -222,7 +223,7 @@ test("⑧ illegal JSON is preflight-refused with no report and no launch", async
     assert.equal(outcome.artifacts, null);
     assert.equal(outcome.calls, 0);
     assert.equal(outcome.verdict, null);
-    assert.equal(existsSync(`${fixture.base.cwd}/artifacts`), false, "a refused document writes nothing");
+    assert.equal(existsSync(`${fixture.base.cwd}/.pi/artifacts`), false, "a refused document writes nothing");
     assert.ok(outcome.issues.every((issue) => issue.code === "malformed-json"));
   } finally {
     fixture.dispose();

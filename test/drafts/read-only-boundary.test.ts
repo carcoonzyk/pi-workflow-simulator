@@ -73,7 +73,7 @@ test("validate and run leave the draft's bytes and mtime untouched", async () =>
     const ran = await cli(fixture, ["run", scenarioPath, "--cwd", fixture.base.cwd]);
     assert.equal(ran.exitCode, 0);
     assert.equal(ran.outcome?.verdict, "PASS", "the run really simulated the draft, so the mtime comparison is not vacuous");
-    const artifacts = readdirSync(join(fixture.base.cwd, "artifacts", "runs"), { recursive: true }) as string[];
+    const artifacts = readdirSync(join(fixture.base.cwd, ".pi", "artifacts", "runs"), { recursive: true }) as string[];
     assert.ok(artifacts.length > 0, "a run that wrote no evidence proves nothing about its read-only-ness");
 
     const after = fingerprint(scenarioPath);

@@ -73,7 +73,7 @@ function stagedPackage(): { readonly root: string; readonly paths: readonly stri
     "scenarios/drafts/incident/run-1/single.scenario.json",
     "scenarios/candidates/incident/one.scenario.json",
     "scenarios/r1/defect-retry-loses-context.ts",
-    "artifacts/runs/x/1/report.json",
+    ".pi/artifacts/runs/x/1/report.json",
     "scratch/notes.md",
     "src/index.ts",
     "test/catalog/probe.test.ts",
@@ -127,7 +127,7 @@ test("the staged manifest proves both directions for the published catalog", () 
     for (const path of ["scenarios/catalog/workflow-closeout/one.scenario.json", "scenarios/catalog/catalog.index.json", "schemas/v2/scenario.catalog.schema.json", "dist/index.js"]) {
       assert.ok(present.has(path), `${path} must ship when it exists`);
     }
-    for (const path of ["scenarios/drafts/incident/run-1/single.scenario.json", "scenarios/candidates/incident/one.scenario.json", "scenarios/r1/defect-retry-loses-context.ts", "artifacts/runs/x/1/report.json", "scratch/notes.md", "src/index.ts", "test/catalog/probe.test.ts", "docs/USAGE.md"]) {
+    for (const path of ["scenarios/drafts/incident/run-1/single.scenario.json", "scenarios/candidates/incident/one.scenario.json", "scenarios/r1/defect-retry-loses-context.ts", ".pi/artifacts/runs/x/1/report.json", "scratch/notes.md", "src/index.ts", "test/catalog/probe.test.ts", "docs/USAGE.md"]) {
       assert.equal(present.has(path), false, `${path} must never ship`);
     }
     // And the manifest is what decides it: dropping the catalog entry would be caught.

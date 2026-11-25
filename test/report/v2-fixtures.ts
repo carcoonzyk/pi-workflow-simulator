@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { CatalogIndexEntry } from "../../src/catalog/types.ts";
 import type { SimulationOutcome } from "../../src/report/index.ts";
+import { artifactsRootFor } from "../../src/report/layout.ts";
 import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
 import type { ReportInputV2 } from "../../src/report/v2/types.ts";
 import { simulateJson } from "../../src/cli/json-simulation.ts";
@@ -89,7 +90,7 @@ export function makeV2Fixture(): V2Fixture {
     preflight: ran.run.preflight,
     target: ran.run.target,
     layout: reportLayoutV2({
-      root: join(base.cwd, "artifacts", "runs"),
+      root: artifactsRootFor(base.cwd),
       identity: ran.scenario.identity,
       targetDigest: ran.run.target.sha256,
       runId: PINNED_RUN_ID,

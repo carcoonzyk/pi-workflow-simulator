@@ -81,7 +81,7 @@ test("every retired scenario suffix is refused by name, with exit 2 and no launc
     for (const { suffix, path } of cases) {
       const result = run(fixture, ["run", path, "--cwd", fixture.cwd, "--json"]);
       refusalOf(result, suffix);
-      assert.equal(existsSync(join(fixture.cwd, "artifacts")), false, suffix + ": a refused input must not create the artifacts tree");
+      assert.equal(existsSync(join(fixture.cwd, ".pi", "artifacts")), false, suffix + ": a refused input must not create the artifacts tree");
     }
   } finally {
     fixture.dispose();

@@ -195,7 +195,7 @@ test("loading never executes the target and creates no artifacts", () => {
     const result = loadJsonScenario({ path });
     assert.equal(result.ok, true, result.ok ? "" : JSON.stringify(result.issues));
     assert.equal(existsSync(marker), false, "A1 validates; it must never run the target");
-    assert.equal(existsSync(join(fixture.root, "artifacts")), false, "A1 writes no simulation artifacts");
+    assert.equal(existsSync(join(fixture.root, ".pi", "artifacts")), false, "A1 writes no simulation artifacts");
   } finally {
     fixture.dispose();
   }

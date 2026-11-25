@@ -20,6 +20,7 @@
  * the pipeline, so a caller cannot hand the simulator a validation transcript.
  */
 import { describeOutcome, refusedOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
+import { ARTIFACTS_SUBDIR } from "../report/layout.ts";
 import { simulateJson } from "../cli/json-simulation.ts";
 import { sourceKindOf, unsupportedFormatIssue } from "../cli/source-kind.ts";
 import { readToolRequest, type ToolRequest } from "./request.ts";
@@ -67,7 +68,8 @@ function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<Structur
 
 const DESCRIPTION = [
   "Replays one unmodified pi-subagents workflow script against a trusted incident scenario with a Fake Launch,",
-  "writes report.json + trace.jsonl + summary.md under artifacts/runs/<sourceKind>/<scenario-ref>/<scenarioSha>/<targetSha>/<run-id>/",
+  // The root is the layout module's constant, not a second literal (pi-workflow-simulator#105).
+  `writes report.json + trace.jsonl + summary.md under ${ARTIFACTS_SUBDIR}/<sourceKind>/<scenario-ref>/<scenarioSha>/<targetSha>/<run-id>/`,
   "and returns the structured outcome. It never dispatches a real sub-agent, model, tool or worktree, never",
   "fixes the workflow and never uploads anything.",
   "Give exactly one of scenario (absolute path) or catalogId (<family>/<name>); case selects one case of a pack.",

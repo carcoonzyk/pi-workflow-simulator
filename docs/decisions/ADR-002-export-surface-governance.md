@@ -296,7 +296,7 @@ ambiguous:
 Operating the gate:
 
 ```bash
-npm run check:exports   # both profiles + ledger, writes artifacts/runs/export-surface/report.json
+npm run check:exports   # both profiles + ledger, writes .pi/artifacts/runs/export-surface/report.json
 npm run gate            # the same guard, via check:deep
 ```
 

@@ -3,7 +3,7 @@
  * section 3).
  *
  * ```text
- * artifacts/runs/<scenario-id>/<target-digest>/<run-id>/{report.json,trace.jsonl,summary.md}
+ * .pi/artifacts/runs/<scenario-id>/<target-digest>/<run-id>/{report.json,trace.jsonl,summary.md}
  * ```
  *
  * Three parts, each with one reason to exist:
@@ -14,14 +14,28 @@
  *   rerun of a changed target cannot land next to the old evidence;
  * - **run id**: one run, monotone in time and collision-resistant.
  *
- * The root is `<cwd>/artifacts/runs` by default: inside the project so the files
- * are reviewable, and already `.gitignore`d so evidence never becomes a commit.
+ * The root is `<cwd>/.pi/artifacts/runs` by default: inside the project so the files
+ * are reviewable, under the orchestration-carrier directory (`.pi/`) that a consuming
+ * project ignores, and `.gitignore`d here so evidence never becomes a commit.
+ *
+ * It sits under `.pi/` because the simulator writes into the working tree of the
+ * project it simulates: a top-level `artifacts/runs` made every consumer's
+ * `biome`/`knip` gate refuse the simulator's own evidence (pi-workflow-simulator#105,
+ * infra#46).
  */
 import { randomUUID } from "node:crypto";
 import { basename, extname, isAbsolute, join } from "node:path";
 
-/** Project-relative default artifacts directory; `.gitignore` ignores it. */
-export const ARTIFACTS_SUBDIR = "artifacts/runs";
+/**
+ * Project-relative default artifacts directory (pi-workflow-simulator#105).
+ *
+ * Under `.pi/` on purpose: that is the orchestration-carrier directory a consuming
+ * project already ignores, so a run never lands in a tree its own lint or unused-file
+ * gate refuses. `.gitignore` and `biome.json` both ignore this exact path, and the
+ * model-visible tool description quotes it through this constant rather than copying
+ * it (a second literal is the tool saying something the writer does not do).
+ */
+export const ARTIFACTS_SUBDIR = ".pi/artifacts/runs";
 
 /** The three files of one run, by role. */
 const ARTIFACT_FILE_NAMES = {
@@ -44,7 +58,7 @@ export interface ReportLayout {
 const UNSAFE_PATH_CHARACTERS = /[^A-Za-z0-9._-]+/gu;
 const TARGET_DIGEST = /^[0-9a-f]{64}$/u;
 
-/** `<cwd>/artifacts/runs`, the default root of every run of this project. */
+/** `<cwd>/.pi/artifacts/runs`, the default root of every run of this project. */
 export function artifactsRootFor(cwd: string): string {
   if (!isAbsolute(cwd)) throw new TypeError(`artifacts root needs an absolute cwd, got "${cwd}"`);
   return join(cwd, ARTIFACTS_SUBDIR);
@@ -76,7 +90,7 @@ export function newRunId(now: Date = new Date(), suffix: string = randomUUID().s
 }
 
 interface ReportLayoutInput {
-  /** Absolute artifacts root (`<cwd>/artifacts/runs` unless a caller overrides it). */
+  /** Absolute artifacts root (`<cwd>/.pi/artifacts/runs` unless a caller overrides it). */
   readonly root: string;
   readonly scenarioPath: string;
   readonly targetDigest: string;

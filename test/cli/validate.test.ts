@@ -45,7 +45,7 @@ test("a valid scenario answers with the identity and nothing that looks like a v
       assert.equal(Object.hasOwn(outcome, field), false, `a validation outcome must not carry ${field}`);
     }
     // And it really did not simulate: no artifacts directory was created.
-    const artifacts = join(fixture.base.cwd, "artifacts");
+    const artifacts = join(fixture.base.cwd, ".pi", "artifacts");
     assert.equal(existsSync(artifacts) && readdirSync(artifacts).length > 0, false, "validate never writes evidence");
   } finally {
     fixture.dispose();

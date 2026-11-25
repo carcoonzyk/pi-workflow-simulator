@@ -73,9 +73,9 @@ export function validReport(): ReportV1 {
     verdict: "VIOLATION",
     expectation: { matched: true, expectedVerdict: "VIOLATION", failedChecks: [FAILED_CHECK] },
     artifacts: {
-      reportPath: "/mnt/tmp/artifacts/runs/scenario/target/run/report.json",
-      tracePath: "/mnt/tmp/artifacts/runs/scenario/target/run/trace.jsonl",
-      summaryPath: "/mnt/tmp/artifacts/runs/scenario/target/run/summary.md",
+      reportPath: "/mnt/tmp/.pi/artifacts/runs/scenario/target/run/report.json",
+      tracePath: "/mnt/tmp/.pi/artifacts/runs/scenario/target/run/trace.jsonl",
+      summaryPath: "/mnt/tmp/.pi/artifacts/runs/scenario/target/run/summary.md",
     },
   };
 }

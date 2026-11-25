@@ -21,7 +21,7 @@
  * - **the regenerable report path** - composed by {@link reportPathOf} with the
  *   **production** layout rule (`src/report/layout.ts`), never hand-written. The
  *   run id is pinned (`evidence-<leg id>`), so regeneration on any machine addresses
- *   exactly the same directory. `artifacts/runs/` is gitignored: the path is
+ *   exactly the same directory. `.pi/artifacts/runs/` is gitignored: the path is
  *   reproducible, the bytes are not committed, and a missing report is regenerated
  *   (or named as a failure) instead of being pretended to exist.
  *
@@ -40,7 +40,7 @@ import { PUBLISHED_CARRIER_LEGS } from "./entries/carriers.ts";
 /** Repository root, derived from this module's own location (never `process.cwd()`). */
 export const REPO_ROOT = join(import.meta.dirname, "..", "..");
 
-/** Absolute `artifacts/runs` root of this repository. */
+/** Absolute `.pi/artifacts/runs` root of this repository. */
 export function artifactsRoot(): string {
   return join(REPO_ROOT, ARTIFACTS_SUBDIR);
 }

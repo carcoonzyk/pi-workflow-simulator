@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 import { buildCatalogIndex } from "../../src/catalog/build.ts";
 import { runCli } from "./cli-harness.ts";
 import { passCheck } from "../scenario/compile/fixtures.ts";
+import { artifactsRootFor } from "../../src/report/layout.ts";
 import { reportLayoutV2 } from "../../src/report/v2/layout.ts";
 import { validateReportV2 } from "../../src/report/v2/validate.ts";
 import { catalogEvidence, makeV2Fixture, PINNED_NOW, PINNED_RUN_ID, type V2Fixture } from "../report/v2-fixtures.ts";
@@ -70,16 +71,16 @@ test("a .scenario.json run lands in the identity directory and reads back as Rep
     assert.equal(outcome.scenarioIdentity.path, scenarioPath);
     assert.ok(outcome.artifacts !== null);
     const layout = reportLayoutV2({
-      root: `${fixture.base.cwd}/artifacts/runs`,
+      root: artifactsRootFor(fixture.base.cwd),
       identity: outcome.scenarioIdentity,
       targetDigest: targetShaOf(outcome.artifacts.reportPath),
       runId: PINNED_RUN_ID,
     });
     assert.equal(layout.reportPath, outcome.artifacts.reportPath, "the run landed in the identity directory the layout derives");
     assert.deepEqual(
-      relative(`${fixture.base.cwd}/artifacts/runs`, outcome.artifacts.reportPath).split("/").slice(0, 2),
+      relative(artifactsRootFor(fixture.base.cwd), outcome.artifacts.reportPath).split("/").slice(0, 2),
       ["draft", "workflow-closeout--single-case"],
-      "artifacts/runs/<sourceKind>/<ref-slug>/...",
+      "the default root is <cwd>/.pi/artifacts/runs, then <sourceKind>/<ref-slug>/...",
     );
     const report = JSON.parse(readFileSync(outcome.artifacts.reportPath, "utf8")) as Record<string, unknown>;
     assert.deepEqual(validateReportV2(report).problems, []);
@@ -171,7 +172,7 @@ test("the retired .ts path is refused by name instead of producing a report", as
     assert.equal(result.outcome?.artifacts, null, "a refused input produces no report at all");
     assert.equal(result.outcome?.scenarioIdentity, null, "nothing was read, so no identity is invented");
     assert.match(result.outcome?.message ?? "", /scenario\.unsupported-format/u);
-    assert.equal(existsSync(join(fixture.base.cwd, "artifacts")), false, "no evidence tree either");
+    assert.equal(existsSync(join(fixture.base.cwd, ".pi", "artifacts")), false, "no evidence tree either");
   } finally {
     fixture.dispose();
   }

@@ -16,6 +16,11 @@
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+// The artifact root is the simulator's single source of truth (pi-workflow-simulator#105):
+// this guard writes its machine report under the same tree, so a second literal here would
+// be a second answer to "where does a run put its evidence".
+import { ARTIFACTS_SUBDIR } from "../src/report/layout.ts";
+
 import { compareBaseline, populationOf, readCommittedBaseline } from "./export-surface/baseline.mjs";
 import { resolveBaselineAnchor } from "./export-surface/anchor.mjs";
 import { prepareStage } from "./export-surface/build-state.mjs";
@@ -34,7 +39,7 @@ const USAGE = `usage: node scripts/check-export-surface.mjs [options]
 
   --root <dir>            repository root to measure (default: cwd)
   --registry <dir>        ledger directory (default: <root>/config/export-surface)
-  --report <file>         machine report path (default: <root>/artifacts/runs/export-surface/report.json)
+  --report <file>         machine report path (default: <root>/${ARTIFACTS_SUBDIR}/export-surface/report.json)
   --knip-bin <path>       knip executable (default: <root>/node_modules/.bin/knip)
   --knip-version <semver> trust this version instead of asking the binary (diagnostics/replay)
   --replay <dir>          read <dir>/default.json and <dir>/production.json instead of running knip
@@ -75,7 +80,7 @@ function residency(options) {
   return {
     root,
     registryDir: resolve(options.registry ?? join(root, "config", "export-surface")),
-    reportPath: resolve(options.report ?? join(root, "artifacts", "runs", "export-surface", "report.json")),
+    reportPath: resolve(options.report ?? join(root, ARTIFACTS_SUBDIR, "export-surface", "report.json")),
     knipBin: resolve(options["knip-bin"] ?? join(root, "node_modules", ".bin", "knip")),
     baselineRef: options["baseline-ref"],
     replayDir: options.replay === undefined ? undefined : resolve(options.replay),

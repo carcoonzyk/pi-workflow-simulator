@@ -65,7 +65,11 @@ export function makeDeliveryFixture(): DeliveryFixture {
     env: {},
     blockedArtifactsRoot,
     blockArtifactsInside(target: string) {
-      const artifacts = join(target, "artifacts");
+      // The default root is <cwd>/.pi/artifacts (pi-workflow-simulator#105): blocking the
+      // top-level name would no longer block anything, and the "report cannot be written"
+      // case would pass by writing successfully.
+      mkdirSync(join(target, ".pi"), { recursive: true });
+      const artifacts = join(target, ".pi", "artifacts");
       writeFileSync(artifacts, "not a directory\n");
       return artifacts;
     },

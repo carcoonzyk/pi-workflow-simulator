@@ -187,7 +187,7 @@ test("a missing or relative cwd refuses before the simulation starts (exit 2)", 
       assert.equal(result.outcome?.["calls"], 0, label + ": a refused preflight launches nothing");
       assert.match(String(result.outcome?.["message"]), /cwd/u, label);
     }
-    assert.equal(existsSync(join(fixture.base.cwd, "artifacts")), false, "no evidence tree was created");
+    assert.equal(existsSync(join(fixture.base.cwd, ".pi", "artifacts")), false, "no evidence tree was created");
   } finally {
     legs.dispose();
   }

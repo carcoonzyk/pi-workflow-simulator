@@ -6,8 +6,10 @@ dist/
 .pi-ts-toolkit-backup-*/
 .pi-extension-toolkit-backup-*/
 
-# Simulation run artifacts (design: artifacts/runs/<scenario-id>/<target-digest>/<run-id>/)
-artifacts/runs/
+# Simulation run artifacts (pi-workflow-simulator#105): the default root is
+# .pi/artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/.
+# Narrow rule on purpose: .pi/workflows/ is tracked orchestration asset, not scratch.
+.pi/artifacts/
 
 # Draft / candidate atomic-write fragments (lifecycle #40 section 2; ticket #60 ruling 1).
 # The draft bodies and their content-sha revisions ARE authored evidence and stay

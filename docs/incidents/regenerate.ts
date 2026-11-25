@@ -42,7 +42,7 @@ const DOCS_DIR = join(REPO_ROOT, "docs", "incidents");
  * Hermetic evidence root: agent catalog, empty home, transcripts.
  *
  * Under `/mnt/tmp` per the project rule (never `/tmp`), not under the repository:
- * only the reports themselves belong in `artifacts/runs/` (gitignored), and a
+ * only the reports themselves belong in `.pi/artifacts/runs/` (gitignored), and a
  * fixture project has no business being committable.
  */
 export const EVIDENCE_ROOT = "/mnt/tmp/pi-workflow-simulator-evidence";

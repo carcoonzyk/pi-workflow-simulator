@@ -169,7 +169,7 @@ test("a malformed call is refused before anything runs", async () => {
       assert.equal(result.isError, true, JSON.stringify(params));
       assert.match(result.content[0]?.text ?? "", /usage error \(exit 2\)/u, JSON.stringify(params));
     }
-    assert.equal(existsSync(join(fixture.fixture.base.cwd, "artifacts")), false, "a usage error writes no evidence directory");
+    assert.equal(existsSync(join(fixture.fixture.base.cwd, ".pi", "artifacts")), false, "a usage error writes no evidence directory");
     // Path problems are the resolver's and the format gate's, and both are a
     // preflight refusal (exit 2): no simulation started, so there is no verdict to
     // throw about. A `.ts` path is the retired-format refusal by name (#68).
@@ -214,7 +214,7 @@ test("an UNSUPPORTED run is a successful tool call, a report failure is not", as
     assert.equal(unsupported.isError, false, "a modelled refusal is not a tool failure");
 
     // A file where the artifacts root must be a directory: the write cannot land.
-    blocked.fixture.base.writeRaw("work/project/artifacts", "not a directory\n");
+    blocked.fixture.base.writeRaw("work/project/.pi/artifacts", "not a directory\n");
     const failed = await executableTool(blocked).execute(
       "call-4",
       { scenario: legPathOf(blocked, "exit-0"), context: { cwd: blocked.fixture.base.cwd } },
