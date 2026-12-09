@@ -53,7 +53,9 @@ test("the built package loads the real simulator and preserves its public contra
     "one tool runs a scenario, one validates it",
   );
   for (const [index, built] of builtTools.entries()) {
-    assert.equal(built.exposure, "codemode", `${built.name} must stay discoverable on demand`);
+    // pi-workflow-simulator#108: both tools are `deferred` in the build too - the
+    // exposure is part of the definition the host reads, so it must survive tsc.
+    assert.equal(built.exposure, "deferred", `${built.name} must live behind the workflow-simulator App`);
     assert.deepEqual(built.parameters, sourceTools[index]?.parameters, `${built.name} parameters must survive the build`);
     assert.deepEqual(built.outputSchema, sourceTools[index]?.outputSchema, `${built.name} outputSchema must survive the build`);
   }

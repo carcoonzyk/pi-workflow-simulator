@@ -1,8 +1,9 @@
 /**
- * The simulate_workflow Codemode tool (lane B2 + lane A4, #20/#53).
+ * The simulate_workflow tool (lane B2 + lane A4, #20/#53; exposure #108).
  *
- * Discovery is on demand: exposure "codemode" keeps it out of the model's tool list
- * and reachable through searchTools / describeTool.
+ * Discovery is the drawer's job: exposure "deferred" keeps it out of the model's tool
+ * list, reachable from codemode scripts and advertised through the workflow-simulator
+ * App (pi-workflow-simulator#108 / pi-app-drawer#11).
  *
  * The tool is an adapter over the *same* entry the CLI uses: `simulateJson`, the only
  * pipeline there is (the legacy module path retired in pi-workflow-simulator#68). It
@@ -88,7 +89,7 @@ const METADATA: ToolMetadata = {
   // usage-error outcome is the same vocabulary the CLI uses for a bad call.
   parameters: SELECTOR_PARAMETERS,
   outputSchema: closedOutputSchema(STRUCTURED_OUTCOME_FIELDS, OUTCOME_FIELD_SCHEMAS),
-  exposure: "codemode",
+  exposure: "deferred",
   namespace: {
     name: "pi-workflow-simulator",
     aliases: ["workflow-simulator", "pi_workflow_simulator"],

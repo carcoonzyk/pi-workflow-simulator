@@ -42,7 +42,7 @@ export interface SimulatorToolDefinition {
   readonly parameters: Readonly<Record<string, unknown>>;
   /** JSON Schema of `structuredContent`; makes the result structured for scripts. */
   readonly outputSchema: Readonly<Record<string, unknown>>;
-  readonly exposure: "codemode";
+  readonly exposure: "deferred";
   readonly namespace?: {
     readonly name: string;
     readonly aliases?: readonly string[];
@@ -63,7 +63,20 @@ export interface SimulatorToolDefinition {
   ): Promise<ToolResult>;
 }
 
+/** The host's notification surface: a system message, never model context. */
+export interface ExtensionContext {
+  readonly ui: {
+    notify(message: string, type?: "info" | "warning" | "error"): void;
+  };
+}
+
 /** The slice of the host API the factory needs. */
 export interface ExtensionApi {
   registerTool(definition: SimulatorToolDefinition): void;
+  /**
+   * Lifecycle seam (pi-workflow-simulator#108). Optional on purpose: the drawer's
+   * final check needs `session_start`, while a host that offers no events (and the
+   * registration probes) must still get phase-1 registration without a crash.
+   */
+  on?(event: "session_start", handler: (event: unknown, ctx: ExtensionContext) => void): void;
 }

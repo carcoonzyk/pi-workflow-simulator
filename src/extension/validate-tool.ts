@@ -1,5 +1,5 @@
 /**
- * The validate_workflow_scenario Codemode tool (delivery contract #45 section 1).
+ * The validate_workflow_scenario tool (delivery contract #45 section 1; exposure #108).
  *
  * validate and simulate are different questions, and the two tools say so: this one
  * returns a ValidationOutcome, whose type has no verdict, no expectation comparison
@@ -71,7 +71,7 @@ const METADATA: Omit<SimulatorToolDefinition, "execute"> = {
     },
   },
   outputSchema: closedOutputSchema(VALIDATE_OUTCOME_FIELDS, FIELD_SCHEMAS),
-  exposure: "codemode",
+  exposure: "deferred",
   namespace: {
     name: "pi-workflow-simulator",
     aliases: ["workflow-simulator", "pi_workflow_simulator"],

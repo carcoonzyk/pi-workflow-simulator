@@ -121,6 +121,7 @@ test("the registered definition is the production one", () => {
   // the object a host receives - not a module-level constant beside it.
   const registered = validateTool();
   assert.equal(registered.name, "validate_workflow_scenario");
-  assert.equal(registered.exposure, "codemode");
+  // pi-workflow-simulator#108: deferred, like simulate_workflow - the drawer carries discovery.
+  assert.equal(registered.exposure, "deferred");
   assert.deepEqual(registered.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
 });
