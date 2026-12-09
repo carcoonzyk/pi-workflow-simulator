@@ -19,6 +19,7 @@
     "src/contracts/**/*.ts",
     "src/dedupe/**/*.ts",
     "src/drafts/**/*.ts",
+    "src/extension/app-drawer.ts",
     "src/extension/request.ts",
     "src/extension/schemas.ts",
     "src/extension/types.ts",
