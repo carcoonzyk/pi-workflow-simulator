@@ -183,6 +183,9 @@ function toKernelResult(key: string, result: LaunchChildResult): WorkflowScriptC
 		output: result.output,
 		artifactPaths: result.artifactPaths === undefined ? [] : [...result.artifactPaths],
 		...(result.outputReference === undefined ? {} : { outputReference: result.outputReference }),
+		// Absence stays absence: the host's structured result is carried as-is, and a
+		// child that reported none gets no key at all (pi-workflow-simulator#109).
+		...(result.structuredOutput === undefined ? {} : { structuredOutput: result.structuredOutput }),
 		...(result.error === undefined ? {} : { error: result.error }),
 		...(result.state === undefined ? {} : { state: result.state }),
 		...(result.runId === undefined ? {} : { runId: result.runId }),

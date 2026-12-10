@@ -63,6 +63,16 @@ export interface LaunchChildResult {
    * list - not as "unknown, so assume the bound path".
    */
   readonly artifactPaths?: readonly string[];
+  /**
+   * The host's parsed form of an agent's declared `outputSchema` result
+   * (`WorkflowScriptChildResult["structuredOutput"]`, scripted-workflow.ts:1133).
+   * Carried as the host produced it, with the same absence convention as the two
+   * references above: absent means "the child reported no structured result", never
+   * "unknown, so substitute a default". A workflow that migrated its handoff to
+   * structured output reads its verdict here, so a fabricated default would turn a
+   * missing result into a passing one.
+   */
+  readonly structuredOutput?: unknown;
   readonly error?: string;
   /** Set when the kernel reports an explicit async launch (`state: "running"`). */
   readonly state?: "running";
