@@ -20,10 +20,11 @@
  * There is no "validation" argument and none is accepted: the preflight runs inside
  * the pipeline, so a caller cannot hand the simulator a validation transcript.
  */
-import { describeOutcome, refusedOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
+import { describeOutcome, faultCategoryViolation, isFailingExitCode, refusedOutcome, usageOutcome, type SimulationOutcome } from "../report/index.ts";
 import { ARTIFACTS_SUBDIR } from "../report/layout.ts";
 import { simulateJson } from "../cli/json-simulation.ts";
 import { sourceKindOf, unsupportedFormatIssue } from "../cli/source-kind.ts";
+import { SIMULATION_DETAILS_RENDERERS, makeDetails } from "./details.ts";
 import { readToolRequest, type ToolRequest } from "./request.ts";
 import {
   OUTCOME_FIELD_SCHEMAS,
@@ -117,9 +118,9 @@ function usageResult(message: string): ToolResult {
   const outcome = usageOutcome(message);
   return {
     content: [{ type: "text", text: describeOutcome(outcome) }],
-    details: { outcomeCategory: outcome.outcomeCategory, exitCode: outcome.exitCode, verdict: null, reportPath: null },
+    details: makeDetails(SIMULATION_DETAILS_RENDERERS, outcome),
     structuredContent: structuredOutcome(outcome),
-    isError: true,
+    isError: isFailingExitCode(outcome.exitCode),
   };
 }
 
@@ -163,18 +164,22 @@ async function runTool(options: SimulateWorkflowToolOptions, params: unknown): P
       ...(options.packageRoot === undefined ? {} : { packageRoot: options.packageRoot }),
     });
   }
+  // `faultCodes` non-empty under a category outside the fault class is a contract
+  // breach (decision #113 Q2): the call fails instead of returning a payload the
+  // schema cannot explain.
+  const breach = faultCategoryViolation(outcome);
   return {
-    content: [{ type: "text", text: describeOutcome(outcome) }],
-    details: {
-      outcomeCategory: outcome.outcomeCategory,
-      exitCode: outcome.exitCode,
-      verdict: outcome.verdict,
-      reportPath: outcome.artifacts?.reportPath ?? null,
-    },
+    content: [
+      {
+        type: "text",
+        text: breach === null ? describeOutcome(outcome) : `the outcome violates the tool contract: ${breach}`,
+      },
+    ],
+    details: makeDetails(SIMULATION_DETAILS_RENDERERS, outcome),
     structuredContent: structuredOutcome(outcome),
     // Exit 2 and 4 mean "no judgement could be produced"; a VIOLATION is a
     // successful simulation and must not be surfaced as a tool failure.
-    isError: outcome.exitCode === 2 || outcome.exitCode === 4,
+    isError: isFailingExitCode(outcome.exitCode) || breach !== null,
   };
 }
 

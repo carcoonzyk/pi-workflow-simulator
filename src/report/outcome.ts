@@ -61,6 +61,62 @@ export function exitCodeFor(category: SimulationOutcomeCategory): SimulationExit
   return code;
 }
 
+/**
+ * The exit-code vocabulary, derived from the category table above.
+ *
+ * A hand-written `[0,1,2,3,4]` would be a second answer to "which codes exist", and a
+ * code no category produces would be advertised by a schema forever
+ * (pi-workflow-simulator#116, decision #113 Q3). Ordered, because it is published as a
+ * JSON-Schema `enum` and the order is part of what a caller reads.
+ */
+export const SIMULATION_EXIT_CODES: readonly SimulationExitCode[] = [...new Set(SIMULATION_OUTCOME_CATEGORIES.map((category) => exitCodeFor(category)))].sort((left, right) => left - right);
+
+/**
+ * Codes that mean "no judgement a caller can act on" (design #7 section 4): 2 never ran
+ * anything, 4 produced no trustworthy evidence. Everything else - including exit 1, a
+ * VIOLATION the scenario predicted - is a successful tool call.
+ */
+const FAILING_EXIT_CODES = [2, 4] as const satisfies readonly SimulationExitCode[];
+
+/**
+ * `isError` for a tool result (docs/tool-contract.md section 3), derived from the exit
+ * code and nothing else: a verdict is a judgement, never a tool failure.
+ */
+export function isFailingExitCode(code: SimulationExitCode): boolean {
+  return FAILING_EXIT_CODES.some((failing) => failing === code);
+}
+
+/**
+ * The categories a run with runner faults can land in - "故障类" (decision #113 Q2).
+ *
+ * Derived, not hand-picked: `composeVerdict` makes any runner fault a SIMULATION_ERROR
+ * (`src/scenario/verdict.ts`), so a faulted run is `simulation-error`; `report-failed` is
+ * the same run with its evidence missing. Both are exactly the exit-4 class, which is
+ * why the derivation is "the categories that exit 4" rather than a second table.
+ */
+const FAULT_OUTCOME_CATEGORIES: readonly SimulationOutcomeCategory[] = SIMULATION_OUTCOME_CATEGORIES.filter((category) => exitCodeFor(category) === 4);
+
+function isFaultOutcomeCategory(category: SimulationOutcomeCategory): boolean {
+  return FAULT_OUTCOME_CATEGORIES.some((fault) => fault === category);
+}
+
+/**
+ * The machine-checkable half of #113 Q2: a payload that reports runner faults under a
+ * category outside the fault class is a contract breach. Null when it holds.
+ *
+ * Only this direction is an instance-level invariant - a clean exit-4 run
+ * (`crashed()`, a check error, a watchdog timeout) carries no fault code. The other
+ * direction ("every fault category has a fault-bearing producer") is a property of the
+ * class, and `test/extension/contract.test.ts` measures it as a census over the real
+ * exit legs instead of pretending one instance proves it.
+ */
+export function faultCategoryViolation(outcome: Pick<SimulationOutcome, "outcomeCategory" | "faultCodes">): string | null {
+  if (outcome.faultCodes.length === 0) return null;
+  if (isFaultOutcomeCategory(outcome.outcomeCategory)) return null;
+  const codes = outcome.faultCodes.map((code) => JSON.stringify(code)).join(", ");
+  return `runner faults ${codes} under ${JSON.stringify(outcome.outcomeCategory)}, which is not a fault category (${FAULT_OUTCOME_CATEGORIES.join(", ")})`;
+}
+
 /** Check tallies, counted once so both surfaces report the same numbers. */
 export interface CheckTally {
   readonly passed: number;

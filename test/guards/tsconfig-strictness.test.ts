@@ -266,6 +266,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     // pi-workflow-simulator#108: the drawer seam is kernel-free (node:url only), so it
     // joins the strictly compiled surface instead of drifting out of it.
     "src/extension/app-drawer.ts",
+    // pi-workflow-simulator#116: the details projection is a pure function over the
+    // outcome types and the field tables (no kernel, no filesystem), so it joins the
+    // strictly compiled surface instead of drifting out of it.
+    "src/extension/details.ts",
     "src/extension/request.ts",
     "src/extension/schemas.ts",
     "src/extension/types.ts",

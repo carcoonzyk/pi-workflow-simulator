@@ -141,7 +141,9 @@ test("the handler runs a real scenario and returns the judgement plus real paths
     assert.match(result.content[0]?.text ?? "", /expectation-matched/u);
     const identity = (result.structuredContent as { scenarioIdentity: { sourceKind: string } }).scenarioIdentity;
     assert.equal(identity.sourceKind, "draft", "the tool reports the same v2 identity the CLI does");
-    assert.equal(result.details["reportPath"], structured.artifacts.reportPath);
+    // The details line carries the evidence pointer, not a second copy of it
+    // (pi-workflow-simulator#116: details is the payload minus its diagnostics).
+    assert.deepEqual(result.details["artifacts"], structured.artifacts, "the details line points at the same evidence");
   } finally {
     fixture.dispose();
   }

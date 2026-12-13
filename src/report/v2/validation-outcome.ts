@@ -22,9 +22,17 @@
 import type { ValidationIssue } from "../../scenario/json/issues.ts";
 import type { JsonScenarioIdentityV2 } from "../../scenario/json/types.ts";
 
+/**
+ * The exit codes of the table above, in one place: the interface below and the tool's
+ * JSON-Schema `enum` both derive from it, so a code the validator never produces is
+ * not advertised to a Codemode caller (pi-workflow-simulator#116, decision #113 Q3).
+ */
+export const VALIDATION_EXIT_CODES = [0, 2, 4] as const;
+type ValidationExitCode = (typeof VALIDATION_EXIT_CODES)[number];
+
 export interface ValidationOutcome {
   readonly status: "valid" | "invalid";
-  readonly exitCode: 0 | 2 | 4;
+  readonly exitCode: ValidationExitCode;
   readonly issues: readonly ValidationIssue[];
   readonly scenarioIdentity: JsonScenarioIdentityV2 | null;
   readonly message: string;
@@ -67,7 +75,8 @@ export function validateValidationOutcome(value: unknown): readonly string[] {
   const exitCode = outcome["exitCode"];
   const issues = outcome["issues"];
   if (status !== "valid" && status !== "invalid") problems.push("status must be valid or invalid");
-  if (exitCode !== 0 && exitCode !== 2 && exitCode !== 4) problems.push("exitCode must be 0, 2 or 4");
+  const knownExitCodes: readonly unknown[] = VALIDATION_EXIT_CODES;
+  if (!knownExitCodes.includes(exitCode)) problems.push(`exitCode must be one of ${VALIDATION_EXIT_CODES.join(", ")}`);
   if (!Array.isArray(issues)) problems.push("issues must be an array");
   const count = Array.isArray(issues) ? issues.length : -1;
   if (status === "valid" && exitCode !== 0) problems.push("a valid outcome must exit 0");

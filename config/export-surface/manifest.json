@@ -18,7 +18,7 @@
     "knip.json": "149d30118f2e8c2410734fa62ecede2f45846f79f8f428ec176afd35f4f2f434",
     "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
     "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
-    "tsconfig.strict.json": "eba6360a3a9395f2813cffa37c085ed77ec0ad0b918cd6a98b07baa0cfbc117f"
+    "tsconfig.strict.json": "8155d76b2287eb4403c97e1a09a485d66fd7bb8c254ab2bf11e75f9caa59c6e5"
   },
   "baselineShards": [
     "baseline/01-src-scenario.jsonl",
