@@ -90,7 +90,7 @@ validate 叶另有一条自检：`validateValidationOutcome()` 发现自身产�
 | details 省略项（两个叶） | src/extension/details.ts:30 |
 | details 渲染器（字段表的投影） | src/extension/details.ts:41 |
 | details 投影（唯一入口） | src/extension/details.ts:70 |
-| 两叶的 details 调用点 | src/extension/tool.ts:111 |
+| 两叶的 details 调用点 | src/extension/tool.ts:120 |
 
 两叶的参数层同理：选择器（`scenario` 与 `catalogId` 互斥）、`case`、`context.cwd` 只在一处声明，互斥由
 `readToolRequest()` 强制——而不是靠 schema 的 `oneOf` 让宿主的校验失败变成一次无结构的工具错误。

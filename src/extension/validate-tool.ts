@@ -16,9 +16,8 @@ import { validateScenario } from "../cli/validate.ts";
 import { VALIDATE_DETAILS_RENDERERS, makeDetails } from "./details.ts";
 import { readToolRequest } from "./request.ts";
 import { VALIDATE_FIELD_SCHEMAS, VALIDATE_OUTCOME_FIELDS, closedOutputSchema, type ValidationOutcomeField } from "./schemas.ts";
+import { VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME } from "./tool-names.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
-
-const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
 
 /**
  * 首句（pi-workflow-simulator#115 = #112 resolution 定稿，逐字落地）。

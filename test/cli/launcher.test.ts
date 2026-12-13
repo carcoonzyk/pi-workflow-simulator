@@ -67,5 +67,5 @@ test("package.json wires the bin and the extension entry to real files", () => {
     assert.ok(testScript.includes(lane), `${lane} must be in the gate, not only runnable by hand`);
   }
   assert.equal(pkg.scripts?.test, "npm run test:unit && npm run test:toolkit");
-  assert.equal(pkg.scripts?.gate, "npm run build && npm run check && npm run test && npm run check:deep");
+  assert.equal(pkg.scripts?.gate, "npm run build && npm run check && npm run check:surface && npm run test && npm run check:deep");
 });

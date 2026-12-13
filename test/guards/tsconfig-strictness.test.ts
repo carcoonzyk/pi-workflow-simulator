@@ -272,6 +272,10 @@ test("the strict project covers the whole kernel-free authored surface", () => {
     "src/extension/details.ts",
     "src/extension/request.ts",
     "src/extension/schemas.ts",
+    // pi-workflow-simulator#117: the two tool names are a zero-import constant module -
+    // that is exactly what lets app-drawer.ts key its leaf face on them - so it joins
+    // the strictly compiled surface instead of drifting out of it.
+    "src/extension/tool-names.ts",
     "src/extension/types.ts",
     "src/extension/validate-tool.ts",
     "src/kernel/capabilities.ts",

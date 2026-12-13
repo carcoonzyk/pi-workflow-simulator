@@ -33,6 +33,7 @@
  * `/appskills` reads the body on demand. No `SKILL.md` shell is created for it.
  */
 import { fileURLToPath } from "node:url";
+import { SIMULATE_WORKFLOW_TOOL_NAME, VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME } from "./tool-names.ts";
 
 /** App id (the drawer registry key; same id from two sources is arbitrated there). */
 const APP_ID = "workflow-simulator";
@@ -86,16 +87,16 @@ interface AppManifestInput {
  * 值是裁定文本的逐字落地：中文≥1 + 纯 ASCII≥1（R3），且不含工具名原文（入口词只放
  * 「用户会怎么叫它」）。冻结理由同清单：桥侧按引用存，就地改写会静默污染队列。
  *
- * **为什么键是字面量而不是两叶的 `*_TOOL_NAME` 常量（#117 收单源前的挂账）**：从本模块
- * `import` `tool.ts` 会把 `cli/json-simulation` → vendor workflow 整条链拽进
- * `tsconfig.strict.json` 的编译面（本文件在 strict 名单里），vendor 侧 3 处
- * `exactOptionalPropertyTypes` 存量错立刻把严格面判红。键域不许漂移由
- * `test/extension/wording.test.ts` 双向对账（键 == 注册名，幽灵/遗漏各一条）兜住；
- * #117 的 `tool-names.ts` 是纯常量模块，届时可无损替换这三个字面量。
+ * **键是 `tool-names.ts` 的两个常量**（pi-workflow-simulator#117 = #114 Q3）：#115 时这里只能是
+ * 字面量，因为从本模块 `import` `tool.ts` 会把 `cli/json-simulation` → vendor workflow 整条链
+ * 拽进 `tsconfig.strict.json` 的编译面（本文件在 strict 名单里），vendor 侧 3 处
+ * `exactOptionalPropertyTypes` 存量错会立刻把严格面判红。`tool-names.ts` 是零 import 的纯常量
+ * 模块，所以那条挂账可以无损收口——键域现在只有一个来源。键域不许漂移仍由
+ * `test/extension/wording.test.ts` 双向对账（键 == 注册名，幽灵/遗漏各一条）兜住。
  */
 const LEAF_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  simulate_workflow: Object.freeze(["重放工作流", "模拟运行", "事故回放", "replay", "simulate"]),
-  validate_workflow_scenario: Object.freeze(["校验场景", "场景文档", "静态预检", "validate", "scenario"]),
+  [SIMULATE_WORKFLOW_TOOL_NAME]: Object.freeze(["重放工作流", "模拟运行", "事故回放", "replay", "simulate"]),
+  [VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME]: Object.freeze(["校验场景", "场景文档", "静态预检", "validate", "scenario"]),
 });
 
 /**
