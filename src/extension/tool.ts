@@ -37,6 +37,15 @@ import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
 
 /**
+ * 首句（pi-workflow-simulator#115 = #112 resolution 定稿，逐字落地）。
+ *
+ * 首句是**检索面**（抽屉声明面 #95 ②「首句必须是中文动作句」）：中文动作句在前，
+ * 英文释义退第二段。措辞是裁定过的分工——simulate 只宣称「重放执行 + 结构化结果 + 落盘产物」，
+ * validate 只宣称「文档校验 + 不执行 + 不产报告」，两侧不互相宣称。
+ */
+const SIMULATE_WORKFLOW_FIRST_CLAUSE = "重放未改动的 workflow 脚本并按事故场景返回结构化结果。";
+
+/**
  * The structured payload a Codemode script receives (matches the outputSchema).
  *
  * The payload and its schema are both derived from STRUCTURED_OUTCOME_FIELDS, so a
@@ -68,6 +77,7 @@ function structuredOutcome(outcome: SimulationOutcome): Readonly<Record<Structur
 }
 
 const DESCRIPTION = [
+  SIMULATE_WORKFLOW_FIRST_CLAUSE,
   "Replays one unmodified pi-subagents workflow script against a trusted incident scenario with a Fake Launch,",
   // The root is the layout module's constant, not a second literal (pi-workflow-simulator#105).
   `writes report.json + trace.jsonl + summary.md under ${ARTIFACTS_SUBDIR}/<sourceKind>/<scenario-ref>/<scenarioSha>/<targetSha>/<run-id>/`,
