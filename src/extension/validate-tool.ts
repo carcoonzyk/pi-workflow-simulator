@@ -18,6 +18,14 @@ import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
 const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
 
+/**
+ * 首句（pi-workflow-simulator#115 = #112 resolution 定稿，逐字落地）。
+ *
+ * 与 `simulate_workflow` 的分工由这一句说尽：validate 只宣称「文档校验 + 不执行 + 不产报告」，
+ * 不宣称重放，也不宣称产物——那是 simulate 的那一半（#111 Q1 / #112）。
+ */
+const VALIDATE_WORKFLOW_SCENARIO_FIRST_CLAUSE = "校验场景文档的结构与引用，不执行目标。";
+
 /** Fields of the structured payload, in one place (payload and schema both derive from it). */
 const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
 
@@ -42,6 +50,7 @@ function structuredValidationOutcome(outcome: ValidationOutcome): Readonly<Recor
 }
 
 const DESCRIPTION = [
+  VALIDATE_WORKFLOW_SCENARIO_FIRST_CLAUSE,
   "Reads one JSON scenario, runs the strict v2 validation and a static preflight (cwd + target digest),",
   "and reports issues[] with pointers and line numbers. It never executes the target, never launches anything,",
   "never writes a report and never produces a verdict - a valid answer only means the scenario could be simulated.",

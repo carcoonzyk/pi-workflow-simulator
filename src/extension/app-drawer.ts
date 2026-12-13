@@ -69,10 +69,34 @@ interface AppManifestInput {
   readonly summary: string;
   readonly tools: readonly string[];
   readonly keywords: readonly string[];
+  /**
+   * 叶级入口词（pi-workflow-simulator#115 = #112 resolution 定稿）：键域是**工具真名**。
+   * 声明即关闭该叶对 App `keywords` 的继承（抽屉 #83 替换语义）：两层词面答的不是同一个
+   * 问题——App 词面答「这个 App 干什么」，叶词面答「这一叶怎么被点名」。
+   */
+  readonly leafKeywords: Readonly<Record<string, readonly string[]>>;
   readonly skills: readonly AppSkillRef[];
   readonly guardPolicy: "off";
   readonly schemaVersion: typeof BRIDGE_VERSION;
 }
+
+/**
+ * 叶级词表（pi-workflow-simulator#115 = #112 resolution 定稿，两侧各 5 词）。
+ *
+ * 值是裁定文本的逐字落地：中文≥1 + 纯 ASCII≥1（R3），且不含工具名原文（入口词只放
+ * 「用户会怎么叫它」）。冻结理由同清单：桥侧按引用存，就地改写会静默污染队列。
+ *
+ * **为什么键是字面量而不是两叶的 `*_TOOL_NAME` 常量（#117 收单源前的挂账）**：从本模块
+ * `import` `tool.ts` 会把 `cli/json-simulation` → vendor workflow 整条链拽进
+ * `tsconfig.strict.json` 的编译面（本文件在 strict 名单里），vendor 侧 3 处
+ * `exactOptionalPropertyTypes` 存量错立刻把严格面判红。键域不许漂移由
+ * `test/extension/wording.test.ts` 双向对账（键 == 注册名，幽灵/遗漏各一条）兜住；
+ * #117 的 `tool-names.ts` 是纯常量模块，届时可无损替换这三个字面量。
+ */
+const LEAF_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  simulate_workflow: Object.freeze(["重放工作流", "模拟运行", "事故回放", "replay", "simulate"]),
+  validate_workflow_scenario: Object.freeze(["校验场景", "场景文档", "静态预检", "validate", "scenario"]),
+});
 
 /**
  * This extension's manifest. `tools` is the registered definitions' own names as the
@@ -86,7 +110,9 @@ function buildManifest(tools: readonly string[]): AppManifestInput {
     group: APP_GROUP,
     summary: "把未改动的 pi-subagents workflow 脚本在可信事故场景上重放（Fake Launch），并校验场景本身：不派发真实子代理、模型或工具，不修 workflow，不上传任何东西",
     tools: [...tools],
-    keywords: ["workflow", "simulate", "scenario", "simulation", "工作流", "仿真", "场景"],
+    // App 词面（#112 定稿）：原 7 条已双语，追加「重放」「事故场景」两枚中文入口词。
+    keywords: ["workflow", "simulate", "scenario", "simulation", "工作流", "仿真", "场景", "重放", "事故场景"],
+    leafKeywords: LEAF_KEYWORDS,
     skills: [
       {
         name: SKILL_NAME,
