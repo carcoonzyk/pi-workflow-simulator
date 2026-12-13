@@ -13,12 +13,12 @@
   ],
   "commandFingerprint": "9fc2a04a3ea0648f1a34140ffe721a817b31cd6cec67999eefe3423f09d86316",
   "inputs": {
-    "package.json": "03eb843d3cd66b7751de6de2eabddbc288000f1113c68748021f1d913eee6e03",
+    "package.json": "cdb2c9124bfd29fa2f71e99fcd1ffafe9d18b0085abc4198c138e5fb70c5fe15",
     "package-lock.json": "290aa1ccf26305be11ecf8871120074e09955a5375517a20715db7b3a5c27186",
     "knip.json": "149d30118f2e8c2410734fa62ecede2f45846f79f8f428ec176afd35f4f2f434",
     "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
     "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
-    "tsconfig.strict.json": "8155d76b2287eb4403c97e1a09a485d66fd7bb8c254ab2bf11e75f9caa59c6e5"
+    "tsconfig.strict.json": "e52e25687dff790adf0ce57aa219e23c40f11a62a4ca4d9ba911876adc1940db"
   },
   "baselineShards": [
     "baseline/01-src-scenario.jsonl",

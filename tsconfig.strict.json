@@ -23,6 +23,7 @@
     "src/extension/details.ts",
     "src/extension/request.ts",
     "src/extension/schemas.ts",
+    "src/extension/tool-names.ts",
     "src/extension/types.ts",
     "src/extension/validate-tool.ts",
     "src/kernel/capabilities.ts",

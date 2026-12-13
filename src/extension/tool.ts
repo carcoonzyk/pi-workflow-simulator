@@ -33,9 +33,8 @@ import {
   closedOutputSchema,
   type StructuredOutcomeField,
 } from "./schemas.ts";
+import { SIMULATE_WORKFLOW_TOOL_NAME } from "./tool-names.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
-
-const SIMULATE_WORKFLOW_TOOL_NAME = "simulate_workflow";
 
 /**
  * 首句（pi-workflow-simulator#115 = #112 resolution 定稿，逐字落地）。
