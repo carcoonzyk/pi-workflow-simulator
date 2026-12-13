@@ -9,27 +9,16 @@
  * isError follows the exit code: 2 (refused) and 4 (validator fault) are tool
  * failures, 0 is a successful validation.
  */
+import { isFailingExitCode } from "../report/outcome.ts";
 import type { ValidationOutcome } from "../report/v2/validation-outcome.ts";
 import { validateValidationOutcome } from "../report/v2/validation-outcome.ts";
 import { validateScenario } from "../cli/validate.ts";
+import { VALIDATE_DETAILS_RENDERERS, makeDetails } from "./details.ts";
 import { readToolRequest } from "./request.ts";
-import { SCENARIO_IDENTITY_SCHEMA, VALIDATION_ISSUES_SCHEMA, closedOutputSchema } from "./schemas.ts";
+import { VALIDATE_FIELD_SCHEMAS, VALIDATE_OUTCOME_FIELDS, closedOutputSchema, type ValidationOutcomeField } from "./schemas.ts";
 import type { SimulatorToolDefinition, ToolResult } from "./types.ts";
 
 const VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME = "validate_workflow_scenario";
-
-/** Fields of the structured payload, in one place (payload and schema both derive from it). */
-const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
-
-type ValidationOutcomeField = (typeof VALIDATE_OUTCOME_FIELDS)[number];
-
-const FIELD_SCHEMAS: Readonly<Record<ValidationOutcomeField, unknown>> = {
-  status: { type: "string", enum: ["valid", "invalid"] },
-  exitCode: { type: "number" },
-  issues: VALIDATION_ISSUES_SCHEMA,
-  scenarioIdentity: SCENARIO_IDENTITY_SCHEMA,
-  message: { type: "string" },
-};
 
 function structuredValidationOutcome(outcome: ValidationOutcome): Readonly<Record<ValidationOutcomeField, unknown>> {
   return {
@@ -70,7 +59,7 @@ const METADATA: Omit<SimulatorToolDefinition, "execute"> = {
       },
     },
   },
-  outputSchema: closedOutputSchema(VALIDATE_OUTCOME_FIELDS, FIELD_SCHEMAS),
+  outputSchema: closedOutputSchema(VALIDATE_OUTCOME_FIELDS, VALIDATE_FIELD_SCHEMAS),
   exposure: "deferred",
   namespace: {
     name: "pi-workflow-simulator",
@@ -90,14 +79,12 @@ function resultOf(outcome: ValidationOutcome): ToolResult {
   const faulty = problems.length > 0;
   return {
     content: [{ type: "text", text: faulty ? "the validator produced an inconsistent outcome: " + problems.join("; ") : describeValidation(outcome) }],
-    details: {
-      status: outcome.status,
-      exitCode: outcome.exitCode,
-      issueCount: outcome.issues.length,
-      reference: outcome.scenarioIdentity?.reference ?? null,
-    },
+    // The same derived projection the simulate leaf uses (decision #113 Q1): the
+    // issues stay in the payload and in the report, never on the details line.
+    details: makeDetails(VALIDATE_DETAILS_RENDERERS, outcome),
     structuredContent: structuredValidationOutcome(outcome),
-    isError: outcome.exitCode !== 0 || faulty,
+    // Exit 0 is a validated document; 2 and 4 are "no answer" (docs/tool-contract.md).
+    isError: isFailingExitCode(outcome.exitCode) || faulty,
   };
 }
 
@@ -108,11 +95,14 @@ export interface ValidateWorkflowScenarioToolOptions {
 function runTool(options: ValidateWorkflowScenarioToolOptions, params: unknown): ToolResult {
   const read = readToolRequest(params, VALIDATE_WORKFLOW_SCENARIO_TOOL_NAME);
   if (!read.ok) {
+    // A call the tool cannot read is the same refusal the resolver would report, so it
+    // is built from the same outcome and rendered by the same projection.
+    const refused: ValidationOutcome = { status: "invalid", exitCode: 2, issues: [], scenarioIdentity: null, message: read.message };
     return {
       content: [{ type: "text", text: read.message }],
-      details: { status: "invalid", exitCode: 2, issueCount: 0, reference: null },
-      structuredContent: { status: "invalid", exitCode: 2, issues: [], scenarioIdentity: null, message: read.message },
-      isError: true,
+      details: makeDetails(VALIDATE_DETAILS_RENDERERS, refused),
+      structuredContent: structuredValidationOutcome(refused),
+      isError: isFailingExitCode(refused.exitCode),
     };
   }
   const request = read.request;

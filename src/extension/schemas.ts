@@ -6,11 +6,12 @@
  * identity and issue schemas - a second hand-written copy would be exactly the drift
  * this project refuses to ship.
  */
-import { SIMULATION_OUTCOME_CATEGORIES } from "../report/outcome.ts";
+import { SIMULATION_EXIT_CODES, SIMULATION_OUTCOME_CATEGORIES } from "../report/outcome.ts";
+import { VALIDATION_EXIT_CODES } from "../report/v2/validation-outcome.ts";
 
 const NULLABLE_STRING = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
 
-export const SCENARIO_IDENTITY_SCHEMA = {
+const SCENARIO_IDENTITY_SCHEMA = {
   anyOf: [
     {
       type: "object",
@@ -28,7 +29,7 @@ export const SCENARIO_IDENTITY_SCHEMA = {
   ],
 } as const;
 
-export const VALIDATION_ISSUES_SCHEMA = {
+const VALIDATION_ISSUES_SCHEMA = {
   type: "array",
   items: {
     type: "object",
@@ -84,7 +85,9 @@ export type StructuredOutcomeField = (typeof STRUCTURED_OUTCOME_FIELDS)[number];
 export const OUTCOME_FIELD_SCHEMAS: Readonly<Record<StructuredOutcomeField, unknown>> = {
   // The enum is the shared category list itself, never a copy.
   outcomeCategory: { type: "string", enum: [...SIMULATION_OUTCOME_CATEGORIES] },
-  exitCode: { type: "number" },
+  // The enum is the exit-code vocabulary, never a second list (pi-workflow-simulator#116):
+  // a schema that admits a code no run produces is a promise nobody keeps.
+  exitCode: { type: "number", enum: [...SIMULATION_EXIT_CODES] },
   verdict: NULLABLE_STRING,
   expectationMatched: { anyOf: [{ type: "boolean" }, { type: "null" }] },
   scenarioIdentity: SCENARIO_IDENTITY_SCHEMA,
@@ -99,6 +102,25 @@ export const OUTCOME_FIELD_SCHEMAS: Readonly<Record<StructuredOutcomeField, unkn
   },
   calls: { type: "number" },
   artifacts: ARTIFACTS_SCHEMA,
+  message: { type: "string" },
+};
+
+/**
+ * The validate leaf's payload, in the same shape as the simulation one - and in this
+ * module for the same reason: the payload, its schema and the `details` projection are
+ * three views of one list, so the list lives where the schema does
+ * (pi-workflow-simulator#116).
+ */
+export const VALIDATE_OUTCOME_FIELDS = ["status", "exitCode", "issues", "scenarioIdentity", "message"] as const;
+
+export type ValidationOutcomeField = (typeof VALIDATE_OUTCOME_FIELDS)[number];
+
+export const VALIDATE_FIELD_SCHEMAS: Readonly<Record<ValidationOutcomeField, unknown>> = {
+  status: { type: "string", enum: ["valid", "invalid"] },
+  // A validation outcome can only ever carry these three (src/report/v2/validation-outcome.ts).
+  exitCode: { type: "number", enum: [...VALIDATION_EXIT_CODES] },
+  issues: VALIDATION_ISSUES_SCHEMA,
+  scenarioIdentity: SCENARIO_IDENTITY_SCHEMA,
   message: { type: "string" },
 };
 

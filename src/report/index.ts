@@ -22,6 +22,8 @@
 
 export {
   describeOutcome,
+  faultCategoryViolation,
+  isFailingExitCode,
   refusedOutcome,
   usageOutcome,
   type SimulationExitCode,
