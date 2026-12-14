@@ -177,9 +177,22 @@ only the named symbols, so "we did not take the executor" is a byte fact rather
 than a promise.
 
 While the read-only checkout is present, `test/vendor/vendor-provenance.test.ts`
-compares every vendored byte against upstream and requires the checkout to be at
-the baseline commit. When the checkout is absent it falls back to the recorded
-digests, so provenance degrades to manifest anchoring — never to a silent pass.
+compares every vendored byte against the baseline commit. The checkout's HEAD does
+not have to remain at that commit: when the shared worktree has moved on,
+`test/vendor/upstream.ts` materializes the baseline commit's blobs from the
+checkout's git object store into
+`/mnt/tmp/pi-workflow-simulator-upstream-<commit>` (with `.git/HEAD` pinning the
+commit) and verifies against those immutable bytes. A checkout that does not carry
+the baseline commit at all falls back to the recorded digests, so provenance
+degrades to manifest anchoring — never to a silent pass, and never to following
+whatever HEAD happens to be (`pi-workflow-simulator#106`).
+
+The baseline commit and the expectations derived from its bytes are one paired
+record: `test/vendor/baseline-pairing.test.ts` freezes the commit together with
+the digests of the upstream-digest set, the declared projections, the reviewed
+range goldens and the alias adapter identity. Changing either side alone (the
+commit, or any expectation) fails that pairing line; `test/vendor/resolution-census.test.ts`
+pins the modules that consume the baseline resolver.
 
 ### Current entries (A1)
 
@@ -333,10 +346,10 @@ behaviour is measured against upstream source rather than restated:
   `undefined`, case sensitivity, and an `agentName` whose surrounding whitespace is
   *not* trimmed.
 - `test/agents/alias-diff-negative.test.ts` proves the failing side: a missing
-  checkout, a checkout on another commit, drifted bytes, and a reshaped declaration
-  each make the differential fail with the reason named. None of them skips, so a
-  machine without the read-only checkout fails exactly the upstream-dependent tests
-  on purpose while the rest of the suite keeps running.
+  checkout, a checkout that does not carry the baseline commit, drifted bytes, and a
+  reshaped declaration each make the differential fail with the reason named. None
+  of them skips, so a machine without the read-only checkout fails exactly the
+  upstream-dependent tests on purpose while the rest of the suite keeps running.
 - The same file pins the consumer: `src/agents/catalog.ts` routes parsed aliases
   through this adapter and nothing else, so canonicalization has one implementation.
 

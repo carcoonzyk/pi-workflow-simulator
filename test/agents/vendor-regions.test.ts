@@ -11,7 +11,14 @@ import {
   resolveAgentName,
   suggestAgentName,
 } from "../../src/vendor/pi-subagents/agent-names.ts";
-import { declaredHeader, expectedVendoredBytes, parseTransformedRegion, type TransformedRegion } from "../vendor/provenance.ts";
+import {
+  availableUpstream,
+  declaredHeader,
+  expectedVendoredBytes,
+  parseTransformedRegion,
+  type TransformedRegion,
+} from "../vendor/provenance.ts";
+import { EXTRACTIONS, type Extraction } from "../vendor/range-goldens.ts";
 
 /**
  * Provenance guard for the vendored agent-name resolver.
@@ -35,58 +42,10 @@ import { declaredHeader, expectedVendoredBytes, parseTransformedRegion, type Tra
  *    the actual upstream lines.
  */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const UPSTREAM_ROOT =
-  process.env["PI_SUBAGENTS_UPSTREAM"] ??
-  "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/参考/pi-subagents";
+// Pinned baseline bytes, resolved from the shared checkout's baseline commit
+// rather than its mutable HEAD (pi-workflow-simulator#106).
+const UPSTREAM_ROOT = availableUpstream(ROOT);
 const PROJECTION_MARKER = "// --- type projection: ";
-
-interface RangeGolden {
-  readonly from: number;
-  readonly to: number;
-  readonly sha256: string;
-}
-
-/** One manifest entry plus the reviewed shape it must keep declaring. */
-interface Extraction {
-  readonly vendoredPath: string;
-  readonly upstreamPath: string;
-  readonly headerLines: number;
-  readonly ranges: readonly RangeGolden[];
-}
-
-// src/agents/agents.ts: the agent-name resolution surface (upstream line ranges).
-const AGENT_NAME_RANGES: readonly RangeGolden[] = [
-  { from: 37, to: 37, sha256: "731580169a542c5b896ef685a82ec7a4565f773eb721d86b4e56ecad3393cfb0" },
-  { from: 272, to: 278, sha256: "2caa7a0b95fdda41474b23b7fe674ae98a6659d4aa8654eef8f67c5b20358c43" },
-  { from: 280, to: 283, sha256: "dff076d888cb7f1dd276d0232d39608f993bf78ea78376fee824cda02b887b2f" },
-  { from: 285, to: 300, sha256: "7599773f8ed4cf0230b23a1ec0dc4fd28310e01d5ec3d1dd14ecd783c5f4c5f3" },
-  { from: 349, to: 362, sha256: "cdbd01c1d7be06022cca3e94b9f15622a5b7882a2efdba446084dbedb1ef8a72" },
-  { from: 364, to: 367, sha256: "e5b2166a1f811b2661e94e79967bc1ee77503f7280bf6840fd209a7cf633e903" },
-  { from: 731, to: 739, sha256: "031580793af95655b99c43cdd7dadacaf15eacbf456061f795e9fe38da2b7cf7" },
-  { from: 741, to: 767, sha256: "3c70804a6c732070d20709b5d50d5b30f26e997f851cac313027034d51cf4ae7" },
-];
-
-// src/shared/edit-distance.ts: the closestMatch dependency, carried as its own entry.
-const EDIT_DISTANCE_RANGES: readonly RangeGolden[] = [
-  { from: 1, to: 15, sha256: "6aa871a79c12aca722fad35d367a0a3ac0c0beab18d31c6ac8d239ff6984a4fe" },
-  { from: 17, to: 24, sha256: "e80692c8bf180111a24eb4112070dfdbb9d2c99ee15867e70fe8e97b0e5251d0" },
-  { from: 26, to: 33, sha256: "351a84c15a94bf454d69ad701e4dfc7961621e70dd9144049a244e2e21598772" },
-];
-
-const EXTRACTIONS: readonly Extraction[] = [
-  {
-    vendoredPath: "src/vendor/pi-subagents/agent-names.ts",
-    upstreamPath: "src/agents/agents.ts",
-    headerLines: 1,
-    ranges: AGENT_NAME_RANGES,
-  },
-  {
-    vendoredPath: "src/vendor/pi-subagents/shared/edit-distance.ts",
-    upstreamPath: "src/shared/edit-distance.ts",
-    headerLines: 0,
-    ranges: EDIT_DISTANCE_RANGES,
-  },
-];
 
 function entryOf(vendoredPath: string): VendorManifestEntry {
   const entry = loadVendorManifest(ROOT).find((candidate) => candidate.vendoredPath === vendoredPath);
@@ -180,14 +139,15 @@ test("every declared range still hashes to its frozen upstream digest", () => {
 });
 
 test("the live upstream checkout, when present, still reproduces the vendored bytes", (t) => {
-  if (!existsSync(join(UPSTREAM_ROOT, "src", "agents", "agents.ts"))) {
+  const upstreamRoot = UPSTREAM_ROOT;
+  if (upstreamRoot === undefined || !existsSync(join(upstreamRoot, "src", "agents", "agents.ts"))) {
     // Not a skip of the offline layer above: the frozen digests always run.
-    t.diagnostic(`upstream checkout not present at ${UPSTREAM_ROOT}; offline digests applied`);
+    t.diagnostic("upstream baseline bytes not available; offline digests applied");
     return;
   }
   for (const extraction of EXTRACTIONS) {
     const entry = entryOf(extraction.vendoredPath);
-    const upstream = readFileSync(join(UPSTREAM_ROOT, extraction.upstreamPath), "utf8");
+    const upstream: string = readFileSync(join(upstreamRoot, extraction.upstreamPath), "utf8");
     assert.equal(entry.upstreamSha256, sha256Bytes(upstream), `${extraction.upstreamPath}: upstream baseline changed`);
     const vendored = readFileSync(join(ROOT, extraction.vendoredPath), "utf8");
     const rule = ruleOf(extraction);
