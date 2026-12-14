@@ -8,6 +8,8 @@ import {
   UPSTREAM_ENV,
   readUpstreamCommit,
 } from "../vendor/provenance.ts";
+import { pinnedUpstreamRoot } from "../vendor/upstream.ts";
+import { vendorRepoRoot } from "../vendor/root.ts";
 
 /**
  * The pinned upstream baseline of the authored alias adapter
@@ -86,7 +88,10 @@ export class AliasAdapterBaselineError extends Error {
 }
 
 export function resolveAliasUpstreamRoot(upstreamRoot?: string | undefined): string {
-  return upstreamRoot ?? process.env[UPSTREAM_ENV] ?? DEFAULT_UPSTREAM;
+  const configured = upstreamRoot ?? process.env[UPSTREAM_ENV] ?? DEFAULT_UPSTREAM;
+  // The shared checkout's HEAD is not a frozen fact: resolve to the pinned
+  // baseline bytes (materialized under /mnt/tmp when HEAD has moved on).
+  return pinnedUpstreamRoot(configured, vendorRepoRoot()) ?? configured;
 }
 
 function declarationSourceOf(bytes: string): string | undefined {
