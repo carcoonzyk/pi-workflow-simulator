@@ -1,0 +1,14 @@
+{
+  "reference": "stage3/witness-pb8-merge-no-authorized-resolution",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/stage3/witnesses/witness-pb8-merge-no-authorized-resolution.scenario.json",
+  "witnessSha256": "b9a9b2973e2b7d232cdfe78aaa47f2f713e32a5654595ab5c575dffc4a815da5",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "merge-task-authorized-resolution"
+  ],
+  "declaredFailedChecks": [
+    "merge-task-authorized-resolution"
+  ],
+  "decisionRef": "pi-bookmark#40"
+}
