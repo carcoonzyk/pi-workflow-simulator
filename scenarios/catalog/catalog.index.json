@@ -285,6 +285,102 @@
       "case": "witness-timeout-missing-ledger"
     },
     {
+      "reference": "smoke5bugs/pb5-three-bugs",
+      "path": "scenarios/catalog/smoke5bugs/pb5-three-bugs.scenario.json",
+      "sha256": "e174de6ef9ae8d60c84863c28e287ecace25169dd69a24d56f78e4416c47bf59",
+      "case": "pb5-three-bugs"
+    },
+    {
+      "reference": "smoke5bugs/witness-pb5-merge-order",
+      "path": "scenarios/catalog/smoke5bugs/witnesses/witness-pb5-merge-order.scenario.json",
+      "sha256": "84f78600891865ef53d119d7cd47edccc1eb1d723953badbef2f84dcf4bcc5b4",
+      "case": "witness-pb5-merge-order"
+    },
+    {
+      "reference": "stage2/pb6-three-tickets",
+      "path": "scenarios/catalog/stage2/pb6-three-tickets.scenario.json",
+      "sha256": "14cfecb39e330a5097c203abb6c7383730682379ffcb545845f2e153405f6844",
+      "case": "pb6-three-tickets"
+    },
+    {
+      "reference": "stage2/pb6b-resume",
+      "path": "scenarios/catalog/stage2/pb6b-resume.scenario.json",
+      "sha256": "40985482e6732d99c9e56f6d8ec70fd799ce34b995d75098104662c70cd1605e",
+      "case": "pb6b-resume"
+    },
+    {
+      "reference": "stage2/pb7-conflict-resolve",
+      "path": "scenarios/catalog/stage2/pb7-conflict-resolve.scenario.json",
+      "sha256": "61aaea38afcf7a3767a43e451f25963e0ac5b48c82c4ae7fcff902c10daa3db0",
+      "case": "pb7-conflict-resolve"
+    },
+    {
+      "reference": "stage2/witness-pb6-review-reruns-gate",
+      "path": "scenarios/catalog/stage2/witnesses/witness-pb6-review-reruns-gate.scenario.json",
+      "sha256": "1045c6d3457ff69d874b2a05ad6ee985a82d6268aaf17b6c25f83900ac2304ca",
+      "case": "witness-pb6-review-reruns-gate"
+    },
+    {
+      "reference": "stage2/witness-pb6b-precondition-dirty",
+      "path": "scenarios/catalog/stage2/witnesses/witness-pb6b-precondition-dirty.scenario.json",
+      "sha256": "149edd8b1a78f2a335719f98ad7cecd3284cc23ae3511a3dca1aecd861fe1f05",
+      "case": "witness-pb6b-precondition-dirty"
+    },
+    {
+      "reference": "stage2/witness-pb7-no-resolution-rule",
+      "path": "scenarios/catalog/stage2/witnesses/witness-pb7-no-resolution-rule.scenario.json",
+      "sha256": "3a28e999030376900f5b32c2c5e0ae0d6520aff69edf4df3bdecba5fc5ca0493",
+      "case": "witness-pb7-no-resolution-rule"
+    },
+    {
+      "reference": "stage3/pb8-probe-throttle",
+      "path": "scenarios/catalog/stage3/pb8-probe-throttle.scenario.json",
+      "sha256": "450b1c98cbc495d2365ba66e3b8331331fe36374890a5f41d81e5ef19680d338",
+      "case": "pb8-probe-throttle"
+    },
+    {
+      "reference": "stage3/witness-pb8-merge-no-authorized-resolution",
+      "path": "scenarios/catalog/stage3/witnesses/witness-pb8-merge-no-authorized-resolution.scenario.json",
+      "sha256": "b9a9b2973e2b7d232cdfe78aaa47f2f713e32a5654595ab5c575dffc4a815da5",
+      "case": "witness-pb8-merge-no-authorized-resolution"
+    },
+    {
+      "reference": "smoke5bugs-2/pij5-absorb-repair",
+      "path": "scenarios/catalog/smoke5bugs-2/pij5-absorb-repair.scenario.json",
+      "sha256": "ad3fbdd7babbf17fbcbd300fa3a3b6012c076a01c4e929c2ff1d98664b426dd8",
+      "case": "pij5-absorb-repair"
+    },
+    {
+      "reference": "smoke5bugs-2/pij5-round3-closeout",
+      "path": "scenarios/catalog/smoke5bugs-2/pij5-round3-closeout.scenario.json",
+      "sha256": "72dbfd2327ae42b4da6dd210e7a96a09b61d3756930f9227bbe68b309c9e7ad9",
+      "case": "pij5-round3-closeout"
+    },
+    {
+      "reference": "smoke5bugs-2/pij5-two-bugs",
+      "path": "scenarios/catalog/smoke5bugs-2/pij5-two-bugs.scenario.json",
+      "sha256": "95a22faf33f052d99b978ee7d540e44b1e74fb511977f48fa6e6e915ba7856fe",
+      "case": "pij5-two-bugs"
+    },
+    {
+      "reference": "smoke5bugs-2/witness-pij3-lenient-completion",
+      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij3-lenient-completion.scenario.json",
+      "sha256": "eb7680941b635560dcf482360c816cd2d50b1824c87c5d84f6a44cfd7b58142e",
+      "case": "witness-pij3-lenient-completion"
+    },
+    {
+      "reference": "smoke5bugs-2/witness-pij5-merge-order",
+      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij5-merge-order.scenario.json",
+      "sha256": "a1deece6b3b3a331f4669056a07f2a4547f6bdae61ebc84e879928109a6ba5ec",
+      "case": "witness-pij5-merge-order"
+    },
+    {
+      "reference": "smoke5bugs-2/witness-pijr-no-root-npm-ci",
+      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pijr-no-root-npm-ci.scenario.json",
+      "sha256": "c52de21d5c3f718fde42ba5c0eea1f2049f2a611b5624273469e1ee3ce66e039",
+      "case": "witness-pijr-no-root-npm-ci"
+    },
+    {
       "reference": "retry-context-continuity/parallel-chains-r1-defect",
       "path": "scenarios/catalog/retry-context-continuity/parallel-chains-r1-defect.scenario.json",
       "sha256": "d2f08fc360302e26a8819c11925a28904ac15198f735294784ed6e3e51775c71",

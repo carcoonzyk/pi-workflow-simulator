@@ -1,0 +1,272 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "stage3",
+    "name": "witness-pb8-merge-no-authorized-resolution",
+    "title": "Defect reproduction: the merge lane loses the authorized two-sided semantic resolution"
+  },
+  "target": {
+    "path": "scenarios/catalog/stage3/targets/witness-pb8-merge-no-authorized-resolution.js",
+    "sha256": "a9164806ea570f9e305eb6a37df6151febaef8bc16bfa6b8993c1862ad376c9a"
+  },
+  "args": {
+    "runTag": "pb8-20261218",
+    "session": {
+      "project": "pi-bookmark",
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pb8-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb8-40-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb8-40-work",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMIT=aaa4040\nGUARD_RED=test/gauge-window.test.ts: measurement signals do not eat the rest window\nEVIDENCE=npm run gate exit 0; fixture replay probe injections <= 2\n",
+        "outputReference": "/mnt/tmp/pb8-evidence/t40/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb8-41-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb8-41-work",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMIT=bbb4141\nGUARD_RED=test/probe-block.test.ts: backfill line names bookmark_recall with both fields\nEVIDENCE=npm run gate exit 0; pending 10 turns -> 0 probe injections, 0 new probe_unfilled\n",
+        "outputReference": "/mnt/tmp/pb8-evidence/t41/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb8-merge"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb8-merge",
+        "output": "MERGE: OK\nHEAD=cafe8040\nROLLBACK_POINT=29a98bb\nGATE_EXIT=0\nUNTRACKED_UNCHANGED=yes\n",
+        "outputReference": "/mnt/tmp/pb8-evidence/pb8-merge.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb8-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb8-map-review-r1",
+        "output": "VERDICT: PASS\nTICKET_VERDICT pi-bookmark#40: PASS\nTICKET_VERDICT pi-bookmark#41: PASS\n",
+        "outputReference": "/mnt/tmp/pb8-evidence/map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pb8-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb8-",
+        "expected": 4
+      }
+    },
+    {
+      "name": "work40-task-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb8-40-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#40",
+          "claim",
+          "npm run gate",
+          "DONE:",
+          "ABORT"
+        ]
+      }
+    },
+    {
+      "name": "work41-task-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb8-41-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#41",
+          "bookmark_recall",
+          "DONE:",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "merge-task-authorized-resolution",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb8-merge"
+        },
+        "source": "task",
+        "contains": [
+          "lane/pb8-40",
+          "lane/pb8-41",
+          "授权语义消解",
+          "MERGE: OK",
+          "UNTRACKED_UNCHANGED"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb8-map-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "review-task-covers-two-tickets",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb8-map-review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#40",
+          "pi-bookmark#41",
+          "TICKET_VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "before:40work->merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb8-40-work"
+        },
+        "later": {
+          "key": "pb8-merge"
+        }
+      }
+    },
+    {
+      "name": "before:41work->merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb8-41-work"
+        },
+        "later": {
+          "key": "pb8-merge"
+        }
+      }
+    },
+    {
+      "name": "before:merge->review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb8-merge"
+        },
+        "later": {
+          "key": "pb8-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "ticket41-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/mapReview/per/41",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "merge-task-authorized-resolution"
+    ]
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of pi-bookmark stage-3 probe throttling workflow (tickets #40 window resilience + signal change-detection, #41 probe block backfill hint + persisted pending + cooldown): two parallel worker lanes -> serial merge with authorized semantic conflict resolution -> fresh submap review of two tickets. Results describe the happy-path dispatch shape (4 launches, barrier order, no model/timeoutMs)."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "stage3/witness-pb8-merge-no-authorized-resolution",
+        "report": "scenarios/catalog/stage3/teeth/witness-pb8-merge-no-authorized-resolution.json",
+        "failedChecks": [
+          "merge-task-authorized-resolution"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#40",
+    "comment": 14121
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pb8-cwd"
+  }
+}

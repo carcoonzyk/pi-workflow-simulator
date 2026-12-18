@@ -1,0 +1,259 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-bookmark#36",
+      "pi-bookmark#37",
+      "pi-bookmark#38",
+      "pi-bookmark#39"
+    ],
+    "note": "stage2 merge-a halted with PRECONDITION_DIRTY: git status --porcelain had 4 pre-existing untracked paths (host fixtures .pi/workflows/*.js and leftover pnpm-lock.yaml / pnpm-workspace.yaml; the repo tracks package-lock.json). pi-bookmark#39 fixes the merge precondition to: tracked surface must be clean (--untracked-files=no) and the pre-existing untracked inventory U0 must be byte-identical before and after. This carrier resumes: merge 36+37 -> #38 lane -> merge 38 -> fresh submap review of four tickets."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pb6b-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/stage2/targets/smoke-stage2b.js",
+    "sha256": "0e83eb90ca57ee2e52263a91f65f9e571d874c6c7dae8a273a266fc21d4d5d39"
+  },
+  "args": {
+    "runTag": "pb6b-20261218",
+    "session": {
+      "project": "pi-bookmark",
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pb6b-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb6b-merge-a"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6b-merge-a",
+        "output": "MERGE: OK\nHEAD=cafe1234\nROLLBACK_POINT=a7c99c4\nGATE_EXIT=0\nUNTRACKED_UNCHANGED=yes\n",
+        "outputReference": "/mnt/tmp/pb6b-evidence/pb6b-merge-a.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6b-38-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6b-38-work",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMIT=ccc3333\nGUARD_RED=test/footer-badge.test.ts: badge has no alphanumerics and visible width 4\nEVIDENCE=npm run gate exit 0; /bookmark-status store writes 0\n",
+        "outputReference": "/mnt/tmp/pb6b-evidence/t38/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6b-merge-b"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6b-merge-b",
+        "output": "MERGE: OK\nHEAD=feed9999\nROLLBACK_POINT=cafe1234\nGATE_EXIT=0\nUNTRACKED_UNCHANGED=yes\n",
+        "outputReference": "/mnt/tmp/pb6b-evidence/pb6b-merge-b.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6b-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6b-map-review-r1",
+        "output": "VERDICT: PASS\nTICKET_VERDICT pi-bookmark#36: PASS\nTICKET_VERDICT pi-bookmark#37: PASS\nTICKET_VERDICT pi-bookmark#38: PASS\nTICKET_VERDICT pi-bookmark#39: PASS\n",
+        "outputReference": "/mnt/tmp/pb6b-evidence/map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pb6b-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb6b-",
+        "expected": 4
+      }
+    },
+    {
+      "name": "merge-a-baseline-precondition",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6b-merge-a"
+        },
+        "source": "task",
+        "contains": [
+          "untracked-files=no",
+          "U0",
+          "UNTRACKED_UNCHANGED",
+          "MERGE: OK"
+        ]
+      }
+    },
+    {
+      "name": "work38-task-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6b-38-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#38",
+          "/bookmark-status",
+          "shutdown",
+          "DONE:"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6b-map-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "review-task-covers-four-tickets",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6b-map-review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#36",
+          "pi-bookmark#37",
+          "pi-bookmark#38",
+          "pi-bookmark#39",
+          "TICKET_VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "before:mergeA->38work",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6b-merge-a"
+        },
+        "later": {
+          "key": "pb6b-38-work"
+        }
+      }
+    },
+    {
+      "name": "before:38work->mergeB",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6b-38-work"
+        },
+        "later": {
+          "key": "pb6b-merge-b"
+        }
+      }
+    },
+    {
+      "name": "before:mergeB->review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6b-merge-b"
+        },
+        "later": {
+          "key": "pb6b-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "ticket39-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/mapReview/per/39",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "stage2",
+    "name": "pb6b-resume",
+    "title": "pi-bookmark 阶段二续跑：#36/#37 合流（前置按 #39 修正）→ #38 → 合流 → 四票审查"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "stage2/witness-pb6b-precondition-dirty",
+        "report": "scenarios/catalog/stage2/teeth/pb6b-resume.json",
+        "failedChecks": [
+          "merge-a-baseline-precondition"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#39",
+    "comment": 14116
+  }
+}
