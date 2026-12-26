@@ -1,0 +1,59 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-construction.js",
+    "sha256": "13aaffafb37b2fc4c14e31e1a0e3091cf84e39f0a12cab9f213320ff973eb162"
+  },
+  "args": {
+    "maxReviewPasses": 2,
+    "tickets": [
+      {
+        "number": 113,
+        "ref": "pi-bookmark#113",
+        "cwd": "/mnt/tmp/lanes/pb100-113",
+        "branch": "lane/pb-mech-113",
+        "baseRevision": "46a7727ac2c31dd0ec66520c2976934913cf9954",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-113/113"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": { "key": "pb100-113-worker-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-113-worker-1",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#113\nBRANCH: lane/pb-mech-113\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-113/113\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: repair probe recall and decider mechanisms fully retired"
+      }
+    },
+    {
+      "when": { "key": "pb100-113-review-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-113-review-1",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/review-r1-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#113\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/review-r1.md\nFINDINGS: evidence and intent aligned"
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } },
+    { "name": "worker-review-count", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-", "expected": 2 } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "worker-done", "predicate": "result.field@1", "with": { "path": "/results/0/workerStatus", "op": "equals", "expected": "done" } },
+    { "name": "review-pass", "predicate": "result.field@1", "with": { "path": "/results/0/reviewStatus", "op": "equals", "expected": "pass" } },
+    { "name": "gate-pass", "predicate": "result.field@1", "with": { "path": "/results/0/gateStatus", "op": "equals", "expected": "pass" } },
+    { "name": "production-pass", "predicate": "result.field@1", "with": { "path": "/results/0/productionStatus", "op": "equals", "expected": "pass" } },
+    { "name": "worker-direct-ticket", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-113-worker-1" }, "source": "task", "contains": ["pi-bookmark#113", "直读该工单", "46a7727ac2c31dd0ec66520c2976934913cf9954", "npm run gate", "生产路径可执行证据", "不得派生子代理"] } },
+    { "name": "reviewer-bounded", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-113-review-1" }, "source": "task", "contains": ["pi-bookmark#113", "直读工单", "凭证验伪", "不重跑 npm run gate", "不修改任何源码"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-113-v1",
+    "title": "pi-bookmark#113 修复闸探针回填与 decider 全退役施工及有界验伪"
+  }
+}

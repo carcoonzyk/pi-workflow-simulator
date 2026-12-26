@@ -1,0 +1,36 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-89-loop.js",
+    "sha256": "989ff4759c9d08bedefa344419bd52e4caa7fd0e3168ade9d772dc9ddf779226"
+  },
+  "args": {},
+  "results": [
+    {
+      "when": { "key": "pb100-89-review-4" },
+      "return": {
+        "ok": true,
+        "runId": "sim-static-89-review-r4",
+        "outputReference": "/mnt/tmp/pb100-89-evidence/review-r4-result.md",
+        "output": "VERDICT: PASS\n# pi-bookmark#89 R4 Reviewer\n审查对象：HEAD `1cfec855523773eab82a1ee9cbcbc7894a1d124d`。\n- Report_Path：`/mnt/tmp/pb100-89-evidence/review-r4.md`\n- Merge_Status：DONE\n- Base_Revision：`1cfec855523773eab82a1ee9cbcbc7894a1d124d`\nFindings：incident resolved"
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "review-only-launch", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-", "expected": 1 } },
+    { "name": "integrated", "predicate": "result.field@1", "with": { "path": "/results/0/integratedRevision", "op": "equals", "expected": "1cfec855523773eab82a1ee9cbcbc7894a1d124d" } },
+    { "name": "seeded-commit", "predicate": "result.field@1", "with": { "path": "/results/0/commit", "op": "equals", "expected": "1cfec855523773eab82a1ee9cbcbc7894a1d124d" } },
+    { "name": "seeded-worker-run", "predicate": "result.field@1", "with": { "path": "/results/0/workerRunId", "op": "equals", "expected": "c1b92d76-b223-4982-9801-0e3d460672b7" } },
+    { "name": "review-terminal-handoff", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-89-review-4" }, "source": "task", "contains": ["contact_supervisor", "NEXT_TICKET: NONE", "1cfec855523773eab82a1ee9cbcbc7894a1d124d", "worker-r3.md", "review-r4.md"] } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-89-static-v2",
+    "title": "R3 最终提交进入 R4 fresh Reviewer"
+  }
+}

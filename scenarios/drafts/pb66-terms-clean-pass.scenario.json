@@ -1,0 +1,145 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "round-loop-gating",
+  "name": "pb66-terms-clean-pass",
+  "title": "pi-bookmark#66 A1+B+C loop: impl then review PASS"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "authored replay: pi-bookmark#66 terms loop clean pass"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/pb-66-terms-loop.js",
+  "sha256": "aaf552c99d35e96fbd91aebc476332edbb5239637d58322506e206a8be1b5f36"
+ },
+ "context": {
+  "cwd": "/mnt/tmp/lanes/pi-bookmark-66"
+ },
+ "args": {
+  "runTag": "pb66",
+  "laneCwd": "/mnt/tmp/lanes/pi-bookmark-66",
+  "ticketRef": "pi-bookmark#66",
+  "rounds": 2
+ },
+ "results": [
+  {
+   "when": {
+    "key": "impl-pb66"
+   },
+   "return": {
+    "ok": true,
+    "output": "handoffConfirm + terms implemented; gate 0"
+   }
+  },
+  {
+   "when": {
+    "key": "review-pb66"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: PASS\nfindings: none"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "result-ok-true",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-verdict-pass",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "impl-pb66",
+      "occurrence": 1
+     },
+     {
+      "key": "review-pb66",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "impl-before-review",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "impl-pb66"
+    },
+    "later": {
+     "key": "review-pb66"
+    }
+   }
+  },
+  {
+   "name": "impl-brief-pins-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "impl-pb66"
+    },
+    "source": "task",
+    "contains": [
+     "pi-bookmark#66",
+     "handoffConfirm",
+     "HANDOFF_NOT_PENDING"
+    ]
+   }
+  },
+  {
+   "name": "review-brief-asks-verdict",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "review-pb66"
+    },
+    "source": "task",
+    "contains": [
+     "VERDICT: PASS",
+     "handoffConfirm"
+    ]
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

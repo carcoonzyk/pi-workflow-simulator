@@ -1,0 +1,220 @@
+{
+ "contractVersion": 2,
+ "source": {
+  "kind": "synthetic",
+  "rationale": "Authored replay of the pi-inject smoke-5bugs construction workflow (tickets pi-inject#60 severity info whitelist, #61 pi-log-hub diagnostics): 2 parallel worker lanes via runs.all -> serial merge + full gate (no ticket close) -> fresh submap intent review. Results describe the happy-path dispatch shape (4 launches, barrier order, no model/timeoutMs params)."
+ },
+ "context": {
+  "cwd": "/mnt/tmp/pij5-cwd"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject/.pi/workflows/smoke-5bugs-inject.js",
+  "sha256": "15596b585823253dd14b4c34cdad75f3289b098430add4e410ec05348519960d"
+ },
+ "args": {
+  "runTag": "pij5-20261218",
+  "session": {
+   "project": "pi-inject",
+   "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+   "laneRoot": "/mnt/tmp/lanes",
+   "evidenceRoot": "/mnt/tmp/pij5-evidence",
+   "integrateBranch": "main",
+   "gateCmd": "npm run gate"
+  }
+ },
+ "results": [
+  {
+   "when": {
+    "key": "pij5-60-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij5-60-work",
+    "output": "DONE:\nGATE_CMD=npm run gate\nGATE_EXIT=0\nCOMMIT=bbb1111\nGUARD_RED=tests/guards/severity-whitelist.guard.test.ts: info accepted anchor\nEVIDENCE=node probe exit 0\n",
+    "outputReference": "/mnt/tmp/pij5-evidence/t60/worker.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pij5-61-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij5-61-work",
+    "output": "DONE:\nGATE_CMD=npm run gate\nGATE_EXIT=0\nCOMMIT=bbb2222\nGUARD_RED=tests/guards/diag-log-channel.guard.test.ts: no console direct write anchor\nEVIDENCE=node probe exit 0\n",
+    "outputReference": "/mnt/tmp/pij5-evidence/t61/worker.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pij5-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij5-merge",
+    "output": "MERGE: OK\nHEAD=feedface\nROLLBACK_POINT=cafe1111\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pij5-evidence/merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pij5-map-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij5-map-review-r1",
+    "output": "VERDICT: PASS\nTICKET_VERDICT pi-inject#60: PASS\nTICKET_VERDICT pi-inject#61: PASS\n",
+    "outputReference": "/mnt/tmp/pij5-evidence/map-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "count:pij5-",
+   "predicate": "launch.count@1",
+   "with": {
+    "keyPrefix": "pij5-",
+    "expected": 4
+   }
+  },
+  {
+   "name": "work60-task-has-terms",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij5-60-work"
+    },
+    "source": "task",
+    "contains": [
+     "pi-inject#60",
+     "claim",
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "work61-task-has-terms",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij5-61-work"
+    },
+    "source": "task",
+    "contains": [
+     "pi-inject#61",
+     "pi-log-hub",
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "merge-task-serial-order",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij5-merge"
+    },
+    "source": "task",
+    "contains": [
+     "lane/pij5-60 → lane/pij5-61",
+     "MERGE: OK"
+    ]
+   }
+  },
+  {
+   "name": "review-task-no-gate-rerun",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij5-map-review-r1"
+    },
+    "source": "task",
+    "notContains": [
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "before:pij5-60-work->pij5-merge",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pij5-60-work"
+    },
+    "later": {
+     "key": "pij5-merge"
+    }
+   }
+  },
+  {
+   "name": "before:pij5-map-review-r1-after-merge",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pij5-merge"
+    },
+    "later": {
+     "key": "pij5-map-review-r1"
+    }
+   }
+  },
+  {
+   "name": "result-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-status",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/status",
+    "op": "equals",
+    "expected": "DONE"
+   }
+  },
+  {
+   "name": "ticket60-verdict",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/mapReview/per/60",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ },
+ "meta": {
+  "family": "smoke5bugs-2",
+  "name": "pij5-two-bugs",
+  "title": "pi-inject 两票并行施工：#60/#61 → 合流 → 子地图意图审查"
+ }
+}

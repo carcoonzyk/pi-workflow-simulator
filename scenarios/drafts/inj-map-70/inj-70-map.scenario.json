@@ -1,0 +1,263 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "inj-map-70",
+    "name": "inj-70-map",
+    "title": "pi-inject#70 写点后移工作流 happy path 仿真"
+  },
+  "target": {
+    "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject/.pi/workflows/inj-70-map.js",
+    "sha256": "a6ae8a75314b329a1fe789a42fc17b69fc3b6746d50d095a26b3d9e5cd6cd394"
+  },
+  "args": {
+    "maxRounds": 2,
+    "phase1": [
+      {
+        "id": "72",
+        "ticket": "pi-inject#72",
+        "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+        "cwd": "/mnt/tmp/lanes/pi-inject-72",
+        "branch": "lane/72-write-point",
+        "briefPath": "/mnt/tmp/gate/pi-inject-70/briefs/72.md",
+        "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/72",
+        "reportBase": "/mnt/tmp/gate/pi-inject-70/reports/72",
+        "gate": "npm run gate"
+      }
+    ],
+    "merge72": {
+      "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+      "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+      "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/merge72",
+      "createWorktree": {
+        "path": "/mnt/tmp/lanes/pi-inject-71",
+        "branch": "lane/71-write-point"
+      }
+    },
+    "phase2": [
+      {
+        "id": "71",
+        "ticket": "pi-inject#71",
+        "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+        "cwd": "/mnt/tmp/lanes/pi-inject-71",
+        "branch": "lane/71-write-point",
+        "briefPath": "/mnt/tmp/gate/pi-inject-70/briefs/71.md",
+        "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/71",
+        "reportBase": "/mnt/tmp/gate/pi-inject-70/reports/71",
+        "gate": "npm run gate"
+      },
+      {
+        "id": "clock37",
+        "ticket": "pi-clock#37",
+        "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock",
+        "cwd": "/mnt/tmp/lanes/pi-clock-37",
+        "branch": "lane/37-write-point",
+        "briefPath": "/mnt/tmp/gate/pi-inject-70/briefs/clock37.md",
+        "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/clock37",
+        "reportBase": "/mnt/tmp/gate/pi-inject-70/reports/clock37",
+        "gate": "npm run gate"
+      },
+      {
+        "id": "bookmark86",
+        "ticket": "pi-bookmark#86",
+        "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+        "cwd": "/mnt/tmp/lanes/pi-bookmark-86",
+        "branch": "lane/86-write-point",
+        "briefPath": "/mnt/tmp/gate/pi-inject-70/briefs/bookmark86.md",
+        "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/bookmark86",
+        "reportBase": "/mnt/tmp/gate/pi-inject-70/reports/bookmark86",
+        "gate": "npm run gate"
+      },
+      {
+        "id": "lens37",
+        "ticket": "pi-lens#37",
+        "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/参考/pi-lens",
+        "cwd": "/mnt/tmp/lanes/pi-lens-37",
+        "branch": "lane/37-write-point",
+        "briefPath": "/mnt/tmp/gate/pi-inject-70/briefs/lens37.md",
+        "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/lens37",
+        "reportBase": "/mnt/tmp/gate/pi-inject-70/reports/lens37",
+        "gate": "npm run lint && npm run build && npm run test:targeted"
+      },
+      {
+        "id": "drawer117",
+        "ticket": "pi-app-drawer#117",
+        "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-app-drawer",
+        "cwd": "/mnt/tmp/lanes/pi-app-drawer-117",
+        "branch": "lane/117-write-point",
+        "briefPath": "/mnt/tmp/gate/pi-inject-70/briefs/drawer117.md",
+        "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/drawer117",
+        "reportBase": "/mnt/tmp/gate/pi-inject-70/reports/drawer117",
+        "gate": "npm run gate"
+      }
+    ],
+    "integrate": {
+      "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN",
+      "order": [
+        "71",
+        "clock37",
+        "bookmark86",
+        "lens37",
+        "drawer117"
+      ],
+      "evidenceDir": "/mnt/tmp/gate/pi-inject-70/evidence/integrate",
+      "extra": "合流顺序固定；每个 lane 对应其 repo 字段，先 git -C <repo> merge --no-ff <branch>，再核对 HEAD^{tree} == <branch>^{tree}；全部合流日志追加到 evidenceDir 下 integrate.log。"
+    },
+    "audit": {
+      "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN",
+      "reportPath": "/mnt/tmp/gate/pi-inject-70/reports/audit.md"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "72.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "#72 施工完成；提交 abc1234；门禁 rc 全 0；证据 /mnt/tmp/gate/pi-inject-70/evidence/72/gate.log"
+      }
+    },
+    {
+      "when": {
+        "key": "72.review.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "merge-72"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== INTEGRATION ===\nSTATE: OK\nPRE: 9b0bfc5\nPOST: 1111111\n=== END INTEGRATION ==="
+      }
+    },
+    {
+      "when": {
+        "key": "71.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "pi-inject#71 施工完成；门禁全绿；证据 /mnt/tmp/gate/pi-inject-70/evidence/71/gate.log"
+      }
+    },
+    {
+      "when": {
+        "key": "71.review.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "clock37.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "pi-clock#37 施工完成；门禁全绿；证据 /mnt/tmp/gate/pi-inject-70/evidence/clock37/gate.log"
+      }
+    },
+    {
+      "when": {
+        "key": "clock37.review.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "bookmark86.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "pi-bookmark#86 施工完成；门禁全绿；证据 /mnt/tmp/gate/pi-inject-70/evidence/bookmark86/gate.log"
+      }
+    },
+    {
+      "when": {
+        "key": "bookmark86.review.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "lens37.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "pi-lens#37 施工完成；门禁全绿；证据 /mnt/tmp/gate/pi-inject-70/evidence/lens37/gate.log"
+      }
+    },
+    {
+      "when": {
+        "key": "lens37.review.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "drawer117.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "pi-app-drawer#117 施工完成；门禁全绿；证据 /mnt/tmp/gate/pi-inject-70/evidence/drawer117/gate.log"
+      }
+    },
+    {
+      "when": {
+        "key": "drawer117.review.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "integrate"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== INTEGRATION ===\nSTATE: OK\nPRE: 1111111\nPOST: 2222222\n=== END INTEGRATION ==="
+      }
+    },
+    {
+      "when": {
+        "key": "audit"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "audit-once",
+      "predicate": "launch.count@1",
+      "with": {
+        "key": "audit",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject"
+  }
+}

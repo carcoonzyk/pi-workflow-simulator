@@ -1,0 +1,91 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-construction-v2.js",
+    "sha256": "30d5a7adb47c893039183d770f8a8a06db4c1310af088581b143af655f43aca8"
+  },
+  "args": {
+    "autoHandoff": true,
+    "integrationCwd": "/mnt/tmp/lanes/pb100-integration",
+    "integrationBranch": "integration/pb100-escalation",
+    "mapRef": "pi-bookmark#100",
+    "maxReviewPasses": 2,
+    "tickets": [
+      {
+        "number": 114,
+        "ref": "pi-bookmark#114",
+        "cwd": "/mnt/tmp/lanes/pb100-114",
+        "branch": "lane/pb-mech-114",
+        "baseRevision": "fb2699094747f98fc69e04deb44669c822748459",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-114/114",
+        "briefExtra": ["严格按评论14565完成子代理生命周期、#116按需回放、近3日修正版回放与交付文档。", "生产硬容量usageRatio=0.85与#112共享冷却口径保持不变。"]
+      },
+      {
+        "number": 89,
+        "ref": "pi-bookmark#89",
+        "cwd": "/mnt/tmp/lanes/pb100-89",
+        "branch": "lane/pb-mech-89",
+        "baseRevision": "fb2699094747f98fc69e04deb44669c822748459",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-89/89",
+        "briefExtra": ["严格按评论14566执行终局事故复核，不重开算法设计。", "完整session_id固定窗口逐时间戳replays，旧链无法复现且回放自身零资格。"]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": { "key": "pb100-114-worker-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-114-worker",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-114/114/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#114\nBRANCH: lane/pb-mech-114\nCOMMIT: 4444444444444444444444444444444444444444\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-114/114/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-114/114\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: lifecycle and replay delivered"
+      }
+    },
+    {
+      "when": { "key": "pb100-114-review-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-114-review",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-114/114/review-r1-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#114\nCOMMIT: 4444444444444444444444444444444444444444\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-114/114/review-r1.md\nMERGE_STATUS: DONE\nBASE_REVISION: 4444444444444444444444444444444444444444\nFINDINGS: pass and merged"
+      }
+    },
+    {
+      "when": { "key": "pb100-89-worker-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-89-worker",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-89/89/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#89\nBRANCH: lane/pb-mech-89\nCOMMIT: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-89/89/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-89/89\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: incident review delivered"
+      }
+    },
+    {
+      "when": { "key": "pb100-89-review-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-89-review",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-89/89/review-r1-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#89\nCOMMIT: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-89/89/review-r1.md\nMERGE_STATUS: DONE\nBASE_REVISION: 5555555555555555555555555555555555555555\nFINDINGS: incident resolved"
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "four-launches", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-", "expected": 4 } },
+    { "name": "first-integrated", "predicate": "result.field@1", "with": { "path": "/results/0/integratedRevision", "op": "equals", "expected": "4444444444444444444444444444444444444444" } },
+    { "name": "second-base", "predicate": "result.field@1", "with": { "path": "/results/1/baseRevision", "op": "equals", "expected": "4444444444444444444444444444444444444444" } },
+    { "name": "second-integrated", "predicate": "result.field@1", "with": { "path": "/results/1/integratedRevision", "op": "equals", "expected": "5555555555555555555555555555555555555555" } },
+    { "name": "worker-114-scope", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-114-worker-1" }, "source": "task", "contains": ["评论14565", "0.85", "按需回放"] } },
+    { "name": "review-114-handoff", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-114-review-1" }, "source": "task", "contains": ["contact_supervisor", "pi-bookmark#89", "NEXT_CWD: /mnt/tmp/lanes/pb100-89"] } },
+    { "name": "worker-89-gets-base", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-89-worker-1" }, "source": "task", "contains": ["4444444444444444444444444444444444444444", "评论14566", "事故复核"] } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-114-89-v2",
+    "title": "v2 真实 #114→#89 队列载荷与基线续接"
+  }
+}

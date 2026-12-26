@@ -1,0 +1,987 @@
+{
+ "contractVersion": 2,
+ "source": {
+  "kind": "synthetic",
+  "rationale": "Authored replay of pi-bookmark wayfinder construction workflow (pi-bookmark#1, tickets #18–#30): 5 band lanes in parallel with cross-lane dependency gates, per-ticket worker→reviewer(PASS)→serial merge, band intent reviews, final map review. Results table describes the happy path dispatch shape (44 launches, no model/timeoutMs, barrier order); it is not a verdict on code quality."
+ },
+ "context": {
+  "cwd": "/mnt/tmp/pb-workflow-cwd"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/bookmark-construction.js",
+  "sha256": "dad94dcd05a336b905d02ba0194b002e4a0a90e335caab295368c7cb2c5c4036"
+ },
+ "args": {
+  "runTag": "pb-20261218",
+  "session": {
+   "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+   "laneRoot": "/mnt/tmp/lanes",
+   "evidenceRoot": "/mnt/tmp/pi-bookmark-evidence",
+   "integrateBranch": "main",
+   "gateCmd": "npm run gate"
+  }
+ },
+ "results": [
+  {
+   "when": {
+    "key": "pb-18-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-18-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-18-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-18-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-18-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-18-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-18-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-18-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-18-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-19-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-19-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-19-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-19-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-19-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-19-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-19-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-19-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-19-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-20-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-20-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-20-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-20-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-20-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-20-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-20-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-20-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-20-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-21-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-21-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-21-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-21-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-21-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-21-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-21-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-21-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-21-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-22-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-22-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-22-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-22-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-22-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-22-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-22-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-22-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-22-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-23-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-23-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-23-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-23-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-23-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-23-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-23-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-23-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-23-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-24-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-24-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-24-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-24-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-24-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-24-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-24-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-24-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-24-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-25-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-25-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-25-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-25-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-25-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-25-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-25-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-25-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-25-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-26-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-26-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-26-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-26-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-26-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-26-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-26-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-26-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-26-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-27-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-27-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-27-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-27-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-27-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-27-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-27-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-27-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-27-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-28-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-28-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-28-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-28-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-28-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-28-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-28-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-28-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-28-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-29-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-29-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-29-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-29-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-29-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-29-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-29-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-29-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-29-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-30-work"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-30-work",
+    "output": "GATE: exit 0\nTESTS: green\nEVIDENCE: production path ok\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-30-work.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-30-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-30-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-30-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-30-merge"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-30-merge",
+    "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-30-merge.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pb-band-core-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-band-core-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-band-core-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-band-signals-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-band-signals-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-band-signals-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-band-ops-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-band-ops-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-band-ops-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-band-surface-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-band-surface-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-band-surface-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  },
+  {
+   "when": {
+    "key": "pb-map-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pb-map-review-r1",
+    "output": "VERDICT: PASS\n",
+    "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb-map-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "count:pb-",
+   "predicate": "launch.count@1",
+   "with": {
+    "keyPrefix": "pb-",
+    "expected": 44
+   }
+  },
+  {
+   "name": "review-task-no-gate-rerun",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pb-18-review-r1"
+    },
+    "source": "task",
+    "notContains": [
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "worker-task-reads-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pb-18-work"
+    },
+    "source": "task",
+    "contains": [
+     "onedev_issue",
+     "npm run gate",
+     "pi-bookmark#18"
+    ]
+   }
+  },
+  {
+   "name": "before:pb-18-work->pb-18-review-r1",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-18-work"
+    },
+    "later": {
+     "key": "pb-18-review-r1"
+    }
+   }
+  },
+  {
+   "name": "before:pb-18-review-r1->pb-18-merge",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-18-review-r1"
+    },
+    "later": {
+     "key": "pb-18-merge"
+    }
+   }
+  },
+  {
+   "name": "before:pb-18-merge->pb-19-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-18-merge"
+    },
+    "later": {
+     "key": "pb-19-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-18-merge->pb-21-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-18-merge"
+    },
+    "later": {
+     "key": "pb-21-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-18-merge->pb-24-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-18-merge"
+    },
+    "later": {
+     "key": "pb-24-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-18-merge->pb-29-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-18-merge"
+    },
+    "later": {
+     "key": "pb-29-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-19-merge->pb-20-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-19-merge"
+    },
+    "later": {
+     "key": "pb-20-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-19-merge->pb-27-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-19-merge"
+    },
+    "later": {
+     "key": "pb-27-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-21-merge->pb-22-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-21-merge"
+    },
+    "later": {
+     "key": "pb-22-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-21-merge->pb-23-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-21-merge"
+    },
+    "later": {
+     "key": "pb-23-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-21-merge->pb-28-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-21-merge"
+    },
+    "later": {
+     "key": "pb-28-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-20-merge->pb-25-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-20-merge"
+    },
+    "later": {
+     "key": "pb-25-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-24-merge->pb-25-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-24-merge"
+    },
+    "later": {
+     "key": "pb-25-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-25-merge->pb-26-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-25-merge"
+    },
+    "later": {
+     "key": "pb-26-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-26-merge->pb-30-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-26-merge"
+    },
+    "later": {
+     "key": "pb-30-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-27-merge->pb-30-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-27-merge"
+    },
+    "later": {
+     "key": "pb-30-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-28-merge->pb-30-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-28-merge"
+    },
+    "later": {
+     "key": "pb-30-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-29-merge->pb-30-work",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-29-merge"
+    },
+    "later": {
+     "key": "pb-30-work"
+    }
+   }
+  },
+  {
+   "name": "before:pb-20-merge->pb-band-core-review-r1",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-20-merge"
+    },
+    "later": {
+     "key": "pb-band-core-review-r1"
+    }
+   }
+  },
+  {
+   "name": "before:pb-23-merge->pb-band-signals-review-r1",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-23-merge"
+    },
+    "later": {
+     "key": "pb-band-signals-review-r1"
+    }
+   }
+  },
+  {
+   "name": "before:pb-26-merge->pb-band-ops-review-r1",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-26-merge"
+    },
+    "later": {
+     "key": "pb-band-ops-review-r1"
+    }
+   }
+  },
+  {
+   "name": "before:pb-28-merge->pb-band-surface-review-r1",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-28-merge"
+    },
+    "later": {
+     "key": "pb-band-surface-review-r1"
+    }
+   }
+  },
+  {
+   "name": "before:pb-30-merge->pb-map-review-r1",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pb-30-merge"
+    },
+    "later": {
+     "key": "pb-map-review-r1"
+    }
+   }
+  },
+  {
+   "name": "result-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-status",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/status",
+    "op": "equals",
+    "expected": "DONE"
+   }
+  },
+  {
+   "name": "map-verdict",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/map/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  },
+  {
+   "name": "band0-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/bands/0/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "band1-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/bands/1/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "band2-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/bands/2/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "band3-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/bands/3/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "band4-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/bands/4/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "band4-rounds",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/bands/4/rounds",
+    "op": "equals",
+    "expected": 0
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ },
+ "meta": {
+  "family": "bookmark-construction",
+  "name": "pb-construction",
+  "title": "pi-bookmark 施工：13 票流水线并行循环 lane + 串行合流"
+ }
+}

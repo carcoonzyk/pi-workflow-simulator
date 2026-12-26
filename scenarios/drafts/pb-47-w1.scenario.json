@@ -1,0 +1,158 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "governed-lane-barrier",
+  "name": "pb-47-w1",
+  "title": "pb-47-w1"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "authored replay: pi-bookmark#47 lane"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/pb-construct.js",
+  "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+ },
+ "context": {
+  "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark"
+ },
+ "args": {
+  "runTag": "pb47w1",
+  "session": {
+   "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark"
+  },
+  "lanes": [
+   {
+    "key": "A",
+    "wave": 1,
+    "ref": "pi-bookmark#47",
+    "cwd": "/mnt/tmp/lanes/pb-47A",
+    "brief": "pi-bookmark#47 施工（v2 第 ② 步：指针域探针）。直读 onedev pi-bookmark#47 票面 Work 10 条 / Done when 逐条落地：问宽随级别（轻 next_ptr {0,1}；中 +accept_ptr {0,½,1}；重 +dead_ptr {0,⅓,⅔,1}）；适用性发问时冻结进 asks；计分 = 与冻结期望的规范化匹配（dead_ptr = ❌ 集合成员；查盘不进计分）；Reflex 仲裁走现成网关 /v1/systemone choice 三候选，margin=top1−top2 ≥0.3 才判否则弃权；命令规范化复用 v1 canonical；outcome 四态 ok/unfilled(1.0)/abstained(零变化)/stale_ask(零变化+冷却)；probe_answers 表；window 输入替换 rest=recall_mech（未观察/弃权/失败 ⇒ rest=1，禁 clamp01(null)）；recall_mech=0 ⇒ D_cap +0.8 并点亮休眠行；连续 2 次全错 ⇒ 直通；D_mem ← max(0, 0.8·D_mem + (0.5 − recall_mech)) H=0.8；noul 停写置 null、detail 写 recall_mech、schema_ver=2；停写 noul 与 recall_mech 接盘必须同一 commit（原子替换）。先建可编译红测 → 最小实现转绿 → npm run gate EXIT=0 → 生产路径证据 → 留痕 → commit。独占 cwd /mnt/tmp/lanes/pb-47A，勿 push、勿改主树。"
+   }
+  ],
+  "merges": [],
+  "review": {
+   "agent": "reviewer",
+   "brief": "pi-bookmark#47 意图偏离审：核 ② 是否越界 + noul→recall_mech 原子替换 + 冻结守卫（g/T/0.5–0.75/W_FLOOR 未动）+ window 输入替换 rest 回退 1（弃权前后 window 逐位相等）+ outcome 四态；守卫先红后绿。给 VERDICT: PASS/FAIL。"
+  },
+  "rounds": 2
+ },
+ "results": [
+  {
+   "when": {
+    "key": "work-A-pb47w1"
+   },
+   "return": {
+    "ok": true,
+    "output": "ok"
+   }
+  },
+  {
+   "when": {
+    "key": "review-map-pb47w1"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: PASS"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "work-A-pb47w1",
+      "occurrence": 1
+     },
+     {
+      "key": "review-map-pb47w1",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "before-lane-review",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "work-A-pb47w1"
+    },
+    "later": {
+     "key": "review-map-pb47w1"
+    }
+   }
+  },
+  {
+   "name": "worker-task-reads-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "work-A-pb47w1"
+    },
+    "source": "task",
+    "contains": [
+     "pi-bookmark#47",
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "reviewer-task-no-gate",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "review-map-pb47w1"
+    },
+    "source": "task",
+    "notContains": [
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "result-ok-true",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-verdict-pass",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

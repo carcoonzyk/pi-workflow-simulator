@@ -1,0 +1,161 @@
+{
+ "contractVersion": 2,
+ "source": {
+  "kind": "synthetic",
+  "rationale": "Authored replay of the pi-app-drawer post-#35 intent-deviation audit dispatch (子地图 #2 内核 / #4 生态接入, 3 read-only reviewer lanes). Expectation table is evidence about dispatch shape only — 3 lanes, zero model/timeoutMs, REPORTED routing — not a reproduction of an incident and not a verdict on audit quality."
+ },
+ "context": {
+  "cwd": "/mnt/tmp/audit"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-app-drawer/.pi/workflows/pi-app-drawer-intent-audit.js",
+  "sha256": "f35bd1444b2e340b9e47b559b86ea473b0e7e5bdd53042620a95e7c47c358b57"
+ },
+ "args": {
+  "auditRoot": "/mnt/tmp/audit",
+  "drawerSha": "f8532da",
+  "auditedAt": "2026-12-12",
+  "lanes": [
+   {
+    "key": "audit-4-census",
+    "agent": "reviewer",
+    "label": "R1 census 生态接入跨仓声明面",
+    "cwd": "/mnt/tmp/audit/wt-a4census",
+    "output": "/mnt/tmp/audit/reports/audit-4-census.md",
+    "task": "角色：fresh 只读审计员（map_audit 模式）。你审的是「地图意图 vs 已落地代码」，不是单票复核。\n仓库：cwd 已绑定（pi-app-drawer detached @ f8532da），自证：git rev-parse HEAD 记入报告头。\n禁令：禁改任何仓文件；禁任何 OneDev 写操作（评论/关单/认领/建票全禁）；禁重跑全量门禁（npm run gate 禁止），只许定向 npx vitest run <file>、grep、node 探针、真机 pi -p 探针。\n判据：每条 finding 必须给「地图承诺条目 → 生产调用链落点(file:line) → 可复现命令」。源码里存在不算证据；把该接线路由删掉后守卫/断言必须红，不红即判「未接线」。\n报告：走 output 绑定路径，front-matter 照 #35 审计格式（role / review_mode: map_audit / verdict / deviation / map_ref / intent_aligned），正文表格化，findings 带 P1/P2 分级。\n\n## 任务：子地图 pi-app-drawer#4（Closed，14/14）—— R1 声明面 census（跨 8 仓）\n1) 先读票面：onedev_issue 取 pi-app-drawer#4 全文（Destination/Decisions/Notes）、#9/#11/#20，以及 14 张子票标题与验收要点。抽出「承诺给插件侧的契约条目」清单。\n2) 逐条跑 census：node /mnt/tmp/audit/census.mjs <repoRoot>（只读工具，见 /mnt/tmp/audit/README.md）；跨仓一栏用 grep 产「声明 → 生产消费者」表。\n3) 仓清单（每个都记 git rev-parse HEAD 与 git status --porcelain 是否 clean）：PLUIN 下 pi-onedev / pi-browser / pi-rust-toolkit / pi-ts-toolkit / pi-log-hub / pi-workflow-simulator / pi-vault-rust；pi-lens 与 pi-subagents 的真实仓不在 PLUIN 下，自行定位（参考 /absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/参考/）。\n4) 并入 pi-app-drawer#23 的跨仓承诺一并核：#26 屏蔽 subagent_launch、pi-subagents#4 清空 SUBAGENTS_APP_TOOLS、agents/*.md 的 excludeTools 黑名单 + advertise、APPEND_SYSTEM.md 顶层 app_drawer 出口规则 —— 这些消费者都在别的仓，框架侧绿了也不算。\n5) 输出：每仓一张表 {承诺条目 → 插件侧声明落点(file:line) → 生产消费者(file:line) → 判定}；缺口分 A 真断链 / B 只有测试在养 / C 无法验证（点名为什么）。末尾 verdict。"
+   },
+   {
+    "key": "audit-4-intent",
+    "agent": "reviewer",
+    "label": "R2 意图到行为证据复核",
+    "cwd": "/mnt/tmp/audit/wt-a4intent",
+    "output": "/mnt/tmp/audit/reports/audit-4-intent.md",
+    "task": "角色：fresh 只读审计员（map_audit 模式）。你审的是「地图意图 vs 已落地代码」，不是单票复核。\n仓库：cwd 已绑定（pi-app-drawer detached @ f8532da），自证：git rev-parse HEAD 记入报告头。\n禁令：禁改任何仓文件；禁任何 OneDev 写操作（评论/关单/认领/建票全禁）；禁重跑全量门禁（npm run gate 禁止），只许定向 npx vitest run <file>、grep、node 探针、真机 pi -p 探针。\n判据：每条 finding 必须给「地图承诺条目 → 生产调用链落点(file:line) → 可复现命令」。源码里存在不算证据；把该接线路由删掉后守卫/断言必须红，不红即判「未接线」。\n报告：走 output 绑定路径，front-matter 照 #35 审计格式（role / review_mode: map_audit / verdict / deviation / map_ref / intent_aligned），正文表格化，findings 带 P1/P2 分级。\n\n## 任务：子地图 pi-app-drawer#4 —— R2 意图→行为审计（不要做字段 census，那归 audit-4-census）\n读 #4 Destination 与 #9/#11/#20 决策，把 14 张子票的验收声称逐条转成**生产路径可执行证据**：\n- 顶层工具面仍为 read / write / codemode / subagent + app_drawer：真机 pi -p 抓 toolsSha 与工具名列表，跨轮逐字节恒等。\n- 整站提示词字节数（声称 19888→10447，-47%）与 <available_skills> 条目数（声称 13→2）的**现值**，给量法。\n- 8 个插件确实上架抽屉：真机 app_drawer(list) 与 app_drawer(search) 逐个命中，不得只信 package.json。\n- mustReadRules 真进载荷且 block_once 生效：有 rules 的 App，open 返回 acked:false + ackDeferred 并点名下一步。\n- 动态 MCP：.d/ 片段装配与 <mcp_servers> 屏蔽在生产路径生效（不是只在测试里）。\n- Wave C 全局切换：APPEND_SYSTEM.md / agents/*.md / settings.json / pi-app-drawer.json 的实况与声称一致。\n输出：逐条 {声称 → 现值 → 实测命令与输出摘要 → 一致/偏离}；偏离给最小复现步骤。末尾 verdict。"
+   },
+   {
+    "key": "audit-2-contract",
+    "agent": "reviewer",
+    "label": "R1 内核老契约存活审查",
+    "cwd": "/mnt/tmp/audit/wt-a2contract",
+    "output": "/mnt/tmp/audit/reports/audit-2-contract.md",
+    "task": "角色：fresh 只读审计员（map_audit 模式）。你审的是「地图意图 vs 已落地代码」，不是单票复核。\n仓库：cwd 已绑定（pi-app-drawer detached @ f8532da），自证：git rev-parse HEAD 记入报告头。\n禁令：禁改任何仓文件；禁任何 OneDev 写操作（评论/关单/认领/建票全禁）；禁重跑全量门禁（npm run gate 禁止），只许定向 npx vitest run <file>、grep、node 探针、真机 pi -p 探针。\n判据：每条 finding 必须给「地图承诺条目 → 生产调用链落点(file:line) → 可复现命令」。源码里存在不算证据；把该接线路由删掉后守卫/断言必须红，不红即判「未接线」。\n报告：走 output 绑定路径，front-matter 照 #35 审计格式（role / review_mode: map_audit / verdict / deviation / map_ref / intent_aligned），正文表格化，findings 带 P1/P2 分级。\n\n## 任务：子地图 pi-app-drawer#2（Closed，11/11）—— 内核契约存活审查\n背景：#35 已把 src/ 重写过一遍（main f8532da），而 #35 的审计只审了 #35 自己的承诺，**没审它继承的老契约**。老契约在今天这棵树上还有没有生产消费者，是本票要回答的问题。\n1) 读 #2 全文 + #5/#6/#7/#8/#10/#14–#19 原文，抽出内核契约清单。\n2) 逐条验存活（census.mjs 打底 + grep 反证 + 定向 vitest）：\n   Manifest 13 字段（尤其 alts / schemaVersion / sourcePlugin / source）、guardPolicy 三态（soft_inject 是否真被生产走过一次）、mustReadRules 分块 ≤3500 汉字 + ttl:1 注入、block_once 状态机与 ack、/tree 重建与 compact 保留、prepareLoadout.hiddenDeclarations 兜底、config loader 用户最高优 + .d/*.json 片段 + staleConfig、BM25F 与 SearchReranker 槽（是否零实现）、bridge Symbol.for + bySession 隔离、「缺抽屉直报错、不退回改写前缀」。\n3) 对每条判「存活 / 半接线（声明有、生产无读者或只写不读）/ 已死（死代码）」，半接线与已死给 P1/P2 分级与最小修复方向。\n输出：{契约条目 → 声明落点 → 生产消费者 → 判定} 表 + 死代码/半接线清单 + verdict。"
+   }
+  ]
+ },
+ "results": [
+  {
+   "when": {
+    "key": "audit-4-census"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-a4census",
+    "output": "审计报告已落盘（模拟回放占位）",
+    "outputReference": "/mnt/tmp/audit/reports/audit-4-census.md"
+   }
+  },
+  {
+   "when": {
+    "key": "audit-4-intent"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-a4intent",
+    "output": "审计报告已落盘（模拟回放占位）",
+    "outputReference": "/mnt/tmp/audit/reports/audit-4-intent.md"
+   }
+  },
+  {
+   "when": {
+    "key": "audit-2-contract"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-a2contract",
+    "output": "审计报告已落盘（模拟回放占位）",
+    "outputReference": "/mnt/tmp/audit/reports/audit-2-contract.md"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "one-lane-audit-4-census",
+   "predicate": "launch.count@1",
+   "with": {
+    "keyPrefix": "audit-4-census",
+    "expected": 1
+   }
+  },
+  {
+   "name": "one-lane-audit-4-intent",
+   "predicate": "launch.count@1",
+   "with": {
+    "keyPrefix": "audit-4-intent",
+    "expected": 1
+   }
+  },
+  {
+   "name": "one-lane-audit-2-contract",
+   "predicate": "launch.count@1",
+   "with": {
+    "keyPrefix": "audit-2-contract",
+    "expected": 1
+   }
+  },
+  {
+   "name": "no-model-or-timeout",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "status-0",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/0/status",
+    "op": "equals",
+    "expected": "REPORTED"
+   }
+  },
+  {
+   "name": "status-1",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/1/status",
+    "op": "equals",
+    "expected": "REPORTED"
+   }
+  },
+  {
+   "name": "status-2",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/2/status",
+    "op": "equals",
+    "expected": "REPORTED"
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ },
+ "meta": {
+  "family": "pi-app-drawer-audit",
+  "name": "map35-closed-20261212",
+  "title": "意图偏离审计：#2 内核 + #4 生态接入 三 lane 只读并行"
+ }
+}

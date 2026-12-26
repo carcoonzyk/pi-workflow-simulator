@@ -1,0 +1,155 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "round-loop-gating",
+  "name": "pb83-badge-fail-repair-pass",
+  "title": "pi-bookmark#83 badge loop: review FAIL, repair, re-review PASS"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "authored replay: pb83 badge loop pb83-badge-fail-repair-pass"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/pb-83-badge-loop.js",
+  "sha256": "0c95d3ea404e4f89a4f6c548b691312132e44ebfb3bd98e3200c921810fe9710"
+ },
+ "context": {
+  "cwd": "/mnt/tmp/lanes/pi-bookmark-83"
+ },
+ "args": {
+  "runTag": "pb83",
+  "laneCwd": "/mnt/tmp/lanes/pi-bookmark-83",
+  "rounds": 2
+ },
+ "results": [
+  {
+   "when": {
+    "key": "impl-pb83"
+   },
+   "return": {
+    "ok": true,
+    "output": "3-cell badge done; docs not synced"
+   }
+  },
+  {
+   "when": {
+    "key": "review-pb83"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: FAIL\nblocker: docs 仍写 4 格 ▁▄▆█（docs/agents/bookmark.md:1）"
+   }
+  },
+  {
+   "when": {
+    "key": "repair-r1-pb83"
+   },
+   "return": {
+    "ok": true,
+    "output": "docs synced; gate 0"
+   }
+  },
+  {
+   "when": {
+    "key": "review-r1-pb83"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: PASS\nfindings: none"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "result-ok-true",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-verdict-pass",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "impl-pb83",
+      "occurrence": 1
+     },
+     {
+      "key": "review-pb83",
+      "occurrence": 1
+     },
+     {
+      "key": "repair-r1-pb83",
+      "occurrence": 1
+     },
+     {
+      "key": "review-r1-pb83",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "review-before-repair",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "review-pb83"
+    },
+    "later": {
+     "key": "repair-r1-pb83"
+    }
+   }
+  },
+  {
+   "name": "repair-carries-reviewer-defects",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "repair-r1-pb83"
+    },
+    "source": "task",
+    "contains": [
+     "VERDICT: FAIL",
+     "docs/agents/bookmark.md:1"
+    ]
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

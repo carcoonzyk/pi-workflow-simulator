@@ -1,0 +1,89 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-construction-v2.js",
+    "sha256": "30d5a7adb47c893039183d770f8a8a06db4c1310af088581b143af655f43aca8"
+  },
+  "args": {
+    "autoHandoff": true,
+    "integrationCwd": "/mnt/tmp/lanes/pb100-integration",
+    "integrationBranch": "integration/pb100-escalation",
+    "mapRef": "pi-bookmark#100",
+    "maxReviewPasses": 2,
+    "tickets": [
+      {
+        "number": 113,
+        "ref": "pi-bookmark#113",
+        "cwd": "/mnt/tmp/lanes/pb100-113",
+        "branch": "lane/pb-mech-113",
+        "baseRevision": "46a7727ac2c31dd0ec66520c2976934913cf9954",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-113/113"
+      },
+      {
+        "number": 114,
+        "ref": "pi-bookmark#114",
+        "cwd": "/mnt/tmp/lanes/pb100-114",
+        "branch": "lane/pb-mech-114",
+        "baseRevision": "46a7727ac2c31dd0ec66520c2976934913cf9954",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-114/114"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": { "key": "pb100-113-worker-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-113-worker",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#113\nBRANCH: lane/pb-mech-113\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-113/113\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: retired"
+      }
+    },
+    {
+      "when": { "key": "pb100-113-review-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-113-review",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/review-r1-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#113\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/review-r1.md\nMERGE_STATUS: DONE\nBASE_REVISION: 4444444444444444444444444444444444444444\nFINDINGS: pass and merged"
+      }
+    },
+    {
+      "when": { "key": "pb100-114-worker-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-114-worker",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-114/114/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#114\nBRANCH: lane/pb-mech-114\nCOMMIT: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-114/114/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-114/114\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: delivered"
+      }
+    },
+    {
+      "when": { "key": "pb100-114-review-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-114-review",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-114/114/review-r1-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#114\nCOMMIT: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-114/114/review-r1.md\nMERGE_STATUS: DONE\nBASE_REVISION: 6666666666666666666666666666666666666666\nFINDINGS: pass and merged"
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "four-launches", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-", "expected": 4 } },
+    { "name": "first-integrated", "predicate": "result.field@1", "with": { "path": "/results/0/integratedRevision", "op": "equals", "expected": "4444444444444444444444444444444444444444" } },
+    { "name": "second-ok", "predicate": "result.field@1", "with": { "path": "/results/1/ok", "op": "equals", "expected": true } },
+    { "name": "second-base-propagated", "predicate": "result.field@1", "with": { "path": "/results/1/baseRevision", "op": "equals", "expected": "4444444444444444444444444444444444444444" } },
+    { "name": "second-integrated", "predicate": "result.field@1", "with": { "path": "/results/1/integratedRevision", "op": "equals", "expected": "6666666666666666666666666666666666666666" } },
+    { "name": "next-worker-gets-base", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-114-worker-1" }, "source": "task", "contains": ["4444444444444444444444444444444444444444", "pi-bookmark#114"] } },
+    { "name": "reviewer-requests-handoff", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-113-review-1" }, "source": "task", "contains": ["contact_supervisor", "pi-bookmark#114", "MERGE_STATUS", "BASE_REVISION"] } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-queue-v2",
+    "title": "多票队列自动合流回执与下一票基线传递"
+  }
+}

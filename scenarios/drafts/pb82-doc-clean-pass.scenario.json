@@ -1,0 +1,144 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "round-loop-gating",
+  "name": "pb82-doc-clean-pass",
+  "title": "pi-bookmark#82 doc loop: impl then review PASS"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "authored replay: pb82 doc loop pb82-doc-clean-pass"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/pb-82-doc-loop.js",
+  "sha256": "02cd996911c519e92d7836021f337b7e954eca8b444e3b1620057b2869966955"
+ },
+ "context": {
+  "cwd": "/mnt/tmp/lanes/pi-bookmark-82"
+ },
+ "args": {
+  "runTag": "pb82",
+  "laneCwd": "/mnt/tmp/lanes/pi-bookmark-82",
+  "rounds": 2
+ },
+ "results": [
+  {
+   "when": {
+    "key": "impl-pb82"
+   },
+   "return": {
+    "ok": true,
+    "output": "docs clause + guard test; gate 0"
+   }
+  },
+  {
+   "when": {
+    "key": "review-pb82"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: PASS\nfindings: none"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "result-ok-true",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-verdict-pass",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "impl-pb82",
+      "occurrence": 1
+     },
+     {
+      "key": "review-pb82",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "impl-before-review",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "impl-pb82"
+    },
+    "later": {
+     "key": "review-pb82"
+    }
+   }
+  },
+  {
+   "name": "impl-brief-pins-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "impl-pb82"
+    },
+    "source": "task",
+    "contains": [
+     "pi-bookmark#82",
+     "docs/agents/bookmark.md",
+     "逐字"
+    ]
+   }
+  },
+  {
+   "name": "review-brief-asks-verdict",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "review-pb82"
+    },
+    "source": "task",
+    "contains": [
+     "VERDICT: PASS",
+     "第一次工具调用"
+    ]
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

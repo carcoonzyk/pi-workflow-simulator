@@ -1,0 +1,59 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-construction-v2.js",
+    "sha256": "30d5a7adb47c893039183d770f8a8a06db4c1310af088581b143af655f43aca8"
+  },
+  "args": {
+    "autoHandoff": true,
+    "integrationCwd": "/mnt/tmp/lanes/pb100-integration",
+    "integrationBranch": "integration/pb100-escalation",
+    "mapRef": "pi-bookmark#100",
+    "maxReviewPasses": 2,
+    "tickets": [{
+      "number": 89,
+      "ref": "pi-bookmark#89",
+      "cwd": "/mnt/tmp/lanes/pb100-89",
+      "branch": "lane/pb-mech-89",
+      "baseRevision": "a4c2b75c3b95d722f0b4a5890895ac8fe35263d9",
+      "evidenceDir": "/mnt/tmp/pb100-construction/wave-89/89",
+      "briefExtra": ["严格按评论14566执行终局事故复核，不重开算法设计。", "完整session_id固定窗口逐时间戳replays，旧链无法复现且回放自身零资格。"]
+    }]
+  },
+  "results": [
+    {
+      "when": { "key": "pb100-89-worker-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-89-worker",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-89/89/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#89\nBRANCH: lane/pb-mech-89\nCOMMIT: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-89/89/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-89/89\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: incident review delivered"
+      }
+    },
+    {
+      "when": { "key": "pb100-89-review-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-v2-89-review",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-89/89/review-r1-result.md",
+        "output": "VERDICT: PASS\n- TICKET: pi-bookmark#89（终局事故复核）\n- COMMIT: `5555555555555555555555555555555555555555`\n- REPORT_PATH: `/mnt/tmp/pb100-construction/wave-89/89/review-r1.md`\n- MERGE_STATUS: DONE\n- BASE_REVISION: `5555555555555555555555555555555555555555`\nFINDINGS: incident resolved"
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "two-launches", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-", "expected": 2 } },
+    { "name": "integrated", "predicate": "result.field@1", "with": { "path": "/results/0/integratedRevision", "op": "equals", "expected": "5555555555555555555555555555555555555555" } },
+    { "name": "worker-scope", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-89-worker-1" }, "source": "task", "contains": ["a4c2b75c3b95d722f0b4a5890895ac8fe35263d9", "评论14566", "事故复核", "回放自身零资格"] } },
+    { "name": "review-terminal-handoff", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-89-review-1" }, "source": "task", "contains": ["contact_supervisor", "NEXT_TICKET: NONE", "pi-bookmark#89"] } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-89-v2",
+    "title": "修复后 v2 的 #89 终局事故复核与合流"
+  }
+}

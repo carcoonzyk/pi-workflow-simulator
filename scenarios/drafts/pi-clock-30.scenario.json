@@ -1,0 +1,158 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "governed-lane-barrier",
+  "name": "pi-clock-30",
+  "title": "pi-clock-30"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "authored replay: pi-clock-30"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock/.pi/workflows/pi-clock-construct.js",
+  "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+ },
+ "context": {
+  "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock"
+ },
+ "args": {
+  "runTag": "clk30-w1",
+  "session": {
+   "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock"
+  },
+  "lanes": [
+   {
+    "key": "A",
+    "wave": 1,
+    "ref": "pi-clock#30",
+    "cwd": "/mnt/tmp/lanes/clk-B",
+    "brief": "pi-clock#30 施工：撤 wake 参数链。直读 onedev pi-clock#30 票面 Work 5 条：删 normalizeWake、SetRemindInput/RemindRecord/SetReceiptOk 的 wake 与 store/persist/tools 的 wake 读写、description 段；buildRemindInjectRequest 固定带 wake:true；测试改「到点注入请求 wake===true」并同步 census；docs 与 description 改为固定 wake:true（是否真起一轮由 pi-inject 判 idle）。完成后 npm run gate 全量门禁 + 生产路径证据，并写工单留痕评论。独占 cwd /mnt/tmp/lanes/clk-B，勿 push、勿改主树。"
+   }
+  ],
+  "merges": [],
+  "review": {
+   "agent": "reviewer",
+   "brief": "pi-clock#30 意图偏离审查：核 wake 参数链四层删净（schema/record/persist/回执）、注入请求固定 wake===true、文档一句到位、守卫在档。"
+  },
+  "rounds": 2
+ },
+ "results": [
+  {
+   "when": {
+    "key": "work-A-clk30-w1"
+   },
+   "return": {
+    "ok": true,
+    "output": "ok"
+   }
+  },
+  {
+   "when": {
+    "key": "review-map-clk30-w1"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: PASS"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "work-A-clk30-w1",
+      "occurrence": 1
+     },
+     {
+      "key": "review-map-clk30-w1",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "before-lane-review",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "work-A-clk30-w1"
+    },
+    "later": {
+     "key": "review-map-clk30-w1"
+    }
+   }
+  },
+  {
+   "name": "worker-task-reads-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "work-A-clk30-w1"
+    },
+    "source": "task",
+    "contains": [
+     "pi-clock#30",
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "reviewer-task-no-gate",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "review-map-clk30-w1"
+    },
+    "source": "task",
+    "notContains": [
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "result-ok-true",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-verdict-pass",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

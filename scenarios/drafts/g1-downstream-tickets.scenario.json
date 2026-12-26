@@ -1,0 +1,136 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "governed-lane-barrier",
+  "name": "g1-downstream-tickets",
+  "title": "G1 父票 pi-inject#69 下游四插件开票并行派发"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "replay of G1 downstream ticket fanout: four debuggers each open a child ticket with parentRef pi-inject#69"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject/.pi/workflows/g1-downstream-tickets.js",
+  "sha256": "94d65379045fc47d452d4900a4a222d39c461d6787db019315ed90b8c0b5d3f8"
+ },
+ "context": {
+  "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject"
+ },
+ "args": {},
+ "results": [
+  {
+   "when": {
+    "key": "g1-clock"
+   },
+   "return": {
+    "ok": true,
+    "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+   }
+  },
+  {
+   "when": {
+    "key": "g1-bookmark"
+   },
+   "return": {
+    "ok": true,
+    "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+   }
+  },
+  {
+   "when": {
+    "key": "g1-lens"
+   },
+   "return": {
+    "ok": true,
+    "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+   }
+  },
+  {
+   "when": {
+    "key": "g1-drawer"
+   },
+   "return": {
+    "ok": true,
+    "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "g1-clock",
+      "occurrence": 1
+     },
+     {
+      "key": "g1-bookmark",
+      "occurrence": 1
+     },
+     {
+      "key": "g1-lens",
+      "occurrence": 1
+     },
+     {
+      "key": "g1-drawer",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "task-cites-parent",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "g1-bookmark"
+    },
+    "source": "task",
+    "contains": [
+     "pi-inject#69",
+     "entryId",
+     "session_tree"
+    ]
+   }
+  },
+  {
+   "name": "task-lens-bridge",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "g1-lens"
+    },
+    "source": "task",
+    "contains": [
+     "pi-lens",
+     "session_tree"
+    ]
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

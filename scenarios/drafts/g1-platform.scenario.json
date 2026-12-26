@@ -1,0 +1,111 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "governed-lane-barrier",
+  "name": "g1-platform-loop",
+  "title": "pi-inject#69 独立 worker/reviewer 循环"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "G1 lane worker-reviewer loop first-round PASS replay"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject/.pi/workflows/g1-lane-platform.js",
+  "sha256": "40a6cb759213212bac2324b1db13dc981799e84a995cb416f56bfd69fad40cbf"
+ },
+ "context": {
+  "cwd": "/mnt/tmp/lanes/g1-platform"
+ },
+ "args": {},
+ "results": [
+  {
+   "when": {
+    "key": "worker-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "sim-worker-1",
+    "output": "G1_WORKER {\"ticket\":\"pi-inject#69\",\"round\":1,\"headCommit\":\"deadbeef\"}"
+   }
+  },
+  {
+   "when": {
+    "key": "review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "sim-review-1",
+    "output": "G1_REVIEW {\"verdict\":\"PASS\",\"defects\":[]}"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "worker-r1",
+      "occurrence": 1
+     },
+     {
+      "key": "review-r1",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "worker-reads-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "worker-r1"
+    },
+    "source": "task",
+    "contains": [
+     "onedev_issue",
+     "书面语"
+    ]
+   }
+  },
+  {
+   "name": "reviewer-reads-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "review-r1"
+    },
+    "source": "task",
+    "contains": [
+     "onedev_issue",
+     "G1_REVIEW"
+    ]
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

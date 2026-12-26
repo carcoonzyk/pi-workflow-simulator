@@ -1,0 +1,229 @@
+{
+ "contractVersion": 2,
+ "source": {
+  "kind": "incident",
+  "issues": [
+   "pi-inject#60",
+   "pi-inject#61",
+   "pi-inject#62",
+   "pi-inject#63"
+  ],
+  "note": "Second halt on pi-inject: repair lane returned {\"status\":\"partial\"} without ABORT line and without the #60 guard-observation migration or a full gate run, so the workflow accepted it as success; and the untracked host fixture .pi/ collided with biome check ./husky pre-commit. Round-3 workflow adds a strict completion declaration (first line DONE: + GATE_EXIT=0), requires complete per-ticket TICKET_VERDICTs, and runs with fixtures relocated out of the repo."
+ },
+ "context": {
+  "cwd": "/mnt/tmp/pij3-cwd"
+ },
+ "target": {
+  "path": "/mnt/tmp/workflows/pij/smoke-5bugs-inject-round3.js",
+  "sha256": "300cba47b32e1b4033cea6a3bb4d41f60fdee9e10b78a958f46b798f42f047d0"
+ },
+ "args": {
+  "runTag": "pij3-20261218",
+  "session": {
+   "project": "pi-inject",
+   "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+   "laneRoot": "/mnt/tmp/lanes",
+   "evidenceRoot": "/mnt/tmp/pij3-evidence",
+   "integrateBranch": "main",
+   "gateCmd": "npm run gate",
+   "piLogHub": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-log-hub"
+  }
+ },
+ "results": [
+  {
+   "when": {
+    "key": "pij3-repair-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij3-repair-r1",
+    "output": "DONE:\nGATE_EXIT=0\nCOMMITS=9999abc\nGUARD_RED=tests/severity-whitelist.guard.test.ts:117 illegal severity emits exactly one diag (warns()[0] names severity)\nEVIDENCE=npm run gate exit 0; tests 156/156 pass\n",
+    "outputReference": "/mnt/tmp/pij3-evidence/repair-r1.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pij3-merge-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij3-merge-r1",
+    "output": "MERGE: OK\nHEAD=0ddba11\nROLLBACK_POINT=9ff3846\nGATE_EXIT=0\nNPM_CI_EXIT=0\n",
+    "outputReference": "/mnt/tmp/pij3-evidence/merge-r1.md"
+   }
+  },
+  {
+   "when": {
+    "key": "pij3-map-review-r1"
+   },
+   "return": {
+    "ok": true,
+    "runId": "run-pij3-map-review-r1",
+    "output": "VERDICT: PASS\nTICKET_VERDICT pi-inject#60: PASS\nTICKET_VERDICT pi-inject#61: PASS\nTICKET_VERDICT pi-inject#62: PASS\n",
+    "outputReference": "/mnt/tmp/pij3-evidence/map-review-r1.md",
+    "structuredOutput": {
+     "verdict": "PASS"
+    }
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "count:pij3-",
+   "predicate": "launch.count@1",
+   "with": {
+    "keyPrefix": "pij3-",
+    "expected": 3
+   }
+  },
+  {
+   "name": "repair-task-demands-completion-declaration",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij3-repair-r1"
+    },
+    "source": "task",
+    "contains": [
+     "captureDiag",
+     "GATE_EXIT",
+     "DONE:",
+     "ABORT",
+     "warns()"
+    ]
+   }
+  },
+  {
+   "name": "merge-task-root-ci",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij3-merge-r1"
+    },
+    "source": "task",
+    "contains": [
+     "npm ci",
+     "MERGE: OK",
+     "NPM_CI_EXIT"
+    ]
+   }
+  },
+  {
+   "name": "review-task-no-gate-rerun",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij3-map-review-r1"
+    },
+    "source": "task",
+    "notContains": [
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "review-task-covers-three-tickets",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "pij3-map-review-r1"
+    },
+    "source": "task",
+    "contains": [
+     "pi-inject#60",
+     "pi-inject#61",
+     "pi-inject#62",
+     "TICKET_VERDICT"
+    ]
+   }
+  },
+  {
+   "name": "before:repair->merge",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pij3-repair-r1"
+    },
+    "later": {
+     "key": "pij3-merge-r1"
+    }
+   }
+  },
+  {
+   "name": "before:merge->review",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "pij3-merge-r1"
+    },
+    "later": {
+     "key": "pij3-map-review-r1"
+    }
+   }
+  },
+  {
+   "name": "result-ok",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-status",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/status",
+    "op": "equals",
+    "expected": "DONE"
+   }
+  },
+  {
+   "name": "all-three-ticket-verdicts",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/result/per/60",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  },
+  {
+   "name": "ticket62-verdict",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/result/per/62",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ },
+ "meta": {
+  "family": "smoke5bugs-2",
+  "name": "pij5-round3-closeout",
+  "title": "pi-inject 第三轮收口：守卫观察面迁移 + 严格完工声明 + 根合流 npm ci + 三票审查"
+ }
+}

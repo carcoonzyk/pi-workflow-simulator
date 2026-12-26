@@ -1,0 +1,158 @@
+{
+ "contractVersion": 2,
+ "meta": {
+  "family": "governed-lane-barrier",
+  "name": "pi-clock-31",
+  "title": "pi-clock-31"
+ },
+ "source": {
+  "kind": "synthetic",
+  "rationale": "authored replay: pi-clock-31"
+ },
+ "target": {
+  "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock/.pi/workflows/pi-clock-construct.js",
+  "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+ },
+ "context": {
+  "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock"
+ },
+ "args": {
+  "runTag": "clk31-w1",
+  "session": {
+   "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-clock"
+  },
+  "lanes": [
+   {
+    "key": "A",
+    "wave": 1,
+    "ref": "pi-clock#31",
+    "cwd": "/mnt/tmp/lanes/clk-C",
+    "brief": "pi-clock#31 施工：真定时器（30s 钟摆）+ 删轮次轴 + 过期提示。直读 onedev pi-clock#31 票面 Work 5 条：会话有在挂提醒才 arm 30s setInterval、无提醒 clear；删 repeat.everyTurns/when/2 轮下限/tick 计数/lastRingTurn 与 #26 轮次轴 guard；session_start hydrate 时 dueAt<=now 且未响过 → 过期清单，下次用户输入注入一次 ⟦a:clock-expired⟧ ⏰ 已过期 3 小时 12 分 · 吃药（原定 2026-12-19 14:40）⟦/a:clock-expired⟧（severity warning · ttl 1 · 注入后除名）；文档与 description 同步；到点经 deliverRemindBatch(wake:true) → pi-inject 判 idle。完成后 npm run gate 全量门禁 + 生产路径证据，并写工单留痕评论。独占 cwd /mnt/tmp/lanes/clk-C，勿 push、勿改主树。"
+   }
+  ],
+  "merges": [],
+  "review": {
+   "agent": "reviewer",
+   "brief": "pi-clock#31 意图偏离审查：核 30s 钟摆起停（无提醒 0 timer）、轮次轴全仓零命中、过期块 golden 且只提一次、wake 路不变。"
+  },
+  "rounds": 2
+ },
+ "results": [
+  {
+   "when": {
+    "key": "work-A-clk31-w1"
+   },
+   "return": {
+    "ok": true,
+    "output": "ok"
+   }
+  },
+  {
+   "when": {
+    "key": "review-map-clk31-w1"
+   },
+   "return": {
+    "ok": true,
+    "output": "VERDICT: PASS"
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "run-completed",
+   "predicate": "run.execution@1",
+   "with": {
+    "outcome": "completed",
+    "error": "absent",
+    "value": "exists"
+   }
+  },
+  {
+   "name": "dispatch-shape",
+   "predicate": "dispatch.shape@1",
+   "with": {
+    "task": "non-empty-string",
+    "forbidParams": [
+     "model",
+     "timeoutMs"
+    ]
+   }
+  },
+  {
+   "name": "launch-sequence",
+   "predicate": "launch.sequence@1",
+   "with": {
+    "expected": [
+     {
+      "key": "work-A-clk31-w1",
+      "occurrence": 1
+     },
+     {
+      "key": "review-map-clk31-w1",
+      "occurrence": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "before-lane-review",
+   "predicate": "launch.before@1",
+   "with": {
+    "earlier": {
+     "key": "work-A-clk31-w1"
+    },
+    "later": {
+     "key": "review-map-clk31-w1"
+    }
+   }
+  },
+  {
+   "name": "worker-task-reads-ticket",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "work-A-clk31-w1"
+    },
+    "source": "task",
+    "contains": [
+     "pi-clock#31",
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "reviewer-task-no-gate",
+   "predicate": "launch.text@1",
+   "with": {
+    "selector": {
+     "key": "review-map-clk31-w1"
+    },
+    "source": "task",
+    "notContains": [
+     "npm run gate"
+    ]
+   }
+  },
+  {
+   "name": "result-ok-true",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/ok",
+    "op": "equals",
+    "expected": true
+   }
+  },
+  {
+   "name": "result-verdict-pass",
+   "predicate": "result.field@1",
+   "with": {
+    "path": "/verdict",
+    "op": "equals",
+    "expected": "PASS"
+   }
+  }
+ ],
+ "expect": {
+  "verdict": "PASS"
+ }
+}

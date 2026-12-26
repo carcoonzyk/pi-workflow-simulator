@@ -1,0 +1,112 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-research.js",
+    "sha256": "564d1d207fc43b258a5a9fbc20aa2a414dea70d4a12fa5a5b10aa124f3d62956"
+  },
+  "args": {
+    "tickets": [
+      { "number": 101, "ref": "pi-bookmark#101", "title": "移除决策模型会影响哪些探针、配置与升档契约？", "cwd": "/mnt/tmp/lanes/pb100-101", "branch": "research/pb100-101", "reportPath": "/mnt/tmp/lanes/pb100-101/evidence/wayfinder/pi-bookmark-100/pi-bookmark-101.md" },
+      { "number": 102, "ref": "pi-bookmark#102", "title": "初始闸报错如何沿修复闸与信号账本放大为快速升档？", "cwd": "/mnt/tmp/lanes/pb100-102", "branch": "research/pb100-102", "reportPath": "/mnt/tmp/lanes/pb100-102/evidence/wayfinder/pi-bookmark-100/pi-bookmark-102.md" },
+      { "number": 103, "ref": "pi-bookmark#103", "title": "机制联动与 loop、轮询、诊断工具在哪里共享或误认信号？", "cwd": "/mnt/tmp/lanes/pb100-103", "branch": "research/pb100-103", "reportPath": "/mnt/tmp/lanes/pb100-103/evidence/wayfinder/pi-bookmark-100/pi-bookmark-103.md" },
+      { "number": 106, "ref": "pi-bookmark#106", "title": "回放近 3 日会话：真实升档风险与控制面噪声各占多少？", "cwd": "/mnt/tmp/lanes/pb100-106", "branch": "research/pb100-106", "reportPath": "/mnt/tmp/lanes/pb100-106/evidence/wayfinder/pi-bookmark-100/pi-bookmark-106.md" }
+    ]
+  },
+  "controls": [
+    {
+      "afterStarted": [
+        "pb100-101",
+        "pb100-102",
+        "pb100-103",
+        "pb100-106"
+      ],
+      "resolve": "pb100-101"
+    },
+    {
+      "afterStarted": [
+        "pb100-101",
+        "pb100-102",
+        "pb100-103",
+        "pb100-106"
+      ],
+      "resolve": "pb100-102"
+    },
+    {
+      "afterStarted": [
+        "pb100-101",
+        "pb100-102",
+        "pb100-103",
+        "pb100-106"
+      ],
+      "resolve": "pb100-103"
+    },
+    {
+      "afterStarted": [
+        "pb100-101",
+        "pb100-102",
+        "pb100-103",
+        "pb100-106"
+      ],
+      "resolve": "pb100-106"
+    }
+  ],
+  "results": [
+    {
+      "when": { "key": "pb100-101" },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-101",
+        "outputReference": "/mnt/tmp/pb100-research/101-result.json",
+        "structuredOutput": { "status": "done", "ticket": "pi-bookmark#101", "branch": "research/pb100-101", "commit": "1111111111111111111111111111111111111111", "reportPath": "/mnt/tmp/lanes/pb100-101/evidence/wayfinder/pi-bookmark-100/pi-bookmark-101.md", "summary": "model dependency inventory", "evidence": ["file:src/signals/decider.ts:1"], "openQuestions": [] }
+      }
+    },
+    {
+      "when": { "key": "pb100-102" },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-102",
+        "outputReference": "/mnt/tmp/pb100-research/102-result.json",
+        "structuredOutput": { "status": "done", "ticket": "pi-bookmark#102", "branch": "research/pb100-102", "commit": "2222222222222222222222222222222222222222", "reportPath": "/mnt/tmp/lanes/pb100-102/evidence/wayfinder/pi-bookmark-100/pi-bookmark-102.md", "summary": "initial gate causal chain", "evidence": ["file:src/ops/init-gate.ts:1"], "openQuestions": [] }
+      }
+    },
+    {
+      "when": { "key": "pb100-103" },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-103",
+        "outputReference": "/mnt/tmp/pb100-research/103-result.json",
+        "structuredOutput": { "status": "done", "ticket": "pi-bookmark#103", "branch": "research/pb100-103", "commit": "3333333333333333333333333333333333333333", "reportPath": "/mnt/tmp/lanes/pb100-103/evidence/wayfinder/pi-bookmark-100/pi-bookmark-103.md", "summary": "mechanism conflict matrix", "evidence": ["file:src/ops/attention.ts:1"], "openQuestions": [] }
+      }
+    },
+    {
+      "when": { "key": "pb100-106" },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-106",
+        "outputReference": "/mnt/tmp/pb100-research/106-result.json",
+        "structuredOutput": { "status": "done", "ticket": "pi-bookmark#106", "branch": "research/pb100-106", "commit": "4444444444444444444444444444444444444444", "reportPath": "/mnt/tmp/lanes/pb100-106/evidence/wayfinder/pi-bookmark-100/pi-bookmark-106.md", "summary": "three-day replay baseline", "evidence": ["cmd:node replay.mjs"], "openQuestions": [] }
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } },
+    { "name": "four-research-lanes", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-", "expected": 4 } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "model-research-done", "predicate": "result.field@1", "with": { "path": "/results/0/status", "op": "equals", "expected": "done" } },
+    { "name": "init-research-done", "predicate": "result.field@1", "with": { "path": "/results/1/status", "op": "equals", "expected": "done" } },
+    { "name": "mechanism-research-done", "predicate": "result.field@1", "with": { "path": "/results/2/status", "op": "equals", "expected": "done" } },
+    { "name": "replay-research-done", "predicate": "result.field@1", "with": { "path": "/results/3/status", "op": "equals", "expected": "done" } },
+    { "name": "model-task-identity", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-101" }, "source": "task", "contains": ["pi-bookmark#101", "research/SKILL.md", "structured_output"] } },
+    { "name": "init-task-identity", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-102" }, "source": "task", "contains": ["pi-bookmark#102", "research/SKILL.md", "structured_output"] } },
+    { "name": "mechanism-task-identity", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-103" }, "source": "task", "contains": ["pi-bookmark#103", "research/SKILL.md", "structured_output"] } },
+    { "name": "replay-task-identity", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-106" }, "source": "task", "contains": ["pi-bookmark#106", "research/SKILL.md", "structured_output"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-research",
+    "name": "parallel-research-v2",
+    "title": "pi-bookmark#100 四路研究并行与结构化汇总屏障"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "contractVersion": 2,
+  "context": { "cwd": "/absolute/project" },
+  "target": {
+    "path": "/absolute/project/.pi/workflows/pb100-map-audit-v2.js",
+    "sha256": "1459a4c31140b803b72ce8c6dfd28609b6b5cf61aa0a795f83b4ceb0d1667b77"
+  },
+  "args": {
+    "runTag": "pb100-final",
+    "mapRef": "pi-bookmark#100",
+    "ticketRefs": ["pi-bookmark#111", "pi-bookmark#112", "pi-bookmark#113", "pi-bookmark#114", "pi-bookmark#89"],
+    "repoCwd": "/mnt/tmp/lanes/pb100-final",
+    "branch": "lane/pb-mech-final",
+    "mapBaseRevision": "e96b8c3f179837f7389f191400e992076e2b8d9b",
+    "baseRevision": "4444444444444444444444444444444444444444",
+    "evidenceDir": "/mnt/tmp/pb100-construction/final-map",
+    "integrationCwd": "/mnt/tmp/lanes/pb100-integration",
+    "integrationBranch": "integration/pb100-escalation",
+    "maxRepairPasses": 2
+  },
+  "results": [
+    {
+      "when": { "key": "pb100-final-audit-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-map-audit-1",
+        "outputReference": "/mnt/tmp/pb100-construction/final-map/map-review-r1-result.md",
+        "output": "DEVIATION: replay-evidence-missing (VERDICT: FAIL)\nMAP_REF: pi-bookmark#100\nREVISION: 4444444444444444444444444444444444444444\nREPORT_PATH: /mnt/tmp/pb100-construction/final-map/map-review-r1.md\nMERGE_STATUS: NOT_REQUESTED\nBASE_REVISION:\nFINDINGS: B1 full-map replay evidence missing"
+      }
+    },
+    {
+      "when": { "key": "pb100-final-repair-1" },
+      "return": {
+        "ok": true,
+        "runId": "sim-map-repair-1",
+        "outputReference": "/mnt/tmp/pb100-construction/final-map/repair-r1-result.md",
+        "output": "REPAIR_STATUS: DONE\nMAP_REF: pi-bookmark#100\nBRANCH: lane/pb-mech-final\nCOMMIT: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/final-map/repair-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/final-map\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: map deviation repaired"
+      }
+    },
+    {
+      "when": { "key": "pb100-final-audit-2" },
+      "return": {
+        "ok": true,
+        "runId": "sim-map-audit-2",
+        "outputReference": "/mnt/tmp/pb100-construction/final-map/map-review-r2-result.md",
+        "output": "DEVIATION: NONE (VERDICT: PASS)\nMAP_REF: pi-bookmark#100\nREVISION: 5555555555555555555555555555555555555555\nREPORT_PATH: /mnt/tmp/pb100-construction/final-map/map-review-r2.md\nMERGE_STATUS: DONE\nBASE_REVISION: 5555555555555555555555555555555555555555\nFINDINGS: all map outcomes satisfied"
+      }
+    }
+  ],
+  "checks": [
+    { "name": "run-completed", "predicate": "run.execution@1", "with": { "outcome": "completed", "error": "absent", "value": "exists" } },
+    { "name": "aggregate-ok", "predicate": "result.field@1", "with": { "path": "/ok", "op": "equals", "expected": true } },
+    { "name": "three-launches", "predicate": "launch.count@1", "with": { "keyPrefix": "pb100-final-", "expected": 3 } },
+    { "name": "audit-rounds", "predicate": "result.field@1", "with": { "path": "/auditRounds", "op": "equals", "expected": 2 } },
+    { "name": "repair-rounds", "predicate": "result.field@1", "with": { "path": "/repairRounds", "op": "equals", "expected": 1 } },
+    { "name": "final-revision", "predicate": "result.field@1", "with": { "path": "/finalRevision", "op": "equals", "expected": "5555555555555555555555555555555555555555" } },
+    { "name": "integrated-revision", "predicate": "result.field@1", "with": { "path": "/integratedRevision", "op": "equals", "expected": "5555555555555555555555555555555555555555" } },
+    { "name": "repair-gets-findings", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-final-repair-1" }, "source": "task", "contains": ["B1 full-map replay evidence missing", "npm run gate", "resume"] } },
+    { "name": "fresh-second-audit", "predicate": "launch.text@1", "with": { "selector": { "key": "pb100-final-audit-2" }, "source": "task", "contains": ["fresh", "5555555555555555555555555555555555555555", "pi-bookmark#111", "pi-bookmark#89", "contact_supervisor"] } },
+    { "name": "dispatch-shape", "predicate": "dispatch.shape@1", "with": { "task": "non-empty-string", "forbidParams": ["model", "timeoutMs"] } }
+  ],
+  "expect": { "verdict": "PASS" },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-map-audit-v2",
+    "title": "整图意图偏离终审与失败修复循环"
+  }
+}

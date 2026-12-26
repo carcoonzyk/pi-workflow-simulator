@@ -1,0 +1,365 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "pb-fix-wave",
+    "name": "pb-fix-wave-happy",
+    "title": "pi-bookmark#90 修复波次四 lane 并行 worker→reviewer 循环 happy path 仿真"
+  },
+  "target": {
+    "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/pb-fix-wave.js",
+    "sha256": "375a9a8a514c85f56b66418537931f3b4427dfadfe881c94f387772ae4999397"
+  },
+  "args": {
+    "maxRounds": 3,
+    "lanes": [
+      {
+        "id": "pb99-sid8",
+        "ticket": "pi-bookmark#99",
+        "cwd": "/mnt/tmp/lanes/pb99-sid8",
+        "evidenceDir": "/mnt/tmp/lanes/pb99-sid8/evidence"
+      },
+      {
+        "id": "pb96-clone-fork",
+        "ticket": "pi-bookmark#96",
+        "cwd": "/mnt/tmp/lanes/pb96-clone-fork",
+        "evidenceDir": "/mnt/tmp/lanes/pb96-clone-fork/evidence"
+      },
+      {
+        "id": "pb97-tree-branch",
+        "ticket": "pi-bookmark#97",
+        "cwd": "/mnt/tmp/lanes/pb97-tree-branch",
+        "evidenceDir": "/mnt/tmp/lanes/pb97-tree-branch/evidence"
+      },
+      {
+        "id": "pb98-reload-restart",
+        "ticket": "pi-bookmark#98",
+        "cwd": "/mnt/tmp/lanes/pb98-reload-restart",
+        "evidenceDir": "/mnt/tmp/lanes/pb98-reload-restart/evidence"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb99-sid8.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，提交 sha a1b2c3d，GATE: ALL GREEN，证据 /mnt/tmp/lanes/pb99-sid8/evidence/r1/"
+      }
+    },
+    {
+      "when": {
+        "key": "pb99-sid8.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "复核完成。\n=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "pb96-clone-fork.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，提交 sha a1b2c3d，GATE: ALL GREEN，证据 /mnt/tmp/lanes/pb96-clone-fork/evidence/r1/"
+      }
+    },
+    {
+      "when": {
+        "key": "pb96-clone-fork.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "复核完成。\n=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "pb97-tree-branch.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，提交 sha a1b2c3d，GATE: ALL GREEN，证据 /mnt/tmp/lanes/pb97-tree-branch/evidence/r1/"
+      }
+    },
+    {
+      "when": {
+        "key": "pb97-tree-branch.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "复核完成。\n=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "pb98-reload-restart.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，提交 sha a1b2c3d，GATE: ALL GREEN，证据 /mnt/tmp/lanes/pb98-reload-restart/evidence/r1/"
+      }
+    },
+    {
+      "when": {
+        "key": "pb98-reload-restart.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "复核完成。\n=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "eight-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb9",
+        "expected": 8
+      }
+    },
+    {
+      "name": "participants-declared",
+      "predicate": "launch.declarations@1",
+      "with": {
+        "participants": [
+          {
+            "key": "pb99-sid8.worker.r1",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "/mnt/tmp/lanes/pb99-sid8"
+            ]
+          },
+          {
+            "key": "pb99-sid8.reviewer.r1",
+            "role": "reader",
+            "agent": "reviewer",
+            "writes": []
+          },
+          {
+            "key": "pb96-clone-fork.worker.r1",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "/mnt/tmp/lanes/pb96-clone-fork"
+            ]
+          },
+          {
+            "key": "pb96-clone-fork.reviewer.r1",
+            "role": "reader",
+            "agent": "reviewer",
+            "writes": []
+          },
+          {
+            "key": "pb97-tree-branch.worker.r1",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "/mnt/tmp/lanes/pb97-tree-branch"
+            ]
+          },
+          {
+            "key": "pb97-tree-branch.reviewer.r1",
+            "role": "reader",
+            "agent": "reviewer",
+            "writes": []
+          },
+          {
+            "key": "pb98-reload-restart.worker.r1",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "/mnt/tmp/lanes/pb98-reload-restart"
+            ]
+          },
+          {
+            "key": "pb98-reload-restart.reviewer.r1",
+            "role": "reader",
+            "agent": "reviewer",
+            "writes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-pb99-sid8",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb99-sid8.worker.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#99",
+          "/mnt/tmp/lanes/pb99-sid8",
+          "/mnt/tmp/lanes/pb99-sid8/evidence",
+          "TDD",
+          "npm run gate",
+          "热文件",
+          "直读工单"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-brief-pb99-sid8",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb99-sid8.reviewer.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#99",
+          "/mnt/tmp/lanes/pb99-sid8",
+          "凭证验伪 / 偏离审查 / 意图对齐",
+          "禁止运行 npm run gate",
+          "LANE VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-pb96-clone-fork",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb96-clone-fork.worker.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#96",
+          "/mnt/tmp/lanes/pb96-clone-fork",
+          "/mnt/tmp/lanes/pb96-clone-fork/evidence",
+          "TDD",
+          "npm run gate",
+          "热文件",
+          "直读工单"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-brief-pb96-clone-fork",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb96-clone-fork.reviewer.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#96",
+          "/mnt/tmp/lanes/pb96-clone-fork",
+          "凭证验伪 / 偏离审查 / 意图对齐",
+          "禁止运行 npm run gate",
+          "LANE VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-pb97-tree-branch",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb97-tree-branch.worker.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#97",
+          "/mnt/tmp/lanes/pb97-tree-branch",
+          "/mnt/tmp/lanes/pb97-tree-branch/evidence",
+          "TDD",
+          "npm run gate",
+          "热文件",
+          "直读工单"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-brief-pb97-tree-branch",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb97-tree-branch.reviewer.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#97",
+          "/mnt/tmp/lanes/pb97-tree-branch",
+          "凭证验伪 / 偏离审查 / 意图对齐",
+          "禁止运行 npm run gate",
+          "LANE VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-pb98-reload-restart",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb98-reload-restart.worker.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#98",
+          "/mnt/tmp/lanes/pb98-reload-restart",
+          "/mnt/tmp/lanes/pb98-reload-restart/evidence",
+          "TDD",
+          "npm run gate",
+          "热文件",
+          "直读工单"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-brief-pb98-reload-restart",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb98-reload-restart.reviewer.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#98",
+          "/mnt/tmp/lanes/pb98-reload-restart",
+          "凭证验伪 / 偏离审查 / 意图对齐",
+          "禁止运行 npm run gate",
+          "LANE VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "wave-all-passed",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "wave-lane-count",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/laneCount",
+        "op": "equals",
+        "expected": 4
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark"
+  }
+}
