@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { applyCensusAdaptations } from "./adapt-census.mjs";
+import { adaptExisting, adaptMissing, replaceLiteral, replaceSlice, template, uniqueIndex } from "./adapt-kit.mjs";
 import { ReleaseError } from "./errors.mjs";
 
 /**
@@ -14,17 +15,15 @@ import { ReleaseError } from "./errors.mjs";
  *
  * A layout   - `scenarios/` ships only `catalog/`, drafts and candidates stay in the
  *              source repository, and `scenarios/README.md` says so;
- * B census   - the export-surface guard anchors at `origin/main` (created by the public
- *              repository) and the build-state test anchors at the measurement copy's own
- *              branch instead of a commit that exists only in the source history;
+ * B census   - the generator rebuilds and re-signs the public census (census-resign.mjs)
+ *              and records the pre-release ledger as an anchor commit on
+ *              `refs/anchors/pre-release`; the guard tests anchor there (adapt-census.mjs),
+ *              never at HEAD;
  * C provenance - the rename map renames catalog paths and re-pins target digests, so the
  *              frozen `ALL_LEGS` projection digest is re-signed, the sorted provenance
  *              expectation is re-ordered, and the frozen authoring fixture keeps its
  *              authoring-time bytes (its digest is named in the file name and in provenance).
  */
-const HERE = dirname(fileURLToPath(import.meta.url));
-const TEMPLATE_DIR = join(HERE, "..", "templates");
-
 export const PUBLIC_SCENARIOS_README_PATH = "scenarios/README.md";
 
 /** Source paths whose bytes are signed evidence: rename/sanitize must leave them alone. */
@@ -36,45 +35,6 @@ const LEDGER_TEST = "test/docs/ledger-carrier-axis.test.ts";
 const LEDGER_MODULE = "docs/incidents/ledger.ts";
 const FROZEN_IDS_BLOCK = /const FROZEN_LEG_IDS: readonly string\[\] = \[([\s\S]*?)\n\];/u;
 const FROZEN_PROJECTION_LINE = /const FROZEN_PROJECTION_SHA256 = "[0-9a-f]{64}";/u;
-
-function template(name) {
-  return readFileSync(join(TEMPLATE_DIR, name), "utf8");
-}
-
-function adaptMissing(rule, file, detail) {
-  return new ReleaseError("adapt-anchor-missing", `${rule}: ${file}: ${detail}`);
-}
-
-function uniqueIndex(file, rule, text, marker, kind) {
-  const index = text.indexOf(marker);
-  if (index === -1) throw adaptMissing(rule, file, `${kind} not found: ${JSON.stringify(marker.slice(0, 80))}`);
-  if (text.indexOf(marker, index + 1) !== -1) {
-    throw new ReleaseError("adapt-anchor-ambiguous", `${rule}: ${file}: ${kind} matched more than once`);
-  }
-  return index;
-}
-
-function replaceLiteral(file, rule, text, oldText, newText) {
-  const index = uniqueIndex(file, rule, text, oldText, "anchor");
-  return `${text.slice(0, index)}${newText}${text.slice(index + oldText.length)}`;
-}
-
-function replaceSlice(file, rule, text, startMarker, endMarker, replacement, includeEnd = false) {
-  const start = uniqueIndex(file, rule, text, startMarker, "start marker");
-  const end = uniqueIndex(file, rule, text, endMarker, "end marker");
-  if (end < start) throw adaptMissing(rule, file, "end marker precedes the start marker");
-  const after = includeEnd ? end + endMarker.length : end;
-  return `${text.slice(0, start)}${replacement}${text.slice(after)}`;
-}
-
-function adaptExisting(files, file, mutate) {
-  const buffer = files.get(file);
-  if (buffer === undefined) return false;
-  const text = buffer.toString("utf8");
-  const next = mutate(text);
-  if (next !== text) files.set(file, Buffer.from(next, "utf8"));
-  return true;
-}
 
 /** The frozen fixture is named after the first bytes of its digest; verify it is still intact. */
 export function assertFrozenEvidenceDigest(path, buffer) {
@@ -168,19 +128,6 @@ function adaptWiringBoundary(files) {
   );
 }
 
-function adaptBuildStateAnchor(files) {
-  const file = "test/guards/export-surface-build-state.test.ts";
-  adaptExisting(files, file, (text) =>
-    replaceLiteral(
-      file,
-      "build-state-anchor",
-      text,
-      'const BASE_REF = "227cff06f91230c1b5ac07fe0c3a361e8a7a0a80";',
-      'const BASE_REF = "refs/heads/measurement";',
-    ),
-  );
-}
-
 function adaptProvenanceOrder(files) {
   const file = "test/scenario/r9-r13-pack-provenance.test.ts";
   adaptExisting(files, file, (text) => {
@@ -209,7 +156,7 @@ export function applyPublicAdaptations(files) {
   adaptScenariosLayout(files);
   adaptNoLegacyPath(files);
   adaptWiringBoundary(files);
-  adaptBuildStateAnchor(files);
+  applyCensusAdaptations(files);
   adaptProvenanceOrder(files);
 }
 

@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { applyPublicAdaptations, assertFrozenEvidenceDigest, FROZEN_EVIDENCE_PATHS, resignLedgerProjection } from "./adapt.mjs";
 import { rewriteCatalog } from "./catalog.mjs";
+import { PUBLIC_ANCHOR_REF, rebuildPublicCensus, verifySourceCensus } from "./census-resign.mjs";
 import { ReleaseError } from "./errors.mjs";
 import { commitDate, gitOk, listTree, localBranchName, readBlobs, resolveCommit } from "./git.mjs";
 import { applyRenames, assertPathMappings, loadRenameMap, renamePath } from "./rename.mjs";
@@ -58,10 +59,10 @@ function writeTree(outDir, files, modes) {
   }
 }
 
-function commitPublicTree(outDir, branch, date) {
-  gitOk(["init", "-q", "-b", branch], { cwd: outDir });
-  gitOk(["add", "-A", "-f"], { cwd: outDir });
-  const env = {
+const ANCHOR_MESSAGE = "Pre-release census baseline";
+
+function commitEnv(date) {
+  return {
     ...process.env,
     GIT_AUTHOR_NAME: "carcoonzyk",
     GIT_AUTHOR_EMAIL: "carcoonzyk@users.noreply.github.com",
@@ -70,21 +71,46 @@ function commitPublicTree(outDir, branch, date) {
     GIT_AUTHOR_DATE: date,
     GIT_COMMITTER_DATE: date,
   };
-  gitOk(["-c", "commit.gpgsign=false", "commit", "-q", "-m", "Initial public release"], { cwd: outDir, env });
+}
+
+/**
+ * Commit the public tree as it stands before the census re-sign on `PUBLIC_ANCHOR_REF`.
+ *
+ * The baseline ratchet needs a committed copy that predates the release change (#97), and
+ * the public branch history is a single initial commit (#123). The anchor is therefore a
+ * separate root commit object (deterministic identity/date, message "Pre-release census
+ * baseline") recorded on a non-branch ref: `git log` on the branch still shows one commit,
+ * while the guard compares the release ledger with this pre-change snapshot instead of
+ * with itself.
+ */
+function createBaselineAnchor(outDir, date) {
+  gitOk(["add", "-A", "-f"], { cwd: outDir });
+  const tree = gitOk(["write-tree"], { cwd: outDir }).trim();
+  const anchorSha = gitOk(["commit-tree", tree, "-m", ANCHOR_MESSAGE], { cwd: outDir, env: commitEnv(date) }).trim();
+  gitOk(["update-ref", PUBLIC_ANCHOR_REF, anchorSha], { cwd: outDir });
+  return anchorSha;
+}
+
+function commitPublicRelease(outDir, date, files) {
+  gitOk(["add", "-A", "-f"], { cwd: outDir });
+  const staged = gitOk(["ls-files", "-z"], { cwd: outDir })
+    .split("\0")
+    .filter((path) => path.length > 0)
+    .sort();
+  const expected = [...files.keys()].sort();
+  if (staged.join("\0") !== expected.join("\0")) {
+    const extra = staged.filter((path) => !expected.includes(path));
+    const missing = expected.filter((path) => !staged.includes(path));
+    throw new ReleaseError(
+      "public-tree-unexpected-files",
+      `staged paths differ from the public tree: extra=[${extra.join(", ")}] missing=[${missing.join(", ")}]`,
+    );
+  }
+  gitOk(["-c", "commit.gpgsign=false", "commit", "-q", "-m", "Initial public release"], { cwd: outDir, env: commitEnv(date) });
   return {
     treeSha: gitOk(["rev-parse", "HEAD^{tree}"], { cwd: outDir }).trim(),
     commitSha: gitOk(["rev-parse", "HEAD"], { cwd: outDir }).trim(),
   };
-}
-
-/**
- * A clone of the public repository has `origin/main`; the generated single-commit tree
- * carries the same tracking ref so the export-surface guard's baseline anchor resolves
- * locally exactly as it does after the mirror is cloned (pi-workflow-simulator#157).
- */
-function publishRemoteTrackingRefs(outDir, branch, commit) {
-  gitOk(["update-ref", "refs/remotes/origin/main", commit], { cwd: outDir });
-  if (branch !== "main") gitOk(["update-ref", `refs/remotes/origin/${branch}`, commit], { cwd: outDir });
 }
 
 export function buildPublicTree(options) {
@@ -105,10 +131,12 @@ export function buildPublicTree(options) {
 
   const files = new Map();
   const modes = new Map();
+  const sourceFiles = new Map();
   const frozenPublicPaths = new Set();
   for (const [index, entry] of tree.entries()) {
     const newPath = mappings[index].newPath;
     const original = blobs.get(entry.sha);
+    sourceFiles.set(entry.path, original);
     let buffer = original;
     if (FROZEN_EVIDENCE_PATHS.has(entry.path)) {
       // Frozen evidence keeps its authoring-time bytes; renaming them would invalidate the
@@ -131,9 +159,12 @@ export function buildPublicTree(options) {
   rewriteCatalog(files, frozenPublicPaths);
   applyPublicAdaptations(files);
   writeTree(outDir, files, modes);
+  verifySourceCensus({ sourceFiles, probeDir: outDir });
   resignLedgerProjection({ outDir, repoRoot });
-  const shas = commitPublicTree(outDir, branch, date);
-  publishRemoteTrackingRefs(outDir, branch, shas.commitSha);
+  gitOk(["init", "-q", "-b", branch], { cwd: outDir });
+  const anchorSha = createBaselineAnchor(outDir, date);
+  const census = rebuildPublicCensus({ outDir, repoRoot, anchorRef: PUBLIC_ANCHOR_REF, expectedPaths: new Set(files.keys()) });
+  const shas = commitPublicRelease(outDir, date, files);
   return {
     outDir,
     branch,
@@ -142,5 +173,8 @@ export function buildPublicTree(options) {
     date,
     files: files.size,
     ...shas,
+    anchorRef: PUBLIC_ANCHOR_REF,
+    anchorSha,
+    census,
   };
 }
