@@ -1,5 +1,6 @@
 import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
+import { applyPublicAdaptations, assertFrozenEvidenceDigest, FROZEN_EVIDENCE_PATHS, resignLedgerProjection } from "./adapt.mjs";
 import { rewriteCatalog } from "./catalog.mjs";
 import { ReleaseError } from "./errors.mjs";
 import { commitDate, gitOk, listTree, localBranchName, readBlobs, resolveCommit } from "./git.mjs";
@@ -76,6 +77,16 @@ function commitPublicTree(outDir, branch, date) {
   };
 }
 
+/**
+ * A clone of the public repository has `origin/main`; the generated single-commit tree
+ * carries the same tracking ref so the export-surface guard's baseline anchor resolves
+ * locally exactly as it does after the mirror is cloned (pi-workflow-simulator#157).
+ */
+function publishRemoteTrackingRefs(outDir, branch, commit) {
+  gitOk(["update-ref", "refs/remotes/origin/main", commit], { cwd: outDir });
+  if (branch !== "main") gitOk(["update-ref", `refs/remotes/origin/${branch}`, commit], { cwd: outDir });
+}
+
 export function buildPublicTree(options) {
   const repoRoot = resolve(options.repoRoot);
   const outDir = resolve(options.outDir);
@@ -94,11 +105,17 @@ export function buildPublicTree(options) {
 
   const files = new Map();
   const modes = new Map();
+  const frozenPublicPaths = new Set();
   for (const [index, entry] of tree.entries()) {
     const newPath = mappings[index].newPath;
     const original = blobs.get(entry.sha);
     let buffer = original;
-    if (!isBinary(original)) {
+    if (FROZEN_EVIDENCE_PATHS.has(entry.path)) {
+      // Frozen evidence keeps its authoring-time bytes; renaming them would invalidate the
+      // digest its provenance records and its own file name carries.
+      assertFrozenEvidenceDigest(entry.path, original);
+      frozenPublicPaths.add(newPath);
+    } else if (!isBinary(original)) {
       const text = decodeUtf8(original);
       if (text !== null) {
         const renamed = applyRenames(text, entries);
@@ -111,9 +128,12 @@ export function buildPublicTree(options) {
   }
 
   ensurePublicGitignore(files);
-  rewriteCatalog(files);
+  rewriteCatalog(files, frozenPublicPaths);
+  applyPublicAdaptations(files);
   writeTree(outDir, files, modes);
+  resignLedgerProjection({ outDir, repoRoot });
   const shas = commitPublicTree(outDir, branch, date);
+  publishRemoteTrackingRefs(outDir, branch, shas.commitSha);
   return {
     outDir,
     branch,

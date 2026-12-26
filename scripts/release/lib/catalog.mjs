@@ -33,7 +33,7 @@ function targetSha(files, path, targetPath) {
   return sha256(bytes);
 }
 
-export function rewriteCatalog(files) {
+export function rewriteCatalog(files, frozenPaths = new Set()) {
   const targetPaths = new Set();
   const captures = [];
   const digestPairs = new Map();
@@ -66,7 +66,7 @@ export function rewriteCatalog(files) {
   if (digestPairs.size > 0) {
     const pairs = [...digestPairs.entries()].sort((a, b) => b[0].length - a[0].length);
     for (const [path, buffer] of files) {
-      if (targetPaths.has(path) || buffer.includes(0)) continue;
+      if (targetPaths.has(path) || frozenPaths.has(path) || buffer.includes(0)) continue;
       const text = decodeUtf8(buffer);
       if (text === null) continue;
       let next = text;
