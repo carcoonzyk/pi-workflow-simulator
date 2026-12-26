@@ -1,0 +1,125 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-wave-c5-clean-pass",
+    "title": "C5 draft write race fix wave: single lane worker→reviewer clean pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the C5 draft write-race fix wave (pws-wave.js ba0ce0b6) for map #119."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-wave.js",
+    "sha256": "ba0ce0b6bd3eb5482d8cffdf47abe1d8ea74e64733d4395d7a5c26e147a991ad"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-rel-c5",
+    "wave": "C5",
+    "parallel": true,
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "reviewRounds": 2,
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#161",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/161",
+        "cwd": "/mnt/tmp/lanes/wfsim-draft-race",
+        "branch": "lane/wfsim-draft-race",
+        "scope": [
+          "src/drafts/write.ts",
+          "test/drafts/concurrency.test.ts"
+        ],
+        "gateCmds": [
+          "PI_SUBAGENTS_UPSTREAM=/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/参考/pi-subagents npm run gate"
+        ],
+        "reviewChecks": [
+          "凭证验伪：并发测试多跑稳定 + 内仓 gate rc",
+          "偏离：只动 write.ts 与其测试",
+          "意图对齐：票 161 并发写竞争修复"
+        ],
+        "briefExtra": [
+          "写路径有界重试；保持 #72 不变量（无 revision-conflict、不丢归档、读者不见半文档）。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-rel-c5-T1-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\n并发写竞争修复完成。\nCONTRADICTION: no",
+        "runId": "sim-c5-work"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-rel-c5-T1-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/C5/T1/reports/review-round-0.md",
+        "runId": "sim-c5-rev"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "one-lane",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "lane-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-rel-c5-T1-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "no-extra-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-rel-c5-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
