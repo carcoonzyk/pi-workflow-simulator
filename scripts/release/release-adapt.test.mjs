@@ -282,3 +282,136 @@ test("named refusal: a drifted adaptation anchor stops the build instead of ship
     cleanup(source);
   }
 });
+
+test("sync-mirror: a first push carries the pre-release anchor ref alongside main", () => {
+  const remote = join(tempDir("sync-anchor-remote"), "repo.git");
+  mkdirSync(remote, { recursive: true });
+  gitOk(remote, ["init", "-q", "--bare"]);
+  const fresh = join(tempDir("sync-anchor-clone"), "repo");
+  try {
+    const headSha = gitOk(OUT_A, ["rev-parse", "HEAD"]);
+    const anchorSha = gitOk(OUT_A, ["rev-parse", `${ANCHOR_REF}^{commit}`]);
+    const result = cli("sync-mirror.mjs", ["--repo", OUT_A, "--remote", remote, "--branch", "main"]);
+    assert.equal(result.status, 0, `${result.stdout ?? ""}${result.stderr ?? ""}`);
+    assert.equal(gitOk(remote, ["rev-parse", "refs/heads/main"]), headSha);
+    assert.equal(gitOk(remote, ["rev-parse", ANCHOR_REF]), anchorSha, "the remote must carry the pre-release baseline anchor");
+
+    gitOk(SCRATCH, ["clone", "-q", remote, fresh]);
+    assert.notEqual(
+      git(fresh, ["rev-parse", "--verify", "--quiet", `${ANCHOR_REF}^{commit}`]).status,
+      0,
+      "a fresh clone only has main, so the custom anchor ref is not present yet",
+    );
+    gitOk(fresh, ["fetch", "-q", "origin", "+refs/anchors/*:refs/anchors/*"]);
+    assert.equal(gitOk(fresh, ["rev-parse", `${ANCHOR_REF}^{commit}`]), anchorSha, "the deep fetch must materialise the pre-release anchor");
+  } finally {
+    cleanup(remote, fresh);
+  }
+});
+
+test("sync-mirror: an up-to-date main still pushes a missing pre-release anchor ref", () => {
+  const remote = join(tempDir("sync-anchor-repair-remote"), "repo.git");
+  mkdirSync(remote, { recursive: true });
+  gitOk(remote, ["init", "-q", "--bare"]);
+  try {
+    const headSha = gitOk(OUT_A, ["rev-parse", "HEAD"]);
+    const anchorSha = gitOk(OUT_A, ["rev-parse", `${ANCHOR_REF}^{commit}`]);
+    gitOk(OUT_A, ["push", "-q", remote, "HEAD:refs/heads/main"]);
+    assert.notEqual(git(remote, ["rev-parse", "--verify", "--quiet", ANCHOR_REF]).status, 0, "the fixture remote must start without the anchor ref");
+
+    const result = cli("sync-mirror.mjs", ["--repo", OUT_A, "--remote", remote, "--branch", "main"]);
+    assert.equal(result.status, 0, `${result.stdout ?? ""}${result.stderr ?? ""}`);
+    assert.match(`${result.stdout ?? ""}${result.stderr ?? ""}`, /anchor-pushed/u, "the action must report the anchor repair, not a no-op");
+    assert.equal(gitOk(remote, ["rev-parse", "refs/heads/main"]), headSha, "repairing the anchor must not move main");
+    assert.equal(gitOk(remote, ["rev-parse", ANCHOR_REF]), anchorSha);
+  } finally {
+    cleanup(remote);
+  }
+});
+
+test("first release: a fresh clone fetches the pushed anchor and the deep guard passes", () => {
+  const remote = join(tempDir("first-release-remote"), "repo.git");
+  const fresh = join(tempDir("first-release-clone"), "repo");
+  const reportPath = join(SCRATCH, "first-release-report.json");
+  mkdirSync(remote, { recursive: true });
+  gitOk(remote, ["init", "-q", "--bare"]);
+  try {
+    const push = cli("sync-mirror.mjs", ["--repo", OUT_A, "--remote", remote, "--branch", "main"]);
+    assert.equal(push.status, 0, `${push.stdout ?? ""}${push.stderr ?? ""}`);
+    gitOk(SCRATCH, ["clone", "-q", remote, fresh]);
+    assert.notEqual(
+      git(fresh, ["rev-parse", "--verify", "--quiet", `${ANCHOR_REF}^{commit}`]).status,
+      0,
+      "a fresh clone must not have the anchor ref until the deep job fetches it",
+    );
+    gitOk(fresh, ["fetch", "-q", "origin", "+refs/anchors/*:refs/anchors/*"]);
+    const anchorSha = gitOk(fresh, ["rev-parse", `${ANCHOR_REF}^{commit}`]);
+    assert.equal(
+      anchorSha,
+      gitOk(OUT_A, ["rev-parse", `${ANCHOR_REF}^{commit}`]),
+      "the fetched anchor must be the generated pre-release baseline",
+    );
+
+    const result = withLinkedModules(fresh, () =>
+      spawnSync(
+        process.execPath,
+        ["scripts/check-export-surface.mjs", "--baseline-ref", ANCHOR_REF, "--root", fresh, "--report", reportPath],
+        { cwd: fresh, encoding: "utf8", timeout: 180_000 },
+      ),
+    );
+    assert.equal(
+      result.status,
+      0,
+      `the first-release deep guard must pass anchored at the pre-release baseline:\n${result.stdout ?? ""}\n${result.stderr ?? ""}`,
+    );
+    const report = JSON.parse(readFileSync(reportPath, "utf8"));
+    assert.equal(report.registry.baseline?.anchor?.status, "ok");
+    assert.equal(report.registry.baseline?.anchor?.ref, anchorSha, "the guard must compare against the fetched pre-release anchor");
+    assert.equal(report.registry.baseline?.anchor?.resolvedBy, "explicit");
+    assert.deepEqual(report.diagnostics.filter((item) => item.code.startsWith("BASELINE_")), []);
+  } finally {
+    rmSync(reportPath, { force: true });
+    cleanup(remote, fresh);
+  }
+});
+
+test("sync-mirror: --force-with-lease replaces a regenerated release together with its anchor ref", () => {
+  const remote = join(tempDir("sync-anchor-force-remote"), "repo.git");
+  const copy = join(tempDir("sync-anchor-force-local"), "repo");
+  mkdirSync(remote, { recursive: true });
+  gitOk(remote, ["init", "-q", "--bare"]);
+  try {
+    const first = cli("sync-mirror.mjs", ["--repo", OUT_A, "--remote", remote, "--branch", "main"]);
+    assert.equal(first.status, 0, `${first.stdout ?? ""}${first.stderr ?? ""}`);
+    const oldAnchor = gitOk(remote, ["rev-parse", ANCHOR_REF]);
+
+    cpSync(OUT_A, copy, { recursive: true });
+    gitOk(copy, ["checkout", "-q", "--orphan", "regenerated"]);
+    writeFileSync(join(copy, "README.md"), "# regenerated public release\n");
+    const commitEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: "carcoonzyk",
+      GIT_AUTHOR_EMAIL: "carcoonzyk@users.noreply.github.com",
+      GIT_COMMITTER_NAME: "carcoonzyk",
+      GIT_COMMITTER_EMAIL: "carcoonzyk@users.noreply.github.com",
+    };
+    gitOk(copy, ["add", "-A", "-f"]);
+    gitOk(copy, ["-c", "commit.gpgsign=false", "commit", "-q", "-m", "Initial public release"], { env: commitEnv });
+    gitOk(copy, ["branch", "-M", "main"]);
+    const tree = gitOk(copy, ["rev-parse", "HEAD^{tree}"]);
+    const newAnchor = gitOk(copy, ["commit-tree", tree, "-m", "Pre-release census baseline"], { env: commitEnv });
+    gitOk(copy, ["update-ref", ANCHOR_REF, newAnchor]);
+
+    const refused = cli("sync-mirror.mjs", ["--repo", copy, "--remote", remote, "--branch", "main"]);
+    assert.equal(refused.status, 1, "a regenerated release still needs explicit --force-with-lease");
+    assert.match(`${refused.stdout ?? ""}${refused.stderr ?? ""}`, /force-push-refused/u);
+
+    const allowed = cli("sync-mirror.mjs", ["--repo", copy, "--remote", remote, "--branch", "main", "--force-with-lease"]);
+    assert.equal(allowed.status, 0, `${allowed.stdout ?? ""}${allowed.stderr ?? ""}`);
+    assert.equal(gitOk(remote, ["rev-parse", "refs/heads/main"]), gitOk(copy, ["rev-parse", "HEAD"]));
+    assert.equal(gitOk(remote, ["rev-parse", ANCHOR_REF]), newAnchor);
+    assert.notEqual(newAnchor, oldAnchor, "the fixture must replace the anchor with a new commit");
+  } finally {
+    cleanup(remote, copy);
+  }
+});

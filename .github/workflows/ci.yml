@@ -109,6 +109,13 @@ jobs:
           # frozen before this change would be missing.
           fetch-depth: 0
 
+      - name: Fetch the pre-release baseline anchor
+        run: |
+          set -euo pipefail
+          # The public tree records its pre-release ledger on refs/anchors/*,
+          # which is not a branch and is not fetched by a default checkout.
+          git fetch origin '+refs/anchors/*:refs/anchors/*'
+
       - name: Verify the baseline anchor
         run: |
           set -euo pipefail
@@ -119,14 +126,15 @@ jobs:
             exit 1
           fi
           if [ "$anchor" = "0000000000000000000000000000000000000000" ]; then
-            echo "first release: no previous commit, skipping the anchor check"
-            exit 0
+            echo "first release: anchoring at refs/anchors/pre-release"
+            anchor="refs/anchors/pre-release"
           fi
           if ! git cat-file -e "${anchor}^{commit}"; then
             echo "::error::PWS_EXPORT_BASELINE_REF=$anchor"
             echo "::error::the anchor is not a commit object in this checkout"
             exit 1
           fi
+          anchor="$(git rev-parse --verify --quiet "${anchor}^{commit}")"
           echo "PWS_EXPORT_BASELINE_REF=$anchor" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4

@@ -17,7 +17,7 @@ import {
   writeReplay,
 } from "../fixtures/export-surface/harness.ts";
 import { baselineLine, populationOf, writeRegistry } from "../fixtures/export-surface/ledger.ts";
-import { commitAll, pinAnchor, removeGit } from "../fixtures/export-surface/git-anchor.ts";
+import { commitAll, git, pinAnchor, removeGit } from "../fixtures/export-surface/git-anchor.ts";
 
 /**
  * Baseline-anchor teeth (pi-workflow-simulator#97; oracle ruling #92 comment 9915).
@@ -200,7 +200,7 @@ test("B: PWS_EXPORT_BASELINE_REF is the fact source and yields the same named fa
   assert.equal(report.diff.status, "skipped");
 });
 
-test("B: the CI workflow exports the base to the gate and treats an all-zero before as a first release", () => {
+test("B: the CI workflow fetches the pre-release anchors and anchors a first release at refs/anchors/pre-release", () => {
   const workflow = readFileSync(CI_WORKFLOW, "utf8");
   const jobs = workflowJobs(workflow);
   assert.deepEqual(
@@ -218,6 +218,19 @@ test("B: the CI workflow exports the base to the gate and treats an all-zero bef
     deep.lines.some((line) => /^\s+fetch-depth:\s*0\s*$/u.test(line)),
     "the deep checkout must fetch the full history, otherwise the base commit is not an object",
   );
+  const checkoutLine = deep.lines.findIndex((line) => line.trim() === "- uses: actions/checkout@v4");
+  assert.ok(checkoutLine >= 0, "the deep job must check out the repository");
+  const anchorFetchLines = deep.lines.filter(
+    (line) => line.includes("git fetch origin") && line.includes("+refs/anchors/*:refs/anchors/*"),
+  );
+  assert.equal(anchorFetchLines.length, 1, "the deep job must fetch the pre-release anchor refs exactly once");
+  const anchorFetchLine = deep.lines.findIndex(
+    (line) => line.includes("git fetch origin") && line.includes("+refs/anchors/*:refs/anchors/*"),
+  );
+  assert.ok(
+    anchorFetchLine > checkoutLine,
+    "the anchor refs must be fetched after checkout so refs/anchors/pre-release is a local commit object",
+  );
 
   const candidateLines = deep.lines
     .map((line, index) => ({ line, index }))
@@ -233,6 +246,7 @@ test("B: the CI workflow exports the base to the gate and treats an all-zero bef
 
   const verifyStep = deep.lines.findIndex((line) => line.trim() === "- name: Verify the baseline anchor");
   assert.ok(verifyStep >= 0, "the anchor is verified in its own step inside deep");
+  assert.ok(anchorFetchLine < verifyStep, "the anchor refs must be fetched before the anchor is verified");
   const gate = deep.lines.findIndex((line) => line.trim() === "- run: npm run gate:part:deep");
   assert.ok(gate > verifyStep, "the verification must precede the deep gate part inside deep");
   assert.equal(
@@ -251,31 +265,68 @@ test("B: the CI workflow exports the base to the gate and treats an all-zero bef
   const allZeroEnd = verifyLines.findIndex((line, index) => index > allZeroLine && line.trim() === "fi");
   assert.ok(allZeroEnd > allZeroLine, "the first-release branch must be a closed shell branch");
   const allZeroBranch = verifyLines.slice(allZeroLine, allZeroEnd).join("\n");
-  assert.match(allZeroBranch, /exit 0/u, "a first release skips the anchor verification instead of failing");
-  assert.equal(/GITHUB_ENV|PWS_EXPORT_BASELINE_REF/u.test(allZeroBranch), false, "a first release must not export a bogus anchor to the gate");
+  assert.match(
+    allZeroBranch,
+    /anchor="refs\/anchors\/pre-release"/u,
+    "a first release anchors at the pre-release baseline instead of skipping the anchor check",
+  );
+  assert.equal(/exit 0/u.test(allZeroBranch), false, "a first release must not skip the anchor check");
+  assert.equal(
+    /GITHUB_ENV|PWS_EXPORT_BASELINE_REF/u.test(allZeroBranch),
+    false,
+    "a first release verifies the pre-release anchor before exporting it",
+  );
+  assert.equal((verifyText.match(/exit 0/gu) ?? []).length, 0, "the anchor step never treats an anchor as skippable");
   assert.equal((verifyText.match(/exit 1/gu) ?? []).length, 2, "empty and unresolvable anchors each terminate, not warn");
+  const resolveLine = verifyLines.findIndex((line) => line.includes('anchor="$(git rev-parse --verify --quiet "${anchor}^{commit}")"'));
+  assert.ok(resolveLine > catFileLine, "the verified anchor must resolve to a full commit object name");
   const exportLine = verifyLines.findIndex((line) => line.includes('echo "PWS_EXPORT_BASELINE_REF=$anchor" >> "$GITHUB_ENV"'));
   assert.equal(
     verifyLines.filter((line) => line.includes('echo "PWS_EXPORT_BASELINE_REF=$anchor" >> "$GITHUB_ENV"')).length,
     1,
     "the verified anchor is exported once, for the deep gate",
   );
-  assert.ok(exportLine > catFileLine, "the anchor is exported only after the commit object check");
+  assert.ok(exportLine > resolveLine, "the resolved anchor is exported only after the commit object check");
 
   assert.equal(/HEAD/u.test(workflow), false, "the workflow must never name HEAD: there is no fallback");
   assert.equal(/\|\|\s*(true|echo)/u.test(workflow), false, "no shell fallback may swallow a failed check");
   assert.equal(/continue-on-error/u.test(workflow), false, "an unusable anchor must fail the job");
 });
 
-test("B: the anchor step treats the all-zero before as a first release and exports only a verified commit", () => {
+test("B: the anchor step anchors the all-zero before at the pre-release baseline and exports only a verified commit", () => {
   const workflow = readFileSync(CI_WORKFLOW, "utf8");
   const script = anchorStepScript(workflow);
   const repo = caseProject("anchor-step-repo", [exportsFinding("src/alpha/old.ts", "gadget")]);
   const base = pinAnchor(repo.root, "fixture: the anchor step base");
+  const preRelease = commitAll(repo.root, "fixture: the pre-release baseline");
+  assert.notEqual(preRelease, base, "the pre-release baseline must be a distinct commit from the base");
+  const pinned = git(repo.root, ["update-ref", "refs/anchors/pre-release", preRelease]);
+  assert.equal(pinned.status, 0, "could not pin refs/anchors/pre-release: " + pinned.stderr);
 
   const first = runAnchorStep(script, repo.root, ALL_ZERO);
   assert.equal(first.status, 0, "the all-zero before must not fail the first release");
-  assert.equal(first.exported.trim(), "", "a first release must leave PWS_EXPORT_BASELINE_REF unset so the gate runs without an anchor");
+  assert.equal(
+    first.exported.trim(),
+    "PWS_EXPORT_BASELINE_REF=" + preRelease,
+    "a first release must anchor at the pre-release baseline commit instead of skipping the check",
+  );
+  assert.notEqual(
+    first.exported.trim(),
+    "PWS_EXPORT_BASELINE_REF=" + base,
+    "a first release must not fall back to the base commit or HEAD",
+  );
+
+  const noPreRelease = caseProject("anchor-step-no-pre-release", [exportsFinding("src/alpha/old.ts", "gadget")]);
+  pinAnchor(noPreRelease.root, "fixture: no pre-release anchor");
+  const missingFirst = runAnchorStep(script, noPreRelease.root, ALL_ZERO);
+  assert.equal(
+    missingFirst.status,
+    1,
+    "a first release without the pre-release baseline must fail closed instead of skipping",
+  );
+  assert.match(missingFirst.output, /refs\/anchors\/pre-release/u, "the refusal names the pre-release ref it needed");
+  assert.match(missingFirst.output, /not a commit/u, "the refusal names the missing anchor object");
+  assert.equal(missingFirst.exported.trim(), "", "a missing pre-release baseline must never be exported");
 
   const verified = runAnchorStep(script, repo.root, base);
   assert.equal(verified.status, 0, "a real base commit must pass verification");
