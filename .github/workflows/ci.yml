@@ -65,6 +65,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The build-state guard fetches from this checkout into a scratch
+          # copy; a shallow root refuses that fetch and leaves the fetched
+          # commit file empty. The test job therefore needs the full
+          # history (the public tree has only two commits).
+          fetch-depth: 0
       - name: Fetch the pre-release baseline anchor
         run: |
           set -euo pipefail
