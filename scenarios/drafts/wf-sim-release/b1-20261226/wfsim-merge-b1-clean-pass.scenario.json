@@ -25,7 +25,7 @@
       "retries": 1
     },
     "gateCmds": [
-      "npm run gate"
+      "PI_SUBAGENTS_UPSTREAM=/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/参考/pi-subagents npm run gate"
     ],
     "lanes": [
       {
