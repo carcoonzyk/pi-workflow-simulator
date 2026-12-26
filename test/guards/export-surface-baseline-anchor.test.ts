@@ -1,7 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -436,6 +436,68 @@ test("CI: the test job clones the pinned public upstream and exports PI_SUBAGENT
     (line) => /^\s*echo "PI_SUBAGENTS_UPSTREAM=\$upstream" >> "\$GITHUB_ENV"\s*$/u.test(line),
   );
   assert.equal(exports.length, 1, "the test job must export PI_SUBAGENTS_UPSTREAM exactly once");
+});
+
+/** The checkout step of one job, sliced from its `- uses: actions/checkout@v4` line to the next step. */
+function checkoutStepText(job: JobBlock): string {
+  const checkoutLine = job.lines.findIndex((line) => line.trim() === "- uses: actions/checkout@v4");
+  assert.ok(checkoutLine >= 0, `the ${job.name} job must check out the repository with actions/checkout@v4`);
+  const nextStep = job.lines.findIndex((line, index) => index > checkoutLine && /^ {6}- /u.test(line));
+  return job.lines.slice(checkoutLine, nextStep < 0 ? job.lines.length : nextStep).join("\n");
+}
+
+/** actions/checkout checks out a single commit when `fetch-depth` is omitted. */
+function effectiveFetchDepth(job: JobBlock): number {
+  const declared = /^\s+fetch-depth:\s*(\d+)\s*$/mu.exec(checkoutStepText(job));
+  return declared === null ? 1 : Number(declared[1]);
+}
+
+test("CI: the test job checks out the full history the build-state measurement copy fetches from", () => {
+  // export-surface-build-state.test.ts copies the tree and runs
+  //   git fetch <REPO_ROOT> HEAD -> git update-ref refs/heads/measurement FETCH_HEAD
+  // A shallow checkout refuses to update its root: the fetch warns, leaves FETCH_HEAD
+  // empty, and update-ref dies with "FETCH_HEAD: not a valid SHA1" (run 51973048268, #160).
+  const workflow = readFileSync(CI_WORKFLOW, "utf8");
+  const testJob = workflowJobs(workflow).find((job) => job.name === "test");
+  assert.ok(testJob, "the test job must exist");
+  const depth = effectiveFetchDepth(testJob);
+  assert.equal(
+    depth,
+    0,
+    "the test job checkout must fetch the full history (fetch-depth: 0): the build-state guard fetches from this checkout into a scratch repository and a shallow root refuses the fetch",
+  );
+
+  // Replay the measurement-copy git sequence against a real clone taken with the
+  // workflow's effective depth, so the assertion measures git's own behaviour.
+  const source = workspace(SANDBOX, "test-checkout-source");
+  writeFileSync(join(source, "fixture.txt"), "one\n");
+  commitAll(source, "fixture: the first commit");
+  writeFileSync(join(source, "fixture.txt"), "two\n");
+  const sourceHead = commitAll(source, "fixture: the second commit");
+
+  const clone = join(SANDBOX, "test-checkout-clone");
+  rmSync(clone, { recursive: true, force: true });
+  const cloned = spawnSync(
+    "git",
+    ["clone", "--quiet", ...(depth > 0 ? ["--depth", String(depth)] : []), `file://${source}`, clone],
+    { encoding: "utf8" },
+  );
+  assert.equal(cloned.status, 0, `git clone at fetch-depth ${String(depth)} failed: ${cloned.stderr}`);
+
+  const measurement = workspace(SANDBOX, "test-checkout-measurement");
+  const initialised = git(measurement, ["init", "-q"]);
+  assert.equal(initialised.status, 0, `the measurement copy could not be initialised: ${initialised.stderr.trim()}`);
+  const fetched = git(measurement, ["fetch", "-q", "--no-tags", clone, "HEAD"]);
+  assert.equal(fetched.status, 0, `the measurement copy could not fetch from the test checkout: ${fetched.stderr.trim()}`);
+  const pinned = git(measurement, ["update-ref", "refs/heads/measurement", "FETCH_HEAD"]);
+  assert.equal(
+    pinned.status,
+    0,
+    `fetch-depth ${String(depth)} left the measurement copy unable to pin FETCH_HEAD: ${pinned.stderr.trim()}`,
+  );
+  const resolved = git(measurement, ["rev-parse", "--verify", "refs/heads/measurement"]);
+  assert.equal(resolved.status, 0, "the measurement copy must resolve the pinned commit");
+  assert.equal(resolved.stdout.trim(), sourceHead, "the measurement copy must carry the commit under test");
 });
 
 test("C: an explicit ref that does not resolve is BASELINE_ANCHOR_UNAVAILABLE, never a HEAD fallback", () => {
