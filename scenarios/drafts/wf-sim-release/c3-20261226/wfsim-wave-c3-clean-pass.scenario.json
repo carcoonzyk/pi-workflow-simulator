@@ -1,0 +1,125 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-wave-c3-clean-pass",
+    "title": "C3 CI round-2 fix wave: single lane worker→reviewer clean pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the C3 CI round-2 fix wave (pws-wave.js ba0ce0b6) for map #119."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-wave.js",
+    "sha256": "ba0ce0b6bd3eb5482d8cffdf47abe1d8ea74e64733d4395d7a5c26e147a991ad"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-rel-c3",
+    "wave": "C3",
+    "parallel": true,
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "reviewRounds": 2,
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#159",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/159",
+        "cwd": "/mnt/tmp/lanes/wfsim-ci-fix2",
+        "branch": "lane/wfsim-ci-fix2",
+        "scope": [
+          ".github/workflows/ci.yml",
+          "test/guards/export-surface-baseline-anchor.test.ts"
+        ],
+        "gateCmds": [
+          "PI_SUBAGENTS_UPSTREAM=/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/参考/pi-subagents npm run gate"
+        ],
+        "reviewChecks": [
+          "凭证验伪：四 job 本地等价 rc、内仓 gate rc",
+          "偏离：只动 ci.yml 与 anchor guard 测试",
+          "意图对齐：票 159 三处修复 + #155 决议"
+        ],
+        "briefExtra": [
+          "三处修复：deep 锚回退 pre-release；test 取 anchors；test clone 公开上游 nicobailon/pi-subagents 到 d85cc770 并导出 PI_SUBAGENTS_UPSTREAM。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-rel-c3-T1-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\n三处修复完成。\nCONTRADICTION: no",
+        "runId": "sim-c3-work"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-rel-c3-T1-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/C3/T1/reports/review-round-0.md",
+        "runId": "sim-c3-rev"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "one-lane",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "lane-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-rel-c3-T1-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "no-extra-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-rel-c3-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
