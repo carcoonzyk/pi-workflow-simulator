@@ -72,6 +72,7 @@ function run(caseValue: { root: string; replayDir: string }, extraArgs: readonly
 
 const CI_WORKFLOW = join(REPO_ROOT, ".github", "workflows", "ci.yml");
 const ALL_ZERO = "0".repeat(40);
+const ANCHOR_FETCH_LINE = /^\s*git fetch origin '\+refs\/anchors\/\*:refs\/anchors\/\*'\s*$/u;
 
 interface JobBlock {
   readonly name: string;
@@ -92,18 +93,18 @@ function workflowJobs(workflow: string): JobBlock[] {
   }));
 }
 
-/** The shell block of the deep job's anchor step, dedented so bash can run it directly. */
-function anchorStepScript(workflow: string): string {
-  const deep = workflowJobs(workflow).find((job) => job.name === "deep");
-  assert.ok(deep, "the deep job must exist");
-  const step = deep.lines.findIndex((line) => line.trim() === "- name: Verify the baseline anchor");
-  assert.ok(step >= 0, "the deep job must have the anchor verification step");
-  const runLine = deep.lines.findIndex((line, index) => index > step && line.trim() === "run: |");
-  assert.ok(runLine > step, "the anchor step must carry a shell block");
-  const runIndent = (deep.lines[runLine] ?? "").match(/^ */u)?.[0].length ?? 0;
+/** The shell block of one named job step, dedented so bash can run it directly. */
+function jobStepScript(workflow: string, jobName: string, stepName: string): string {
+  const job = workflowJobs(workflow).find((entry) => entry.name === jobName);
+  assert.ok(job, `the ${jobName} job must exist`);
+  const step = job.lines.findIndex((line) => line.trim() === `- name: ${stepName}`);
+  assert.ok(step >= 0, `the ${jobName} job must have step ${stepName}`);
+  const runLine = job.lines.findIndex((line, index) => index > step && line.trim() === "run: |");
+  assert.ok(runLine > step, `step ${stepName} must carry a shell block`);
+  const runIndent = (job.lines[runLine] ?? "").match(/^ */u)?.[0].length ?? 0;
   const body: string[] = [];
-  for (let index = runLine + 1; index < deep.lines.length; index += 1) {
-    const line = deep.lines[index] ?? "";
+  for (let index = runLine + 1; index < job.lines.length; index += 1) {
+    const line = job.lines[index] ?? "";
     if (line.trim().length === 0) {
       body.push("");
       continue;
@@ -112,8 +113,13 @@ function anchorStepScript(workflow: string): string {
     if (indent <= runIndent) break;
     body.push(line.slice(runIndent + 2));
   }
-  assert.ok(body.length > 0, "the anchor step script must not be empty");
+  assert.ok(body.length > 0, `step ${stepName} script must not be empty`);
   return body.join("\n");
+}
+
+/** The shell block of the deep job's anchor step. */
+function anchorStepScript(workflow: string): string {
+  return jobStepScript(workflow, "deep", "Verify the baseline anchor");
 }
 
 function runAnchorStep(script: string, cwd: string, candidate: string | undefined) {
@@ -200,7 +206,7 @@ test("B: PWS_EXPORT_BASELINE_REF is the fact source and yields the same named fa
   assert.equal(report.diff.status, "skipped");
 });
 
-test("B: the CI workflow fetches the pre-release anchors and anchors a first release at refs/anchors/pre-release", () => {
+test("B: the CI workflow fetches the pre-release anchors in deep and test and anchors a first release at refs/anchors/pre-release", () => {
   const workflow = readFileSync(CI_WORKFLOW, "utf8");
   const jobs = workflowJobs(workflow);
   assert.deepEqual(
@@ -218,19 +224,31 @@ test("B: the CI workflow fetches the pre-release anchors and anchors a first rel
     deep.lines.some((line) => /^\s+fetch-depth:\s*0\s*$/u.test(line)),
     "the deep checkout must fetch the full history, otherwise the base commit is not an object",
   );
+  for (const jobName of ["deep", "test"] as const) {
+    const job = jobs.find((entry) => entry.name === jobName);
+    assert.ok(job, `the ${jobName} job must exist`);
+    assert.match(job.lines.join("\n"), /uses: actions\/checkout@v4/u, `the ${jobName} job must check out the repository`);
+    const checkoutLine = job.lines.findIndex((line) => line.trim() === "- uses: actions/checkout@v4");
+    assert.ok(checkoutLine >= 0, `the ${jobName} job must check out the repository`);
+    const anchorFetchLines = job.lines.filter((line) => ANCHOR_FETCH_LINE.test(line));
+    assert.equal(anchorFetchLines.length, 1, `the ${jobName} job must fetch the pre-release anchor refs exactly once`);
+    const anchorFetchLine = job.lines.findIndex((line) => ANCHOR_FETCH_LINE.test(line));
+    assert.ok(
+      anchorFetchLine > checkoutLine,
+      `the ${jobName} anchor refs must be fetched after checkout so refs/anchors/pre-release is a local commit object`,
+    );
+    const fetchScript = jobStepScript(workflow, jobName, "Fetch the pre-release baseline anchor");
+    assert.match(
+      fetchScript,
+      /^git fetch origin '\+refs\/anchors\/\*:refs\/anchors\/\*'$/mu,
+      `the ${jobName} job must run the pre-release anchor fetch after checkout`,
+    );
+    const gatePart = job.lines.findIndex((line) => line.trim() === `- run: npm run gate:part:${jobName}`);
+    assert.ok(gatePart > anchorFetchLine, `the ${jobName} job must fetch the anchors before running its gate part`);
+  }
   const checkoutLine = deep.lines.findIndex((line) => line.trim() === "- uses: actions/checkout@v4");
   assert.ok(checkoutLine >= 0, "the deep job must check out the repository");
-  const anchorFetchLines = deep.lines.filter(
-    (line) => line.includes("git fetch origin") && line.includes("+refs/anchors/*:refs/anchors/*"),
-  );
-  assert.equal(anchorFetchLines.length, 1, "the deep job must fetch the pre-release anchor refs exactly once");
-  const anchorFetchLine = deep.lines.findIndex(
-    (line) => line.includes("git fetch origin") && line.includes("+refs/anchors/*:refs/anchors/*"),
-  );
-  assert.ok(
-    anchorFetchLine > checkoutLine,
-    "the anchor refs must be fetched after checkout so refs/anchors/pre-release is a local commit object",
-  );
+  const anchorFetchLine = deep.lines.findIndex((line) => ANCHOR_FETCH_LINE.test(line));
 
   const candidateLines = deep.lines
     .map((line, index) => ({ line, index }))
@@ -257,27 +275,37 @@ test("B: the CI workflow fetches the pre-release anchors and anchors a first rel
 
   const verifyLines = deep.lines.slice(verifyStep, gate);
   const verifyText = verifyLines.join("\n");
-  assert.match(verifyText, /\[ -z "\$anchor" \]/u, "an empty base must terminate the job");
-  const allZeroLine = verifyLines.findIndex((line) => line.includes(`[ "$anchor" = "${ALL_ZERO}" ]`));
-  assert.ok(allZeroLine >= 0, "the all-zero before must be recognised by its exact marker");
-  const catFileLine = verifyLines.findIndex((line) => line.includes("git cat-file -e") && line.includes("^{commit}"));
-  assert.ok(catFileLine > allZeroLine, "the first-release marker must be handled before the commit object check");
-  const allZeroEnd = verifyLines.findIndex((line, index) => index > allZeroLine && line.trim() === "fi");
-  assert.ok(allZeroEnd > allZeroLine, "the first-release branch must be a closed shell branch");
-  const allZeroBranch = verifyLines.slice(allZeroLine, allZeroEnd).join("\n");
+  const fallbackLine = verifyLines.findIndex((line) => line.trim().startsWith('if [ -z "$anchor" ]'));
+  assert.ok(fallbackLine >= 0, "the anchor step must test for an empty candidate");
+  const fallbackThen = verifyLines.findIndex((line, index) => index > fallbackLine && line.trim().endsWith("then"));
+  assert.ok(fallbackThen > fallbackLine, "the pre-release fallback condition must open a shell branch");
+  const fallbackHead = verifyLines.slice(fallbackLine, fallbackThen + 1).join("\n");
+  assert.ok(fallbackHead.includes(`[ "$anchor" = "${ALL_ZERO}" ]`), "the all-zero before must share the fallback check");
+  assert.ok(fallbackHead.includes("git cat-file -e") && fallbackHead.includes("2>/dev/null"), "an unresolvable candidate must share the fallback check");
+  const fallbackEnd = verifyLines.findIndex((line, index) => index > fallbackThen && line.trim() === "fi");
+  assert.ok(fallbackEnd > fallbackLine, "the pre-release fallback must be a closed shell branch");
+  const fallbackBranch = verifyLines.slice(fallbackLine, fallbackEnd + 1).join("\n");
   assert.match(
-    allZeroBranch,
+    fallbackBranch,
     /anchor="refs\/anchors\/pre-release"/u,
-    "a first release anchors at the pre-release baseline instead of skipping the anchor check",
+    "an unusable candidate must anchor at the pre-release baseline instead of skipping the anchor check",
   );
-  assert.equal(/exit 0/u.test(allZeroBranch), false, "a first release must not skip the anchor check");
+  assert.equal(/exit [01]/u.test(fallbackBranch), false, "the fallback is verified by the final commit object check");
   assert.equal(
-    /GITHUB_ENV|PWS_EXPORT_BASELINE_REF/u.test(allZeroBranch),
+    /GITHUB_ENV|PWS_EXPORT_BASELINE_REF/u.test(fallbackBranch),
     false,
-    "a first release verifies the pre-release anchor before exporting it",
+    "the fallback must verify the pre-release anchor before exporting it",
   );
+  const catFileLine = verifyLines.findIndex(
+    (line, index) => index > fallbackEnd && line.includes("if ! git cat-file -e") && line.includes("^{commit}"),
+  );
+  assert.ok(catFileLine > fallbackEnd, "the final commit object check must follow the pre-release fallback");
   assert.equal((verifyText.match(/exit 0/gu) ?? []).length, 0, "the anchor step never treats an anchor as skippable");
-  assert.equal((verifyText.match(/exit 1/gu) ?? []).length, 2, "empty and unresolvable anchors each terminate, not warn");
+  assert.equal(
+    (verifyText.match(/exit 1/gu) ?? []).length,
+    1,
+    "only an anchor that cannot resolve to a commit object terminates the job",
+  );
   const resolveLine = verifyLines.findIndex((line) => line.includes('anchor="$(git rev-parse --verify --quiet "${anchor}^{commit}")"'));
   assert.ok(resolveLine > catFileLine, "the verified anchor must resolve to a full commit object name");
   const exportLine = verifyLines.findIndex((line) => line.includes('echo "PWS_EXPORT_BASELINE_REF=$anchor" >> "$GITHUB_ENV"'));
@@ -293,7 +321,7 @@ test("B: the CI workflow fetches the pre-release anchors and anchors a first rel
   assert.equal(/continue-on-error/u.test(workflow), false, "an unusable anchor must fail the job");
 });
 
-test("B: the anchor step anchors the all-zero before at the pre-release baseline and exports only a verified commit", () => {
+test("B: the anchor step falls back to the pre-release baseline for unusable candidates and fails closed without it", () => {
   const workflow = readFileSync(CI_WORKFLOW, "utf8");
   const script = anchorStepScript(workflow);
   const repo = caseProject("anchor-step-repo", [exportsFinding("src/alpha/old.ts", "gadget")]);
@@ -303,47 +331,45 @@ test("B: the anchor step anchors the all-zero before at the pre-release baseline
   const pinned = git(repo.root, ["update-ref", "refs/anchors/pre-release", preRelease]);
   assert.equal(pinned.status, 0, "could not pin refs/anchors/pre-release: " + pinned.stderr);
 
-  const first = runAnchorStep(script, repo.root, ALL_ZERO);
-  assert.equal(first.status, 0, "the all-zero before must not fail the first release");
-  assert.equal(
-    first.exported.trim(),
-    "PWS_EXPORT_BASELINE_REF=" + preRelease,
-    "a first release must anchor at the pre-release baseline commit instead of skipping the check",
-  );
-  assert.notEqual(
-    first.exported.trim(),
-    "PWS_EXPORT_BASELINE_REF=" + base,
-    "a first release must not fall back to the base commit or HEAD",
-  );
+  const candidates: readonly (readonly [string, string | undefined])[] = [
+    ["all-zero", ALL_ZERO],
+    ["empty", ""],
+    ["missing", undefined],
+    ["unresolvable", "refs/heads/does-not-exist"],
+    ["dangling", "b1c51235ab57f4d167ca393f9377a78100000000"],
+  ];
+  for (const [label, candidate] of candidates) {
+    const result = runAnchorStep(script, repo.root, candidate);
+    assert.equal(result.status, 0, `a ${label} candidate must fall back to the pre-release baseline`);
+    assert.equal(
+      result.exported.trim(),
+      "PWS_EXPORT_BASELINE_REF=" + preRelease,
+      `a ${label} candidate must anchor at the pre-release baseline commit instead of skipping the check`,
+    );
+    assert.notEqual(
+      result.exported.trim(),
+      "PWS_EXPORT_BASELINE_REF=" + base,
+      `a ${label} candidate must not fall back to the base commit or HEAD`,
+    );
+  }
 
   const noPreRelease = caseProject("anchor-step-no-pre-release", [exportsFinding("src/alpha/old.ts", "gadget")]);
   pinAnchor(noPreRelease.root, "fixture: no pre-release anchor");
-  const missingFirst = runAnchorStep(script, noPreRelease.root, ALL_ZERO);
-  assert.equal(
-    missingFirst.status,
-    1,
-    "a first release without the pre-release baseline must fail closed instead of skipping",
-  );
-  assert.match(missingFirst.output, /refs\/anchors\/pre-release/u, "the refusal names the pre-release ref it needed");
-  assert.match(missingFirst.output, /not a commit/u, "the refusal names the missing anchor object");
-  assert.equal(missingFirst.exported.trim(), "", "a missing pre-release baseline must never be exported");
+  for (const [label, candidate] of candidates) {
+    const missingFirst = runAnchorStep(script, noPreRelease.root, candidate);
+    assert.equal(
+      missingFirst.status,
+      1,
+      `a ${label} candidate without the pre-release baseline must fail closed instead of skipping`,
+    );
+    assert.match(missingFirst.output, /refs\/anchors\/pre-release/u, "the refusal names the pre-release ref it needed");
+    assert.match(missingFirst.output, /not a commit/u, "the refusal names the missing anchor object");
+    assert.equal(missingFirst.exported.trim(), "", "a missing pre-release baseline must never be exported");
+  }
 
   const verified = runAnchorStep(script, repo.root, base);
   assert.equal(verified.status, 0, "a real base commit must pass verification");
   assert.equal(verified.exported.trim(), `PWS_EXPORT_BASELINE_REF=${base}`, "the verified commit is exported to the deep gate");
-
-  const empty = runAnchorStep(script, repo.root, "");
-  assert.equal(empty.status, 1, "an empty anchor must terminate the job");
-  assert.match(empty.output, /empty/u, "the refusal names the empty anchor");
-  assert.equal(empty.exported.trim(), "", "an empty anchor must never be exported");
-
-  const missing = runAnchorStep(script, repo.root, undefined);
-  assert.equal(missing.status, 1, "a missing anchor must terminate the job");
-
-  const unresolved = runAnchorStep(script, repo.root, "refs/heads/does-not-exist");
-  assert.equal(unresolved.status, 1, "an anchor that is not a commit object must terminate the job");
-  assert.match(unresolved.output, /not a commit/u, "the refusal names the unresolvable anchor");
-  assert.equal(unresolved.exported.trim(), "", "an unresolvable anchor must never be exported");
 });
 
 test("CI: check downloads dist from build and test prepares the writable /mnt/tmp scratch root", () => {
@@ -368,6 +394,48 @@ test("CI: check downloads dist from build and test prepares the writable /mnt/tm
   assert.ok(prepare < testGate, "the scratch root must exist before the test gate part runs");
   const prepareBlock = testJob.lines.slice(Math.max(0, prepare - 3), testGate).join("\n");
   assert.match(prepareBlock, /(?:chmod|chown)[^\n]*\/mnt\/tmp/u, "the scratch root must be writable by the runner user");
+});
+
+test("CI: the test job clones the pinned public upstream and exports PI_SUBAGENTS_UPSTREAM before its gate part", () => {
+  const workflow = readFileSync(CI_WORKFLOW, "utf8");
+  const testJob = workflowJobs(workflow).find((job) => job.name === "test");
+  assert.ok(testJob, "the test job must exist");
+  const checkoutLine = testJob.lines.findIndex((line) => line.trim() === "- uses: actions/checkout@v4");
+  const anchorFetchLine = testJob.lines.findIndex((line) => ANCHOR_FETCH_LINE.test(line));
+  const upstreamStep = testJob.lines.findIndex((line) => line.trim() === "- name: Fetch the pinned public upstream");
+  const testGate = testJob.lines.findIndex((line) => line.trim() === "- run: npm run gate:part:test");
+  assert.ok(checkoutLine >= 0, "the test job must check out the repository");
+  assert.ok(anchorFetchLine > checkoutLine, "the test job must fetch the anchor refs after checkout");
+  assert.ok(upstreamStep > checkoutLine, "the test job must have a pinned public upstream step after checkout");
+  assert.ok(anchorFetchLine < testGate, "the test job must fetch the anchor refs before its gate part");
+  assert.ok(upstreamStep < testGate, "the upstream checkout must exist before the test gate part runs");
+
+  const upstreamScript = jobStepScript(workflow, "test", "Fetch the pinned public upstream");
+  assert.match(
+    upstreamScript,
+    /^git clone https:\/\/github\.com\/nicobailon\/pi-subagents\.git "\$upstream"$/mu,
+    "the test job must clone the public nicobailon/pi-subagents repository",
+  );
+  assert.match(
+    upstreamScript,
+    /^commit=d85cc77024c745df19a84ed5b676ae2327331091$/mu,
+    "the upstream checkout must pin the vendored pi-subagents commit exactly",
+  );
+  assert.match(
+    upstreamScript,
+    /^git -C "\$upstream" checkout --detach "\$commit"$/mu,
+    "the clone must check out the pinned upstream commit",
+  );
+  assert.match(
+    upstreamScript,
+    /^echo "PI_SUBAGENTS_UPSTREAM=\$upstream" >> "\$GITHUB_ENV"$/mu,
+    "the test job must export PI_SUBAGENTS_UPSTREAM for gate:part:test",
+  );
+  assert.equal(/rm[^\n]*\.git|\$upstream\/\.git/u.test(upstreamScript), false, "the upstream checkout must keep .git");
+  const exports = testJob.lines.filter(
+    (line) => /^\s*echo "PI_SUBAGENTS_UPSTREAM=\$upstream" >> "\$GITHUB_ENV"\s*$/u.test(line),
+  );
+  assert.equal(exports.length, 1, "the test job must export PI_SUBAGENTS_UPSTREAM exactly once");
 });
 
 test("C: an explicit ref that does not resolve is BASELINE_ANCHOR_UNAVAILABLE, never a HEAD fallback", () => {
