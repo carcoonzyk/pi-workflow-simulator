@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readDraftRevision, readDraftScenario, resolveDraftLocation, writeDraftScenario } from "../../src/drafts/index.ts";
+import { NODE_FS_IO, readDraftRevision, readDraftScenario, resolveDraftLocation, writeDraftScenario, type DraftIo } from "../../src/drafts/index.ts";
 import { draftDocument } from "../scenario/json/fixtures.ts";
 import { readChildWrite, watchWhileWriting, type ChildWriterOutcome } from "./concurrency-helpers.ts";
 import { childAnswer, draftBytes, makeDraftRoot, runChildWriters, sha256, type ChildWriterResult } from "./fixtures.ts";
@@ -229,5 +229,71 @@ test("the child-writer reader rejects every outcome but a real write", () => {
   ];
   for (const [label, result, written, expected] of cases) {
     assert.equal(readChildWrite(result, written).kind, expected, label);
+  }
+});
+
+test("a writer whose current is replaced before its verification retries and archives both versions", () => {
+  const fixture = makeDraftRoot();
+  try {
+    const location = { draftsRoot: fixture.draftsRoot, incident: INCIDENT, session: "retry-once", name: "lost-verdict" };
+    const base = bytesFor("base");
+    const paths = resolveDraftLocation(location);
+    assert.equal(writeDraftScenario(location, base).ok, true); assert.equal(paths.ok, true);
+    if (!paths.ok) return;
+    const rival = bytesFor("rival");
+    const staged = join(paths.value.sessionDir, "rival.staged");
+    writeFileSync(staged, rival);
+    let replaced = 0;
+    const io: DraftIo = {
+      ...NODE_FS_IO,
+      rename(from, to) {
+        NODE_FS_IO.rename(from, to);
+        if (to === paths.value.currentPath && replaced === 0) {
+          replaced += 1;
+          NODE_FS_IO.rename(staged, to); // a rival's atomic publication wins before this writer verifies
+        }
+      },
+    };
+    const mine = bytesFor("mine");
+    const written = writeDraftScenario(location, mine, io);
+    assert.equal(written.ok, true, written.ok ? "" : `the writer refused after a replaced current: ${written.refusal.code}: ${written.refusal.message}`);
+    if (!written.ok) return;
+    assert.equal(written.receipt.sha256, sha256(mine), "the receipt reports the bytes this write published");
+    assert.equal(written.receipt.previousSha256, sha256(rival), "and the version its retry replaced");
+    assert.equal(sha256(readFileSync(paths.value.currentPath)), sha256(mine), "current holds the retried write");
+    for (const bytes of [base, rival]) assert.equal(readDraftRevision(location, sha256(bytes)).ok, true, `the ${sha256(bytes).slice(0, 8)} version is archived, not lost`);
+    assert.equal(readdirSync(paths.value.sessionDir).filter((name) => name.endsWith(".tmp")).length, 0, "no staging fragment survives the retry");
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("a writer whose current keeps being replaced stops with io-failure after bounded retries", () => {
+  const fixture = makeDraftRoot();
+  try {
+    const location = { draftsRoot: fixture.draftsRoot, incident: INCIDENT, session: "retry-exhausted", name: "lost-verdict" };
+    const paths = resolveDraftLocation(location); assert.equal(paths.ok, true);
+    if (!paths.ok) return;
+    let publications = 0;
+    const io: DraftIo = {
+      ...NODE_FS_IO,
+      rename(from, to) {
+        NODE_FS_IO.rename(from, to);
+        if (to !== paths.value.currentPath) return;
+        publications += 1;
+        if (publications > 100) throw new Error("unbounded retry: the writer kept publishing past 100 attempts");
+        const rival = `${to}.rival-${publications}.tmp`;
+        writeFileSync(rival, bytesFor(`rival ${publications}`));
+        NODE_FS_IO.rename(rival, to);
+      },
+    };
+    const written = writeDraftScenario(location, bytesFor("mine"), io);
+    assert.equal(written.ok, false, "a writer that never wins its verification must not report success");
+    assert.equal(written.ok ? "" : written.refusal.code, "io-failure", "exhausted retries are the named io-failure, never revision-conflict");
+    assert.ok(publications >= 2, `the writer must retry after a replaced current, saw ${publications} publication(s)`);
+    assert.ok(publications <= 8, `the retry must be bounded to at most 8 publications, saw ${publications}`);
+    assert.equal(readdirSync(paths.value.sessionDir).filter((name) => name.endsWith(".tmp")).length, 0, "no staging fragment survives exhaustion");
+  } finally {
+    fixture.dispose();
   }
 });

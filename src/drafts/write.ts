@@ -134,6 +134,15 @@ function archiveRevision(io: DraftIo, paths: DraftPaths, previous: Uint8Array, c
   return granted(target.value);
 }
 
+/**
+ * How many stage-and-verify attempts one write may make (ticket #161). After
+ * `stageAtomically` another writer's atomic replace is a legal interleaving, not a
+ * failure: this writer re-reads current, archives the version that won, stages its
+ * bytes again and re-verifies. The bound keeps a permanently-replaced writer from
+ * spinning; only exhaustion is `io-failure`.
+ */
+const MAX_WRITE_ATTEMPTS = 8;
+
 export function writeDraftScenario(location: DraftLocation, bytes: Uint8Array, io: DraftIo = NODE_FS_IO): DraftWriteResult {
   if (!(bytes instanceof Uint8Array)) {
     return notWritten(refusal("io-failure", `draft bytes must be a Uint8Array, got ${typeof bytes}`));
@@ -146,42 +155,66 @@ export function writeDraftScenario(location: DraftLocation, bytes: Uint8Array, i
   const blocked = inspectFileEntry(paths.value.currentPath, "the current draft");
   if (blocked !== null) return notWritten(blocked);
 
-  const previous = readBytesIfPresent(io, paths.value.currentPath);
-  if (!previous.ok) return previous;
   const nextSha256 = sha256OfBytes(bytes);
-  const previousSha256 = previous.value === null ? null : sha256OfBytes(previous.value);
-  if (previousSha256 === nextSha256) {
-    return {
-      ok: true,
-      receipt: { mode: "unchanged", path: paths.value.currentPath, sha256: nextSha256, previousSha256: null, revisionPath: null },
-    };
-  }
-
+  let previousSha256: string | null = null;
   let revisionPath: string | null = null;
-  if (previous.value !== null && previousSha256 !== null) {
-    const archived = archiveRevision(io, paths.value, previous.value, previousSha256);
-    if (!archived.ok) return archived;
-    revisionPath = archived.value;
+  for (let attempt = 1; ; attempt += 1) {
+    const previous = readBytesIfPresent(io, paths.value.currentPath);
+    if (!previous.ok) return previous;
+    const currentSha256 = previous.value === null ? null : sha256OfBytes(previous.value);
+    if (currentSha256 === nextSha256) {
+      if (attempt === 1) {
+        return {
+          ok: true,
+          receipt: { mode: "unchanged", path: paths.value.currentPath, sha256: nextSha256, previousSha256: null, revisionPath: null },
+        };
+      }
+      // A rival published the same bytes while this write was retrying: the
+      // current already holds them, and the receipt names what this write replaced.
+      const receipt: DraftWriteReceipt = {
+        mode: previousSha256 === null ? "created" : "updated",
+        path: paths.value.currentPath,
+        sha256: nextSha256,
+        previousSha256,
+        revisionPath,
+      };
+      return { ok: true, receipt };
+    }
+
+    previousSha256 = currentSha256;
+    revisionPath = null;
+    if (previous.value !== null && currentSha256 !== null) {
+      const archived = archiveRevision(io, paths.value, previous.value, currentSha256);
+      if (!archived.ok) return archived;
+      revisionPath = archived.value;
+    }
+
+    const staged = stageAtomically(io, paths.value.currentPath, bytes);
+    if (!staged.ok) return staged;
+
+    const written = readBytesIfPresent(io, paths.value.currentPath);
+    if (!written.ok) return written;
+    const onDisk = written.value === null ? "" : sha256OfBytes(written.value);
+    if (onDisk === nextSha256) {
+      const receipt: DraftWriteReceipt = {
+        mode: previousSha256 === null ? "created" : "updated",
+        path: paths.value.currentPath,
+        sha256: nextSha256,
+        previousSha256,
+        revisionPath,
+      };
+      return { ok: true, receipt };
+    }
+    if (attempt >= MAX_WRITE_ATTEMPTS) {
+      return notWritten(
+        refusal(
+          "io-failure",
+          `the current draft ${paths.value.currentPath} holds ${onDisk}, not the ${nextSha256} that was written after ${MAX_WRITE_ATTEMPTS} attempts`,
+          paths.value.currentPath,
+        ),
+      );
+    }
+    // A rival replaced current between this writer's rename and its verification;
+    // the next lap re-reads the new current, archives it, and stages these bytes again.
   }
-
-  const staged = stageAtomically(io, paths.value.currentPath, bytes);
-  if (!staged.ok) return staged;
-
-  const written = readBytesIfPresent(io, paths.value.currentPath);
-  if (!written.ok) return written;
-  const onDisk = written.value === null ? "" : sha256OfBytes(written.value);
-  if (onDisk !== nextSha256) {
-    return notWritten(
-      refusal("io-failure", `the current draft ${paths.value.currentPath} holds ${onDisk}, not the ${nextSha256} that was written`, paths.value.currentPath),
-    );
-  }
-
-  const receipt: DraftWriteReceipt = {
-    mode: previous.value === null ? "created" : "updated",
-    path: paths.value.currentPath,
-    sha256: nextSha256,
-    previousSha256,
-    revisionPath,
-  };
-  return { ok: true, receipt };
 }
