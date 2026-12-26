@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
+import { PUBLIC_ANCHOR_REF } from "./lib/census-resign.mjs";
 import { ReleaseError, reportError, usageError } from "./lib/errors.mjs";
 
 const TOOL = "sync-mirror";
@@ -18,14 +19,13 @@ release commit (author/committer carcoonzyk <carcoonzyk@users.noreply.github.com
 subject "Initial public release", no parent) is refused as remote-has-unique-commits,
 with or without --force-with-lease.
 
-When the generated tree carries refs/anchors/pre-release (the public tree's
+When the generated tree carries ${PUBLIC_ANCHOR_REF} (the public tree's
 pre-release census baseline), it is pushed atomically alongside main, and a
 main that is already up to date still repairs a missing remote anchor.
 `;
 const RELEASE_NAME = "carcoonzyk";
 const RELEASE_EMAIL = "carcoonzyk@users.noreply.github.com";
 const RELEASE_SUBJECT = "Initial public release";
-const ANCHOR_REF = "refs/anchors/pre-release";
 
 function parseArgs(argv) {
   const options = { repo: process.cwd(), remote: "origin", branch: "main", forceWithLease: false, dryRun: false };
@@ -117,16 +117,16 @@ function sync(options) {
   const gitDirCheck = git(["rev-parse", "--git-dir"], repo);
   if (gitDirCheck.status !== 0) throw new ReleaseError("not-a-git-repo", `${repo} is not a git repository`);
   const localHead = mustGit(["rev-parse", "--verify", "HEAD^{commit}"], repo, "not-a-git-repo");
-  const localAnchor = localCommit(repo, ANCHOR_REF);
+  const localAnchor = localCommit(repo, PUBLIC_ANCHOR_REF);
   const remoteHead = remoteHeadOf(repo, options.remote, options.branch);
-  const remoteAnchor = localAnchor === null ? null : remoteRefOf(repo, options.remote, ANCHOR_REF);
-  const anchorRefspecs = localAnchor === null ? [] : [`+${ANCHOR_REF}:${ANCHOR_REF}`];
+  const remoteAnchor = localAnchor === null ? null : remoteRefOf(repo, options.remote, PUBLIC_ANCHOR_REF);
+  const anchorRefspecs = localAnchor === null ? [] : [`+${PUBLIC_ANCHOR_REF}:${PUBLIC_ANCHOR_REF}`];
   const anchorNeedsPush = localAnchor !== null && remoteAnchor !== localAnchor;
 
   if (remoteHead === localHead) {
     if (!anchorNeedsPush) return { action: "up-to-date", localHead, remoteHead };
     if (options.dryRun) return { action: "would-push-anchor", localHead, remoteHead };
-    push(repo, ["--atomic", options.remote, `+${ANCHOR_REF}:${ANCHOR_REF}`]);
+    push(repo, ["--atomic", options.remote, `+${PUBLIC_ANCHOR_REF}:${PUBLIC_ANCHOR_REF}`]);
     return { action: "anchor-pushed", localHead, remoteHead };
   }
 
