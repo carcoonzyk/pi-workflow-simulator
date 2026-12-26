@@ -35,6 +35,7 @@ jobs:
           if-no-files-found: error
 
   check:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -50,6 +51,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-tsb-
       - run: npm ci
+      # typecheck reads test/extension/package-entry.test.ts, which imports
+      # the built entry: the check job needs the dist artifact from build.
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
       - run: npm run gate:part:check
 
   test:
@@ -73,6 +80,13 @@ jobs:
         with:
           name: dist
           path: dist
+      # The projection fixture hardcodes /mnt/tmp (the repository forbids
+      # os.tmpdir()); a hosted runner lacks it and /mnt belongs to root.
+      - name: Prepare the scratch root
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/tmp
+          sudo chmod 1777 /mnt/tmp
       - run: npm run gate:part:test
 
   deep:
@@ -82,8 +96,9 @@ jobs:
       # The ratchet's upper bound is the commit this change is built on,
       # never the commit under review: `pull_request` compares against the
       # base branch tip, a push to main against the tip that existed before
-      # the push. Job-level so the deep part and its children inherit it.
-      PWS_EXPORT_BASELINE_REF: ${{ github.event_name == 'pull_request'
+      # the push. A first push has no previous commit and reports the
+      # all-zero marker, which the anchor step treats as a first release.
+      BASELINE_ANCHOR_CANDIDATE: ${{ github.event_name == 'pull_request'
         && github.event.pull_request.base.sha
         || github.event.before }}
     steps:
@@ -94,29 +109,33 @@ jobs:
           # frozen before this change would be missing.
           fetch-depth: 0
 
+      - name: Fetch the pre-release baseline anchor
+        run: |
+          set -euo pipefail
+          # The public tree records its pre-release ledger on refs/anchors/*,
+          # which is not a branch and is not fetched by a default checkout.
+          git fetch origin '+refs/anchors/*:refs/anchors/*'
+
       - name: Verify the baseline anchor
         run: |
           set -euo pipefail
-          anchor="${PWS_EXPORT_BASELINE_REF:-}"
+          anchor="${BASELINE_ANCHOR_CANDIDATE:-}"
           if [ -z "$anchor" ]; then
-            echo "::error::PWS_EXPORT_BASELINE_REF is empty"
+            echo "::error::the baseline anchor is empty"
             echo "::error::refusing to compare this change with itself"
             exit 1
           fi
-          case "$anchor" in
-            *[!0]*) ;;
-            *)
-              echo "::error::PWS_EXPORT_BASELINE_REF=$anchor"
-              echo "::error::the value is the all-zero marker"
-              echo "::error::for 'no previous commit', so there is no base"
-              exit 1
-              ;;
-          esac
+          if [ "$anchor" = "0000000000000000000000000000000000000000" ]; then
+            echo "first release: anchoring at refs/anchors/pre-release"
+            anchor="refs/anchors/pre-release"
+          fi
           if ! git cat-file -e "${anchor}^{commit}"; then
             echo "::error::PWS_EXPORT_BASELINE_REF=$anchor"
             echo "::error::the anchor is not a commit object in this checkout"
             exit 1
           fi
+          anchor="$(git rev-parse --verify --quiet "${anchor}^{commit}")"
+          echo "PWS_EXPORT_BASELINE_REF=$anchor" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v4
         with:
