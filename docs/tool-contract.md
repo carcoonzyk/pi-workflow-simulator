@@ -1,96 +1,122 @@
-# 工具契约（两叶共用）
+# Tool contract (shared by both leaves)
 
-`simulate_workflow` 与 `validate_workflow_scenario` 的**输出与错误契约单源说明**
-（pi-workflow-simulator#116，决策 #113）。两个叶问的是两个问题——「重放并判定」与「文档校验、不执行」——但它们
-对调用方的承诺只有一套：同一个退出码语义、同一条 `isError` 派生规则、同一种 `details` / `structuredContent` 分工。
+The **single-source description of the output and error contract** of `simulate_workflow`
+and `validate_workflow_scenario` (pi-workflow-simulator#116, decision #113). The two leaves
+answer two questions - "replay and judge" and "validate the document without executing" -
+but they make one promise to the caller: the same exit-code semantics, the same `isError`
+derivation rule, and the same split between `details` and `structuredContent`.
 
-本文不写口号：每一行都对应一份代码，`test/docs/tool-contract.test.ts` 反向逐条对账（文档少写一个退出码、多写一个
-类别、把 `details` 写胖一圈，都会红），`test/extension/contract.test.ts` 则在真实运行上测量同一批事实。
+This page states no slogans: every row corresponds to code, and
+`test/docs/tool-contract.test.ts` reconciles it in both directions (a missing exit code, an
+invented category or a fatter `details` list all turn the gate red), while
+`test/extension/contract.test.ts` measures the same facts on real runs.
 
-## 1. 五个退出码
+## 1. The five exit codes
 
 | 退出码 | 类别 | isError | 语义 |
 | --- | --- | --- | --- |
-| 0 | expectation-matched | 否 | 重放完成，判定与场景期望一致（`PASS`/`VIOLATION` 都可能，期望说了算） |
-| 1 | expectation-unmatched | 否 | 重放完成，判定与场景期望不一致；**这是一次成功的模拟**，不是工具失败 |
-| 2 | usage-error, preflight-refused | 是 | 什么都没跑：调用本身不成立（两个选择器/都没有/相对路径），或预检按名拒绝（输入字节、目录、目标摘要） |
-| 3 | unsupported | 否 | 跑到了没有建模的能力，`UNSUPPORTED` 是判定而不是故障；场景期望它命中时仍是 `expectationMatched: true` |
-| 4 | simulation-error, report-failed | 是 | 没有可信证据：runner 故障或校验器自身失败（`simulation-error`），或判定成立但证据落不了盘（`report-failed`） |
+| 0 | expectation-matched | 否 | The replay finished and the verdict matches the scenario's expectation (`PASS` and `VIOLATION` are both possible; the expectation decides) |
+| 1 | expectation-unmatched | 否 | The replay finished and the verdict differs from the expectation; **this is a successful simulation**, not a tool failure |
+| 2 | usage-error, preflight-refused | 是 | Nothing ran: the call itself is invalid (two selectors, none, or a relative path), or preflight refused it by name (input bytes, directory, target digest) |
+| 3 | unsupported | 否 | The run reached an unmodelled capability; `UNSUPPORTED` is a verdict, not a failure, and a scenario that expects it still yields `expectationMatched: true` |
+| 4 | simulation-error, report-failed | 是 | No trustworthy evidence: the runner or the checker itself failed (`simulation-error`), or the verdict holds but the evidence could not be written (`report-failed`) |
 
-五个码不是手写清单：`SIMULATION_EXIT_CODES` 由类别表（`CATEGORY_EXIT_CODES`）派生，所以一个没有任何类别
-产生的码不会出现在 schema 里，一个新增的类别也自动进入词表。
+The five codes are not a hand-written list: `SIMULATION_EXIT_CODES` is derived from the
+category table (`CATEGORY_EXIT_CODES`), so a code no category produces cannot appear in
+the schema, and a newly added category joins the vocabulary automatically.
 
-## 2. 每个叶广告哪些退出码
+## 2. Which exit codes each leaf advertises
 
 | 叶 | 退出码枚举 | 输出 schema 单源 |
 | --- | --- | --- |
-| simulate_workflow | 0, 1, 2, 3, 4 | `STRUCTURED_OUTCOME_FIELDS` + `OUTCOME_FIELD_SCHEMAS`（`src/extension/schemas.ts`） |
-| validate_workflow_scenario | 0, 2, 4 | `VALIDATE_OUTCOME_FIELDS` + `VALIDATE_FIELD_SCHEMAS`（同一模块） |
+| simulate_workflow | 0, 1, 2, 3, 4 | `STRUCTURED_OUTCOME_FIELDS` + `OUTCOME_FIELD_SCHEMAS` (`src/extension/schemas.ts`) |
+| validate_workflow_scenario | 0, 2, 4 | `VALIDATE_OUTCOME_FIELDS` + `VALIDATE_FIELD_SCHEMAS` (same module) |
 
-validate 只广告它真能产生的三个码（`VALIDATION_EXIT_CODES`）：它没有判定，也就不会有 1 和 3。
+validate advertises only the three codes it can really produce
+(`VALIDATION_EXIT_CODES`): it has no verdict, so it cannot produce 1 or 3.
 
-## 3. `isError` 派生规则
+## 3. The `isError` derivation rule
 
-`isError` 只由退出码派生：**退出码 ∈ {2, 4} ⇒ `isError: true`**，其余（0 / 1 / 3）⇒ `false`（`FAILING_EXIT_CODES`
-是这条规则的唯一词表，`isFailingExitCode()` 是唯一实现）。判据不是「好不好看」，而是**有没有调用方可用的答案**：
+`isError` is derived from the exit code and nothing else: **exit code in {2, 4} =>
+`isError: true`**, the rest (0 / 1 / 3) => `false` (`FAILING_EXIT_CODES` is the single
+vocabulary for this rule, and `isFailingExitCode()` is its single implementation). The
+criterion is not "does it look good", but **does the caller get an answer it can use**:
 
-- 退出 2 没有任何运行发生，退出 4 没有可信证据 ⇒ 调用方应当拿到一个失败的工具调用；
-- 退出 1 的 `VIOLATION` 是模拟的**成果**（精确复现一个已知缺陷时它就是期望的答案），把它标成工具失败会让
-  「复现成功」和「工具坏了」变成同一件事；
-- 退出 3 的 `UNSUPPORTED` 是建模边界的事实，不是故障。
+- exit 2 ran nothing and exit 4 has no trustworthy evidence, so the caller should receive a
+  failed tool call;
+- exit 1's `VIOLATION` is the **product** of a simulation (it is the expected answer when
+  reproducing a known defect precisely), and marking it a tool failure would merge
+  "reproduction succeeded" with "the tool is broken";
+- exit 3's `UNSUPPORTED` is a fact about the modelling boundary, not a fault.
 
-validate 叶另有一条自检：`validateValidationOutcome()` 发现自身产物不一致时同样 `isError: true`，文本点名问题。
-这一条是「校验器不许自欺」，不改上面按退出码的规则。
+The validate leaf has one additional self-check: when `validateValidationOutcome()` finds
+its own product inconsistent it also sets `isError: true` and names the problem in the text.
+That is "the checker may not deceive itself"; it does not change the exit-code rule above.
 
-## 4. `details` 与 `structuredContent` 的分工
+## 4. How `details` and `structuredContent` split the work
 
 | 叶 | details 字段 | 省略字段 |
 | --- | --- | --- |
 | simulate_workflow | outcomeCategory, exitCode, verdict, expectationMatched, scenarioIdentity, artifacts, message | issues, failedChecks, faultCodes, checks, calls |
 | validate_workflow_scenario | status, exitCode, scenarioIdentity, message | issues |
 
-- **`structuredContent` = 代码读的完整载荷**：闭合 schema（`additionalProperties: false`）、字段表派生、字段
-  全集都由 `closedOutputSchema()` 从同一份字段表生成，Codemode 脚本按字段读，不解析自然语言。
-- **`details` = UI 廉价渲染**：同一张字段表**减去诊断明细**。`details` 不是第二个事实源——它是同一份事实的投影，
-  由 `makeDetails()` 一处生成；两个叶、每条分支（用法错误、预检拒绝、真实运行）都走这一个函数。
-- 省略项按名登记（`SIMULATION_DETAILS_OMITTED` / `VALIDATE_DETAILS_OMITTED`），因此**字段表加项而 details
-  漏项是类型错**（投影是「表减省略项」的映射类型），不是运行时静默变薄。
-- 省略的判定标准是「谁读」：`issues` / `failedChecks` / `faultCodes` / `checks` / `calls` 是报告与诊断的细节，
-  要放进模型上下文时应该指向 `artifacts.reportPath`，而不是把整段轨迹塞进工具结果。
+- **`structuredContent` = the complete payload code reads**: a closed schema
+  (`additionalProperties: false`) whose field set and field table both come from
+  `closedOutputSchema()` generated from the same field table; a Codemode script reads
+  fields and never parses natural language.
+- **`details` = the cheap UI rendering**: the same field table **minus the diagnostic
+  detail**. `details` is not a second source of truth - it is a projection of the same
+  facts, generated in one place by `makeDetails()`, and both leaves and every branch (usage
+  error, preflight refusal, real run) go through that one function.
+- Omissions are registered by name (`SIMULATION_DETAILS_OMITTED` /
+  `VALIDATE_DETAILS_OMITTED`), so **adding a field to the table while forgetting the
+  details omission is a type error** (the projection is a mapped type "table minus
+  omissions"), not a silent runtime thinning.
+- The omission criterion is "who reads it": `issues` / `failedChecks` / `faultCodes` /
+  `checks` / `calls` are report and diagnostic detail; to bring them into a model context,
+  point at `artifacts.reportPath` instead of stuffing the whole trace into the tool result.
 
-## 5. `faultCodes` 与「故障类」
+## 5. `faultCodes` and the "fault class"
 
 | 事实 | 取值 |
 | --- | --- |
 | 故障类（faultCodes 可非空） | simulation-error, report-failed |
-| 故障类之外 | faultCodes 恒为空（faultCategoryViolation 为 null 才允许出载荷） |
+| 故障类之外 | faultCodes 恒为空 (a payload is allowed only when faultCategoryViolation is null) |
 
-`faultCodes` 来自内核（`pi-subagents` 的 runner fault），本仓不封闭它的取值——封闭责任交给已 enum 的
-`outcomeCategory`。机器可判的对应是单向实例断言 + 双向类断言：
+`faultCodes` comes from the kernel (the `pi-subagents` runner fault); this repository does
+not close its value set - that closure responsibility belongs to the already-enumerated
+`outcomeCategory`. The machine-checkable correspondence is a one-way instance assertion
+plus a two-way class assertion:
 
-- **实例**：`faultCodes` 非空 ⇒ `outcomeCategory` ∈ 故障类。反向不逐例成立：一次干净的 exit-4（`crashed()`、
-  check error、watchdog 超时）没有 fault code，把「有故障类就必须有 fault code」当断言会冤枉它。
-- **类**：故障类 = 退出码 4 的两类（`FAULT_OUTCOME_CATEGORIES` 由退出码派生）；每个成员都有**真实带 fault 的
-  产生者**，故障类之外的任何真实运行都 `faultCodes: []`。这条由 `test/extension/contract.test.ts` 用五个
-  exit-leg 加一次落盘失败的实跑做双向对账，不是靠举例。
+- **Instance**: non-empty `faultCodes` => `outcomeCategory` is in the fault class. The
+  reverse does not hold per instance: a clean exit-4 (`crashed()`, a check error, a
+  watchdog timeout) carries no fault code, and asserting "a fault category always has a
+  fault code" would wrongly convict it.
+- **Class**: the fault class = the two exit-4 categories (`FAULT_OUTCOME_CATEGORIES` is
+  derived from the exit code); every member has a **real producer that carries a fault**,
+  and every real run outside the fault class has `faultCodes: []`. This is reconciled in
+  both directions by `test/extension/contract.test.ts` with five exit legs plus one real
+  write failure, not by examples.
 
-## 6. 单源位置
+## 6. Single-source locations
 
 | 事实 | 单源位置 |
 | --- | --- |
-| 类别词表与退出码表 | src/report/outcome.ts:28 |
-| 退出码词表（派生） | src/report/outcome.ts:72 |
-| isError 词表 | src/report/outcome.ts:79 |
-| isError 派生（唯一实现） | src/report/outcome.ts:85 |
-| 故障类（派生） | src/report/outcome.ts:97 |
-| 故障类断言 | src/report/outcome.ts:113 |
-| simulate 载荷字段表 | src/extension/schemas.ts:67 |
-| validate 载荷字段表 | src/extension/schemas.ts:114 |
-| validate 退出码词表 | src/report/v2/validation-outcome.ts:30 |
-| details 省略项（两个叶） | src/extension/details.ts:30 |
-| details 渲染器（字段表的投影） | src/extension/details.ts:41 |
-| details 投影（唯一入口） | src/extension/details.ts:70 |
-| 两叶的 details 调用点 | src/extension/tool.ts:120 |
+| Category vocabulary and exit-code table | src/report/outcome.ts:28 |
+| Exit-code vocabulary (derived) | src/report/outcome.ts:72 |
+| isError vocabulary | src/report/outcome.ts:79 |
+| isError derivation (single implementation) | src/report/outcome.ts:85 |
+| Fault class (derived) | src/report/outcome.ts:97 |
+| Fault-class assertion | src/report/outcome.ts:113 |
+| simulate payload field table | src/extension/schemas.ts:67 |
+| validate payload field table | src/extension/schemas.ts:114 |
+| validate exit-code vocabulary | src/report/v2/validation-outcome.ts:30 |
+| details omissions (both leaves) | src/extension/details.ts:30 |
+| details renderers (projection of the field table) | src/extension/details.ts:41 |
+| details projection (single entry) | src/extension/details.ts:70 |
+| details call site of both leaves | src/extension/tool.ts:120 |
 
-两叶的参数层同理：选择器（`scenario` 与 `catalogId` 互斥）、`case`、`context.cwd` 只在一处声明，互斥由
-`readToolRequest()` 强制——而不是靠 schema 的 `oneOf` 让宿主的校验失败变成一次无结构的工具错误。
+The parameter layer of both leaves follows the same rule: the selector (`scenario` and
+`catalogId` are mutually exclusive), `case` and `context.cwd` are declared in one place,
+and mutual exclusion is enforced by `readToolRequest()` - not by a schema `oneOf` that
+would turn the host's validation failure into an unstructured tool error.

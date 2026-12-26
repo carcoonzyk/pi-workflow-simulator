@@ -1,38 +1,47 @@
-# workflow-simulator — Agent 操作手册（L3 懒加载）
+# workflow-simulator — Agent Manual (L3 lazy-loaded)
 
-> 本手册供 agent 在需要深入操作本插件时阅读。平台概览见 [README](../../README.md)。
-> 本包没有随包技能；完整使用边界见 [USAGE](../USAGE.md)。
+> This manual is for an agent that needs to operate the plugin in depth. For the platform
+> overview see [README](../../README.md).
+> This package ships no bundled skill; the full usage boundary is in [USAGE](../USAGE.md).
 
-## 能力总览
+## Capability overview
 
-| 工具 | 触发场景 | 关键参数 |
+| Tool | Trigger | Key parameters |
 | --- | --- | --- |
-| simulate_workflow | 原样脚本 + 明确场景的 Fake Launch 模拟 | `scenario`：绝对路径；可选 `context.cwd` |
+| simulate_workflow | Fake Launch simulation of an unmodified script against a declared scenario | `scenario`: absolute path; optional `context.cwd` |
 
-## 操作指引
+## Operating guide
 
-### 验证插件健康
+### Verify plugin health
 
 ```bash
-cd <项目目录>
-npm run gate   # build → check → test → check:deep 全绿即健康
+cd <project directory>
+npm run gate   # build -> check -> test -> check:deep; all green means healthy
 ```
 
-`npm run build` 先于测试，确保原生 node:test 的构建入口探针与 Vitest toolkit-guard 都检查最新 dist。
-守卫验证 dist 可加载、pi.extensions 与 exports 一致，以及工具参数顶层为 object。
+`npm run build` runs before the tests so that both the native node:test build-entry probe
+and the Vitest toolkit guard inspect the latest dist. The guard verifies that dist loads,
+that `pi.extensions` and `exports` agree, and that the tool parameters are an object at
+the top level.
 
-## 约定
+## Conventions
 
-- 真实注册面留在 `src/extension/`，`src/index.ts` 只转发扩展和公共契约；
-- `tsconfig.build.json` 使用 `rewriteRelativeImportExtensions`，只改构建输出，不改写承接源码；
-- 模板自有 `test/toolkit-guard.test.ts` 不进项目的 `noUncheckedIndexedAccess` 编译范围，保持模板字节，由 Vitest 检查运行语义，node:test 与 ts_extension 分别校验字节和 manifest；
-- 新工具遵循单参 `registerTool({name,label,description,promptSnippet?,parameters,execute})`，
-  `label` 必填，返回 TextResult 形状；
-- 机密走环境变量，不写入任何文件。
+- The real registration surface stays in `src/extension/`; `src/index.ts` only forwards the
+  extension and the public contracts.
+- `tsconfig.build.json` uses `rewriteRelativeImportExtensions`, which only rewrites the
+  build output and leaves the source untouched.
+- The template-owned `test/toolkit-guard.test.ts` stays outside the project's
+  `noUncheckedIndexedAccess` compilation, keeps the template bytes, and has its runtime
+  semantics checked by Vitest; node:test and ts_extension check the bytes and the manifest
+  respectively.
+- New tools follow the single-argument
+  `registerTool({name,label,description,promptSnippet?,parameters,execute})` shape;
+  `label` is required, and the return shape is TextResult.
+- Secrets come from environment variables and are never written to any file.
 
-## 故障排查
+## Troubleshooting
 
-| 症状 | 处置 |
+| Symptom | Remedy |
 | --- | --- |
-| 加载后工具不出现 | 检查 `package.json` 的 `pi.extensions` 与 `exports` 是否一致；`npm run build` 是否产出了 dist |
-| gate 红 | 先看 build/check/test/check:deep 的具体失败；模拟判定与报告文件不是门禁成功的替代品 |
+| A tool does not appear after loading | Check that `pi.extensions` and `exports` in `package.json` agree, and that `npm run build` produced dist |
+| The gate is red | Read the specific build/check/test/check:deep failure first; a simulation verdict or a report file is not a substitute for a green gate |

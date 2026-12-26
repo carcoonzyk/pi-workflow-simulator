@@ -1,215 +1,318 @@
 # pi-workflow-simulator
 
-工作流风险模拟器使用同一份原样工作流脚本重放可信事故场景，以事件证据判断场景内的行为不变量。
+The workflow risk simulator replays trusted incident scenarios against the same unmodified
+workflow script and judges in-scenario behavioural invariants from event evidence.
 
 ## Language
 
 **Scenario**:
-一次具有确定目标脚本、原始 args、外部结果控制和场景断言的模拟运行；一个事故可以对应多个 Scenario。
-_Avoid_: 模板、拓扑、lane 配置
+A simulation run with a definite target script, original args, external result control and
+scenario assertions; one incident may correspond to several Scenarios.
+_Avoid_: template, topology, lane configuration
 
 **Target Script**:
-未经模拟器改写的工作流 JavaScript 原文；其路径与内容摘要共同标识被模拟的对象。
-_Avoid_: 改写脚本、内嵌变异逻辑
+The unmodified workflow JavaScript source that the simulator never rewrites; its path and
+content digest together identify the object being simulated.
+_Avoid_: rewritten script, embedded mutation logic
 
 **Result Table**:
-Scenario 中按实际 Fake Launch 的 key 与出现序号精确指定外部子运行结果的数据表，不规定这些结果的完成顺序；内核复用不消耗新的结果。
-_Avoid_: 调用序列快照、task 匹配规则、源码调用次数
+The data table in a Scenario that specifies external child-run results exactly by the key
+and occurrence number of the actual Fake Launch, without prescribing their completion
+order; a kernel reuse does not consume a new result.
+_Avoid_: call-sequence snapshot, task matching rule, source-level call count
 
 **Control Step**:
-Scenario 中根据已观察事件，使一个受控 Fake Launch 完成、触发超时或停止的步骤；它不是工作流的屏障或拓扑节点。
-_Avoid_: Barrier、Merge、Gate、真实墙钟等待
+A step in a Scenario that, based on observed events, completes, times out or stops one
+controlled Fake Launch; it is not a barrier or topology node of the workflow.
+_Avoid_: Barrier, Merge, Gate, real wall-clock wait
 
 **Pending Call**:
-已经启动、但 Scenario 尚未安排完成的外部调用。
-_Avoid_: 已完成、自动跳过
+An external call that has started but whose completion the Scenario has not yet scheduled.
+_Avoid_: completed, auto-skipped
 
 **Simulation Verdict**:
-对一次 Scenario 的判定：PASS、VIOLATION、SIMULATION_ERROR 或 UNSUPPORTED；它不是对真实执行的授权。
-_Avoid_: 测试通过率、生产验收、Review 结论
+The judgement of one Scenario: PASS, VIOLATION, SIMULATION_ERROR or UNSUPPORTED; it is not
+an authorisation for real execution.
+_Avoid_: test pass rate, production acceptance, review conclusion
 
 **Reproduction Expectation**:
-对某一目标版本所预期的 Simulation Verdict；它独立于实际判定，用于区分缺陷版复现与修复版转绿。
-_Avoid_: 只看任意失败、将 VIOLATION 当成模拟器故障
+The Simulation Verdict expected for a given target version; it is independent of the actual
+verdict and separates a defect-version reproduction from a fixed-version green.
+_Avoid_: any failure will do, treating VIOLATION as a simulator fault
 
 **UNSUPPORTED**:
-目标脚本或场景要求了尚未建模的运行时能力，因而不能形成场景内行为判定的结果。
-_Avoid_: 空结果、跳过、默认成功
+The target script or scenario asked for a runtime capability that is not yet modelled, so
+no in-scenario behavioural judgement can be formed.
+_Avoid_: empty result, skipped, default success
 
 **Simulation Report**:
-一次 Scenario 的可复核记录，包括输入身份、兼容基线、调用证据、逐项断言和判定；默认完整保留行为证据，不自动公开或投稿。
-_Avoid_: 子代理验收报告、真实运行回执、自动脱敏摘要
+A reviewable record of one Scenario, including input identity, compatibility baseline, call
+evidence, per-item assertions and the verdict; it keeps the behavioural evidence complete by
+default and is not automatically published or submitted.
+_Avoid_: sub-agent acceptance report, real-run receipt, automatic redaction summary
 
 **Compatibility Source**:
-模拟器所承接的工作流校验与运行能力的固定上游版本、提交和许可证来源；它不是上游对模拟器的持续背书。
-_Avoid_: 官方持续认证、上游实时同步、本地 local 分支
+The fixed upstream version, commit and license source of the workflow validation and
+runtime capabilities the simulator inherits; it is not a continuing endorsement of the
+simulator by upstream.
+_Avoid_: official continuing certification, upstream real-time sync, local `local` branch
 
 **Fake Launch**:
-模拟器向工作流运行内核提供的子运行能力：按 Scenario 的结果表和完成步骤返回结果，不启动真实子代理。
-_Avoid_: 真实派发、模拟子代理施工、真实 host 命令
+The child-run capability the simulator provides to the workflow runtime kernel: it returns
+results and completion steps from the Scenario's result table and starts no real
+sub-agent.
+_Avoid_: real dispatch, simulated sub-agent construction, real host command
 
 **Execution Outcome**:
-目标脚本在执行边界上的 completed、rejected、unsupported 或 simulation-error 结果；它与场景不变量的 Simulation Verdict 分开。
-_Avoid_: 只看 ok 字段、把目标 rejection 当模拟器故障
+The target script's completed, rejected, unsupported or simulation-error result at the
+execution boundary; it is separate from the Scenario invariants' Simulation Verdict.
+_Avoid_: reading only the ok field, treating a target rejection as a simulator fault
 
 **Fault**:
-Scenario 对外部子运行失败或中止的具名事件及其真实返回/抛出形状；故障标签不替目标脚本进行错误分类。
-_Avoid_: 全局错误分类器、由 fault.kind 决定重试
+A named event of an external child run failing or aborting, with its real return/throw
+shape, in a Scenario; the fault label does not classify errors on behalf of the target
+script.
+_Avoid_: global error classifier, deciding retries from fault.kind
 
 **Trace**:
-一次 Scenario 内按单调事件序号记录的原始调用、实际 Fake Launch、控制、完成、故障和输出事实；pending 是明确状态，不是推定的成功或失败。
-_Avoid_: 全轨迹金标、墙钟等价、仅文本摘要
+The raw calls, actual Fake Launches, controls, completions, faults and output facts recorded
+in monotonic event sequence within one Scenario; pending is an explicit state, not a
+presumed success or failure.
+_Avoid_: whole-trace golden, wall-clock equivalence, text-only summary
 
 **Invariant Check**:
-Scenario 内一个具名的行为断言；普通不成立是 failed，断言自身异常是 error，二者不得混同。
-_Avoid_: 全局默认规则、拓扑模板、仅检查 ok 字段
+A named behavioural assertion within a Scenario; an ordinary false is failed, an exception
+in the assertion itself is error, and the two must not be conflated.
+_Avoid_: global default rule, topology template, checking only the ok field
 
 **Shared Predicate**:
-供 Invariant Check 显式调用的纯查询或比较函数；它不决定写者身份、拓扑约束或场景判定。
-_Avoid_: 全局规则注册表、按 agent 名推断只读、自动执行所有检查
+A pure query or comparison function that an Invariant Check calls explicitly; it decides
+neither writer identity nor topology constraints nor the scenario verdict.
+_Avoid_: global rule registry, inferring read-only from agent name, automatically running
+every check
 
 **Evidence Declaration**:
-Scenario 输入中提供的文本或结构化声明，例如 ticket_delivered:false；它可验证工作流如何处理声明，但不证明相应 Git、文件或工单事实真实存在。
-_Avoid_: 真实外部证据、实际提交证明、真实工单核验
+A text or structured declaration provided in the Scenario input, such as
+`ticket_delivered:false`; it can verify how a workflow handles the declaration, but does not
+prove that the corresponding Git, file or ticket facts really exist.
+_Avoid_: real external evidence, actual commit proof, real ticket verification
 
 **Incident Submission**:
-真实编排事故在对应项目工单中的原始记录；是否转化为 Scenario 由模拟器项目另行评估，二者不自动同步状态。
-_Avoid_: 自动投稿、自动修复、由失败工具调用直接生成场景
+The original record of a real orchestration incident in the corresponding project ticket;
+whether to turn it into a Scenario is evaluated separately by the simulator project, and
+the two do not sync state automatically.
+_Avoid_: automatic submission, automatic repair, generating a scenario directly from a
+failed tool call
 
 ### JSON Scenario Contract
 
 **Contract Version**:
-Scenario 输入语义的显式主版本；历史 TS 模块为 1，纯数据 JSON 为 2，硬切换后生产仅接受 2，与 Report Schema 版本和 JSON Schema dialect 相互独立。
-_Avoid_: schemaVersion 混称、把报告版本或 dialect 当成场景契约版本
+The explicit major version of the Scenario input semantics; the historical TS module is 1
+and pure-data JSON is 2; after the hard cutover production accepts only 2. It is independent
+of the Report Schema version and the JSON Schema dialect.
+_Avoid_: conflating schemaVersion, treating the report version or dialect as the scenario
+contract version
 
 **Draft Scenario**:
-以纯数据 JSON 表达、位于 drafts 的 Scenario 输入；每次运行以当前字节为身份，尚未经过 Curated Catalog 提升。
-_Avoid_: 临时 TypeScript 规则、可执行草稿、会话补丁
+A Scenario input expressed as pure-data JSON and located in drafts; each run takes the
+current bytes as its identity, and it has not been promoted through the Curated Catalog.
+_Avoid_: temporary TypeScript rules, executable drafts, session patches
 
 **Curated Catalog**:
-经来源、Teeth Control 和独立审核后固化的 Scenario 集合；与 drafts 隔离，不自动从 Draft Scenario 晋升。
-_Avoid_: 全局规则库、固定工作流模板、自动收录目录
+The Scenario collection curated after source, Teeth Control and independent review; it is
+isolated from drafts and is never promoted automatically from Draft Scenarios.
+_Avoid_: global rule library, fixed workflow template, automatic inclusion directory
 
 **Promotion Candidate**:
-等待独立审核的 catalog-profile Scenario，位于 candidates 并在审核期间冻结字节；未通过审核不得进入 Catalog Index 或发布。
-_Avoid_: 已固化场景、第三套 Schema、审核中可继续编辑的草稿
+A catalog-profile Scenario waiting for independent review, located in candidates and
+frozen in bytes during review; it may not enter the Catalog Index or be published without
+passing review.
+_Avoid_: curated scenario, third Schema, draft still editable during review
 
 **Draft Revision**:
-Draft Scenario 被覆盖前按旧内容摘要保存的只读快照；以内容寻址且永不覆盖，可由后续运行显式选择。
-_Avoid_: 以时间戳判版、覆盖旧草稿、模拟器自动归档
+A read-only snapshot of a Draft Scenario saved under its old content digest before it is
+overwritten; content-addressed and never overwritten, and selectable explicitly by later
+runs.
+_Avoid_: versioning by timestamp, overwriting old drafts, automatic simulator archiving
 
 **Validation Profile**:
-按 Scenario 所在目录应用的契约严格度；draft 与 catalog 共享基础语义，catalog 额外要求来源、Teeth Control 和 Review Reference。
-_Avoid_: 可跳过的 lint、由 JSON 自报的 profile 字段
+The contract strictness applied according to the Scenario's directory; draft and catalog
+share the base semantics, and catalog additionally requires source, Teeth Control and
+Review Reference.
+_Avoid_: skippable lint, a profile field self-reported by JSON
 
 **Validation Outcome**:
-静态读取与校验 Scenario Snapshot 后得到的 valid/invalid、issues 和可选 Scenario Identity；它不是 Simulation Verdict，也不产生模拟报告。
-_Avoid_: 校验通过即 PASS、validate 生成模拟 artifacts
+The valid/invalid result, issues and optional Scenario Identity obtained after statically
+reading and validating a Scenario Snapshot; it is not a Simulation Verdict and produces no
+simulation report.
+_Avoid_: validation passing means PASS, validate produces simulation artifacts
 
 **Catalog Index**:
-构建期从 Curated Catalog 生成的 Scenario Reference 到包内相对路径与内容摘要的只读索引；它只用于发现，运行时仍须以实际 Scenario Snapshot 复核身份。
-_Avoid_: 草稿内存索引、以 index 代替内容真源、catalogVersion 自报字段
+A read-only build-time index from Scenario Reference to package-relative path and content
+digest, generated from the Curated Catalog; it is only for discovery, and the runtime must
+still verify identity against the actual Scenario Snapshot.
+_Avoid_: in-memory draft index, using the index instead of content as the source of truth,
+self-reported catalogVersion field
 
 **Hard Cutover**:
-全量迁移与验收后一次性移除 TS 场景执行和 ReportV1 产出；Git 历史与旧证据保留，不在生产提供双运行时或 legacy 开关。
-_Avoid_: 长期双轨、部分迁移即删除旧路径、静默删除旧证据
+Removing TS scenario execution and ReportV1 production once, after full migration and
+acceptance; Git history and old evidence are retained, and production provides no dual
+runtime or legacy switch.
+_Avoid_: long-lived dual track, deleting the old path after a partial migration, silently
+deleting old evidence
 
 **Legacy Evidence Sanitizer**:
-独立于生产运行时的旧 ReportV1 只读脱敏工具，位于 scripts/legacy，不被 pi 加载、不参与新模拟也不进入发布包。
-_Avoid_: 生产双版本报告、以旧格式继续产出、由 dist import
+A read-only redaction tool for old ReportV1 evidence, independent of the production
+runtime, located in scripts/legacy; it is not loaded by pi, takes no part in new simulations
+and does not enter the release package.
+_Avoid_: production dual-version reports, continuing to produce the old format, importing
+from dist
 
 **Predicate Spec**:
-JSON Invariant Check 对 Shared Predicate 的纯数据调用声明，由名称、谓词标识和类型化参数构成，不携带可执行代码。
-_Avoid_: 函数字符串、eval、动态 import、全局自动规则
+The pure-data call declaration by which a JSON Invariant Check invokes a Shared Predicate;
+it consists of a name, a predicate identifier and typed parameters, and carries no
+executable code.
+_Avoid_: function strings, eval, dynamic import, global automatic rules
 
 **Predicate Registry**:
-随插件发布、以 ID@version 索引的纯谓词实现及参数 Schema 集合；运行期不接受会话注册，其实现摘要是 ReportV2 证据身份的一部分。
-_Avoid_: 会话注册点、全局自动规则、按事故名注册同义别名
+The set of pure-predicate implementations and parameter Schemas shipped with the plugin
+and indexed by ID@version; the runtime accepts no session registrations, and its
+implementation digest is part of the ReportV2 evidence identity.
+_Avoid_: session registration point, global automatic rules, synonym aliases registered per
+incident name
 
 **Field Assertion**:
-对结构化证据路径施加 equals/notEquals/length/exists/absent 的纯数据比较；除 absent 外，路径缺失都意味着 failed 而非通过或类型异常。
-_Avoid_: 任意表达式、缺失即不相等、静默类型转换
+A pure-data comparison of a structured evidence path with equals/notEquals/length/exists/absent;
+apart from absent, a missing path means failed rather than pass or a type exception.
+_Avoid_: arbitrary expressions, missing means not equal, silent type coercion
 
 **Wildcard Text Match**:
-仅用字面片段和 * 进行确定性文本匹配，不编译正则表达式，也不支持任意模式语法。
-_Avoid_: JS RegExp、lookaround、backreference、以 includes 代替声明判据
+Deterministic text matching using only literal fragments and `*`; it compiles no regular
+expression and supports no arbitrary pattern syntax.
+_Avoid_: JS RegExp, lookaround, backreference, using includes instead of a declared criterion
 
 **Scenario Reference**:
-由 family/name 组成的稳定逻辑场景引用，不因 drafts/catalog 移动或文件改名而改变。
-_Avoid_: 以本地路径充当规则身份、裸文件名
+A stable logical scenario reference composed of family/name, which does not change when a
+file moves between drafts/catalog or is renamed.
+_Avoid_: using a local path as rule identity, bare filename
 
 **Scenario Pack**:
-同一 carrier 和相同 target/args/context 下两个以上 Carrier Case 的纯数据集合；共享包级字段但不允许运行时 include 或 case 覆盖目标绑定。
-_Avoid_: 固定工作流模板、拓扑 DSL、隐式 run-all
+A pure-data collection of two or more Carrier Cases under the same carrier and the same
+target/args/context; it shares pack-level fields but allows no runtime include or case-level
+override of the target binding.
+_Avoid_: fixed workflow template, topology DSL, implicit run-all
 
 **Carrier Case**:
-Scenario Pack 中一个可独立选择、模拟和出具报告的 Scenario；其 reference 为 family/<carrier>--<case.name>，并与其他 case 共享 pack scenarioSha。
-_Avoid_: 将整包当成一次模拟、按事故名复制模板
+A Scenario in a Scenario Pack that can be selected, simulated and reported independently;
+its reference is family/<carrier>--<case.name>, and it shares the pack scenarioSha with the
+other cases.
+_Avoid_: treating the whole pack as one simulation, copying a template per incident name
 
 **Exact Case Digest**:
-对应用默认值后的 target/args/results/controls/checks/expect 做规范 JSON 摘要，用于发现完全行为重复；path/meta/source/reviewRef/teeth 不参与，且摘要冲突只提示人工，不自动合并。
-_Avoid_: 文本相似度判重、自动删除、自动修改判据
+A canonical JSON digest over target/args/results/controls/checks/expect after applying
+defaults, used to find fully behaviour-duplicate cases; path/meta/source/reviewRef/teeth do
+not participate, and a digest conflict only prompts a human, never merges automatically.
+_Avoid_: text similarity deduplication, automatic deletion, automatic criterion edits
 
 **Scenario Snapshot**:
-一次模拟唯一消费的不可变 JSON 字节及其派生解析与编译结果；磁盘文件的后续变化只属于下一次 Scenario Snapshot。
-_Avoid_: 按路径复用旧解析、运行中混用两份字节、写报告时重读补摘要
+The immutable JSON bytes uniquely consumed by one simulation together with the parse and
+compile results derived from them; later changes to the file on disk belong only to the next
+Scenario Snapshot.
+_Avoid_: reusing an old parse by path, mixing two byte versions during a run, re-reading to
+fill in the digest when writing the report
 
 **Scenario Identity**:
-区分一次 Scenario Snapshot 的位置、契约版本、内容摘要、来源目录和 Scenario Reference 的组合身份；任一维度都不能单独冒充完整证据身份。
-_Avoid_: 只用文件名或 path 判版、自报 draftRevision/catalogVersion
+The composite identity that distinguishes a Scenario Snapshot's location, contract version,
+content digest, source directory and Scenario Reference; no single dimension may stand in
+for the complete evidence identity.
+_Avoid_: versioning by filename or path alone, self-reported draftRevision/catalogVersion
 
 **Teeth Control**:
-证明一条 Invariant Check 能在具名缺陷或变异上精准 failed 的可重跑 Scenario 与报告引用；普通绿灯、任意失败或证据文件存在均不构成 Teeth Control。
-_Avoid_: 口头有效、仅 is_err()/len()>0、仅日志文本或源码存在性
+A rerunnable Scenario and report reference proving that one Invariant Check fails precisely
+on a named defect or mutation; an ordinary green, any failure, or the mere existence of an
+evidence file does not constitute a Teeth Control.
+_Avoid_: verbal validity, only is_err()/len()>0, only log text or source existence
 
 **Review Reference**:
-指向独立审核评论的证据引用；审核事实必须由提升门禁外部核实，不能由 Scenario 自证。
-_Avoid_: reviewed:true、自我批准、以模拟 PASS 替代独立审查
+An evidence reference pointing at an independent review comment; the review fact must be
+verified outside the promotion gate and cannot be self-proven by the Scenario.
+_Avoid_: reviewed:true, self-approval, replacing independent review with a simulation PASS
 
 ### Export Surface Governance
 
-术语与裁决理由见 [ADR-002](docs/decisions/ADR-002-export-surface-governance.md)；本文只固定词义。
+The terms and the rationale for the rulings are in
+[ADR-002](docs/decisions/ADR-002-export-surface-governance.md); this page only fixes the
+meanings.
 
 **Export Surface**:
-包对外发布的具名导出集合（值与类型），按真实发布链路识别，不由所在目录自动获得合法性。
-_Avoid_: 把 index 文件整体当成公共 API、按目录猜测契约面
+The named export set (values and types) that the package publishes, identified along the
+real release chain; legality does not follow automatically from the directory a symbol
+lives in.
+_Avoid_: treating an index file as the whole public API, guessing the contract surface from
+directories
 
 **Scan Profile**:
-同一次 census 的观察视角：default 覆盖全报告域，production 忽略只被测试引用的路径；两者不是子集关系，不能互相替代。
-_Avoid_: 单次扫描代表全部、用任一 profile 的结果冒充另一 profile
+An observation angle of the same census: default covers the whole report domain, production
+ignores paths referenced only by tests; the two are not subsets of each other and cannot
+substitute for each other.
+_Avoid_: one scan represents everything, passing off either profile's result as the other
 
 **Logical Finding**:
-一个导出面问题的稳定身份，由 issue 类别、规范化模块路径与导出符号（必要时再加底层声明身份）构成；行列与原始文本只是诊断。
-_Avoid_: 以行号或首次出现消歧、以文本漂移当成问题消失
+The stable identity of an export-surface problem, composed of the issue category, the
+normalized module path and the exported symbol (plus the underlying declaration identity
+when necessary); line/column and raw text are diagnostics only.
+_Avoid_: disambiguating by line number or first occurrence, treating text drift as the
+problem disappearing
 
 **Actionable Finding**:
-未被公共契约、vendor parity 或受审例外覆盖、因而必须清理的 finding；它是唯一以零为终态的类别。
-_Avoid_: 把原始报告条数当成债务、把可治理问题留成无主存量
+A finding not covered by the public contract, vendor parity or a reviewed exception and
+therefore required to be cleaned up; it is the only category whose terminal state is zero.
+_Avoid_: treating the raw report count as debt, leaving governable problems as unowned
+stock
 
 **Legal Finding**:
-由独立证据认定为合法的 finding，只有两类：按真实发布链保护的公共契约导出，以及受 vendor parity 约束的 vendored 导出。
-_Avoid_: 白名单、整目录豁免、把契约保护说成例外
+A finding established as legitimate by independent evidence; there are only two kinds:
+public-contract exports protected by the real release chain, and vendored exports bound by
+vendor parity.
+_Avoid_: allow-list, whole-directory exemption, calling a contract protection an exception
 
 **Unclassified**:
-账本里已有记录、却没有合法归宿的 finding；它与"新增"不同，同样必须为零。
-_Avoid_: 默认放过、以重新贴标签代替分类
+A finding already recorded in the ledger but with no legitimate home; unlike "new", it must
+also be zero.
+_Avoid_: letting it pass by default, relabeling instead of classifying
 
 **Production Cascade**:
-导出位于生产图可达的模块、而它唯一的消费者又被同一 production profile 报为未使用文件的情形；该类别由树推导、逐条冻结，且刻意不计入 legal 或 actionable。
-_Avoid_: 合法豁免、历史债务、用任意死导出扩容
+The case where an export lives in a module reachable from the production graph, while its
+only consumer is reported as an unused file by the same production profile; the category is
+derived from the tree, frozen item by item, and deliberately not counted as legal or
+actionable.
+_Avoid_: legitimate exemption, historical debt, expanding the exception with arbitrary dead
+exports
 
 **Reanchor**:
-对"同一 finding 换了模块或符号"的显式一对一申报，必须旧身份消失、新身份出现、类别不变、profile 不扩张，并绑定额外证据；它不是自动改名检测。
-_Avoid_: 按名字相似度自动重锚、一对多/多对一、链式或成环重锚
+An explicit one-to-one declaration that "the same finding changed module or symbol": the
+old identity must disappear, the new identity must appear, the category must stay the same,
+the profile must not expand, and extra evidence must be bound; it is not automatic rename
+detection.
+_Avoid_: automatic reanchoring by name similarity, one-to-many/many-to-one, chained or
+cyclic reanchors
 
-**Census Change（受审重冻结）**:
-工具、配置、入口或扫描语义变化后，对旧/新两侧原始 census 的受审记录：钉住前后 commit、保留两侧原始输出、逐项签入新增/移除/迁移。
-_Avoid_: 一键重建账本、把输入漂移当成新增问题、用签名冒充白名单
+**Census Change**:
+The reviewed record of the old and new raw censuses after a tool, configuration, entry or
+scan-semantics change: pin the before and after commits, keep both raw outputs, and sign in
+each addition/removal/migration item by item.
+_Avoid_: one-click ledger rebuild, treating input drift as a new problem, passing off a
+signature as an allow-list
 
 **Census Build**:
-census 之前对测量树的规定准备状态（如何构建、产物目录、必需产物）；未达成即拒绝分类，而不是在两种人口之间任选其一。
-_Avoid_: 依赖调用者本地 dist、把"碰巧有产物"当成已准备
+The prescribed preparation state of the measured tree before the census (how to build,
+artifact directories, required artifacts); if it is not met, classification is refused
+rather than choosing between the two populations.
+_Avoid_: depending on the caller's local dist, treating "happens to have artifacts" as
+prepared
 
 **Export-Surface Ledger**:
-导出面治理的评审事实源：合法分类、受审例外、actionable 账本、重锚记录与重冻结证据的版本化集合；原始工具输出只是生成证据。
-_Avoid_: 手改原始报告、把账本当快照自动更新
+The reviewed source of truth for export-surface governance: the versioned set of legal
+classifications, reviewed exceptions, actionable ledger, reanchor records and refreeze
+evidence; raw tool output is only generating evidence.
+_Avoid_: hand-editing raw reports, automatically updating the ledger as a snapshot
