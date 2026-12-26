@@ -1,143 +1,79 @@
 # pi-workflow-simulator
 
-Replays **unmodified** pi-subagents workflow scripts against trusted incident
-scenarios, injects external child results through a Fake Launch, and judges named
-in-scenario invariants from event evidence. It never dispatches a real
-sub-agent, model, tool or worktree.
+**Replay unmodified workflow scripts against trusted incident scenarios and judge their named invariants.**
 
-Design source of truth: OneDev map `pi-workflow-simulator#1` and its decisions
-`#3` (scenario contract), `#4` (runtime fidelity), `#6` (invariants),
-`#7` (integration and delivery); the JSON rule architecture is map
-`pi-workflow-simulator#37`. Vocabulary lives in [CONTEXT.md](CONTEXT.md).
+**English** · [简体中文](README.zh-CN.md)
 
-## Usage
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Node.js ≥ 24](https://img.shields.io/badge/node-%E2%89%A524-339933.svg)](package.json)
 
-Start here: **[docs/USAGE.md](docs/USAGE.md)** — scenario shape, the entry
-points, the four verdicts, the exit-code table, the UNSUPPORTED boundary, the
-report directory and the draft → catalog authoring guide.
+## What it is
+
+pi-workflow-simulator replays an **unmodified** pi-subagents workflow script against a
+trusted incident scenario: the scenario declares external child results and control steps,
+the simulator injects them through a Fake Launch, and named in-scenario invariants are
+judged from the event evidence. It never dispatches a real sub-agent, model, tool or
+worktree, and never opens a network connection. A scenario is a pure-data JSON document;
+every run consumes the bytes on disk as an immutable snapshot and writes a ReportV2 with
+the scenario identity, call trace and verdicts. `PASS` proves only the invariants that
+scenario names; it never authorises real execution.
+
+## Quick start
 
 ```bash
-# two commands that run as-is from a checkout; /absolute/project is any project
-# directory that carries .pi/agents (agent discovery never falls back to the shell cwd)
+# validate a catalog scenario without running it
 pi-workflow-simulator validate --catalog-id round-loop-gating/loop--stall --cwd /absolute/project --json
-pi-workflow-simulator run --catalog-id round-loop-gating/loop --case stall --cwd /absolute/project --json
 
-# the same grammar over a file, the shareable export, and the help screen
-pi-workflow-simulator validate /absolute/scenario.scenario.json --cwd /absolute/project [--json]
-pi-workflow-simulator run /absolute/scenario.scenario.json --cwd /absolute/project [--json]
-pi-workflow-simulator sanitize /absolute/.../report.json --out /absolute/shared-copy
-pi-workflow-simulator --help
+# replay it and judge the scenario's invariants
+pi-workflow-simulator run --catalog-id round-loop-gating/loop--stall --cwd /absolute/project --json
 ```
 
-From Codemode the same pipeline is available on demand as `simulate_workflow` and
-`validate_workflow_scenario` (`searchTools` / `describeTool`, `exposure: "codemode"`).
-`sanitize` is the only way to produce a shareable copy: explicit, offline, and its
-`removed-fields.md` lists every removed field.
+`--cwd` is always explicit: it names the project directory that carries `.pi/agents`, and
+it never falls back to the shell's current directory. The same pipeline is available as
+the Codemode tools `validate_workflow_scenario` and `simulate_workflow`, and over a
+scenario file with `pi-workflow-simulator validate /absolute/scenario.scenario.json --cwd /absolute/project`.
 
-Publishing a scenario into the released catalog is two repository commands:
+## Verdicts and exit codes
 
-```bash
-npm run catalog:index   # rebuild scenarios/catalog/catalog.index.json from the bytes on disk
-npm run catalog:check   # verify the committed index against those bytes (exit 1 = named refusal)
-```
+| Verdict | Meaning |
+| --- | --- |
+| `PASS` | every named invariant held |
+| `VIOLATION` | at least one named invariant failed |
+| `SIMULATION_ERROR` | the scenario, schedule or runner produced no trustworthy evidence |
+| `UNSUPPORTED` | the script reached a runtime capability the simulator does not model |
 
-Real recovery of a live workflow is a separate, human-approved activity:
-[docs/recovery-approval.md](docs/recovery-approval.md).
+| Exit code | Outcome category | Meaning |
+| --- | --- | --- |
+| 0 | `expectation-matched` | the run finished and matched the scenario's expectation |
+| 1 | `expectation-unmatched` | the run finished and differed from the expectation; still a successful simulation |
+| 2 | `usage-error`, `preflight-refused` | nothing ran: the call is invalid or preflight refused it by name |
+| 3 | `unsupported` | the run hit an unmodelled capability; `UNSUPPORTED` is a verdict, not a failure |
+| 4 | `simulation-error`, `report-failed` | no trustworthy evidence: the runner failed or the report could not be written |
 
-## What is in the tree
+Exit codes 2 and 4 are tool errors (`isError: true`); 0, 1 and 3 are successful tool calls.
+A `VIOLATION` is a result, not a tool failure.
 
-The lane ledger and the decisions behind it live on OneDev map
-`pi-workflow-simulator#37`; this file only describes what the code does today.
+## Documentation
 
-- JSON v2 scenario and pack loading with two validation profiles
-  (`src/scenario/json/`), a versioned pure-predicate registry
-  (`src/predicates/`), and case selection plus compilation
-  (`src/scenario/compile/`).
-- One simulation pipeline behind every entry point — CLI `run`/`validate` and the
-  Codemode tools — writing ReportV2 (`src/report/v2/`). The hard cutover landed
-  (`pi-workflow-simulator#68`): the `.ts`/`.js`/`.mjs` module loader, its
-  `defineScenario` shape check, the ReportV1 production entry and the R9-R15
-  TypeScript legs are **deleted**, so a non-JSON input is an exit-2 refusal named
-  `scenario.unsupported-format` rather than a fallback path. Old ReportV1 evidence is
-  exported by the frozen, unpackaged `scripts/legacy/sanitize-report-v1.mjs`.
-- The author-side draft writer (`src/drafts/`): atomic replace, content-sha
-  revisions and a closed vocabulary of refusals.
-- The published catalog (`src/catalog/`): `catalogId` resolution, one index row
-  per carrier case, and the build-time index gate (`npm run catalog:check`).
-- `scenarios/` is exactly `catalog/`, `drafts/` and `candidates/` (`#66` D0): the corpus,
-  nothing else. The TypeScript fixture tree the e2e suites import lives in
-  `test/scenarios/**`, where those suites are, and a guard pins both facts
-  (`test/guards/scenarios-layout.test.ts`). `scenarios/drafts/` and
-  `scenarios/candidates/` say in their own READMEs why they never ship.
-- `src/vendor/pi-subagents/**` is a byte-identical vendored kernel measured by
-  `test/vendor/vendor-provenance.test.ts`; see [docs/vendor-manifest.md](docs/vendor-manifest.md).
-
-`scenarios/catalog/` ships 107 documents in 11 families. The index gate is total: a
-published document with no verifying index is a refusal, so a document cannot land
-unaddressable. The R9-R13 carriers (`round-loop-gating`, `governed-lane-barrier`) were
-migrated by pi-workflow-simulator#67; each one carries a mutation witness under
-`witnesses/` and a real rerun receipt under `teeth/`, and each carrier records its
-authoring digest in `provenance/`.
-
-## Layout
-
-```text
-src/cli/            run / validate / sanitize: thin adapters over one pipeline
-src/extension/      pi extension: simulate_workflow, validate_workflow_scenario
-src/scenario/       byte snapshot, strict validation, predicate compilation, runner
-src/catalog/        catalogId resolution, catalog.index.json build/verify + commands
-src/drafts/         author-side draft writer: atomic replace + content-sha revisions
-src/report/         ReportV2 builders/layout/sanitize (V1 builders are contract fixtures, no producer)
-src/kernel/         Fake Launch injection and the event trace
-src/preflight/      scenario, target and digest preflight
-scripts/            gate helpers (format, markdown links, gate:repeat); scripts/legacy/ is repo-only
-scenarios/          the corpus: catalog/ (released), drafts/ (author-side), candidates/ (review)
-test/               node:test suites, one directory per area; test/scenarios/ is the e2e fixture tree
-docs/               usage, decisions, vendor provenance, evidence archive
-```
-
-## Commands
-
-```bash
-npm ci                 # reproducible install from the pinned lockfile
-npm run build          # tsc -p tsconfig.build.json -> dist/
-npm test               # node:test over .ts (Node 24 type stripping) + vitest toolkit guard
-npm run typecheck      # tsc -p tsconfig.json && tsc -p tsconfig.strict.json
-npm run gate           # build + check + test + check:deep (knip, circular deps)
-npm run check:exports  # export-surface guard: dual knip census + reviewed ledger ratchet
-npm run gate:repeat    # run the whole gate N times (default 3) and require one outcome
-npm run catalog:index  # write scenarios/catalog/catalog.index.json from the bytes on disk
-npm run catalog:check  # verify the committed index (exit 1 = named refusal, 2 = usage)
-```
-
-Toolchain facts measured in this repository, not remembered: Node **v24.18.0**
-runs `.ts` files directly, `acorn` is pinned to **8.18.0** (the version
-pi-subagents locks), and `package-lock.json` pins resolved tarball URLs so
-`npm install` is reproducible even when a local registry mirror cannot serve
-scoped-package metadata.
+- [docs/USAGE.md](docs/USAGE.md) — scenario shape, entry points, report layout, sanitize,
+  the authoring guide and the repository tree.
+- [docs/tool-contract.md](docs/tool-contract.md) — the output and error contract of the
+  two Codemode leaves.
+- [docs/decisions/](docs/decisions/) — architecture decisions (vendoring, export surface).
+- [CONTEXT.md](CONTEXT.md) — the domain vocabulary every page uses.
 
 ## Hard boundaries
 
-- No real dispatch: `test/guards/no-real-dispatch.test.ts` runs an AST scan
-  (`acorn` over Node-type-stripped sources) of every Node-loadable file under
-  `src/` — `.ts .mts .cts .js .mjs .cjs`, vendored tree excluded — and rejects
-  `node:child_process`, `node:http(s)/net/tls/dgram`, `@earendil-works/*`,
-  `pi-subagents` specifiers, the `node:module`/`node:vm` and `eval`/`Function`
-  enablers, and network primitives reached by import, `fetch`,
-  `process.getBuiltinModule` or a global object (`globalThis["fetch"]`).
-  Multi-line imports, computed and runtime-only specifiers are covered; an
-  unparseable file or an unauditable specifier is a finding, never a pass.
-- Provenance: `npm test` gates the repository root in both directions *and* on the
-  recorded digests, so copied bytes with a stale digest fail the gate.
-- No silent degradation: an unmodelled runtime capability becomes
-  `UNSUPPORTED` with `{ feature, operation, reason }`; it is never a silent
-  success or a plain script failure.
-- PASS only proves the scenario's invariants. It never authorises real
-  execution, and it never substitutes for review or acceptance.
-- Upstream bytes are never edited: see [docs/vendor-manifest.md](docs/vendor-manifest.md)
-  and [ADR-001](docs/decisions/ADR-001-vendoring.md).
-- Unused `exports`/`types` are governed, not tolerated: `npm run check:exports` runs
-  both scan profiles, classifies every finding against the reviewed ledger in
-  [`config/export-surface/`](config/export-surface/README.md), and refuses an
-  unaudited new export by name. The long-term rationale is
-  [ADR-002](docs/decisions/ADR-002-export-surface-governance.md).
+- No real dispatch and no network: the source is scanned for child-process, network and
+  host-extension primitives, and any finding fails the gate.
+- No silent degradation: an unmodelled capability becomes `UNSUPPORTED` with
+  `{ feature, operation, reason }`.
+- PASS only proves the scenario's invariants; it never authorises real execution and never
+  substitutes for review.
+- Vendored upstream bytes are never edited; see [docs/vendor-manifest.md](docs/vendor-manifest.md).
+- Sharing is explicit: `pi-workflow-simulator sanitize` produces the shareable copy and
+  lists every removed field.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
