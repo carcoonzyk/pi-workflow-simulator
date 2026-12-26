@@ -6,14 +6,83 @@ on:
     branches:
       - main
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  gate:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      - run: npm run gate:part:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      - run: npm run gate:part:check
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npm run gate:part:test
+
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
-      # The ratchet's upper bound is the commit this change is built on, never the
-      # commit under review: `pull_request` compares against the base branch tip,
-      # a push to main against the tip that existed before the push. Job-level on
-      # purpose so `npm run gate` (and everything it spawns) inherits it.
+      # The ratchet's upper bound is the commit this change is built on,
+      # never the commit under review: `pull_request` compares against the
+      # base branch tip, a push to main against the tip that existed before
+      # the push. Job-level so the deep part and its children inherit it.
       PWS_EXPORT_BASELINE_REF: ${{ github.event_name == 'pull_request'
         && github.event.pull_request.base.sha
         || github.event.before }}
@@ -52,7 +121,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
       - run: npm ci
-
-      - run: npm run gate
+      - run: npm run gate:part:deep
