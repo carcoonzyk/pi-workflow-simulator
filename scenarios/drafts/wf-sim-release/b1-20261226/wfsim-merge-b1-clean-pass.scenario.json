@@ -1,0 +1,128 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-merge-b1-clean-pass",
+    "title": "B1 release merge: serial integrate of three lane branches then verify"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the serial merge carrier (pws-merge.js 6db1ac14) for map #119 wave B1."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-merge.js",
+    "sha256": "6db1ac148438002e2cf7065c9d77332e647cca9cf50434286e99fc577ede6e53"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-rel-b1m",
+    "wave": "B1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "retries": 1
+    },
+    "gateCmds": [
+      "npm run gate"
+    ],
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#152",
+        "branch": "lane/wfsim-release-tooling"
+      },
+      {
+        "key": "T2",
+        "ref": "pi-workflow-simulator#153",
+        "branch": "lane/wfsim-ci-split"
+      },
+      {
+        "key": "T3",
+        "ref": "pi-workflow-simulator#154",
+        "branch": "lane/wfsim-docs-text"
+      }
+    ],
+    "verify": {
+      "checks": [
+        "凭证验伪：合流日志与门禁 rc",
+        "偏离：只合声明分支",
+        "意图对齐：三 lane 交付"
+      ]
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-rel-b1m-merge-integrate"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 合流\nMERGE: OK\nLANE: T1 merged aaa111\nLANE: T2 merged bbb222\nLANE: T3 merged ccc333\nHEAD: ccc333\nROLLBACK_POINT: 8c65570",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/B1/merge/integrate/report-wfsim-rel-b1m.md",
+        "runId": "sim-merge"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-rel-b1m-merge-verify"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n合流日志与门禁回执可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/B1/merge/verify/report-wfsim-rel-b1m.md",
+        "runId": "sim-verify"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "merge-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "merge-status-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "MERGE_PASS"
+      }
+    },
+    {
+      "name": "merge-verify-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "merge-order-three",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/order",
+        "op": "length",
+        "expected": 3
+      }
+    },
+    {
+      "name": "merge-two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-rel-b1m-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
