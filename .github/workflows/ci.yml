@@ -65,6 +65,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch the pre-release baseline anchor
+        run: |
+          set -euo pipefail
+          # The census guard tests compare against refs/anchors/pre-release,
+          # which is not a branch and is not fetched by a default checkout.
+          git fetch origin '+refs/anchors/*:refs/anchors/*'
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -87,6 +93,17 @@ jobs:
           set -euo pipefail
           sudo mkdir -p /mnt/tmp
           sudo chmod 1777 /mnt/tmp
+      # The vendor tests resolve the pinned pi-subagents baseline from this
+      # checkout; .git is read directly for the commit header, so it is kept.
+      - name: Fetch the pinned public upstream
+        run: |
+          set -euo pipefail
+          upstream="$RUNNER_TEMP/pi-subagents"
+          commit=d85cc77024c745df19a84ed5b676ae2327331091
+          rm -rf "$upstream"
+          git clone https://github.com/nicobailon/pi-subagents.git "$upstream"
+          git -C "$upstream" checkout --detach "$commit"
+          echo "PI_SUBAGENTS_UPSTREAM=$upstream" >> "$GITHUB_ENV"
       - run: npm run gate:part:test
 
   deep:
@@ -96,8 +113,9 @@ jobs:
       # The ratchet's upper bound is the commit this change is built on,
       # never the commit under review: `pull_request` compares against the
       # base branch tip, a push to main against the tip that existed before
-      # the push. A first push has no previous commit and reports the
-      # all-zero marker, which the anchor step treats as a first release.
+      # the push. A first push reports the all-zero marker and a force-push
+      # can leave a dangling sha; the anchor step falls back to the
+      # pre-release baseline for both and still fails closed without it.
       BASELINE_ANCHOR_CANDIDATE: ${{ github.event_name == 'pull_request'
         && github.event.pull_request.base.sha
         || github.event.before }}
@@ -120,13 +138,15 @@ jobs:
         run: |
           set -euo pipefail
           anchor="${BASELINE_ANCHOR_CANDIDATE:-}"
-          if [ -z "$anchor" ]; then
-            echo "::error::the baseline anchor is empty"
-            echo "::error::refusing to compare this change with itself"
-            exit 1
-          fi
-          if [ "$anchor" = "0000000000000000000000000000000000000000" ]; then
-            echo "first release: anchoring at refs/anchors/pre-release"
+          # An empty candidate, a first-push all-zero marker and a dangling
+          # force-pushed sha are all unusable as a base. Fall back to the
+          # pre-release anchor the mirror publishes with main; the final check
+          # below still fails closed when that ref is not a commit object.
+          if [ -z "$anchor" ] \
+            || [ "$anchor" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "${anchor}^{commit}" 2>/dev/null; then
+            echo "baseline anchor '${anchor:-<empty>}' is unusable:"
+            echo "falling back to refs/anchors/pre-release"
             anchor="refs/anchors/pre-release"
           fi
           if ! git cat-file -e "${anchor}^{commit}"; then
