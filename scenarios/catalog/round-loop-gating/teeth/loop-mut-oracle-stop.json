@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-oracle-stop",
+  "caseName": "oracle-stop",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-oracle-stop.scenario.json",
+  "witnessSha256": "00d253798ea82f4ad9dac42782b890eed40b32146a0ee983dd249200d4a3816b",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-oracle-is-convened-exactly-once/oracle-receives-the-contradiction"
+  ],
+  "declaredFailedChecks": [
+    "the-oracle-is-convened-exactly-once/oracle-receives-the-contradiction"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

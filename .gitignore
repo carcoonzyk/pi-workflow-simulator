@@ -1,0 +1,39 @@
+node_modules/
+dist/
+.husky/_/
+.husky/*_/
+*.tsbuildinfo
+.pi-ts-toolkit-backup-*/
+.pi-extension-toolkit-backup-*/
+
+# Simulation run artifacts (pi-workflow-simulator#105): the default root is
+# .pi/artifacts/runs/<sourceKind>/<scenario-ref-slug>/<scenarioSha256>/<targetSha256>/<run-id>/.
+# Narrow rule on purpose: .pi/workflows/ is tracked orchestration asset, not scratch.
+.pi/artifacts/
+
+# The pre-#105 root is abandoned but its evidence is still on disk (29M under
+# <root>/artifacts/runs/). Kept as its own narrow rule beside the one above, never
+# replaced by it: while unignored, a single `git add -A` by a later lane commits the
+# debris (host review on pi-workflow-simulator#105).
+artifacts/runs/
+
+# Draft / candidate atomic-write fragments (lifecycle #40 section 2; ticket #60 ruling 1).
+# The draft bodies and their content-sha revisions ARE authored evidence and stay
+# tracked - a reviewer and the promotion lane must see the exact bytes. Only the
+# fragments the writer stages next to them are disposable:
+#   <name>.scenario.json.<12 hex>.tmp               current-file staging
+#   revisions/<name>.<sha>.scenario.json.<hex>.tmp  revision staging
+scenarios/drafts/**/*.scenario.json.*.tmp
+scenarios/candidates/**/*.scenario.json.*.tmp
+
+*.log
+# Raw gate/evidence logs are committed on purpose: docs/evidence/** quotes them verbatim.
+!docs/evidence/**/*.log
+
+# 施工编排载体（本机实例域，不进仓；纪律见地图 #37 Notes）
+.pi/workflows/
+
+# Public release tree: drafts, candidates and release tooling never ship.
+scenarios/drafts/
+scenarios/candidates/
+scripts/release/

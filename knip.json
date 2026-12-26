@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/index.ts",
+    "src/extension/index.ts!",
+    "src/catalog/index.ts!",
+    "src/drafts/index.ts",
+    "src/report/v2/index.ts",
+    "test/**/*.test.ts",
+    "scenarios/catalog/**/targets/*.js",
+    "test/scenarios/**/*.{ts,js}",
+    "tools/regenerate-evidence.mjs!",
+    "docs/evidence/B/*.mjs",
+    "scripts/check-export-surface.mjs",
+    "scripts/legacy/*.mjs"
+  ],
+  "ignoreDependencies": ["@earendil-works/pi-coding-agent"],
+  "ignoreBinaries": ["biome"],
+  "include": ["files", "dependencies", "devDependencies", "unlisted", "unresolved", "duplicates"],
+  "ignoreIssues": {
+    "test/toolkit-guard.test.ts": ["devDependencies"]
+  },
+  "includeEntryExports": true
+}

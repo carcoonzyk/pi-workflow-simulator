@@ -1,0 +1,28 @@
+# exit-0: outcomes/ok-false.ts
+$ env -i PATH=/usr/bin:/bin HOME=/mnt/tmp/pws-b6-evidence/home /usr/bin/node /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/outcomes/ok-false.ts --cwd /mnt/tmp/pws-b6-evidence/project --json
+# exit=0
+--- stdout
+{
+  "outcomeCategory": "expectation-matched",
+  "exitCode": 0,
+  "verdict": "PASS",
+  "expectationMatched": true,
+  "scenarioPath": "/mnt/tmp/lanes/b6/scenarios/e2e/outcomes/ok-false.ts",
+  "targetPath": "/mnt/tmp/lanes/b6/scenarios/e2e/outcomes/targets/ok-false.js",
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/report.json",
+    "tracePath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/summary.md"
+  },
+  "failedChecks": [],
+  "faultCodes": [],
+  "checks": {
+    "passed": 2,
+    "failed": 0,
+    "error": 0
+  },
+  "calls": 1,
+  "message": "PASS: the run matched its expectation"
+}
+--- stderr
+report: /mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/report.json

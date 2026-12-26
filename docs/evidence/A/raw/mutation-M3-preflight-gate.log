@@ -1,0 +1,10 @@
+$ node --test test/preflight/unsupported-end-to-end.test.ts
+✔ a preflighted script that catches runs.host still ends UNSUPPORTED with all three coordinates (80.992883ms)
+✖ a failed preflight cannot be carried into a simulation (2.506361ms)
+ℹ tests 2
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+✖ a failed preflight cannot be carried into a simulation (2.506361ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+exit=1

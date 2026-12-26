@@ -1,0 +1,229 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "bounded-rounds-r3-mut-bounded-rounds-r3",
+    "title": "Mutation witness for bounded-rounds-r3"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "authored replay of the Aether#548 repair-round bound (reviewRounds=3); no defect ticket covers this run, so the expected result table is authored evidence."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "pgclean-w1b-a548-r3",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 3
+    },
+    "lanes": [
+      {
+        "key": "W0",
+        "ref": "Aether#548",
+        "cwd": "/mnt/tmp/lanes/aether-548",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task"
+        ],
+        "reviewCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture"
+        ],
+        "reviewChecks": [
+          "B1-R 计数一致性判据"
+        ],
+        "workerBriefExtra": "B1-R 修复轮"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-W0-pgclean-w1b-a548-r3"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w1b-a548-r3"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nB1: role-CASE 计数不一致"
+      }
+    },
+    {
+      "when": {
+        "key": "fix-W0-pgclean-w1b-a548-r3-1"
+      },
+      "return": {
+        "ok": true,
+        "output": "修复 1"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w1b-a548-r3-R1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nB1: role-CASE 计数不一致"
+      }
+    },
+    {
+      "when": {
+        "key": "fix-W0-pgclean-w1b-a548-r3-2"
+      },
+      "return": {
+        "ok": true,
+        "output": "修复 2"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w1b-a548-r3-R2"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nB1: role-CASE 计数不一致"
+      }
+    },
+    {
+      "when": {
+        "key": "fix-W0-pgclean-w1b-a548-r3-3"
+      },
+      "return": {
+        "ok": true,
+        "output": "修复 3"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w1b-a548-r3-R3"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "exactly-three-repair-rounds-then-stop",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-W0-pgclean-w1b-a548-r3",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w1b-a548-r3",
+            "occurrence": 1
+          },
+          {
+            "key": "fix-W0-pgclean-w1b-a548-r3-1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w1b-a548-r3-R1",
+            "occurrence": 1
+          },
+          {
+            "key": "fix-W0-pgclean-w1b-a548-r3-2",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w1b-a548-r3-R2",
+            "occurrence": 1
+          },
+          {
+            "key": "fix-W0-pgclean-w1b-a548-r3-3",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w1b-a548-r3-R3",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "run-fails-after-the-bound-without-a-fourth-fix/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": false
+      }
+    },
+    {
+      "name": "run-fails-after-the-bound-without-a-fourth-fix/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "run-fails-after-the-bound-without-a-fourth-fix/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "equals",
+        "expected": "FAIL"
+      }
+    },
+    {
+      "name": "run-fails-after-the-bound-without-a-fourth-fix/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 3
+      }
+    },
+    {
+      "name": "run-fails-after-the-bound-without-a-fourth-fix/stoppedAt",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/stoppedAt/stage",
+        "op": "equals",
+        "expected": "review"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "run-fails-after-the-bound-without-a-fourth-fix/ok",
+      "run-fails-after-the-bound-without-a-fourth-fix/verdict",
+      "run-fails-after-the-bound-without-a-fourth-fix/stoppedAt"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/bounded-rounds-r3-mut-bounded-rounds-r3",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/bounded-rounds-r3-mut-bounded-rounds-r3.json",
+        "failedChecks": [
+          "run-fails-after-the-bound-without-a-fourth-fix/ok",
+          "run-fails-after-the-bound-without-a-fourth-fix/verdict",
+          "run-fails-after-the-bound-without-a-fourth-fix/stoppedAt"
+        ]
+      }
+    ]
+  }
+}

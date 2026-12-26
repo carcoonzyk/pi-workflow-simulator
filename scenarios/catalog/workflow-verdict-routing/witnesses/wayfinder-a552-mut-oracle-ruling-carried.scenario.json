@@ -1,0 +1,230 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "wayfinder-a552-mut-oracle-ruling-carried",
+    "title": "Mutation witness: Mutation witness for oracle-ruling-carried"
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191"
+  },
+  "args": {
+    "runTag": "pgclean-w2a-a552-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 2,
+      "evidenceRoot": "/mnt/tmp/tmp/a552"
+    },
+    "lanes": [
+      {
+        "key": "A0",
+        "ref": "Aether#552",
+        "cwd": "/mnt/tmp/lanes/aether-552",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib storage_cleanup",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-gateway --lib storage_cleanup -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/guards/file_size_budget_guard.sh --check",
+            "timeout": 300
+          }
+        ],
+        "reviewChecks": [
+          "权限：只读面 admin:system:read，变更面 admin:system:admin，越权 403 且零副作用",
+          "旧 system_configs 键只在未配置时作为 legacy 来源；旧 API 委托同一 service",
+          "执行消费不可变预览快照而不是重算计划",
+          "跨域保护：结算/钱包/支付/审计全列 digest 不变"
+        ],
+        "workerBriefExtra": [
+          "先读 Aether#552 正文全文与父票 #537 / 决议 #534 的收口评论。",
+          "测试过滤词钉死 storage_cleanup（-p aether-gateway --lib storage_cleanup）。",
+          "只做 HTTP 表面与权限矩阵：策略读写 / 容量总览 / 预览 / 任务中心 / 只读财务占用；不做自动调度、不做前端、不做物理回收。",
+          "权限：只读面 admin:system:read，变更面 admin:system:admin，逐次后端校验；越权必须 403 且零副作用。",
+          "旧 system_configs 清理键只在新区策未配置时作为 legacy 来源；旧 API 委托同一 service，禁第二套清理实现。",
+          "执行必须消费不可变预览快照，不重算计划。",
+          "system_routes.rs 已 1325 行，新 handler 必须下沉同级新模块（新文件 <500 行）。",
+          "新增 Rust 测试会改 EXPECTED_EXECUTED_CASES / EXPECTED_SCHEDULED_CASES：只许按实测上调并附日志。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A0-pgclean-w2a-a552-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，门禁全绿。",
+        "runId": "run-worker-0",
+        "outputReference": "/mnt/tmp/tmp/a552/A0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-A0-pgclean-w2a-a552-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nCONTRADICTION: yes\nBLOCKERS: 1\nB1 [map-scope-conflict] 票面要求内置工具直连旧 worker，与 #534 的单一 service 契约冲突",
+        "runId": "run-review-0",
+        "outputReference": "/mnt/tmp/tmp/a552/A0/reports/review-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "oracle-A0-pgclean-w2a-a552-v1-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "RULING: 按 #534 的权限分层执行（只读 admin:system:read / 变更 admin:system:admin），地图不再重开",
+        "runId": "run-oracle-0",
+        "outputReference": "/mnt/tmp/tmp/a552/A0/reports/oracle-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "fix-A0-pgclean-w2a-a552-v1-R1"
+      },
+      "return": {
+        "ok": true,
+        "output": "已按裁决改造。",
+        "runId": "run-worker-1",
+        "outputReference": "fix-round-1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-A0-pgclean-w2a-a552-v1-R1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-review-1",
+        "outputReference": "/mnt/tmp/tmp/a552/A0/reports/review-round-1.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "declared-contradiction-pulls-exactly-one-oracle",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "oracle-",
+        "expected": 1
+      }
+    },
+    {
+      "name": "the-ruling-reaches-the-next-writer-verbatim",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "fix-A0-pgclean-w2a-a552-v1-R1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "按 #534 的权限分层执行（只读 admin:system:read / 变更 admin:system:admin），地图不再重开"
+        ]
+      }
+    },
+    {
+      "name": "launch-order-is-work-review-oracle-fix-review",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A0-pgclean-w2a-a552-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-A0-pgclean-w2a-a552-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "oracle-A0-pgclean-w2a-a552-v1-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "fix-A0-pgclean-w2a-a552-v1-R1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-A0-pgclean-w2a-a552-v1-R1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "lane-ends-pass-and-records-oracle-usage",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": {
+          "mutated": true
+        }
+      }
+    },
+    {
+      "name": "lane-ends-pass-and-records-oracle-usage/oracle",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/oracleUsed",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "lane-ends-pass-and-records-oracle-usage/ruling",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/oracleRuling",
+        "op": "equals",
+        "expected": "RULING: 按 #534 的权限分层执行（只读 admin:system:read / 变更 admin:system:admin），地图不再重开"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "lane-ends-pass-and-records-oracle-usage"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732) -> pinned live sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a552-mut-oracle-ruling-carried",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a552--oracle-ruling-carried.json",
+        "failedChecks": [
+          "lane-ends-pass-and-records-oracle-usage"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#69",
+    "comment": 9688
+  }
+}

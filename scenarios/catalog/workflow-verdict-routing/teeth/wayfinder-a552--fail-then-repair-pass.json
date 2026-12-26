@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-fail-then-repair-pass",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-fail-then-repair-pass.scenario.json",
+  "witnessSha256": "543927d7e6e8e33e422a3bf0626ebf8d05a42dc7dceaf7c69309bd4fe9f8c06e",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "lane-ends-pass-after-one-repair"
+  ],
+  "declaredFailedChecks": [
+    "lane-ends-pass-after-one-repair"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

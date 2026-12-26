@@ -1,0 +1,7 @@
+{
+  "upstreamPath": "src/runs/shared/parallel-utils.ts",
+  "upstreamSha256": "99c55c86464072e878972b30a61a3257b2da719b7ec7b8816ddee3328323ced0",
+  "vendoredPath": "src/vendor/pi-subagents/runs/shared/parallel-utils.ts",
+  "transformedRegion": "extract lines=159-193",
+  "vendoredSha256": "fc6769c421b00f267ca0816010a45d9dcaaea7de0cac250e5f0a29600a8b0ed1"
+}

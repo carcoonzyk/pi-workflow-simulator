@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pi-workflow-simulator.invalid/schemas/v2/scenario.catalog.schema.json",
+  "title": "JSON scenario contract v2 - catalog profile",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "scenario.base.schema.json#/$defs/envelope"
+    },
+    {
+      "type": "object",
+      "required": [
+        "source",
+        "teeth",
+        "reviewRef"
+      ],
+      "properties": {
+        "target": {
+          "description": "A shipped catalog document may only simulate an asset that travels with it (W9/oracle ruling): an absolute machine path or a package-relative path outside scenarios/catalog is refused at /target/path.",
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "scenario.base.schema.json#/$defs/catalogAssetPath"
+            }
+          }
+        },
+        "source": {
+          "$ref": "scenario.base.schema.json#/$defs/catalogSource"
+        },
+        "teeth": {
+          "description": "The base teeth shape plus the published-asset narrowing: a shipped receipt pointer may not name a machine path or anything outside scenarios/catalog.",
+          "allOf": [
+            {
+              "$ref": "scenario.base.schema.json#/$defs/teeth"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "controls": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "report": {
+                        "$ref": "scenario.base.schema.json#/$defs/catalogAssetPath"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "reviewRef": {
+          "$ref": "scenario.base.schema.json#/$defs/reviewRef"
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

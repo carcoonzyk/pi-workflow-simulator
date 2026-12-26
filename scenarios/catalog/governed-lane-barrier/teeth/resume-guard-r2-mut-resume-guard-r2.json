@@ -1,0 +1,15 @@
+{
+  "reference": "governed-lane-barrier/resume-guard-r2-mut-resume-guard-r2",
+  "caseName": null,
+  "carrier": "resume-guard-r2",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/resume-guard-r2-mut-resume-guard-r2.scenario.json",
+  "witnessSha256": "2a4d67fdc410b19b6c75f6fc3dc636cc67cfc9052bffe4db993b51519edf6b9a",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "reviewer-gets-commands-and-the-three-fix-items"
+  ],
+  "declaredFailedChecks": [
+    "reviewer-gets-commands-and-the-three-fix-items"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

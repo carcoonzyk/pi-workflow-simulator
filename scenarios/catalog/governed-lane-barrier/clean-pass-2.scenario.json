@@ -1,0 +1,180 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "clean-pass-2",
+    "title": "Aether#549 governed-lane replay: the worker brief pins the host-named test module"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "authored replay of the Aether#549 (Aether#538-A) dispatch against the real governed-lane carrier; no defect ticket covers this run, so the expected result table is authored evidence."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "pgclean-w1a-a549-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "W0",
+        "ref": "Aether#549",
+        "cwd": "/mnt/tmp/lanes/aether-549",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_policy",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_policy -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/guards/file_size_budget_guard.sh --check",
+            "timeout": 300
+          }
+        ],
+        "reviewChecks": [
+          "字段级继承：未配置字段取上一层，解析结果携带来源",
+          "多 Key 不得放大用户级配额；组按 priority DESC, id ASC 定序",
+          "体积计量是观测域逻辑字节，不是物理表尺寸；候选集走 usage(user_id, created_at, id)"
+        ],
+        "workerBriefExtra": "先读 Aether#549 正文与评论 9271（Host ADR 裁定 A/B/C/D）。测试模块名钉死为 storage_policy，落 usage/tests/storage_policy_*.rs 并在 mod.rs 注册；解析结果必须携带每字段来源；体积计量只算观测域逻辑字节，禁读 pg_total_relation_size；不做任务/租约/UI/分区。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-W0-pgclean-w1a-a549-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Aether#549 施工完成。门禁全绿。"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w1a-a549-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "one-lane-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-W0-pgclean-w1a-a549-v1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w1a-a549-v1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-pins-the-test-module-and-the-own-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-W0-pgclean-w1a-a549-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#549",
+          "/mnt/tmp/lanes/aether-549",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_policy",
+          "storage_policy",
+          "9271",
+          "pg_total_relation_size"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-the-host-named-commands-and-c3",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-W0-pgclean-w1a-a549-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_policy -- --nocapture",
+          "bash scripts/guards/file_size_budget_guard.sh --check",
+          "C3"
+        ]
+      }
+    },
+    {
+      "name": "run-reports-one-green-lane/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "run-reports-one-green-lane/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "run-reports-one-green-lane/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "run-reports-one-green-lane/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/clean-pass-2-mut-clean-pass-2",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/clean-pass-2-mut-clean-pass-2.json",
+        "failedChecks": [
+          "reviewer-gets-the-host-named-commands-and-c3"
+        ]
+      }
+    ]
+  }
+}

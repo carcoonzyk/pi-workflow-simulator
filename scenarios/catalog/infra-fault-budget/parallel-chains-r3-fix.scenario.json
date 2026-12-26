@@ -1,0 +1,214 @@
+{
+  "contractVersion": 2,
+  "target": {
+    "path": "scenarios/catalog/infra-fault-budget/targets/parallel-chains-fix-truncation.js",
+    "sha256": "b277e08eb5f2f9b5d9303319301fa5e9bd5b6adc6b758b6d61c15ad1bdcb1708"
+  },
+  "args": {
+    "session": {
+      "project": "ai-proxy-sentinel",
+      "worktreeRoot": "/mnt/tmp/pi-workflow-simulator/parallel-chains"
+    },
+    "maxReview": 3,
+    "integrate": false,
+    "plan": {
+      "stages": [
+        {
+          "id": "w0",
+          "tickets": [
+            440
+          ]
+        }
+      ]
+    }
+  },
+  "meta": {
+    "family": "infra-fault-budget",
+    "name": "parallel-chains-r3-fix",
+    "title": "R3 fix: the truncation signature is infrastructure"
+  },
+  "results": [
+    {
+      "when": {
+        "key": "440-w1"
+      },
+      "return": {
+        "ok": false,
+        "runId": "run-a40febef-440-r2",
+        "error": "Upstream response was truncated before completion (no finish event)"
+      }
+    },
+    {
+      "when": {
+        "key": "resume-440-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "R3_RESUMED_WORKER_DELIVERY"
+      }
+    },
+    {
+      "when": {
+        "key": "440-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "public-result-reports-ticket-passed/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "public-result-reports-ticket-passed/attempted",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/summary/attempted",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "public-result-reports-ticket-passed/passed",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/summary/passed",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "public-result-reports-ticket-passed/ticket",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/ticket",
+        "op": "equals",
+        "expected": "ai-proxy-sentinel#440"
+      }
+    },
+    {
+      "name": "public-result-reports-ticket-passed/stage",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/stage",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "interrupted-launch-is-followed-by-a-redispatch",
+      "predicate": "launch.lifecycle@1",
+      "with": {
+        "selector": {
+          "key": "440-w1"
+        },
+        "outcome": "fulfilled",
+        "settled": true,
+        "result": "exists"
+      }
+    },
+    {
+      "name": "interrupted-launch-is-followed-by-a-redispatch/settles-first",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "440-w1"
+        },
+        "later": {
+          "key": "resume-440-r1"
+        }
+      }
+    },
+    {
+      "name": "infra-failure-does-not-consume-a-business-round",
+      "predicate": "launch.count@1",
+      "with": {
+        "key": "440-w2",
+        "expected": 0
+      }
+    },
+    {
+      "name": "infra-failure-does-not-consume-a-business-round/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/rounds",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "infra-failure-does-not-consume-a-business-round/resume-id",
+      "predicate": "launch.param@1",
+      "with": {
+        "selector": {
+          "key": "resume-440-r1"
+        },
+        "path": "/resume",
+        "op": "equals",
+        "expected": "run-a40febef-440-r2"
+      }
+    },
+    {
+      "name": "infra-failure-does-not-consume-a-business-round/carries-error",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "resume-440-r1"
+        },
+        "source": "task",
+        "contains": [
+          "Upstream response was truncated before completion (no finish event)"
+        ]
+      }
+    },
+    {
+      "name": "recovery-stays-serial/resume-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "resume-440-r1"
+        },
+        "later": {
+          "key": "440-r1"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "infra-fault-budget migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "infra-fault-budget/witness-truncation-burns-round",
+        "report": "scenarios/catalog/infra-fault-budget/teeth/parallel-chains-r3-fix.json",
+        "failedChecks": [
+          "infra-failure-does-not-consume-a-business-round",
+          "infra-failure-does-not-consume-a-business-round/carries-error",
+          "infra-failure-does-not-consume-a-business-round/resume-id",
+          "infra-failure-does-not-consume-a-business-round/rounds"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9663
+  }
+}

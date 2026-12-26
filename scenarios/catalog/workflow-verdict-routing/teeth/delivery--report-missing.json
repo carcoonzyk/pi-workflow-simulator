@@ -1,0 +1,16 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-report-missing",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-report-missing.scenario.json",
+  "witnessSha256": "6d5902081dcb9f72c727a23ea9d799de3196a72415038461c900d252b3ccfdb5",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "missing-report-is-treated-as-an-unparsed-verdict/rejection",
+    "missing-report-is-treated-as-an-unparsed-verdict/status"
+  ],
+  "declaredFailedChecks": [
+    "missing-report-is-treated-as-an-unparsed-verdict/rejection",
+    "missing-report-is-treated-as-an-unparsed-verdict/status"
+  ],
+  "decisionRef": "pi-workflow-simulator#74"
+}

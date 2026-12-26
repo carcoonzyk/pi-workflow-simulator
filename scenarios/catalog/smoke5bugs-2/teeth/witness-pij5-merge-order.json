@@ -1,0 +1,14 @@
+{
+  "reference": "smoke5bugs-2/witness-pij5-merge-order",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij5-merge-order.scenario.json",
+  "witnessSha256": "c568c9776894f633919eb74204015dcbc25e7e63311a0804407544863cee4b1b",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "merge-task-serial-order"
+  ],
+  "declaredFailedChecks": [
+    "merge-task-serial-order"
+  ],
+  "decisionRef": "pi-inject#60"
+}

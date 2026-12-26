@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-slug-change-continues",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-slug-change-continues.scenario.json",
+  "witnessSha256": "cb93b624c9c83a3df5642f288bdedc6a4ed4b2f1868a1947d9e1ce585058edf0",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-second-repair-still-resumes-the-same-writer"
+  ],
+  "declaredFailedChecks": [
+    "the-second-repair-still-resumes-the-same-writer"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

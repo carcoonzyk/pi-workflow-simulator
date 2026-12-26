@@ -1,0 +1,14 @@
+{
+  "reference": "smoke5bugs-2/witness-pij3-lenient-completion",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij3-lenient-completion.scenario.json",
+  "witnessSha256": "5ca5c79f132a348f2964a406145a92a58d491755c63927b1eb8752d76adfa4e1",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "repair-task-demands-completion-declaration"
+  ],
+  "declaredFailedChecks": [
+    "repair-task-demands-completion-declaration"
+  ],
+  "decisionRef": "pi-inject#63"
+}

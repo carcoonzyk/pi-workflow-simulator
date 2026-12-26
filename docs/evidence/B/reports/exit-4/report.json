@@ -1,0 +1,113 @@
+{
+  "reportSchemaVersion": 1,
+  "scenario": {
+    "path": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/unknown-call.ts",
+    "contractVersion": 1
+  },
+  "target": {
+    "path": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/targets/unknown-call.js",
+    "sha256": "6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc"
+  },
+  "runtime": {
+    "name": "pi-workflow-simulator",
+    "version": "0.1.0",
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    }
+  },
+  "preflight": {
+    "status": "ok",
+    "cwd": "/mnt/tmp/pws-b6-evidence/project",
+    "agentScope": "both",
+    "agentsDigest": "a839ecf1581b2521e8f8437c5fc400f6400410f3b0856f87f22b5d7ea53bcf81",
+    "agents": [
+      {
+        "name": "oracle",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/oracle.md"
+      },
+      {
+        "name": "reviewer",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/reviewer.md"
+      },
+      {
+        "name": "worker",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/worker.md"
+      }
+    ],
+    "spawnBudget": {
+      "limit": 64,
+      "required": 1
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    "args": {
+      "ticket": 23
+    },
+    "target": {
+      "path": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/targets/unknown-call.js",
+      "sha256": "6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc"
+    },
+    "scenario": {
+      "path": "/mnt/tmp/lanes/b6/scenarios/e2e/errors/unknown-call.ts",
+      "contractVersion": 1
+    },
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    },
+    "errors": []
+  },
+  "calls": [
+    {
+      "callId": "call-1",
+      "key": "ghost",
+      "occurrence": 1,
+      "params": {
+        "agent": "worker",
+        "task": "a launch no scenario entry describes"
+      },
+      "openedAt": 1,
+      "settledAt": 2,
+      "outcome": "rejected",
+      "reused": false,
+      "result": {
+        "name": "Error",
+        "message": "no result table entry for 'ghost@1'; the table describes every launch the scenario expects"
+      }
+    }
+  ],
+  "controls": [],
+  "checks": [
+    {
+      "name": "the-unknown-launch-is-refused",
+      "status": "passed"
+    }
+  ],
+  "execution": {
+    "outcome": "simulation-error",
+    "failureKind": null,
+    "partial": false
+  },
+  "verdict": "SIMULATION_ERROR",
+  "expectation": {
+    "matched": true,
+    "expectedVerdict": "SIMULATION_ERROR",
+    "failedChecks": []
+  },
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/report.json",
+    "tracePath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214358371Z-ac867ac1/summary.md"
+  }
+}

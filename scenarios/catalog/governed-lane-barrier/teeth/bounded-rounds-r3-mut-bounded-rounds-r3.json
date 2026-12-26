@@ -1,0 +1,19 @@
+{
+  "reference": "governed-lane-barrier/bounded-rounds-r3-mut-bounded-rounds-r3",
+  "caseName": null,
+  "carrier": "bounded-rounds-r3",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/bounded-rounds-r3-mut-bounded-rounds-r3.scenario.json",
+  "witnessSha256": "e2caac82b5f90b7794e2cbe19612f06d88ad69610f12d88f717010cda5014b6b",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "run-fails-after-the-bound-without-a-fourth-fix/ok",
+    "run-fails-after-the-bound-without-a-fourth-fix/stoppedAt",
+    "run-fails-after-the-bound-without-a-fourth-fix/verdict"
+  ],
+  "declaredFailedChecks": [
+    "run-fails-after-the-bound-without-a-fourth-fix/ok",
+    "run-fails-after-the-bound-without-a-fourth-fix/stoppedAt",
+    "run-fails-after-the-bound-without-a-fourth-fix/verdict"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "identity": "exports:src/contracts/preflight.ts#PREFLIGHT_CONTRACT_VERSION",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:9 export * from \"./preflight.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/contracts/preflight.ts#PREFLIGHT_ERROR_KINDS",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:9 export * from \"./preflight.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/contracts/report.ts#REPORT_SCHEMA_VERSION",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:11 export * from \"./report.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/contracts/validation-result.ts#contractInvalid",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:13 export * from \"./validation-result.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/contracts/verdict.ts#CHECK_STATUSES",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:14 export * from \"./verdict.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/contracts/verdict.ts#EXECUTION_OUTCOMES",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:14 export * from \"./verdict.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "exports:src/index.ts#default",
+      "evidence": [
+        "package.json#exports[\".\"] -> ./dist/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:5 export { default } from \"./extension/index.ts\"",
+        "test/extension/package-entry.test.ts asserts exports[\".\"] and that the built default is a function"
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/launch.ts#LaunchAdapter",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:8 export * from \"./launch.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/launch.ts#LaunchRefusal",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:8 export * from \"./launch.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/preflight.ts#PreflightErrorKind",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:9 export * from \"./preflight.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/preflight.ts#PreflightScenarioIdentity",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:9 export * from \"./preflight.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/preflight.ts#PreflightValidationIssue",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:9 export * from \"./preflight.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/preflight.ts#PreflightValidationWarning",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:9 export * from \"./preflight.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/report.ts#ReportRuntime",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:11 export * from \"./report.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/report.ts#ReportScenarioIdentity",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:11 export * from \"./report.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/report.ts#ReportV1",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:11 export * from \"./report.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/scenario.ts#ResolveControlStep",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:12 export * from \"./scenario.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/scenario.ts#ResultReturnEntry",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:12 export * from \"./scenario.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/scenario.ts#ResultThrowEntry",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:12 export * from \"./scenario.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/scenario.ts#StopControlStep",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:12 export * from \"./scenario.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    },
+    {
+      "identity": "types:src/contracts/scenario.ts#TimeoutControlStep",
+      "evidence": [
+        "package.json#exports[\"./contracts\"] -> ./dist/contracts/index.js",
+        "tsconfig.build.json: rootDir=src, outDir=dist",
+        "src/index.ts:6 export * from \"./contracts/index.ts\"",
+        "src/contracts/index.ts:12 export * from \"./scenario.ts\""
+      ],
+      "reviewTrigger": "re-audit when package.json#exports, tsconfig.build.json rootDir/outDir, src/index.ts, the src/contracts/index.ts barrel or the module's exported signature changes",
+      "profiles": [
+        "production"
+      ]
+    }
+  ]
+}

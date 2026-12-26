@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-clean-pass",
+  "caseName": "clean-pass",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-clean-pass.scenario.json",
+  "witnessSha256": "dd1099c84d5c3828fb446c89162f1e28c8237f82c1469dc2d5da0f8bc2a55965",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-brief-is-the-ticket-and-the-brief-file"
+  ],
+  "declaredFailedChecks": [
+    "worker-brief-is-the-ticket-and-the-brief-file"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

@@ -1,0 +1,15 @@
+{
+  "reference": "governed-lane-barrier/hardening-r1-mut-hardening-r1",
+  "caseName": null,
+  "carrier": "hardening-r1",
+  "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/hardening-r1-mut-hardening-r1.scenario.json",
+  "witnessSha256": "5def50b3a7ba8d851cc449c5465a2acf48e3bc462dde20bc297ca78de646224b",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "reviewer-gets-host-commands-and-review-checks"
+  ],
+  "declaredFailedChecks": [
+    "reviewer-gets-host-commands-and-review-checks"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

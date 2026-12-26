@@ -1,0 +1,14 @@
+{
+  "reference": "stage2/witness-pb6b-precondition-dirty",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/stage2/witnesses/witness-pb6b-precondition-dirty.scenario.json",
+  "witnessSha256": "b2ca750fccbf7f1fbac427bea1a112ef1d73567843ee2fa5f57fb93f0f7bc8f2",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "merge-a-baseline-precondition"
+  ],
+  "declaredFailedChecks": [
+    "merge-a-baseline-precondition"
+  ],
+  "decisionRef": "pi-bookmark#39"
+}

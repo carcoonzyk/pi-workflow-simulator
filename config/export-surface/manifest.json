@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "knipVersion": "6.44.2",
+  "issueKinds": [
+    "exports",
+    "types",
+    "nsExports",
+    "nsTypes"
+  ],
+  "profiles": [
+    "default",
+    "production"
+  ],
+  "commandFingerprint": "9fc2a04a3ea0648f1a34140ffe721a817b31cd6cec67999eefe3423f09d86316",
+  "inputs": {
+    "package.json": "6105c8f014890368ffc0aeeb6dad5155ca0fb82008da7e853e57176535d71cfa",
+    "package-lock.json": "290aa1ccf26305be11ecf8871120074e09955a5375517a20715db7b3a5c27186",
+    "knip.json": "149d30118f2e8c2410734fa62ecede2f45846f79f8f428ec176afd35f4f2f434",
+    "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
+    "tsconfig.build.json": "460c3aa49f6042880f6fb69378a3fbc82f4658a0381b9af221062741d0a64b29",
+    "tsconfig.strict.json": "e52e25687dff790adf0ce57aa219e23c40f11a62a4ca4d9ba911876adc1940db"
+  },
+  "baselineShards": [
+    "baseline/01-src-scenario.jsonl",
+    "baseline/02-src-predicates.jsonl",
+    "baseline/03-src-report.jsonl",
+    "baseline/04-src-cli.jsonl",
+    "baseline/05-src-kernel.jsonl",
+    "baseline/06-src-lifecycle.jsonl",
+    "baseline/07-src-catalog-agents-dedupe.jsonl",
+    "baseline/08-src-extension-preflight-drafts.jsonl",
+    "baseline/09-authored-vendor-manifest.jsonl",
+    "baseline/10-scaffold-docs-test-scripts.jsonl"
+  ],
+  "vendorParity": [
+    {
+      "modulePrefix": "src/vendor/pi-subagents/",
+      "evidence": [
+        "docs/decisions/ADR-001-vendoring.md:23 decision 1: vendored files are copied verbatim (bytes are the audit property)",
+        "docs/decisions/ADR-001-vendoring.md:29 decision 3: authored code is bounded to outside src/vendor/pi-subagents/**",
+        "src/vendor/manifest.ts:17 VENDOR_TREE_DIR = \"src/vendor/pi-subagents\"",
+        "src/vendor/manifest/*.json: one provenance entry per vendored file, reconciled in both directions by test/guards/vendor-manifest.test.ts"
+      ],
+      "reviewTrigger": "upstream pi-subagents version/commit or the vendored tree manifest changes (ADR-001 upgrade procedure)",
+      "profiles": [
+        "default",
+        "production"
+      ]
+    }
+  ],
+  "baselinePopulation": {
+    "count": 0,
+    "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baselineReview": {
+    "owner": "carcoonzyk",
+    "reviewTrigger": "re-reviewed per cleanup wave (#93 D2/D1, #94 R1/D3/ns, #95 residual, #101 production cascade); any change re-signs manifest.baselinePopulation in the same commit and is refused otherwise by BASELINE_MUTATED"
+  },
+  "productionCascade": {
+    "owner": "carcoonzyk",
+    "reason": "pi-workflow-simulator#101: the two identities the #95 handoff left actionable are exports of modules the production graph reaches, consumed only by src/dedupe/** and src/lifecycle/** — modules the same production census reports as unused files because they are not addressable through package.json#exports, pi.extensions, bin or a script (#100 disposition). Rooting those barrels was measured and refused (+19 entry findings, no compliant path to zero); legalising them would inflate the legal class and hide the fact. The class is derived from the tree every run, frozen one identity at a time, and counted apart from legal and actionable.",
+    "reviewTrigger": "re-review when a consumer becomes production-reachable (PRODUCTION_CASCADE_CONSUMER_SHIPPED), moves or disappears (PRODUCTION_CASCADE_CONSUMER_MISMATCH / PRODUCTION_CASCADE_UNCONSUMED), when the identity stops being reported (PRODUCTION_CASCADE_STALE), or when a new identity satisfies the derivation (PRODUCTION_CASCADE_EXPANSION)",
+    "entries": [
+      {
+        "identity": "exports:src/predicates/digest.ts#sha256Hex",
+        "consumers": [
+          "src/dedupe/case-facts.ts"
+        ]
+      },
+      {
+        "identity": "exports:src/scenario/compile/build.ts#buildScenarioPack",
+        "consumers": [
+          "src/dedupe/scan.ts",
+          "src/lifecycle/candidate.ts"
+        ]
+      }
+    ]
+  },
+  "censusChange": {
+    "ticket": "pi-workflow-simulator#100",
+    "baseRef": "f16a1662a3e1c0982632804a50b37e569c3c97f5",
+    "rawDigests": {
+      "old": {
+        "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
+        "production": "22eb3d61d31ec3db71aaea8f7e29ca1a9a4f359f20d314af354ce775b7d18091"
+      },
+      "new": {
+        "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
+        "production": "88e692c2cb0a10e414810f94fe77570aa1b42bf11952caa98404c03a36cbf481"
+      }
+    },
+    "reviewedAdditions": [
+      "exports:docs/incidents/entries/migrated.ts#MIGRATED_LEGS",
+      "exports:docs/incidents/regenerate.ts#DOCS_DIR",
+      "exports:docs/incidents/regenerate.ts#renderDocs",
+      "exports:src/extension/index.ts#EXTENSION_NAME",
+      "exports:src/extension/index.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "exports:src/extension/index.ts#STRUCTURED_OUTCOME_FIELDS",
+      "exports:src/extension/index.ts#createSimulateWorkflowTool",
+      "exports:src/extension/index.ts#default",
+      "types:docs/incidents/regenerate.ts#DocFile",
+      "types:src/extension/index.ts#ExtensionApi",
+      "types:src/extension/index.ts#SimulatorToolDefinition"
+    ],
+    "reviewedRemovals": [
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "exports:src/report/layout.ts#ARTIFACTS_SUBDIR",
+      "exports:src/report/layout.ts#reportLayout",
+      "types:src/extension/types.ts#ExtensionApi"
+    ],
+    "migrations": [],
+    "evidence": [
+      {
+        "path": "config/export-surface/census-change/2026-11-13-c100-census-refreeze.json",
+        "sha256": "9332798d4202c2bd8173a4a744ee0f5dabbcf794176bc5ac232cea9db73722e8"
+      }
+    ],
+    "owner": "carcoonzyk",
+    "reason": "audited runtime-root correction: src/extension/index.ts and tools/regenerate-evidence.mjs are now production entries, so five production-only identities are consumed by their real runtime chain and eleven previously invisible entry/graph exports become debt; the profile assignment of every other identity is unchanged (0 migrations)",
+    "reviewTrigger": "re-audit when knip.json entries, package.json#pi.extensions/bin/scripts, manifest.censusBuild or the #95 cleanup waves change any of these identities"
+  },
+  "censusBuild": {
+    "mode": "clean-build",
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "outputDir": "dist",
+    "requiredOutputs": [
+      "dist/index.js",
+      "dist/contracts/index.js"
+    ],
+    "reason": "knip maps a package.json publish target back to its authored module only when the compiled file exists (its debug log prints 'Source mapping dist/index.js -> src/index.ts' only then), so without a canonical build the same commit measured default=57 with dist and default=75 without. The build is rebuilt from scratch before either profile runs (#100)."
+  }
+}

@@ -1,0 +1,219 @@
+✖ an ok preflight assembles identity, agents, budget, args and target from one pass (2.30003ms)
+✖ args are normalized through the vendored normalizer, not passed through (0.687713ms)
+✖ non-JSON args fail the preflight with the args kind and never reach a simulation (0.621313ms)
+✖ a missing, empty or non-absolute cwd fails with its own cwd kind (0.656473ms)
+✖ a scenario that does not load fails with the scenario kind (0.750694ms)
+✖ a target whose bytes do not match the scenario digest fails with the target kind (0.616882ms)
+✖ a target that cannot be read fails with the target kind (0.594303ms)
+✖ a statically named agent the catalog cannot resolve fails with the agent kind (0.675633ms)
+✖ an agent catalog with no launchable definition fails instead of validating nothing (0.568833ms)
+✖ a definition file that cannot be parsed fails with the agent kind, naming the file (0.670933ms)
+✖ a spawn budget smaller than the static launch minimum fails with the validation kind (0.647543ms)
+✖ a dynamic launch keeps its upstream warning and proves no static minimum (0.649493ms)
+✖ a compatibility source that is not the vendored baseline fails with the source kind (0.601863ms)
+✖ every independent defect is reported in one failed preflight, not one per run (0.540822ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 0
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.572031
+
+✖ failing tests:
+
+test at test/preflight/build-preflight.test.ts:40:1
+✖ an ok preflight assembles identity, agents, budget, args and target from one pass (2.30003ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:42:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:41:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+
+test at test/preflight/build-preflight.test.ts:64:1
+✖ args are normalized through the vendored normalizer, not passed through (0.687713ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:67:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:65:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:75:1
+✖ non-JSON args fail the preflight with the args kind and never reach a simulation (0.621313ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:77:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:76:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:86:1
+✖ a missing, empty or non-absolute cwd fails with its own cwd kind (0.656473ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:96:22
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:87:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at test/preflight/build-preflight.test.ts:109:1
+✖ a scenario that does not load fails with the scenario kind (0.750694ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:120:22
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:110:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:128:1
+✖ a target whose bytes do not match the scenario digest fails with the target kind (0.616882ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:131:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:129:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:143:1
+✖ a target that cannot be read fails with the target kind (0.594303ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:145:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:144:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:154:1
+✖ a statically named agent the catalog cannot resolve fails with the agent kind (0.675633ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:158:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:155:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:166:1
+✖ an agent catalog with no launchable definition fails instead of validating nothing (0.568833ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at withFixture.agents (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:169:22)
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:167:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:178:1
+✖ a definition file that cannot be parsed fails with the agent kind, naming the file (0.670933ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at withFixture.files.work/project/.pi/agents/broken.md (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:181:22)
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:179:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:190:1
+✖ a spawn budget smaller than the static launch minimum fails with the validation kind (0.647543ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:200:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:191:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:212:1
+✖ a dynamic launch keeps its upstream warning and proves no static minimum (0.649493ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:221:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:213:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:233:1
+✖ a compatibility source that is not the vendored baseline fails with the source kind (0.601863ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:242:22
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:234:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+
+test at test/preflight/build-preflight.test.ts:250:1
+✖ every independent defect is reported in one failed preflight, not one per run (0.540822ms)
+  Error: buildPreflight is owned by pi-workflow-simulator#14 (A3)
+      at buildPreflight (file:///mnt/tmp/lanes/a3/src/preflight/build-preflight.ts:57:9)
+      at build (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:27:10)
+      at file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:252:20
+      at withFixture (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:20:5)
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/a3/test/preflight/build-preflight.test.ts:251:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)

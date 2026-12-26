@@ -1,0 +1,7 @@
+{
+  "upstreamPath": "src/workflows/scripted-workflow.ts",
+  "upstreamSha256": "da85cfbfd6b9347f1c01c11f558ef3852bfb288b6e312c04329184ae2049c014",
+  "vendoredPath": "src/vendor/pi-subagents/workflows/scripted-workflow.ts",
+  "transformedRegion": "verbatim",
+  "vendoredSha256": "da85cfbfd6b9347f1c01c11f558ef3852bfb288b6e312c04329184ae2049c014"
+}

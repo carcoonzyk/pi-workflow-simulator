@@ -1,0 +1,302 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark stage-2 construction workflow (tickets #36 command merge + segment-keyed monotonic tier, #37 log levels + routine recheck dedupe, #38 footer ladder badge + /bookmark-status): two parallel worker lanes -> serial merge -> dependent #38 lane -> serial merge -> fresh submap intent review. Results describe the happy-path dispatch shape (6 launches, barrier order, no model/timeoutMs)."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pb6-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/stage2/targets/smoke-stage2.js",
+    "sha256": "6cbfd9b6eaa49d3bdd41ab90dd9e0a727559f005862efd11ca92d0a41687ab3f"
+  },
+  "args": {
+    "runTag": "pb6-20261218",
+    "session": {
+      "project": "pi-bookmark",
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pb6-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb6-36-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6-36-work",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMIT=aaa1111\nGUARD_RED=test/ops-tier-segment.test.ts: same-segment rank never decreases\nEVIDENCE=npm run gate exit 0; node prod-path exit 0\n",
+        "outputReference": "/mnt/tmp/pb6-evidence/t36/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6-37-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6-37-work",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMIT=bbb2222\nGUARD_RED=test/log-levels.test.ts: steady-state routine recheck emits zero records\nEVIDENCE=npm run gate exit 0\n",
+        "outputReference": "/mnt/tmp/pb6-evidence/t37/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6-merge-a"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6-merge-a",
+        "output": "MERGE: OK\nHEAD=cafe1234\nROLLBACK_POINT=a7c99c4\nGATE_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pb6-evidence/pb6-merge-a.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6-38-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6-38-work",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMIT=ccc3333\nGUARD_RED=test/footer-badge.test.ts: badge text has no alphanumerics and width 4\nEVIDENCE=npm run gate exit 0; status command store writes 0\n",
+        "outputReference": "/mnt/tmp/pb6-evidence/t38/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6-merge-b"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6-merge-b",
+        "output": "MERGE: OK\nHEAD=feed9999\nROLLBACK_POINT=cafe1234\nGATE_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pb6-evidence/pb6-merge-b.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb6-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb6-map-review-r1",
+        "output": "VERDICT: PASS\nTICKET_VERDICT pi-bookmark#36: PASS\nTICKET_VERDICT pi-bookmark#37: PASS\nTICKET_VERDICT pi-bookmark#38: PASS\n",
+        "outputReference": "/mnt/tmp/pb6-evidence/map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pb6-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb6-",
+        "expected": 6
+      }
+    },
+    {
+      "name": "work36-task-has-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6-36-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#36",
+          "claim",
+          "npm run gate",
+          "DONE:",
+          "ABORT"
+        ]
+      }
+    },
+    {
+      "name": "work38-task-has-badge-spec",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6-38-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#38",
+          "/bookmark-status",
+          "shutdown",
+          "DONE:"
+        ]
+      }
+    },
+    {
+      "name": "merge-a-serial-branches",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6-merge-a"
+        },
+        "source": "task",
+        "contains": [
+          "lane/pb6-36",
+          "lane/pb6-37",
+          "MERGE: OK"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6-map-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "review-task-covers-three-tickets",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb6-map-review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#36",
+          "pi-bookmark#37",
+          "pi-bookmark#38",
+          "TICKET_VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "before:37work->mergeA",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6-37-work"
+        },
+        "later": {
+          "key": "pb6-merge-a"
+        }
+      }
+    },
+    {
+      "name": "before:mergeA->38work",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6-merge-a"
+        },
+        "later": {
+          "key": "pb6-38-work"
+        }
+      }
+    },
+    {
+      "name": "before:38work->mergeB",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6-38-work"
+        },
+        "later": {
+          "key": "pb6-merge-b"
+        }
+      }
+    },
+    {
+      "name": "before:mergeB->review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb6-merge-b"
+        },
+        "later": {
+          "key": "pb6-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "ticket38-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/mapReview/per/38",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "stage2",
+    "name": "pb6-three-tickets",
+    "title": "pi-bookmark 阶段二：#36/#37 并行 → 合流 → #38 → 合流 → 子地图审查"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "stage2/witness-pb6-review-reruns-gate",
+        "report": "scenarios/catalog/stage2/teeth/pb6-three-tickets.json",
+        "failedChecks": [
+          "review-task-no-gate-rerun"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#36",
+    "comment": 14113
+  }
+}

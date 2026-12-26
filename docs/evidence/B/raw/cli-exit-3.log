@@ -1,0 +1,28 @@
+# exit-3: unsupported/host.ts
+$ env -i PATH=/usr/bin:/bin HOME=/mnt/tmp/pws-b6-evidence/home /usr/bin/node /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/unsupported/host.ts --cwd /mnt/tmp/pws-b6-evidence/project --json
+# exit=3
+--- stdout
+{
+  "outcomeCategory": "unsupported",
+  "exitCode": 3,
+  "verdict": "UNSUPPORTED",
+  "expectationMatched": true,
+  "scenarioPath": "/mnt/tmp/lanes/b6/scenarios/e2e/unsupported/host.ts",
+  "targetPath": "/mnt/tmp/lanes/b6/scenarios/e2e/unsupported/targets/surface.js",
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/report.json",
+    "tracePath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/summary.md"
+  },
+  "failedChecks": [],
+  "faultCodes": [],
+  "checks": {
+    "passed": 1,
+    "failed": 0,
+    "error": 0
+  },
+  "calls": 0,
+  "message": "UNSUPPORTED: the run matched its expectation"
+}
+--- stderr
+report: /mnt/tmp/pws-b6-evidence/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214358138Z-7992e03a/report.json

@@ -1,0 +1,522 @@
+{
+  "schemaVersion": 1,
+  "ticket": "pi-workflow-simulator#98",
+  "baseRef": "708a7c9c6ab57fc21cfd57b7cc0f3a2c1f298f26",
+  "reviewedBy": "project-owner",
+  "knipVersion": "6.44.2",
+  "lockfile": {
+    "path": "package-lock.json",
+    "sha256": "ef7bd9a1710fa2008502f3bb7348ffe43f8c596d6a893099c147dd14fe378c9a"
+  },
+  "commands": {
+    "default": [
+      "knip",
+      "--include",
+      "exports,types,nsExports,nsTypes",
+      "--reporter",
+      "json",
+      "--no-progress"
+    ],
+    "production": [
+      "knip",
+      "--include",
+      "exports,types,nsExports,nsTypes",
+      "--production",
+      "--reporter",
+      "json",
+      "--no-progress"
+    ]
+  },
+  "inputChange": {
+    "tsconfig": "compilerOptions.outDir = \"dist\" (noEmit kept, no rootDir): maps package.json exports \".\" -> ./dist/index.js and \"./contracts\" -> ./dist/contracts/index.js back to src/index.ts and src/contracts/index.ts",
+    "knip": "entry \"src/catalog/index.ts!\" - the only svc entry with independent runtime evidence (package.json scripts catalog:index/catalog:check import it by string); knip 6.44.2 adopts only !-suffixed entries in production mode",
+    "packageJson": "unchanged: no exports/bin edit, runtime roots are not turned into public API"
+  },
+  "raw": {
+    "old": {
+      "default": {
+        "findings": 75,
+        "sha256": "1bdd192953d029397044cefa24ef6c152b174518643cb33119c46d4d57f4fd32"
+      },
+      "production": {
+        "findings": 145,
+        "sha256": "47ec53f004bd44501108906977794cd9e7f44d6cdf4f98505ee7e1b98ef1f8ba"
+      }
+    },
+    "new": {
+      "default": {
+        "findings": 57,
+        "sha256": "a3cc17fe19a94a5c89e76557b34c925695627d9d40a7da30b28621b50cc3a058"
+      },
+      "production": {
+        "findings": 174,
+        "sha256": "fd6dc0e33da603e17b319a071f790ab6a75b323741ffabddc30c19f01315aba1"
+      }
+    }
+  },
+  "merged": {
+    "old": 148,
+    "new": 174
+  },
+  "rawDiff": {
+    "added": [
+      "exports:src/catalog/command.ts#CATALOG_INDEX_USAGE",
+      "exports:src/catalog/command.ts#runCatalogIndexCommand",
+      "exports:src/catalog/index.ts#CATALOG_INDEX_FILE",
+      "exports:src/catalog/index.ts#CATALOG_INDEX_USAGE",
+      "exports:src/catalog/index.ts#CATALOG_SUBDIR",
+      "exports:src/catalog/index.ts#PACKAGE_ROOT",
+      "exports:src/catalog/index.ts#catalogDocuments",
+      "exports:src/catalog/index.ts#catalogIndexPathFor",
+      "exports:src/catalog/index.ts#catalogRootFor",
+      "exports:src/catalog/index.ts#parseCatalogIndex",
+      "exports:src/catalog/index.ts#renderCatalogIndex",
+      "exports:src/catalog/index.ts#resolveCatalogReference",
+      "exports:src/catalog/index.ts#runCatalogIndexCommand",
+      "exports:src/catalog/index.ts#verifyCatalogIndex",
+      "exports:src/catalog/index.ts#writeCatalogIndex",
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL",
+      "exports:src/extension/tool.ts#SIMULATE_WORKFLOW_TOOL_NAME",
+      "exports:src/extension/tool.ts#STRUCTURED_OUTCOME_FIELDS",
+      "exports:src/extension/tool.ts#createSimulateWorkflowTool",
+      "exports:src/extension/validate-tool.ts#VALIDATE_WORKFLOW_SCENARIO_TOOL",
+      "exports:src/extension/validate-tool.ts#createValidateWorkflowScenarioTool",
+      "types:src/catalog/command.ts#CatalogIndexCommandOptions",
+      "types:src/catalog/command.ts#CatalogIndexCommandResult",
+      "types:src/catalog/index.ts#CatalogIndex",
+      "types:src/catalog/index.ts#CatalogIndexEntry",
+      "types:src/catalog/index.ts#CatalogIndexVerification",
+      "types:src/catalog/index.ts#CatalogIndexWriteResult",
+      "types:src/extension/tool.ts#SimulateWorkflowToolOptions",
+      "types:src/extension/types.ts#ExtensionApi",
+      "types:src/extension/validate-tool.ts#ValidateWorkflowScenarioToolOptions"
+    ],
+    "removed": [
+      "exports:src/catalog/document.ts#effectiveReference",
+      "exports:src/catalog/paths.ts#catalogRootFor",
+      "exports:src/cli/validate.ts#validateScenario",
+      "exports:src/report/outcome.ts#SIMULATION_OUTCOME_CATEGORIES"
+    ],
+    "profileExpanded": [
+      {
+        "identity": "exports:src/catalog/command.ts#catalogIndexScript",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "default",
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/catalog/index.ts#catalogIndexScript",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "default",
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/index.ts#default",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "production"
+        ]
+      }
+    ],
+    "profileShrunk": [
+      {
+        "identity": "exports:src/contracts/preflight.ts#PREFLIGHT_CONTRACT_VERSION",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/report.ts#REPORT_SCHEMA_VERSION",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/validation-result.ts#contractInvalid",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/verdict.ts#CHECK_STATUSES",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/verdict.ts#EXECUTION_OUTCOMES",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/index.ts#default",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/launch.ts#LaunchAdapter",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/launch.ts#LaunchRefusal",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightErrorKind",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightScenarioIdentity",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightValidationIssue",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightValidationWarning",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/report.ts#ReportScenarioIdentity",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResolveControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResultReturnEntry",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResultThrowEntry",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#StopControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#TimeoutControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      }
+    ]
+  },
+  "registryDiff": {
+    "migrations": [
+      {
+        "identity": "exports:src/catalog/command.ts#catalogIndexScript",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "default",
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/catalog/index.ts#catalogIndexScript",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "default",
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/preflight.ts#PREFLIGHT_CONTRACT_VERSION",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/report.ts#REPORT_SCHEMA_VERSION",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/validation-result.ts#contractInvalid",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/verdict.ts#CHECK_STATUSES",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/contracts/verdict.ts#EXECUTION_OUTCOMES",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "exports:src/index.ts#default",
+        "from": [
+          "default"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/launch.ts#LaunchAdapter",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/launch.ts#LaunchRefusal",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightErrorKind",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightScenarioIdentity",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightValidationIssue",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/preflight.ts#PreflightValidationWarning",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/report.ts#ReportScenarioIdentity",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResolveControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResultReturnEntry",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#ResultThrowEntry",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#StopControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      },
+      {
+        "identity": "types:src/contracts/scenario.ts#TimeoutControlStep",
+        "from": [
+          "default",
+          "production"
+        ],
+        "to": [
+          "production"
+        ]
+      }
+    ],
+    "categoryMoves": []
+  },
+  "rawVsRegistry": {
+    "new": [],
+    "stale": [],
+    "unclassified": []
+  }
+}
