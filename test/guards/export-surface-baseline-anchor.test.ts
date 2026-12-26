@@ -136,16 +136,38 @@ test("B: the CI workflow exports the base to the gate and refuses an empty, all-
   const workflow = readFileSync(join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
   const lines = workflow.split("\n");
 
+  const jobsLine = lines.findIndex((line) => line.trim() === "jobs:");
+  assert.ok(jobsLine >= 0, "the workflow must declare jobs");
+  const jobHeaders = lines
+    .slice(jobsLine + 1)
+    .map((line, offset) => ({ line, index: jobsLine + 1 + offset }))
+    .filter(({ line }) => /^  [a-z][a-z0-9-]*:\s*$/u.test(line));
+  assert.deepEqual(
+    jobHeaders.map(({ line }) => line.trim().replace(/:$/u, "")),
+    ["build", "check", "test", "deep"],
+    "the workflow must split into the four parallel jobs",
+  );
+  const deepJob = jobHeaders.find(({ line }) => line.trim() === "deep:");
+  assert.ok(deepJob, "the deep job must be one of the four jobs");
+  const nextJob = jobHeaders.find(({ index }) => index > deepJob.index);
+  const deepEnd = nextJob?.index ?? lines.length;
+  const deepLines = lines.slice(deepJob.index, deepEnd);
+
   assert.match(workflow, /uses: actions\/checkout@v4/u, "the workflow must use the v4 checkout action");
+  assert.match(deepLines.join("\n"), /uses: actions\/checkout@v4/u, "the deep job must use the v4 checkout action");
   assert.ok(
-    lines.some((line) => /^\s+fetch-depth:\s*0\s*$/u.test(line)),
-    "checkout must fetch the full history, otherwise the base commit is not an object",
+    deepLines.some((line) => /^\s+fetch-depth:\s*0\s*$/u.test(line)),
+    "the deep checkout must fetch the full history, otherwise the base commit is not an object",
   );
 
-  const envLine = lines.findIndex((line) => /^\s*PWS_EXPORT_BASELINE_REF:/u.test(line));
-  assert.ok(envLine >= 0, "the workflow must export PWS_EXPORT_BASELINE_REF for the gate");
+  const envLines = lines
+    .map((line, index) => ({ line, index }))
+    .filter(({ line }) => /^\s*PWS_EXPORT_BASELINE_REF:/u.test(line));
+  assert.equal(envLines.length, 1, "the workflow must export PWS_EXPORT_BASELINE_REF once, for the deep gate");
+  const envLine = envLines[0]?.index ?? -1;
+  assert.ok(envLine > deepJob.index && envLine < deepEnd, "the base ref env must live inside the deep job");
   const indent = (lines[envLine] ?? "").match(/^ */u)?.[0].length ?? -1;
-  assert.equal(indent, 6, "the base ref must be job-level env (6 spaces), so `npm run gate` inherits it");
+  assert.equal(indent, 6, "the base ref must be job-level env (6 spaces) inside deep, so `gate:part:deep` inherits it");
 
   const declaration = lines.slice(envLine, envLine + 3).join(" ");
   assert.match(declaration, /github\.event_name == 'pull_request'/u, "the pull-request and push sources must be distinguished");
@@ -153,11 +175,12 @@ test("B: the CI workflow exports the base to the gate and refuses an empty, all-
   assert.match(declaration, /github\.event\.before/u, "a push is anchored to the commit it replaced");
 
   const verifyStep = lines.findIndex((line) => line.trim() === "- name: Verify the baseline anchor");
-  assert.ok(verifyStep >= 0, "the anchor is verified in its own step, before npm ci and the gate");
+  assert.ok(verifyStep > deepJob.index && verifyStep < deepEnd, "the anchor is verified in its own step inside deep");
   const verify = lines.findIndex((line) => line.includes("git cat-file -e") && line.includes("^{commit}"));
   assert.ok(verify > verifyStep, "the anchor object must be verified before the gate runs");
-  const gate = lines.findIndex((line) => line.trim() === "- run: npm run gate");
-  assert.ok(gate > verify, "the verification must precede the gate");
+  const gate = lines.findIndex((line) => line.trim() === "- run: npm run gate:part:deep");
+  assert.ok(gate > verify && gate < deepEnd, "the verification must precede the deep gate part inside deep");
+  assert.equal(lines.some((line) => line.trim() === "- run: npm run gate"), false, "the deep job runs its part, not the full gate");
   const verificationBlock = lines.slice(verifyStep, gate).join("\n");
   assert.match(verificationBlock, /\[ -z "\$anchor" \]/u, "an empty base must terminate the job");
   assert.match(verificationBlock, /\*\[!0\]\*/u, "an all-zero before must terminate the job");

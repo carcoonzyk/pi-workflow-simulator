@@ -13,7 +13,7 @@
   ],
   "commandFingerprint": "9fc2a04a3ea0648f1a34140ffe721a817b31cd6cec67999eefe3423f09d86316",
   "inputs": {
-    "package.json": "cdb2c9124bfd29fa2f71e99fcd1ffafe9d18b0085abc4198c138e5fb70c5fe15",
+    "package.json": "557cf2cd888a86f5f4b965e6f7ed2faee5afbbf128b6893cc2609737feba8fc1",
     "package-lock.json": "290aa1ccf26305be11ecf8871120074e09955a5375517a20715db7b3a5c27186",
     "knip.json": "149d30118f2e8c2410734fa62ecede2f45846f79f8f428ec176afd35f4f2f434",
     "tsconfig.json": "9c0f6bd66ca837beeb1074153d623b04b79b8f5b297d05e7d45ae6ee648fe818",
