@@ -1,0 +1,14 @@
+{
+  "reference": "agy-taint-irm/witness-worker-brief-taint-mechanics",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/agy-taint-irm/witnesses/witness-worker-brief-taint-mechanics.scenario.json",
+  "witnessSha256": "1e81114994ddd9adeb8e3fb2e88371016cf4ce45d1656c6ce3596102b05e0a2e",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-brief-names-taint-mechanics"
+  ],
+  "declaredFailedChecks": [
+    "worker-brief-names-taint-mechanics"
+  ],
+  "decisionRef": "ai-proxy-sentinel#544"
+}
