@@ -1,0 +1,142 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#100 final map-audit workflow pb100-map-final.js with its static payload (args {}; real run a55c460c-9f12-416b-b886-ad05568a9284, map pi-bookmark#100, tickets pi-bookmark#111/#112/#113/#114/#89, base 1cfec855523773eab82a1ee9cbcbc7894a1d124d; comment 14584). The results table records one PASS audit whose identity markers live only in the prose lines (- Merge_Status / - Base_Revision and the body map/revision fallback); the expectation table is evidence about dispatch shape, one audit launch, task scope text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-143-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb100-map-audit/targets/pb100-map-final.js",
+    "sha256": "48f4e97bfa889752cc5c21a9c1c96f125c2e04a3819f9631784594d5f7d4b50d"
+  },
+  "args": {},
+  "results": [
+    {
+      "when": {
+        "key": "pb100-map-audit-1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-final-map-audit",
+        "outputReference": "/mnt/tmp/pb100-construction/map-audit/map-review-r1-result.md",
+        "output": "VERDICT: PASS\n# pi-bookmark#100 整图终审\nINTEGRATED_HEAD：`1cfec855523773eab82a1ee9cbcbc7894a1d124d`\n- Report_Path：`/mnt/tmp/pb100-construction/map-audit/map-review-r1.md`\n- Merge_Status：DONE\n- Base_Revision：`1cfec855523773eab82a1ee9cbcbc7894a1d124d`\nFindings：all destinations delivered"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "aggregate-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "pass-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "one-audit",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb100-map-",
+        "expected": 1
+      }
+    },
+    {
+      "name": "base-preserved",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/integratedRevision",
+        "op": "equals",
+        "expected": "1cfec855523773eab82a1ee9cbcbc7894a1d124d"
+      }
+    },
+    {
+      "name": "audit-scope",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-map-audit-1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#100",
+          "pi-bookmark#111、pi-bookmark#112、pi-bookmark#113、pi-bookmark#114、pi-bookmark#89",
+          "contact_supervisor",
+          "e96b8c3f179837f7389f191400e992076e2b8d9b"
+        ]
+      }
+    },
+    {
+      "name": "final-lane",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-map-audit-1"
+        },
+        "source": "task",
+        "contains": [
+          "/mnt/tmp/lanes/pb100-final",
+          "/mnt/tmp/lanes/pb100-integration",
+          "1cfec855523773eab82a1ee9cbcbc7894a1d124d"
+        ]
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "pb100-map-audit",
+    "name": "final-static-v1",
+    "title": "无参固化 #100 整图终审与正文身份兜底"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb100-map-audit/witness-body-identity-dropped",
+        "report": "scenarios/catalog/pb100-map-audit/teeth/final-static-v1.json",
+        "failedChecks": [
+          "aggregate-ok",
+          "base-preserved",
+          "pass-status"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#100",
+    "comment": 14585
+  }
+}
