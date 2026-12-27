@@ -3,6 +3,18 @@
   "contractVersion": 2,
   "scenarios": [
     {
+      "reference": "agy-taint-irm/clean-pass-r1",
+      "path": "scenarios/catalog/agy-taint-irm/clean-pass-r1.scenario.json",
+      "sha256": "f6f330fa4fe1897b2a6ca1164f33b6e0b75d880f490a7fe03fe5b9ba601cb97f",
+      "case": "clean-pass-r1"
+    },
+    {
+      "reference": "agy-taint-irm/witness-worker-brief-taint-mechanics",
+      "path": "scenarios/catalog/agy-taint-irm/witnesses/witness-worker-brief-taint-mechanics.scenario.json",
+      "sha256": "1e81114994ddd9adeb8e3fb2e88371016cf4ce45d1656c6ce3596102b05e0a2e",
+      "case": "witness-worker-brief-taint-mechanics"
+    },
+    {
       "reference": "concurrent-write-discipline/concurrent-writers-different-cwd",
       "path": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-different-cwd.scenario.json",
       "sha256": "c289eb001f22d85c67f785550d6030215dedd66a10623585576aa259c007dca8",
