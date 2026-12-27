@@ -321,6 +321,18 @@
       "case": "witness-timeout-missing-ledger"
     },
     {
+      "reference": "pb-fix-wave/pb-fix-wave-happy",
+      "path": "scenarios/catalog/pb-fix-wave/pb-fix-wave-happy.scenario.json",
+      "sha256": "ec07763bdd3cda23b35eb1c7a3cc48ce5c536cb8f3c80160f0fe941b433d9d12",
+      "case": "pb-fix-wave-happy"
+    },
+    {
+      "reference": "pb-fix-wave/witness-reviewer-agent-worker",
+      "path": "scenarios/catalog/pb-fix-wave/witnesses/witness-reviewer-agent-worker.scenario.json",
+      "sha256": "c652e40c2efb70ecc3b218f7feb615c9bdf5f22ee00cada0bdcef3b069992916",
+      "case": "witness-reviewer-agent-worker"
+    },
+    {
       "reference": "pi-app-drawer-64/w1-20261212",
       "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
       "sha256": "317f64066be4d7890e966f35bec934129d53eef990ac6b5147023b219a9e0bea",
