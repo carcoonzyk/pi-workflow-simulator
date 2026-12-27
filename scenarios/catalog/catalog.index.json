@@ -333,6 +333,18 @@
       "case": "witness-reviewer-agent-worker"
     },
     {
+      "reference": "pb-fix-wire-lane/pb-fix-wire-loop-happy",
+      "path": "scenarios/catalog/pb-fix-wire-lane/pb-fix-wire-loop-happy.scenario.json",
+      "sha256": "c2b25a18271e9ea7b93ca66b16161c2178bb7feb3ec64a5c758312c45220a7c5",
+      "case": "pb-fix-wire-loop-happy"
+    },
+    {
+      "reference": "pb-fix-wire-lane/witness-worker-brief-drops-tdd",
+      "path": "scenarios/catalog/pb-fix-wire-lane/witnesses/witness-worker-brief-drops-tdd.scenario.json",
+      "sha256": "1de9126af8b63aa79d23531aa56be873fb1b88c33a03fc4999384bc169c88028",
+      "case": "witness-worker-brief-drops-tdd"
+    },
+    {
       "reference": "pi-app-drawer-64/w1-20261212",
       "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
       "sha256": "317f64066be4d7890e966f35bec934129d53eef990ac6b5147023b219a9e0bea",

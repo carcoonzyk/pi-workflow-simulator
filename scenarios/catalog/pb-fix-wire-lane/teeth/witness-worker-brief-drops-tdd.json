@@ -1,0 +1,14 @@
+{
+  "reference": "pb-fix-wire-lane/witness-worker-brief-drops-tdd",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb-fix-wire-lane/witnesses/witness-worker-brief-drops-tdd.scenario.json",
+  "witnessSha256": "1de9126af8b63aa79d23531aa56be873fb1b88c33a03fc4999384bc169c88028",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-brief-hotfiles"
+  ],
+  "declaredFailedChecks": [
+    "worker-brief-hotfiles"
+  ],
+  "decisionRef": "pi-bookmark#90"
+}
