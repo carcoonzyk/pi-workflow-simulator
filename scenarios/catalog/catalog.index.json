@@ -357,6 +357,18 @@
       "case": "witness-r73-worker-agent"
     },
     {
+      "reference": "pb100-map-audit/final-static-v1",
+      "path": "scenarios/catalog/pb100-map-audit/final-static-v1.scenario.json",
+      "sha256": "ba786d7a4e4ebf7ead84c7a733a3564b0eb028580c4a4c5dbdc7b1f349041f7f",
+      "case": "final-static-v1"
+    },
+    {
+      "reference": "pb100-map-audit/witness-body-identity-dropped",
+      "path": "scenarios/catalog/pb100-map-audit/witnesses/witness-body-identity-dropped.scenario.json",
+      "sha256": "5088012c8aa0aa8566c860cbdb2840dde7c3635e1a88a5555f38ab2e6b059cde",
+      "case": "witness-body-identity-dropped"
+    },
+    {
       "reference": "pi-app-drawer-64/w1-20261212",
       "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
       "sha256": "317f64066be4d7890e966f35bec934129d53eef990ac6b5147023b219a9e0bea",
