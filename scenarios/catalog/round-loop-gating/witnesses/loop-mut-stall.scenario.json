@@ -1,0 +1,278 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating",
+    "name": "loop-mut-stall",
+    "title": "Mutation witness for stall"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "authored against the pinned live sha 43a644247d62e12bd314d67eca5a61e2c6df31500755e639c1125ce9ca9559b3 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha and the pinned live sha are the same digest). The module was frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#67; provenance, including the authoring digest and the source path /absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-p5-w5-loop.js, is recorded machine-readably in provenance/loop.json. pi-workflow-simulator#31 is reproduced by negated-contradiction, block-not-last, fake-pass and verdict-frontmatter; #34 by stall, where the blocker content - not the printed position id - is the identity."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
+    "sha256": "43a644247d62e12bd314d67eca5a61e2c6df31500755e639c1125ce9ca9559b3"
+  },
+  "args": {
+    "maxRounds": 3,
+    "preflight": {
+      "cwd": "/mnt/tmp/lanes/lm163"
+    },
+    "lanes": [
+      {
+        "id": "163",
+        "ticket": "LivingMemory#163",
+        "cwd": "/mnt/tmp/lanes/lm163",
+        "branch": "lane/lm163",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-163.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/163",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-163",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test && bash scripts/test.sh e2e"
+      },
+      {
+        "id": "160",
+        "ticket": "LivingMemory#160",
+        "cwd": "/mnt/tmp/lanes/lm160",
+        "branch": "lane/lm160",
+        "briefPath": "/mnt/tmp/lanes/lm-p5-w5/brief-160.md",
+        "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/160",
+        "reportBase": "/mnt/tmp/lanes/lm-p5-w5/reports/lane-160",
+        "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh clippy && bash scripts/test.sh test"
+      }
+    ],
+    "integrate": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "branch": "lane/p5-w5-integrate",
+      "order": [
+        "163",
+        "160"
+      ],
+      "gate": "cd backend && bash scripts/test.sh fmt && bash scripts/test.sh test",
+      "evidenceDir": "/mnt/tmp/lanes/lm-p5-w5/evidence/integrate"
+    },
+    "audit": {
+      "cwd": "/mnt/tmp/lanes/lm-p5-w5-integrate",
+      "reportPath": "/mnt/tmp/lanes/lm-p5-w5/reports/audit.md"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "preflight"
+      },
+      "return": {
+        "ok": true,
+        "output": "预检完成。\n\n=== PREFLIGHT ===\nSTATE: READY\nBASE: 18bc2f559ca6c9cd9ae7ab784bdc911ebaa604ec\nREASON: worktrees clean, base 18bc2f5, snapshot db up\nOVERLAP: NONE\n=== END PREFLIGHT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "163.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "163.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/server.rs:88 — status 面没有降级原因（加字段并断言可读）\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "163.worker.r2"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r2 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "163.reviewer.r2"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/server.rs:120 — 另一处完全不同的阻断\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "160.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r1 施工完成。\n提交: deadbeef\n门禁: fmt=0 clippy=0 test=0 e2e=0\n证据: /mnt/tmp/lanes/lm-p5-w5/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "160.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    },
+    {
+      "when": {
+        "key": "163.worker.r3"
+      },
+      "return": {
+        "ok": true,
+        "output": "Lane r3 施工完成。"
+      }
+    },
+    {
+      "when": {
+        "key": "163.reviewer.r3"
+      },
+      "return": {
+        "ok": true,
+        "output": "=== LANE VERDICT ===\nVERDICT: FAIL\nBLOCKERS: 1\nB1: backend/src/server.rs:120 — 另一处完全不同的阻断\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "identical-blocker-set-breaks-before-round-three/no-round-three",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "163.worker.r3",
+        "expected": 0
+      }
+    },
+    {
+      "name": "identical-blocker-set-breaks-before-round-three/lane-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/status",
+        "op": "equals",
+        "expected": "STALLED"
+      }
+    },
+    {
+      "name": "identical-blocker-set-breaks-before-round-three/lane-rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/0/rounds",
+        "op": "equals",
+        "expected": 2
+      }
+    },
+    {
+      "name": "the-independent-lane-still-runs/mid-run-order",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "preflight",
+            "occurrence": 1
+          },
+          {
+            "key": "163.worker.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "163.reviewer.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "163.worker.r2",
+            "occurrence": 1
+          },
+          {
+            "key": "163.reviewer.r2",
+            "occurrence": 1
+          },
+          {
+            "key": "160.worker.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "160.reviewer.r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "the-independent-lane-still-runs/lane-160-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/lanes/1/status",
+        "op": "equals",
+        "expected": "REVIEWED_PASS"
+      }
+    },
+    {
+      "name": "no-merge-while-a-lane-is-blocked/no-integrate",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "integrate",
+        "expected": 0
+      }
+    },
+    {
+      "name": "no-merge-while-a-lane-is-blocked/no-audit",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "audit",
+        "expected": 0
+      }
+    },
+    {
+      "name": "no-merge-while-a-lane-is-blocked/run-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "BLOCKED"
+      }
+    },
+    {
+      "name": "integration-was-not-even-attempted",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/integration/attempted",
+        "op": "equals",
+        "expected": false
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "identical-blocker-set-breaks-before-round-three/no-round-three",
+      "identical-blocker-set-breaks-before-round-three/lane-rounds",
+      "the-independent-lane-still-runs/mid-run-order"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating/loop-mut-stall",
+        "report": "scenarios/catalog/round-loop-gating/teeth/loop-mut-stall.json",
+        "failedChecks": [
+          "identical-blocker-set-breaks-before-round-three/no-round-three",
+          "identical-blocker-set-breaks-before-round-three/lane-rounds",
+          "the-independent-lane-still-runs/mid-run-order"
+        ]
+      }
+    ]
+  }
+}

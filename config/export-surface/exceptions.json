@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "identity": "exports:src/catalog/command.ts#catalogIndexScript",
+      "owner": "carcoonzyk",
+      "reason": "runtime entry: package.json scripts reach it through a string dynamic import that the static census cannot see; deleting it breaks npm run catalog:check (#92 fix round 1, review B2); the #98 census input correction puts the barrel back into the production graph, so the exception now covers both profiles",
+      "evidence": [
+        "package.json:35 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
+        "package.json:36 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
+        "src/catalog/index.ts:15 re-exports catalogIndexScript from ./command.ts (#95 fix round 1: the barrel lost the 15 re-export edges only the test suite read, so this anchor moved)",
+        "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
+        "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step",
+        "knip.json:6 \"src/catalog/index.ts!\" makes the barrel a production entry (pi-workflow-simulator#98): knip 6.44.2 adopts only !-suffixed entries in production mode, so the default entry alone left this dynamic runtime path outside the production graph"
+      ],
+      "reviewTrigger": "re-audit when package.json catalog:index/catalog:check, src/catalog/index.ts or src/catalog/command.ts changes, or when the catalog CLI moves behind a static import",
+      "profiles": [
+        "default",
+        "production"
+      ],
+      "runtimeProbe": {
+        "argv": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "const m = await import('./src/catalog/index.ts'); if (typeof m.catalogIndexScript !== 'function') process.exit(3); m.catalogIndexScript(['verify'], { packageRoot: process.cwd() });",
+          "--"
+        ],
+        "expectExit": 0,
+        "timeout": 60000,
+        "consumers": [
+          "package.json#scripts.catalog:index",
+          "package.json#scripts.catalog:check"
+        ]
+      }
+    },
+    {
+      "identity": "exports:src/catalog/index.ts#catalogIndexScript",
+      "owner": "carcoonzyk",
+      "reason": "runtime entry: package.json scripts reach it through a string dynamic import that the static census cannot see; deleting it breaks npm run catalog:check (#92 fix round 1, review B2); the #98 census input correction puts the barrel back into the production graph, so the exception now covers both profiles",
+      "evidence": [
+        "package.json:35 catalog:index -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['build', ...])",
+        "package.json:36 catalog:check -> await import('./src/catalog/index.ts'); m.catalogIndexScript(['verify', ...])",
+        "src/catalog/index.ts:15 re-exports catalogIndexScript from ./command.ts (#95 fix round 1: the barrel lost the 15 re-export edges only the test suite read, so this anchor moved)",
+        "src/catalog/command.ts:123 catalogIndexScript prints and sets process.exitCode",
+        "docs/USAGE.md:461 documents catalogIndexScript as the printing/exit-code step",
+        "knip.json:6 \"src/catalog/index.ts!\" makes the barrel a production entry (pi-workflow-simulator#98): knip 6.44.2 adopts only !-suffixed entries in production mode, so the default entry alone left this dynamic runtime path outside the production graph"
+      ],
+      "reviewTrigger": "re-audit when package.json catalog:index/catalog:check, src/catalog/index.ts or src/catalog/command.ts changes, or when the catalog CLI moves behind a static import",
+      "profiles": [
+        "default",
+        "production"
+      ],
+      "runtimeProbe": {
+        "argv": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "const m = await import('./src/catalog/index.ts'); if (typeof m.catalogIndexScript !== 'function') process.exit(3); m.catalogIndexScript(['verify'], { packageRoot: process.cwd() });",
+          "--"
+        ],
+        "expectExit": 0,
+        "timeout": 60000,
+        "consumers": [
+          "package.json#scripts.catalog:index",
+          "package.json#scripts.catalog:check"
+        ]
+      }
+    }
+  ]
+}

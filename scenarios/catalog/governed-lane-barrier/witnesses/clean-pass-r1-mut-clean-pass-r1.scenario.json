@@ -1,0 +1,164 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "clean-pass-r1-mut-clean-pass-r1",
+    "title": "Mutation witness for clean-pass-r1"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "authored replay of the Aether#536 repair dispatch (runTag pgclean-w0-a536-r1); no defect ticket covers this run, so the expected result table is authored evidence."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#67",
+    "comment": 9707
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "pgclean-w0-a536-r1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "W0",
+        "ref": "Aether#536",
+        "cwd": "/mnt/tmp/lanes/governed-lane",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib usage::tests",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [],
+        "reviewChecks": [
+          "W1..W8 处方逐条可核，且未重新引入 DELETE FROM usage"
+        ],
+        "workerBriefExtra": "修复轮处方（宿主点名，逐条修）：W1 迁移用例注释事实错误；W2 补独立锚防注册表漂移；W6 0 用例空跑门禁不得冒充绿；W7 绊线补 \"usage\" 引号变体；W8 cutoff 抬高时 RESTRICT 不得静默消失。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-W0-pgclean-w0-a536-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "Aether#536 施工完成（第 1 轮）。\n提交: deadbeef\n门禁: test=0 ledger=0 run_all=0\n证据: /mnt/tmp/tmp/a536/gate/"
+      }
+    },
+    {
+      "when": {
+        "key": "review-W0-pgclean-w0-a536-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nevidence_authentic: true\nintent_aligned: true"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "renamed-run-tag-still-launches-exactly-twice",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-W0-pgclean-w0-a536-r1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-W0-pgclean-w0-a536-r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "repair-brief-carries-every-prescription-id",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-W0-pgclean-w0-a536-r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "W1",
+          "W2",
+          "W6",
+          "W7",
+          "W8",
+          "Aether#536",
+          "/mnt/tmp/lanes/governed-lane"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-keeps-the-host-named-commands",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-W0-pgclean-w0-a536-r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib financial_protection -- --nocapture",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib usage::tests::mutation_tests_02 -- --nocapture"
+        ]
+      }
+    },
+    {
+      "name": "lane-passes-without-burning-a-round/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-passes-without-burning-a-round/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    },
+    {
+      "name": "lane-passes-without-burning-a-round/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "reviewer-keeps-the-host-named-commands"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/clean-pass-r1-mut-clean-pass-r1",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/clean-pass-r1-mut-clean-pass-r1.json",
+        "failedChecks": [
+          "reviewer-keeps-the-host-named-commands"
+        ]
+      }
+    ]
+  }
+}

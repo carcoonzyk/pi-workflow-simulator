@@ -1,0 +1,64 @@
+# mutation M1: drop the timer leg row from test/e2e/registry.ts (nothing else changes)
+# expected: the registry census must go red naming unsupported/timer.ts
+$ node --test --test-timeout=120000 test/e2e/registry-census.test.ts
+✖ every authored module under scenarios/e2e is registered exactly once (3.125004ms)
+✖ the domain is the tree, not a list: a leg at any depth and a stale row are both findings (0.477262ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.356195
+
+✖ failing tests:
+
+test at test/e2e/registry-census.test.ts:65:1
+✖ every authored module under scenarios/e2e is registered exactly once (3.125004ms)
+  AssertionError [ERR_ASSERTION]: the registry and the authored tree must describe the same domain
+  + actual - expected
+  
+  + [
+  +   'unsupported/timer.ts: unregistered leg module'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/b6/test/e2e/registry-census.test.ts:67:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'unsupported/timer.ts: unregistered leg module' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/e2e/registry-census.test.ts:75:1
+✖ the domain is the tree, not a list: a leg at any depth and a stale row are both findings (0.477262ms)
+  AssertionError [ERR_ASSERTION]: a row with no file is stale
+  + actual - expected
+  
+    [
+      'r7/ghost.ts: registered but not under scenarios/e2e',
+  +   'unsupported/timer.ts: unregistered leg module'
+    ]
+  
+      at TestContext.<anonymous> (file:///mnt/tmp/lanes/b6/test/e2e/registry-census.test.ts:82:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'r7/ghost.ts: registered but not under scenarios/e2e', 'unsupported/timer.ts: unregistered leg module' ],
+    expected: [ 'r7/ghost.ts: registered but not under scenarios/e2e' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+# exit=1

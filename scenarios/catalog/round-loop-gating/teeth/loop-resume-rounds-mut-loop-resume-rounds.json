@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-resume-rounds-mut-loop-resume-rounds",
+  "caseName": null,
+  "carrier": "loop-resume-rounds",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-resume-rounds-mut-loop-resume-rounds.scenario.json",
+  "witnessSha256": "28f3d6f5a923a605de7dc3bb376372adbcc4ebb436840a5386de1194a9ba9233",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-merge-uses-the-carried-review-as-evidence"
+  ],
+  "declaredFailedChecks": [
+    "the-merge-uses-the-carried-review-as-evidence"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

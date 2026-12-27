@@ -1,0 +1,8 @@
+{
+  "role": "vendored",
+  "upstreamPath": "src/agents/agents.ts",
+  "upstreamSha256": "98455d46a56551fad67982c6e02957321f05416bea211594347900aafef9090e",
+  "vendoredPath": "src/vendor/pi-subagents/agent-names.ts",
+  "transformedRegion": "extract header=1 lines=37-37,272-278,280-283,285-300,349-362,364-367,731-739,741-767;projection AgentConfig@137-201 keep=name,localName,description,aliases,source,discoveryPriority;projection ChainDiscoveryDiagnostic@259-263 keep=source,filePath,error;projection AgentDiscoveryDiagnostic@265-270 keep=name,runtimeName,packageSpecified,discoveryPriority",
+  "vendoredSha256": "e562770e026b5bae158ddc8bfff3946f53f301fd4093d62631f0472c51057cb1"
+}

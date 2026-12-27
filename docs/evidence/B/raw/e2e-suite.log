@@ -1,0 +1,43 @@
+# pi-workflow-simulator B6 end-to-end suite (pi-workflow-simulator#23)
+# git HEAD: 891ca70d150e7c5ff944080f6dbf1b97b64d05d3
+# date: 2026-11-10T05:45:08+08:00
+$ node --test --test-timeout=120000 test/e2e/*.test.ts
+✔ exit codes 0/1/2/3/4 agree with the report and with the Codemode tool (1046.71562ms)
+ℹ exit-0: /usr/bin/node-24 /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/outcomes/ok-false.ts --cwd /mnt/tmp/pws-e2e-YpEQ10/work/project --json -> exit 0 (195ms)
+ℹ exit-0: report /mnt/tmp/pws-e2e-YpEQ10/work/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214509327Z-8f7d6d71/report.json
+ℹ exit-0: tool report /mnt/tmp/pws-e2e-YpEQ10/work/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214509390Z-f5268649/report.json
+ℹ exit-1: /usr/bin/node-24 /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/outcomes/mismatch.ts --cwd /mnt/tmp/pws-e2e-siMxEJ/work/project --json -> exit 1 (183ms)
+ℹ exit-1: report /mnt/tmp/pws-e2e-siMxEJ/work/project/artifacts/runs/mismatch/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214509567Z-cfa634c0/report.json
+ℹ exit-1: tool report /mnt/tmp/pws-e2e-siMxEJ/work/project/artifacts/runs/mismatch/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214509604Z-b9603226/report.json
+ℹ exit-2: /usr/bin/node-24 /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/errors/invalid-entry-scenario.ts --cwd /mnt/tmp/pws-e2e-0JKEvT/work/project --json -> exit 2 (135ms)
+ℹ exit-3: /usr/bin/node-24 /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/unsupported/host.ts --cwd /mnt/tmp/pws-e2e-cgUbbH/work/project --json -> exit 3 (193ms)
+ℹ exit-3: report /mnt/tmp/pws-e2e-cgUbbH/work/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214509927Z-4a4d9b25/report.json
+ℹ exit-3: tool report /mnt/tmp/pws-e2e-cgUbbH/work/project/artifacts/runs/host/099bc7f8374728a365f21a83a7ca567abaf8337059806417060773a57ee716e6/20261109T214509969Z-03c09cb0/report.json
+ℹ exit-4: /usr/bin/node-24 /mnt/tmp/lanes/b6/bin/pi-workflow-simulator.mjs run /mnt/tmp/lanes/b6/scenarios/e2e/errors/unknown-call.ts --cwd /mnt/tmp/pws-e2e-v6rWJ3/work/project --json -> exit 4 (186ms)
+ℹ exit-4: report /mnt/tmp/pws-e2e-v6rWJ3/work/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214510148Z-36db4659/report.json
+ℹ exit-4: tool report /mnt/tmp/pws-e2e-v6rWJ3/work/project/artifacts/runs/unknown-call/6cd3d302b29a225f4a1741866e56aaf80e6d143fae82c1dc4d0e5f74b7fafffc/20261109T214510185Z-523a74ed/report.json
+✔ ok:false, throw and timeout each keep their own boundary and are never a VIOLATION by themselves (110.995559ms)
+✔ the completed run keeps the target's own { ok: false, error } shape verbatim (28.592096ms)
+✔ the rejected run keeps the thrown error, and the timed-out run keeps a pending launch (51.605328ms)
+✔ the same completed ok:false run is a VIOLATION the moment a check says so (27.581632ms)
+✔ every authored module under scenarios/e2e is registered exactly once (2.15933ms)
+✔ the domain is the tree, not a list: a leg at any depth and a stale row are both findings (0.417392ms)
+✔ unknown-call, unconsumed-entry and duplicate-entry compose SIMULATION_ERROR (83.227287ms)
+✔ a passing scenario check cannot mask a runner fault (30.357974ms)
+✔ the unknown launch is refused by name and the refusal is preserved (27.507081ms)
+✔ duplicate-match is a table fault that composes SIMULATION_ERROR (0.664283ms)
+✔ a script cannot reach duplicate-match: the kernel refuses the repeat before any second launch (28.692157ms)
+✔ a malformed entry is refused by the preflight, and the table seam keeps the SIMULATION_ERROR path (3.802077ms)
+✔ every unmodelled surface stays UNSUPPORTED after the script catches it (273.686426ms)
+✔ the lane leg keeps its stage launch visible while the lane surface is refused (29.936032ms)
+✔ real Git / OneDev / file verification without an adapter never becomes evidence (28.424056ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1226.240272
+WALL=1.28 s
+# exit=0

@@ -1,0 +1,20 @@
+{
+  "reference": "infra-fault-budget/witness-truncation-burns-round",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/infra-fault-budget/witnesses/witness-truncation-burns-round.scenario.json",
+  "witnessSha256": "e1765cb975d6f5440ab918990a5c2bb9b311af7af4146c7fc5c049c834240fa2",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "infra-failure-does-not-consume-a-business-round",
+    "infra-failure-does-not-consume-a-business-round/carries-error",
+    "infra-failure-does-not-consume-a-business-round/resume-id",
+    "infra-failure-does-not-consume-a-business-round/rounds"
+  ],
+  "declaredFailedChecks": [
+    "infra-failure-does-not-consume-a-business-round",
+    "infra-failure-does-not-consume-a-business-round/carries-error",
+    "infra-failure-does-not-consume-a-business-round/resume-id",
+    "infra-failure-does-not-consume-a-business-round/rounds"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

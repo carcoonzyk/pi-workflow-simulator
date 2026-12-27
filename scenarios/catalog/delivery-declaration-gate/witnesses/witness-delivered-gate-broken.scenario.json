@@ -1,0 +1,147 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "delivery-declaration-gate",
+    "name": "witness-delivered-gate-broken",
+    "title": "Mutation witness: the delivery gate drops a declared-delivered ticket"
+  },
+  "target": {
+    "path": "scenarios/catalog/delivery-declaration-gate/targets/delivered-gate-broken-target.js",
+    "sha256": "0b6d6ce8702208adb3a4503ae485744bd0307a79ef24cee2e39ba59e7f5a33d8"
+  },
+  "args": {
+    "session": {
+      "project": "ai-proxy-sentinel",
+      "worktreeRoot": "/mnt/tmp/pi-workflow-simulator/parallel-chains"
+    },
+    "maxReview": 3,
+    "integrate": false,
+    "plan": {
+      "stages": [
+        {
+          "id": "w0",
+          "tickets": [
+            504
+          ]
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "504-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "R2_WORKER_DELIVERY"
+      }
+    },
+    {
+      "when": {
+        "key": "504-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\n\n```yaml\nticket_delivered: false\ncommits_in_lane: 0\ngit_diff_main_lane: 0 lines\n```"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "reviewer-declares-ticket-delivered",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "504-r1"
+        },
+        "source": "output",
+        "wildcards": [
+          "*ticket_delivered:*true*"
+        ]
+      }
+    },
+    {
+      "name": "delivered-ticket-still-counted-as-passed",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/summary/passed",
+        "op": "equals",
+        "expected": 1
+      }
+    },
+    {
+      "name": "delivered-ticket-still-counted-as-passed/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "delivered-ticket-still-counted-as-passed/stage",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/stage",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "delivered-ticket-still-counted-as-passed/no-failures",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/summary/failed",
+        "op": "length",
+        "expected": 0
+      }
+    },
+    {
+      "name": "delivered-ticket-still-counted-as-passed/ticket",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/stages/0/results/0/ticket",
+        "op": "equals",
+        "expected": "ai-proxy-sentinel#504"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "delivered-ticket-still-counted-as-passed",
+      "delivered-ticket-still-counted-as-passed/ok",
+      "delivered-ticket-still-counted-as-passed/stage",
+      "delivered-ticket-still-counted-as-passed/no-failures",
+      "reviewer-declares-ticket-delivered"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "delivery-declaration-gate migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "delivery-declaration-gate/witness-delivered-gate-broken",
+        "report": "scenarios/catalog/delivery-declaration-gate/teeth/witness-delivered-gate-broken.json",
+        "failedChecks": [
+          "delivered-ticket-still-counted-as-passed",
+          "delivered-ticket-still-counted-as-passed/ok",
+          "delivered-ticket-still-counted-as-passed/stage",
+          "delivered-ticket-still-counted-as-passed/no-failures",
+          "reviewer-declares-ticket-delivered"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9663
+  }
+}

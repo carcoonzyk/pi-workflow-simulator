@@ -1,0 +1,14 @@
+{
+  "reference": "stage2/witness-pb6-review-reruns-gate",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/stage2/witnesses/witness-pb6-review-reruns-gate.scenario.json",
+  "witnessSha256": "588fd4c3f16deb7d495a0fb564f70202aeaf682c49d424365f618dc9937cb372",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "review-task-no-gate-rerun"
+  ],
+  "declaredFailedChecks": [
+    "review-task-no-gate-rerun"
+  ],
+  "decisionRef": "pi-bookmark#36"
+}

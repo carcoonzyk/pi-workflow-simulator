@@ -1,0 +1,22 @@
+{
+  "reference": "pb100-research/witness-status-marker-key-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-research/witnesses/witness-status-marker-key-dropped.scenario.json",
+  "witnessSha256": "90d48fcbae0ad579cdf25c8dd1de2e127f32c060338f7d938386f49bfdd32d39",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "aggregate-ok",
+    "init-research-done",
+    "mechanism-research-done",
+    "model-research-done",
+    "replay-research-done"
+  ],
+  "declaredFailedChecks": [
+    "aggregate-ok",
+    "init-research-done",
+    "mechanism-research-done",
+    "model-research-done",
+    "replay-research-done"
+  ],
+  "decisionRef": "pi-bookmark#100"
+}

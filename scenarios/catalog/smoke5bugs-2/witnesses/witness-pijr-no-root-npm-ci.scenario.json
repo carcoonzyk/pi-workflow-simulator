@@ -1,0 +1,237 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "smoke5bugs-2",
+    "name": "witness-pijr-no-root-npm-ci",
+    "title": "Defect reproduction: the root merge no longer demands a clean npm ci"
+  },
+  "target": {
+    "path": "scenarios/catalog/smoke5bugs-2/targets/witness-pijr-no-root-npm-ci.js",
+    "sha256": "6ea7a16e4c8c925380eeb889691f9c83182eb41e31ce3b6807141e3b19cff8c1"
+  },
+  "args": {
+    "runTag": "pijr-20261218",
+    "session": {
+      "project": "pi-inject",
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pijr-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate",
+      "piLogHub": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-log-hub"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pijr-repair-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pijr-repair-r1",
+        "output": "DONE:\nGATE_EXIT=0\nCOMMITS=2\nGUARD_RED=tests/severity-whitelist.guard.test.ts:117 illegal severity emits exactly one diag\nEVIDENCE=npx tsc --noEmit exit 0 under pi-tui 1.6.0\n",
+        "outputReference": "/mnt/tmp/pijr-evidence/repair-r1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pijr-merge-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pijr-merge-r1",
+        "output": "MERGE: OK\nHEAD=deadbabe\nROLLBACK_POINT=9ff3846\nGATE_EXIT=0\nNPM_CI_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pijr-evidence/merge-r1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pijr-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pijr-map-review-r1",
+        "output": "VERDICT: PASS\nTICKET_VERDICT pi-inject#60: PASS\nTICKET_VERDICT pi-inject#61: PASS\nTICKET_VERDICT pi-inject#62: PASS\n",
+        "outputReference": "/mnt/tmp/pijr-evidence/map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pijr-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pijr-",
+        "expected": 3
+      }
+    },
+    {
+      "name": "repair-task-has-both-reds",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pijr-repair-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-inject#62",
+          "entry-renderer.ts",
+          "captureDiag",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "merge-task-npm-ci-and-cleanup",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pijr-merge-r1"
+        },
+        "source": "task",
+        "contains": [
+          "npm ci",
+          "MERGE: OK",
+          "NPM_CI_EXIT"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pijr-map-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "review-task-covers-three-tickets",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pijr-map-review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-inject#60",
+          "pi-inject#61",
+          "pi-inject#62",
+          "TICKET_VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "before:repair->merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pijr-repair-r1"
+        },
+        "later": {
+          "key": "pijr-merge-r1"
+        }
+      }
+    },
+    {
+      "name": "before:merge->review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pijr-merge-r1"
+        },
+        "later": {
+          "key": "pijr-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "ticket62-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/result/per/62",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "merge-task-npm-ci-and-cleanup"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-inject#60",
+      "pi-inject#61",
+      "pi-inject#62"
+    ],
+    "note": "First-round merge of lanes pij5-60/pij5-61 halted with GATE_RED: (1) baseline src/ui/entry-renderer.ts:255 not adapted to pi-tui 1.6.0 readonly string[] (pi-inject#62), (2) cross-ticket collision: #60 guard observed diag via console.warn while #61 removed the console exit. Absorb-repair workflow: single repair lane absorbs both lanes and fixes both reds -> repo-root merge + npm ci + full gate -> fresh submap intent review."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "smoke5bugs-2/witness-pijr-no-root-npm-ci",
+        "report": "scenarios/catalog/smoke5bugs-2/teeth/witness-pijr-no-root-npm-ci.json",
+        "failedChecks": [
+          "merge-task-npm-ci-and-cleanup"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-inject#62",
+    "comment": 14106
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pijr-cwd"
+  }
+}

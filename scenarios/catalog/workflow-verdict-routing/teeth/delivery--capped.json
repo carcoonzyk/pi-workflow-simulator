@@ -1,0 +1,16 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-capped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-capped.scenario.json",
+  "witnessSha256": "2b739f7e2054df715b1e428a2a23760b9c0bc7651a9ea7caa76a8012d7cea6b4",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "distinct-mechanisms-never-stall-but-the-cap-still-binds",
+    "the-cap-is-not-a-stall"
+  ],
+  "declaredFailedChecks": [
+    "distinct-mechanisms-never-stall-but-the-cap-still-binds",
+    "the-cap-is-not-a-stall"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

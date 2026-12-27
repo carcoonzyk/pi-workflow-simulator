@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-block-not-last",
+  "caseName": "block-not-last",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-block-not-last.scenario.json",
+  "witnessSha256": "213601632582e09210b9ae814b7627362a788b9c6dd11fe3fe2619dcbaae12d7",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "trailing-prose-invalidates-the-block/round-1-verdict"
+  ],
+  "declaredFailedChecks": [
+    "trailing-prose-invalidates-the-block/round-1-verdict"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

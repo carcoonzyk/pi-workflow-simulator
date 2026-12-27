@@ -1,0 +1,22 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "wayfinder-a554",
+  "documents": [
+    "scenarios/catalog/workflow-verdict-routing/wayfinder-a554.scenario.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191"
+  },
+  "authoring": {
+    "sha256": "6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a",
+    "recordedBy": "frozen-fixture",
+    "recoverable": true,
+    "evidence": "Aether 9a91732:.pi/workflows/wayfinder-loop.js",
+    "fixture": "test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#69",
+    "comment": 9688
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "workflow-verdict-routing",
+    "name": "wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge",
+    "title": "Mutation witness for wayfinder-a554-r3-converge: the brief check is tightened with one matcher the dispatched task cannot carry"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#30",
+      "pi-workflow-simulator#31",
+      "pi-workflow-simulator#32",
+      "pi-workflow-simulator#33",
+      "pi-workflow-simulator#34"
+    ],
+    "note": "authored against the pinned live sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191 and the pinned live sha are the same digest). Frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#64. Provenance, including both digests, is recorded machine-readably in provenance/wayfinder-a554-r3-converge.json."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  },
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191"
+  },
+  "args": {
+    "runTag": "pgclean-w2b-a554-r3",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 1,
+      "reviewRounds": 1,
+      "evidenceRoot": "/mnt/tmp/tmp/a554r3"
+    },
+    "lanes": [
+      {
+        "key": "B0",
+        "ref": "Aether#554",
+        "cwd": "/mnt/tmp/lanes/aether-554",
+        "gateCmds": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup -- --nocapture",
+            "timeout": 900
+          },
+          {
+            "cmd": "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture",
+            "timeout": 900
+          }
+        ],
+        "reviewChecks": [
+          "B1 两条 enforce 档判据 + 判别力",
+          "shadow 不算",
+          "B2/B3/B5",
+          "未扩张票面"
+        ],
+        "workerBriefExtra": "这是 **CAPPED 之后的收敛轮**（不是重试）：上一轮把根因挖到了「POST body 从未被缓冲」，已修；本轮只剩 review-round-2.md 的 1 个阻断 + 3 条 P2。\n必读文件指针：/mnt/tmp/tmp/a554/B0/reports/review-round-2.md（§5 B1 有逐行生产路径与最小修复处方，别只读摘要）。\nB1 [expired-keys-sweep-bit-unguarded]（唯一阻断）：本票新增的「请求未选 expired_keys ⇒ 不扫过期 key」闸门没有任何判别力判据。按复审处方补两条 enforce 档判据：\n  i. enforce 档播种 1 个「过期但仍 active」的 key + 3 条候选，POST /usage/manual {mode:policy, targets:[detail_body,compressed_body,headers,records]} ⇒ 断言 key 仍 active 且 keys_cleaned == 0；\n  ii. 同环境正控：targets 取 policy 缺省（5 类含 expired_keys）⇒ 断言该 key 被禁用（keys_cleaned == 1）。\n  两条必须打在同一个 enforce 闸上（不是 shadow：shadow 天然不扫，无判别力）。补完后自己删 usage_cleanup_task.rs 里那一处消费点做一次变异，必须点名红——把这条自证写进报告。\nB2 [manual-preview-actor-mislabelled]：GET 预览把 actor_user_id 硬编码 None ⇒ 预览行 created_by 落成 system:unattributed；该请求的 principal 在 build_manual_usage_cleanup_preview_response 手里，预览路径不涉及冻结文件，本票内可修。\nB3 [row-atomic-predicate-duplicated]：「行内四类全选」有两份实现（usage_cleanup_manual.rs 的 targets_are_row_atomic() 与 system_routes.rs 内联重算）+ 两份拒绝文案。解析层直接调同一函数并复用同一常量。\nB5 [before-now-stale-branch-message]：system_routes.rs 的 before_now && (headers||records||expired_keys) 分支回的是误导文案（暗示 before_now + body-only 仍可用），与同函数 1029 行「before_now 一律 400」矛盾；删掉该分支。\n禁止：扩张票面（不做前端 #555、不做物理回收 #539）、改 #548 租约/游标/预览语义、放宽任何既有断言、改小台账凑绿、把 B1 写成 shadow 档判据。\n新增测试会改 test_ledger.env：按实测上调并附日志（同次单调）。证据落 /mnt/tmp/tmp/a554r3/gate/。收尾在 Aether#554 留 OneDev 评论。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-B0-pgclean-w2b-a554-r3-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "收敛轮完成。",
+        "runId": "run-554r3-w0",
+        "outputReference": "/mnt/tmp/tmp/a554r3/B0/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-B0-pgclean-w2b-a554-r3-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nCONTRADICTION: no",
+        "runId": "run-554r3-r0",
+        "outputReference": "/mnt/tmp/tmp/a554r3/B0/reports/review-round-0.md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "converge-round-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-B0-pgclean-w2b-a554-r3-R0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-B0-pgclean-w2b-a554-r3-R0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "brief-carries-the-report-pointer-and-the-exact-prescription",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-B0-pgclean-w2b-a554-r3-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "Aether#554",
+          "/mnt/tmp/lanes/aether-554",
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup",
+          "/mnt/tmp/tmp/a554/B0/reports/review-round-2.md",
+          "expired-keys-sweep-bit-unguarded",
+          "keys_cleaned",
+          "shadow",
+          "before_now",
+          "targets_are_row_atomic",
+          "MUTATION-NOT-IN-BRIEF"
+        ]
+      }
+    },
+    {
+      "name": "the-round-budget-is-tightened-not-loosened",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-B0-pgclean-w2b-a554-r3-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "收敛轮"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-both-filter-domains-and-the-discriminating-power-clause",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-B0-pgclean-w2b-a554-r3-R0",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/test.sh -- test -p aether-gateway --lib usage_cleanup -- --nocapture",
+          "bash scripts/test.sh -- test -p aether-data-postgres --lib storage_task -- --nocapture",
+          "判别力"
+        ]
+      }
+    },
+    {
+      "name": "every-dispatch-is-well-shaped",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model"
+        ]
+      }
+    },
+    {
+      "name": "lane-ends-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-ends-pass/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/rounds",
+        "op": "equals",
+        "expected": 0
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "brief-carries-the-report-pointer-and-the-exact-prescription"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "workflow-verdict-routing/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge",
+        "report": "scenarios/catalog/workflow-verdict-routing/teeth/wayfinder-a554-r3-converge--wayfinder-a554-r3-converge.json",
+        "failedChecks": [
+          "brief-carries-the-report-pointer-and-the-exact-prescription"
+        ]
+      }
+    ]
+  }
+}

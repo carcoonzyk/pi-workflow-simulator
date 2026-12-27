@@ -1,0 +1,162 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-app-drawer 子地图 #35 W35FIX2 wave dispatch (pi-app-drawer#57) against the unmodified carrier. Expectation table is evidence about dispatch shape only (1 worker + 1 fresh reviewer per lane, zero model/timeoutMs, PASS routing), not an incident reproduction and not a verdict on delivery quality."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pad35"
+  },
+  "target": {
+    "path": "scenarios/catalog/pi-app-drawer-fix/targets/pi-app-drawer-carrier.js",
+    "sha256": "f83fec0d9c27819d139608a9e777b1ee87dcd757b684f10b8562d6ab1528e4be"
+  },
+  "args": {
+    "runTag": "w35fix2",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/PLUIN/pi-app-drawer",
+      "evidenceRoot": "/mnt/tmp/pad35/evidence",
+      "retries": 1,
+      "reviewRounds": 2,
+      "subMapRef": "pi-app-drawer#35",
+      "authorityLines": [
+        "pi-app-drawer#54（裁决：撞车=插件改词 + 框架只给按组名机械生成的改写建议 + aliasEscalated 标记 + 新增侧硬拦；索引/排序零改动；存量走 #42 台账）",
+        "pi-app-drawer#35 Notes（原「自动上移到最近公共祖先」作废：组节点不可寻址，#43）",
+        "pi-app-drawer#42 规则 4（插件侧加限定词 搜索(联网)，不争同一个词；存量撞车在台账登记）",
+        "pi-app-drawer#45（5C 只拦新增/改动，存量 5 条不拦）"
+      ]
+    },
+    "lanes": [
+      {
+        "key": "pad35-57",
+        "ref": "pi-app-drawer#57",
+        "cwd": "/mnt/tmp/lanes/pad35-57",
+        "gate": "ts",
+        "filesTouch": [
+          "src/observe.ts",
+          "src/alias-escalation.ts",
+          "src/tool/scope-mode.ts",
+          "test/observe.test.ts",
+          "test/lint-incremental.test.ts"
+        ],
+        "reviewChecks": [
+          "撞车对必出可执行文案：断言文案里出现按组名生成的**具体替代词**（如 搜索(联网)），空话「请加限定词」判 FAIL",
+          "非撞车零提示：全 App keywords 全域扫描，未撞车的一个都不出现在建议清单里（反向断言）",
+          "新增/改动侧撞车被 5C 拦（lint 层可执行），存量撞车只登记不拦",
+          "轨道 B 实测：删掉建议生成接线 ⇒ 撞车对断言红且点名该 alias 原文",
+          "索引与排序零改动：97 query Top-1 与集合零漂移；撞车词仍留在各 App 的 keywords 槽（不合并、不降权）",
+          "src/observe.ts 抽模块后 ≤300 行，原有三字段（scent/aliasEscalated/staleConfig）+ 四类埋点断言全绿不退化"
+        ],
+        "tdd": true,
+        "workerBriefExtra": [
+          "src/observe.ts 已 443 行（>300 警戒带）：开工第一步先抽同级模块（建议 src/alias-escalation.ts），再做行为改动；禁止在 443 行文件里堆逻辑。",
+          "撞车词不得从 keywords 里删除或改写 —— 改词是插件侧的事（#54 Q1）；框架侧只出建议 + 标记 + 拦新增。",
+          "顺带项（可做可不做，不得扩写集）：scope=group 前缀合成行的 scent 伪 reasons（审计 watch D6）若在 scope-mode.ts 内顺手可修。",
+          "禁改 src/search/**（#55 写集）、src/index.ts 与 loader（#58 写集）。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-pad35-57-w35fix2-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-57-work",
+        "output": "## 门禁\nnpm run gate / ts_extension verify → 全绿\n\nGATE: PASS\nTREE: 3afe928a84a46898b75438cf8924add928a471ef\nWRITESET: src/observe.ts src/alias-escalation.ts src/tool/scope-mode.ts test/observe.test.ts test/lint-incremental.test.ts\nRED: AssertionError: pi-app-drawer#57 目标机制缺失断言失败（点名本票机制）\nGREEN: 还原后同一断言转绿（passed）",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-57/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pad35-57-w35fix2-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-57-review",
+        "output": "复核完成：tree 重算一致、diff ⊆ 写集、Done when 逐条对齐。",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-57/reports/review-round-0.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "evidence": "tree 重算一致；GATE 尾部自洽；无跳过",
+          "writeset": "diff ⊆ {src/observe.ts, src/alias-escalation.ts, src/tool/scope-mode.ts, test/observe.test.ts, test/lint-incremental.test.ts}",
+          "intent": "票面 Done when 逐条通过",
+          "findings": []
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "one-worker-pad35-57",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "work-pad35-57",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-review-pad35-57",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-pad35-57",
+        "expected": 1
+      }
+    },
+    {
+      "name": "no-dispatch-carries-model-or-timeout",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "lane-pad35-57-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "pi-app-drawer-fix",
+    "name": "f2-20261211",
+    "title": "修复波 F2：#57 别名撞车收口"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pi-app-drawer-fix/witness-f2-model-param",
+        "report": "scenarios/catalog/pi-app-drawer-fix/teeth/f2-20261211.json",
+        "failedChecks": [
+          "no-dispatch-carries-model-or-timeout"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-app-drawer#35",
+    "comment": 13436
+  }
+}

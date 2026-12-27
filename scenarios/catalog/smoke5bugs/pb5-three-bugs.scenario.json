@@ -1,0 +1,248 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark smoke-5bugs construction workflow (tickets pi-bookmark#33 pointer root, #34 pointer_invalid settlement, #35 pi-log-hub logging): 3 parallel worker lanes via runs.all -> serial merge + full gate (no ticket close) -> fresh submap intent review. Results describe the happy-path dispatch shape (5 launches, barrier order, no model/timeoutMs params)."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pb5-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/smoke5bugs/targets/smoke-5bugs.js",
+    "sha256": "48c71ea906d2eabbdfaefd0fdec081c98c88b945296cdcc068152bffd694851a"
+  },
+  "args": {
+    "runTag": "pb5-20261218",
+    "session": {
+      "project": "pi-bookmark",
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pb5-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb5-33-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb5-33-work",
+        "output": "DONE:\nGATE_CMD=npm run gate\nGATE_EXIT=0\nCOMMIT=abc1111\nGUARD_RED=tests/guards/pointer-root.guard.test.ts: relativity anchor\ngEVIDENCE=node probe exit 0\n",
+        "outputReference": "/mnt/tmp/pb5-evidence/t33/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb5-34-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb5-34-work",
+        "output": "DONE:\nGATE_CMD=npm run gate\nGATE_EXIT=0\nCOMMIT=abc2222\nGUARD_RED=tests/guards/pointer-invalid-settle.guard.test.ts: settlement anchor\nEVIDENCE=node probe exit 0\n",
+        "outputReference": "/mnt/tmp/pb5-evidence/t34/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb5-35-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb5-35-work",
+        "output": "DONE:\nGATE_CMD=npm run gate\nGATE_EXIT=0\nCOMMIT=abc3333\nGUARD_RED=tests/guards/log-channel.guard.test.ts: no stderr direct write anchor\nEVIDENCE=node probe exit 0\n",
+        "outputReference": "/mnt/tmp/pb5-evidence/t35/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb5-merge"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb5-merge",
+        "output": "MERGE: OK\nHEAD=deadbeef\nROLLBACK_POINT=cafe0000\nGATE_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pb5-evidence/merge.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb5-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb5-map-review-r1",
+        "output": "VERDICT: PASS\nTICKET_VERDICT pi-bookmark#33: PASS\nTICKET_VERDICT pi-bookmark#34: PASS\nTICKET_VERDICT pi-bookmark#35: PASS\n",
+        "outputReference": "/mnt/tmp/pb5-evidence/map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pb5-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb5-",
+        "expected": 5
+      }
+    },
+    {
+      "name": "work33-task-has-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb5-33-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#33",
+          "claim",
+          "npm run gate",
+          "ABORT"
+        ]
+      }
+    },
+    {
+      "name": "work35-task-has-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb5-35-work"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#35",
+          "pi-log-hub",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "merge-task-serial-order",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb5-merge"
+        },
+        "source": "task",
+        "contains": [
+          "lane/pb5-35 → lane/pb5-33 → lane/pb5-34",
+          "MERGE: OK"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb5-map-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "before:pb5-33-work->pb5-merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb5-33-work"
+        },
+        "later": {
+          "key": "pb5-merge"
+        }
+      }
+    },
+    {
+      "name": "before:pb5-map-review-r1-after-merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb5-merge"
+        },
+        "later": {
+          "key": "pb5-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "ticket33-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/mapReview/per/33",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "smoke5bugs",
+    "name": "pb5-three-bugs",
+    "title": "pi-bookmark 三票并行施工：#33/#34/#35 → 合流 → 子地图意图审查"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "smoke5bugs/witness-pb5-merge-order",
+        "report": "scenarios/catalog/smoke5bugs/teeth/pb5-three-bugs.json",
+        "failedChecks": [
+          "merge-task-serial-order"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#33",
+    "comment": 14100
+  }
+}

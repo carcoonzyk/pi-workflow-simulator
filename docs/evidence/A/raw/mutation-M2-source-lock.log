@@ -1,0 +1,26 @@
+$ node --test test/preflight/build-preflight.test.ts
+✔ an ok preflight assembles identity, agents, budget, args and target from one pass (14.644492ms)
+✔ args are normalized through the vendored normalizer, not passed through (1.774488ms)
+✔ non-JSON args fail the preflight with the args kind and never reach a simulation (1.862638ms)
+✔ a missing, empty or non-absolute cwd fails with its own cwd kind (0.801714ms)
+✔ a scenario that does not load fails with the scenario kind (1.005424ms)
+✔ a target whose bytes do not match the scenario digest fails with the target kind (0.859094ms)
+✔ a target that cannot be read fails with the target kind (0.854283ms)
+✔ a statically named agent the catalog cannot resolve fails with the agent kind (2.111059ms)
+✔ an agent catalog with no launchable definition fails instead of validating nothing (0.720713ms)
+✔ a definition file that cannot be parsed fails with the agent kind, naming the file (0.985804ms)
+✔ a spawn budget smaller than the static launch minimum fails with the validation kind (4.59236ms)
+✔ a dynamic launch keeps its upstream warning and proves no static minimum (1.682217ms)
+✖ a compatibility source that is not the vendored baseline fails with the source kind (2.204659ms)
+✖ every independent defect is reported in one failed preflight, not one per run (1.994569ms)
+ℹ tests 14
+ℹ pass 12
+ℹ fail 2
+✖ failing tests:
+✖ a compatibility source that is not the vendored baseline fails with the source kind (2.204659ms)
+    actual: 'ok',
+    expected: 'failed',
+✖ every independent defect is reported in one failed preflight, not one per run (1.994569ms)
+    actual: [ 'args' ],
+    expected: [ 'args', 'source' ],
+exit=1

@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-resume-brief-drops-no-gate",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-resume-brief-drops-no-gate.scenario.json",
+  "witnessSha256": "cc8e77015fbf35af4db9d7e907661974af4f59e5ed5d1b431a78511541b2a384",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "resume-no-rework"
+  ],
+  "declaredFailedChecks": [
+    "resume-no-rework"
+  ],
+  "decisionRef": "pi-bookmark#111"
+}

@@ -1,0 +1,205 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "pb66-terms-fail-repair-pass",
+    "title": "pi-bookmark#66 loop: impl, review FAIL, repair, review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#66 pb-66-terms-loop.js bounded FAIL→repair→re-PASS branch observed in run 9ad19c7f (impl=68bf498e, review=b73ff33b FAIL, repair=4186a3cb, review-r1=44024e4f PASS, roundsUsed=1); cited comments 14277/14283 (script sha256 aaf552c99d35…; draft target.sha256 matches the pinned bytes). results table records reviewer/worker PASS outputs; the expectation table covers the launch sequence, task contract text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#66",
+    "comment": 14283
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/pb-66-terms-loop.js",
+    "sha256": "aaf552c99d35e96fbd91aebc476332edbb5239637d58322506e206a8be1b5f36"
+  },
+  "args": {
+    "runTag": "pb66",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-66",
+    "ticketRef": "pi-bookmark#66",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb66"
+      },
+      "return": {
+        "ok": true,
+        "output": "initial impl"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb66"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nblocker: tools.ts commit 条件仍缺 handoffConfirm（src/surface/tools.ts:326）"
+      }
+    },
+    {
+      "when": {
+        "key": "repair-r1-pb66"
+      },
+      "return": {
+        "ok": true,
+        "output": "repaired"
+      }
+    },
+    {
+      "when": {
+        "key": "review-r1-pb66"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb66",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb66",
+            "occurrence": 1
+          },
+          {
+            "key": "repair-r1-pb66",
+            "occurrence": 1
+          },
+          {
+            "key": "review-r1-pb66",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb66"
+        },
+        "later": {
+          "key": "review-pb66"
+        }
+      }
+    },
+    {
+      "name": "review-before-repair",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "review-pb66"
+        },
+        "later": {
+          "key": "repair-r1-pb66"
+        }
+      }
+    },
+    {
+      "name": "repair-before-rereview",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "repair-r1-pb66"
+        },
+        "later": {
+          "key": "review-r1-pb66"
+        }
+      }
+    },
+    {
+      "name": "repair-carries-reviewer-defects",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "repair-r1-pb66"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: FAIL",
+          "src/surface/tools.ts:326"
+        ]
+      }
+    },
+    {
+      "name": "result-rounds-used-one",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/roundsUsed",
+        "op": "equals",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb66-terms-repair-defects-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/pb66-terms-fail-repair-pass.json",
+        "failedChecks": [
+          "repair-carries-reviewer-defects"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier",
+    "name": "clean-pass-5",
+    "title": "Aether#558 governed-lane replay: PASS coherence narrows to declared blockers or slugged findings"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "Aether#558"
+    ],
+    "note": "Reproduces Aether#558 (the PASS coherence rule was too wide) on the real governed-lane carrier: the worker brief must carry the slugged-identity and declaredBlocker prescriptions plus the three new worlds."
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#81",
+    "comment": 9837
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier/targets/governed-lane.js",
+    "sha256": "d33598248cacc333a57769dc98cf3e42e7d339e170d8a51e990c5e6726a9f64d"
+  },
+  "args": {
+    "runTag": "mapfix-a558-v1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/API/Aether",
+      "integrationBranch": "local",
+      "retries": 2,
+      "reviewRounds": 2
+    },
+    "lanes": [
+      {
+        "key": "F0",
+        "ref": "Aether#558",
+        "cwd": "/mnt/tmp/lanes/aether-558",
+        "gateCmds": [
+          "node tests/orchestration/map_loop_carrier_test.mjs",
+          "bash scripts/guards/map_loop_carrier_guard.sh --check",
+          "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+          "bash scripts/guards/file_size_budget_guard.sh --check"
+        ],
+        "reviewCmds": [
+          {
+            "cmd": "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+            "timeout": 300
+          },
+          {
+            "cmd": "node tests/orchestration/map_loop_carrier_test.mjs",
+            "timeout": 300
+          }
+        ],
+        "reviewChecks": [
+          "recap-pass",
+          "fake-pass 不失守",
+          "NC15/NC16"
+        ],
+        "workerBriefExtra": "先读 Aether#558 正文全文（含真实报告路径与判据过宽的实测），再动手。\n本票只修 PASS 相干性判据：PASS 只与「declaredBlockers > 0」或「存在带 slug 的缺陷项」矛盾；无 slug 的 `- B2：…` 复核行不再计入。\n处方 1：findingsOf() 每项标记 slugged:boolean。处方 2：declaredBlockers(text) 解析 `BLOCKERS:` / `BLOCKERS_COUNT:`（fence 跳过），并另做一次 raw 扫描兜住被 ```yaml 围栏包住的 `blockers_count:`。\n处方 3：相干性只按「declared > 0 或任一 slugged」判；signature / STALLED 身份**不变**（仍含无 slug 的 legacy 形态），legacyIdentity 语义不变但不再单独触发 INCOHERENT。\n处方 4：新增三个世界 —— recap-pass（PASS + `- B2：…` ⇒ PASS）、fake-pass（PASS + `B1 [slug]` ⇒ INCOHERENT，不得因放宽而失守）、pass-with-declared-blockers（PASS + `BLOCKERS: 2` ⇒ INCOHERENT）。\n处方 5：常驻变异负控 NC15（相干性改回 findings.length ⇒ recap-pass 点名红）、NC16（删掉 declared>0 一侧 ⇒ pass-with-declared-blockers 点名红）；MIN_* 与 selfcheck_manifest 按实测量上调并重签。\n禁止：放宽 fake-pass 那一侧；改业务代码；改 governed-lane.js；下调任何 MIN_* 下界。\n证据落 /mnt/tmp/tmp/a558/gate/；收尾在 Aether#558 留 OneDev 评论（命令原文 + rc + 关键输出行 + 判据位置 + 用真实报告 /mnt/tmp/tmp/a554r3/B0/reports/review-round-0.md 复验的结果）。\n把本轮真实 args 写进 .pi/workflows/aether-528-pgclean/558.args.json。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-F0-mapfix-a558-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "修好了。"
+      }
+    },
+    {
+      "when": {
+        "key": "review-F0-mapfix-a558-v1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "a558-launches-worker-then-reviewer",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-F0-mapfix-a558-v1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-F0-mapfix-a558-v1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "brief-carries-the-prescription",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-F0-mapfix-a558-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "/mnt/tmp/lanes/aether-558",
+          "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+          "558.args.json",
+          "Aether#558",
+          "slugged",
+          "declaredBlockers",
+          "recap-pass",
+          "fake-pass",
+          "NC15",
+          "NC16"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-gets-commands",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-F0-mapfix-a558-v1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "bash scripts/guards/map_loop_carrier_guard.sh --self-check",
+          "node tests/orchestration/map_loop_carrier_test.mjs"
+        ]
+      }
+    },
+    {
+      "name": "run-is-green",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier/clean-pass-5-mut-clean-pass-5",
+        "report": "scenarios/catalog/governed-lane-barrier/teeth/clean-pass-5-mut-clean-pass-5.json",
+        "failedChecks": [
+          "brief-carries-the-prescription"
+        ]
+      }
+    ]
+  }
+}

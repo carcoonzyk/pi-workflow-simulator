@@ -1,0 +1,79 @@
+{
+	"toolkit": "pi-ts-toolkit",
+	"version": "0.3.0",
+	"installedAt": "2026-11-25T14:12:04.571Z",
+	"operation": "retrofit",
+	"name": "pi-workflow-simulator",
+	"flavors": [],
+	"tombs": [
+		".github/workflows/release.yml",
+		"src/tools/greet.ts",
+		"test/smoke.test.ts"
+	],
+	"baselineRefreshedAt": "2026-11-10T05:13:48.578Z",
+	"baselineKind": "rendered",
+	"legacyBaselineMigratedAt": "2026-11-25T14:12:04.571Z",
+	"legacyBaselineMigratedCount": 1,
+	"files": [
+		{
+			"path": ".github/workflows/ci.yml",
+			"hash": "3abf030233922efaa2f05d38b88239a0b28df8316181b9120baed509e7daa79e"
+		},
+		{
+			"path": ".gitignore",
+			"hash": "0361beedf841fa9f8f65dd824f1d5d2a6e9cf352ca10bdb24dc3c82ef75d26e8"
+		},
+		{
+			"path": ".husky/pre-commit",
+			"hash": "29b1a09197a367e18a392d0d06560d44e28faf7898a5591ee960a41bfd8798d8"
+		},
+		{
+			"path": "biome.json",
+			"hash": "5dcb8f23c6effc462e54b34b42561e48de80dec9280a460a5656bc5503785850"
+		},
+		{
+			"path": "CHANGELOG.md",
+			"hash": "ccd7184a2444a1c96e9bd5ea3078508854dcb8d96b4805c394fa06de5ca011c2"
+		},
+		{
+			"path": "docs/agents/workflow-simulator.md",
+			"hash": "c9a3cfc5299a45af10e79d9fd744c95c596f54516359f2a28349a9f3c9a86e3f"
+		},
+		{
+			"path": "knip.json",
+			"hash": "f2d43cf898d4c8ec927a2de2e46d12ff83a0e8082f313653cb06827584141bc0"
+		},
+		{
+			"path": "LICENSE",
+			"hash": "abbbe50acf99bba00e78e28af496526ad746e3ee520132521e08ff1d6783b9c3"
+		},
+		{
+			"path": "package.json",
+			"hash": "d48d4430542ee4688d7c5934dd4b429c6ad6f3a5f3fd24f470dd0d16775862d3"
+		},
+		{
+			"path": "README.md",
+			"hash": "667f77062930f247320d16693534d87062009518bb5ce1bd937e5c431a66eead"
+		},
+		{
+			"path": "RETROFIT.md",
+			"hash": "d8c1031b020a4262159ac6eeae3f00fd1f73e79c1de81094314fbaea8ed0b8e3"
+		},
+		{
+			"path": "scripts/check-md-links.mjs",
+			"hash": "e314ba18a938b7c47adc37703f999c71b2a226a95decae602f6d6d795882338a"
+		},
+		{
+			"path": "src/index.ts",
+			"hash": "acc3afc418a0210d840d932740e1512db2e0f617c6fa73c5f305d6531befe92f"
+		},
+		{
+			"path": "test/toolkit-guard.test.ts",
+			"hash": "032e39fd254286f77efde97807db70e9de505bbd47b7409c3ec6c4395626e9a6"
+		},
+		{
+			"path": "tsconfig.json",
+			"hash": "a22c685b5407cf35333627b46da19c2254407c58641ef38f1ebbe93fa497cc34"
+		}
+	]
+}

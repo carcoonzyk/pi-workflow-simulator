@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a561-mut-wayfinder-a561",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a561-mut-wayfinder-a561.scenario.json",
+  "witnessSha256": "6b381117a1541ba1c5d02fde34b4d56444a1f1c1649b2f1511b1c2dd3eefa6c8",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "brief-pins-the-filter-domain-migration-anchor-and-forbidden-scope"
+  ],
+  "declaredFailedChecks": [
+    "brief-pins-the-filter-domain-migration-anchor-and-forbidden-scope"
+  ],
+  "decisionRef": "pi-workflow-simulator#71"
+}

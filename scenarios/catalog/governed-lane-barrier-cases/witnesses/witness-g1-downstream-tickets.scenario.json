@@ -1,0 +1,155 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "witness-g1-downstream-tickets",
+    "title": "Witness: G1 父票 pi-inject#69 下游四插件开票并行派发"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for governed-lane-barrier-cases/g1-downstream-tickets: single-point mutation of the pinned target script (g1-lens task no longer names pi-lens); expects exactly task-lens-bridge to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-inject#69",
+    "comment": 14326
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-g1-downstream-tickets.js",
+    "sha256": "190afe125867c2f087feeb1a9b743e620f2e309ea769c97c8f5a585755267623"
+  },
+  "args": {},
+  "results": [
+    {
+      "when": {
+        "key": "g1-clock"
+      },
+      "return": {
+        "ok": true,
+        "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+      }
+    },
+    {
+      "when": {
+        "key": "g1-bookmark"
+      },
+      "return": {
+        "ok": true,
+        "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+      }
+    },
+    {
+      "when": {
+        "key": "g1-lens"
+      },
+      "return": {
+        "ok": true,
+        "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+      }
+    },
+    {
+      "when": {
+        "key": "g1-drawer"
+      },
+      "return": {
+        "ok": true,
+        "output": "{\"ref\":\"x#1\",\"title\":\"[G1] stub\",\"parentConfirmed\":true}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "g1-clock",
+            "occurrence": 1
+          },
+          {
+            "key": "g1-bookmark",
+            "occurrence": 1
+          },
+          {
+            "key": "g1-lens",
+            "occurrence": 1
+          },
+          {
+            "key": "g1-drawer",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "task-cites-parent",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "g1-bookmark"
+        },
+        "source": "task",
+        "contains": [
+          "pi-inject#69",
+          "entryId",
+          "session_tree"
+        ]
+      }
+    },
+    {
+      "name": "task-lens-bridge",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "g1-lens"
+        },
+        "source": "task",
+        "contains": [
+          "pi-lens",
+          "session_tree"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "task-lens-bridge"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-g1-downstream-tickets",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/witness-g1-downstream-tickets.json",
+        "failedChecks": [
+          "task-lens-bridge"
+        ]
+      }
+    ]
+  }
+}

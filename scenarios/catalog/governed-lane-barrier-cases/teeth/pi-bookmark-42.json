@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-pi-bookmark-42",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-bookmark-42.scenario.json",
+  "witnessSha256": "2f9731c66d531ba1e34e10094a9ad6583871ea4b7a24fb2b51f7640c6bea4ff8",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-task-reads-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-task-reads-ticket"
+  ],
+  "decisionRef": "pi-bookmark#42"
+}

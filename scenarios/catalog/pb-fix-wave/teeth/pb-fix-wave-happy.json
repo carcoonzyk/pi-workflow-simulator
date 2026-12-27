@@ -1,0 +1,14 @@
+{
+  "reference": "pb-fix-wave/witness-reviewer-agent-worker",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb-fix-wave/witnesses/witness-reviewer-agent-worker.scenario.json",
+  "witnessSha256": "bd6a14237ce6358d04df1da288441b9e24acc74fd46cada80006f44d2f2ae984",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "participants-declared"
+  ],
+  "declaredFailedChecks": [
+    "participants-declared"
+  ],
+  "decisionRef": "pi-bookmark#90"
+}

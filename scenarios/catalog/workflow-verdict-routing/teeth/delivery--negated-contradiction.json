@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-negated-contradiction",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-negated-contradiction.scenario.json",
+  "witnessSha256": "d48914bf8c5459a6fde2a06eb41f1bb1bf021db71dfe3e423836ef5f77d525d6",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-real-fail-declaration-still-drives-a-repair"
+  ],
+  "declaredFailedChecks": [
+    "the-real-fail-declaration-still-drives-a-repair"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

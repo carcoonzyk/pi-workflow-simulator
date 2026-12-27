@@ -1,0 +1,21 @@
+{
+  "provenanceVersion": 1,
+  "carrier": "wayfinder-a554-r3-converge",
+  "documents": [
+    "scenarios/catalog/workflow-verdict-routing/wayfinder-a554-r3-converge.scenario.json"
+  ],
+  "target": {
+    "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191"
+  },
+  "authoring": {
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191",
+    "recordedBy": "pinned",
+    "recoverable": true,
+    "evidence": "the leg was authored against the pinned live bytes; no earlier script digest exists for it"
+  },
+  "decision": {
+    "issue": "pi-workflow-simulator#71",
+    "comment": 9694
+  }
+}

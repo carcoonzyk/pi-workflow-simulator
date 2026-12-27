@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-harness-trailer",
+  "caseName": "harness-trailer",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-harness-trailer.scenario.json",
+  "witnessSha256": "815a4eb0ca0359101777693320b4247eb306280d700f676c7754fe8e89841464",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-harness-trailer-does-not-invalidate-the-block/run-status"
+  ],
+  "declaredFailedChecks": [
+    "the-harness-trailer-does-not-invalidate-the-block/run-status"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-verdict-frontmatter",
+  "caseName": "verdict-frontmatter",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-verdict-frontmatter.scenario.json",
+  "witnessSha256": "45e9368c6f6640ceabc0fb55e2c16d1120e1f535f4f41111b4f5cf82979e022b",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "the-native-frontmatter-decides-the-lane/round-1-verdict"
+  ],
+  "declaredFailedChecks": [
+    "the-native-frontmatter-decides-the-lane/round-1-verdict"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

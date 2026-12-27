@@ -1,0 +1,20 @@
+{
+  "reference": "wave-closing-denominator/witness-wrong-denominator",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/wave-closing-denominator/witnesses/witness-wrong-denominator.scenario.json",
+  "witnessSha256": "3b8edfe7d7f767fbf5d01874e539833d675d3c4f38fc20ecbeec427cd8beb61b",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "wrong-denominator-does-not-block-later-waves",
+    "wrong-denominator-does-not-block-later-waves/second-prep",
+    "wrong-denominator-does-not-block-later-waves/wave-2",
+    "wrong-denominator-does-not-block-later-waves/waves"
+  ],
+  "declaredFailedChecks": [
+    "wrong-denominator-does-not-block-later-waves",
+    "wrong-denominator-does-not-block-later-waves/second-prep",
+    "wrong-denominator-does-not-block-later-waves/wave-2",
+    "wrong-denominator-does-not-block-later-waves/waves"
+  ],
+  "decisionRef": "pi-workflow-simulator#63"
+}

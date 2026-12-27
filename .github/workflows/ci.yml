@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      - run: npm run gate:part:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  check:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      # typecheck reads test/extension/package-entry.test.ts, which imports
+      # the built entry: the check job needs the dist artifact from build.
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npm run gate:part:check
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The build-state guard fetches from this checkout into a scratch
+          # copy; a shallow root refuses that fetch and leaves the fetched
+          # commit file empty. The test job therefore needs the full
+          # history (the public tree has only two commits).
+          fetch-depth: 0
+      - name: Fetch the pre-release baseline anchor
+        run: |
+          set -euo pipefail
+          # The census guard tests compare against refs/anchors/pre-release,
+          # which is not a branch and is not fetched by a default checkout.
+          git fetch origin '+refs/anchors/*:refs/anchors/*'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      # The projection fixture hardcodes /mnt/tmp (the repository forbids
+      # os.tmpdir()); a hosted runner lacks it and /mnt belongs to root.
+      - name: Prepare the scratch root
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /mnt/tmp
+          sudo chmod 1777 /mnt/tmp
+      # The vendor tests resolve the pinned pi-subagents baseline from this
+      # checkout; .git is read directly for the commit header, so it is kept.
+      - name: Fetch the pinned public upstream
+        run: |
+          set -euo pipefail
+          upstream="$RUNNER_TEMP/pi-subagents"
+          commit=d85cc77024c745df19a84ed5b676ae2327331091
+          rm -rf "$upstream"
+          git clone https://github.com/nicobailon/pi-subagents.git "$upstream"
+          git -C "$upstream" checkout --detach "$commit"
+          echo "PI_SUBAGENTS_UPSTREAM=$upstream" >> "$GITHUB_ENV"
+      - run: npm run gate:part:test
+
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The ratchet's upper bound is the commit this change is built on,
+      # never the commit under review: `pull_request` compares against the
+      # base branch tip, a push to main against the tip that existed before
+      # the push. A first push reports the all-zero marker and a force-push
+      # can leave a dangling sha; the anchor step falls back to the
+      # pre-release baseline for both and still fails closed without it.
+      BASELINE_ANCHOR_CANDIDATE: ${{ github.event_name == 'pull_request'
+        && github.event.pull_request.base.sha
+        || github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The anchor must exist as a local object. A depth-1 checkout carries
+          # the commit under review only, so the base commit and the ledger
+          # frozen before this change would be missing.
+          fetch-depth: 0
+
+      - name: Fetch the pre-release baseline anchor
+        run: |
+          set -euo pipefail
+          # The public tree records its pre-release ledger on refs/anchors/*,
+          # which is not a branch and is not fetched by a default checkout.
+          git fetch origin '+refs/anchors/*:refs/anchors/*'
+
+      - name: Verify the baseline anchor
+        run: |
+          set -euo pipefail
+          anchor="${BASELINE_ANCHOR_CANDIDATE:-}"
+          # An empty candidate, a first-push all-zero marker and a dangling
+          # force-pushed sha are all unusable as a base. Fall back to the
+          # pre-release anchor the mirror publishes with main; the final check
+          # below still fails closed when that ref is not a commit object.
+          if [ -z "$anchor" ] \
+            || [ "$anchor" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "${anchor}^{commit}" 2>/dev/null; then
+            echo "baseline anchor '${anchor:-<empty>}' is unusable:"
+            echo "falling back to refs/anchors/pre-release"
+            anchor="refs/anchors/pre-release"
+          fi
+          if ! git cat-file -e "${anchor}^{commit}"; then
+            echo "::error::PWS_EXPORT_BASELINE_REF=$anchor"
+            echo "::error::the anchor is not a commit object in this checkout"
+            exit 1
+          fi
+          anchor="$(git rev-parse --verify --quiet "${anchor}^{commit}")"
+          echo "PWS_EXPORT_BASELINE_REF=$anchor" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: "**/*.tsbuildinfo"
+          key: ${{ runner.os }}-tsb-${{ hashFiles('tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-tsb-
+      - run: npm ci
+      - run: npm run gate:part:deep

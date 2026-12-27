@@ -1,0 +1,249 @@
+{
+  "contractVersion": 2,
+  "target": {
+    "path": "scenarios/catalog/wave-closing-denominator/targets/wave-gate-defect.js",
+    "sha256": "25e6f119cd5aeeb5fc875fb26dca3729e4bf595508f529d8a76f62ac360363b8"
+  },
+  "args": {
+    "session": {
+      "repoCwd": "/mnt/tmp/pi-workflow-simulator/aether",
+      "mapRef": "aether#7"
+    },
+    "integrate": {
+      "cwd": "/mnt/tmp/pi-workflow-simulator/aether/integrate",
+      "branch": "lane/integrate",
+      "tickets": [
+        "aether#101"
+      ]
+    },
+    "waves": [
+      {
+        "id": "w1",
+        "lanes": [
+          {
+            "id": "lane-a",
+            "branch": "lane/a",
+            "cwd": "/mnt/tmp/pi-workflow-simulator/aether/worktrees/lane-a",
+            "ticket": "aether#101",
+            "task": "Build the cooldown accounting fix (already merged in a previous run)."
+          },
+          {
+            "id": "lane-b",
+            "branch": "lane/b",
+            "cwd": "/mnt/tmp/pi-workflow-simulator/aether/worktrees/lane-b",
+            "ticket": "aether#102",
+            "task": "Build the retry-budget guard."
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "lanes": [
+          {
+            "id": "lane-c",
+            "branch": "lane/c",
+            "cwd": "/mnt/tmp/pi-workflow-simulator/aether/worktrees/lane-c",
+            "ticket": "aether#103",
+            "task": "Build the receipt cache invalidation (already merged in a previous run)."
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "family": "wave-closing-denominator",
+    "name": "wave-gate-defect",
+    "title": "R4 defect: the wave denominator counts skipped lanes"
+  },
+  "results": [
+    {
+      "when": {
+        "key": "prep-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "PREP_OK\nMERGED lane-a\nLANE_AHEAD lane-a 4\nLANE_AHEAD lane-b 2\n\nworktrees: lane-a exists (branch lane/a), lane-b created. 只做了幂等补齐，没有 reset 任何分支。"
+      }
+    },
+    {
+      "when": {
+        "key": "lane-lane-b-worker-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "lane-b delivered: guard wired, gate green."
+      }
+    },
+    {
+      "when": {
+        "key": "lane-lane-b-reviewer-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nDEVIATION: NONE"
+      }
+    },
+    {
+      "when": {
+        "key": "integrate-worker-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "merged lane/b into lane/integrate; gate rc=0"
+      }
+    },
+    {
+      "when": {
+        "key": "integrate-reviewer-r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nDEVIATION: NONE"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "prep-skipped-lanes-are-recorded/merged",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/waves/0/prep/merged",
+        "op": "equals",
+        "expected": [
+          "lane-a"
+        ]
+      }
+    },
+    {
+      "name": "prep-skipped-lanes-are-recorded/skipped",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/waves/0/skipped",
+        "op": "equals",
+        "expected": [
+          {
+            "id": "lane-a",
+            "branch": "lane/a",
+            "resumed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "prep-skipped-lanes-are-not-redone/lane-a",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "lane-lane-a-",
+        "expected": 0
+      }
+    },
+    {
+      "name": "prep-skipped-lanes-are-not-redone/lane-c",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "lane-lane-c-",
+        "expected": 0
+      }
+    },
+    {
+      "name": "lanes-that-ran-passed/lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/waves/0/lanes",
+        "op": "equals",
+        "expected": [
+          {
+            "id": "lane-b",
+            "branch": "lane/b",
+            "round": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "lanes-that-ran-passed/reviewer-pass",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "lane-lane-b-reviewer-r1"
+        },
+        "source": "output",
+        "wildcards": [
+          "*VERDICT:*PASS*"
+        ]
+      }
+    },
+    {
+      "name": "wrong-denominator-does-not-block-later-waves",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "wrong-denominator-does-not-block-later-waves/waves",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/waves",
+        "op": "length",
+        "expected": 2
+      }
+    },
+    {
+      "name": "wrong-denominator-does-not-block-later-waves/wave-2",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/waves/1/prep/merged",
+        "op": "equals",
+        "expected": [
+          "lane-c"
+        ]
+      }
+    },
+    {
+      "name": "wrong-denominator-does-not-block-later-waves/second-prep",
+      "predicate": "launch.count@1",
+      "with": {
+        "key": "prep-w2",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "wrong-denominator-does-not-block-later-waves",
+      "wrong-denominator-does-not-block-later-waves/waves",
+      "wrong-denominator-does-not-block-later-waves/wave-2",
+      "wrong-denominator-does-not-block-later-waves/second-prep"
+    ]
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "pi-workflow-simulator#63"
+    ],
+    "note": "wave-closing-denominator migrated from the TypeScript legs under pi-workflow-simulator#63; the TS modules stay as the differential legacy side."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "defect-reproduction",
+        "scenario": "wave-closing-denominator/witness-wrong-denominator",
+        "report": "scenarios/catalog/wave-closing-denominator/teeth/wave-gate-defect.json",
+        "failedChecks": [
+          "wrong-denominator-does-not-block-later-waves",
+          "wrong-denominator-does-not-block-later-waves/second-prep",
+          "wrong-denominator-does-not-block-later-waves/wave-2",
+          "wrong-denominator-does-not-block-later-waves/waves"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-workflow-simulator#63",
+    "comment": 9663
+  }
+}

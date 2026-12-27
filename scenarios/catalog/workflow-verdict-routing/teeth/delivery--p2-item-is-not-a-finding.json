@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-p2-item-is-not-a-finding",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-p2-item-is-not-a-finding.scenario.json",
+  "witnessSha256": "215038f70d45ff32928a3cb71cb70558a0131c0cbff392f77835e75648185a10",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "exactly-work-then-review"
+  ],
+  "declaredFailedChecks": [
+    "exactly-work-then-review"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

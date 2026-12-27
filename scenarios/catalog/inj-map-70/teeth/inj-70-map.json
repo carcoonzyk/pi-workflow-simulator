@@ -1,0 +1,14 @@
+{
+  "reference": "inj-map-70/witness-inj-70-skip-audit",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/inj-map-70/witnesses/witness-inj-70-skip-audit.scenario.json",
+  "witnessSha256": "afd80bbbacf6603c4887d1f570fd50f52ff297c1f5705c81991d6395d4975d01",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "audit-once"
+  ],
+  "declaredFailedChecks": [
+    "audit-once"
+  ],
+  "decisionRef": "pi-inject#70"
+}

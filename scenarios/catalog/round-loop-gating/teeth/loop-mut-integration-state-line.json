@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-integration-state-line",
+  "caseName": "integration-state-line",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-integration-state-line.scenario.json",
+  "witnessSha256": "c7d44cc939816b50f60fce9d6d6edfec45677e3712007bdb87360af715f6b776",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "a-state-line-is-enough-to-unlock-the-audit/post"
+  ],
+  "declaredFailedChecks": [
+    "a-state-line-is-enough-to-unlock-the-audit/post"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

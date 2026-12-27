@@ -1,0 +1,163 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "witness-pb83-badge-clean-brief-dropped",
+    "title": "Witness: pi-bookmark#83 badge loop: impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for round-loop-gating-cases/pb83-badge-clean-pass: single-point mutation of the pinned target script (task-brief text); expects exactly impl-brief-pins-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#83",
+    "comment": 14324
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/witness-pb83-badge-clean-brief-dropped.js",
+    "sha256": "506ae12fa353708074ad94884c2e386464b49f531e17fd60801fd35e7b784c24"
+  },
+  "args": {
+    "runTag": "pb83",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-83",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb83"
+      },
+      "return": {
+        "ok": true,
+        "output": "3-cell badge ▄▆█ + S3 colors; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb83"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb83",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb83",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb83"
+        },
+        "later": {
+          "key": "review-pb83"
+        }
+      }
+    },
+    {
+      "name": "impl-brief-pins-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-pb83"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#83",
+          "TIER_BADGE_GLYPHS",
+          "handoff 不占格"
+        ]
+      }
+    },
+    {
+      "name": "review-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-pb83"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "配色 S3"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "impl-brief-pins-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb83-badge-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/witness-pb83-badge-clean-brief-dropped.json",
+        "failedChecks": [
+          "impl-brief-pins-ticket"
+        ]
+      }
+    ]
+  }
+}

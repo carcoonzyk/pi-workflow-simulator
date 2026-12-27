@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/delivery-mut-oracle-stop",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-oracle-stop.scenario.json",
+  "witnessSha256": "ce617ed7124b14f1c8fa596b26a93e135510b85d6915c1bb5f97d40885e37b9e",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "stop-is-a-named-status-not-a-bare-failure"
+  ],
+  "declaredFailedChecks": [
+    "stop-is-a-named-status-not-a-bare-failure"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

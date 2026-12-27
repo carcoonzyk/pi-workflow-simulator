@@ -1,0 +1,177 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "witness-clk-33-w1",
+    "title": "Witness: clk-33-w1"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for governed-lane-barrier-cases/clk-33-w1: single-point mutation of the pinned target script (lane task brief replaced by the lane key); expects exactly worker-task-reads-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-clock#33",
+    "comment": 14219
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-clk-33-w1.js",
+    "sha256": "e932c76e70388e168ee4ac132d83608f75cc3f09af739ed6cc247b41d089989f"
+  },
+  "args": {
+    "runTag": "clk33w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-clock#33",
+        "cwd": "/mnt/tmp/lanes/clk-33A",
+        "brief": "pi-clock#33 施工：上架 app_drawer + 删 pi.skills 双轨。直读 onedev pi-clock#33 票面 Work 5 条：新增 src/surface/manifest.ts（id clock / title / group 系统基础 / summary / tools [CLOCK_REMIND_TOOL_NAME] / skills [{name clock, path abs skills/clock/SKILL.md}] / guardPolicy off / schemaVersion 1；路径从 import.meta.url 推导；桥 globalThis[Symbol.for('pi-app-drawer.v1')] ?? __piAppDrawer 的 registerApp(manifest,{sourcePlugin:'clock'})；桥缺席安全空返；同一桥只入队一次 WeakSet；manifest 冻结）；register() 相 1 + session_start 相 2 双相幂等注册；删 package.json pi.skills；守卫测试（桥缺席不抛 / 有桥 queued true 二次 false / manifest 字段与冻结 / skill 路径存在且以 SKILL.md 结尾 / tools 含 clock_remind / package.json 无 pi.skills）；README 与 docs/agents/clock.md 入口改 /appskills。先红后绿 → npm run gate EXIT=0 → 留痕 → commit。独占 cwd /mnt/tmp/lanes/clk-33A，勿 push 勿改主树。"
+      }
+    ],
+    "merges": [],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-clock#33 意图偏离审：核 manifest 字段（id clock · group 系统基础 · guardPolicy off · schemaVersion 1）· 桥缺席不抛 · 双相幂等（第二次 queued=false）· manifest 冻结 · package.json 无 pi.skills · 文档入口改 /appskills。给 VERDICT: PASS/FAIL。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-clk33w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-clk33w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-clk33w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-clk33w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-lane-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-clk33w1"
+        },
+        "later": {
+          "key": "review-map-clk33w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-clk33w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-clock#33",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-clk33w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "worker-task-reads-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-clk-33-w1",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/witness-clk-33-w1.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

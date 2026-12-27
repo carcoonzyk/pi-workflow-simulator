@@ -1,0 +1,117 @@
+{
+  "reportSchemaVersion": 1,
+  "scenario": {
+    "path": "/mnt/tmp/lanes/b6/scenarios/e2e/outcomes/ok-false.ts",
+    "contractVersion": 1
+  },
+  "target": {
+    "path": "/mnt/tmp/lanes/b6/scenarios/e2e/outcomes/targets/ok-false.js",
+    "sha256": "5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b"
+  },
+  "runtime": {
+    "name": "pi-workflow-simulator",
+    "version": "0.1.0",
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    }
+  },
+  "preflight": {
+    "status": "ok",
+    "cwd": "/mnt/tmp/pws-b6-evidence/project",
+    "agentScope": "both",
+    "agentsDigest": "a839ecf1581b2521e8f8437c5fc400f6400410f3b0856f87f22b5d7ea53bcf81",
+    "agents": [
+      {
+        "name": "oracle",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/oracle.md"
+      },
+      {
+        "name": "reviewer",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/reviewer.md"
+      },
+      {
+        "name": "worker",
+        "source": "project",
+        "path": "/mnt/tmp/pws-b6-evidence/project/.pi/agents/worker.md"
+      }
+    ],
+    "spawnBudget": {
+      "limit": 64,
+      "required": 1
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "warnings": []
+    },
+    "args": {
+      "ticket": 23
+    },
+    "target": {
+      "path": "/mnt/tmp/lanes/b6/scenarios/e2e/outcomes/targets/ok-false.js",
+      "sha256": "5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b"
+    },
+    "scenario": {
+      "path": "/mnt/tmp/lanes/b6/scenarios/e2e/outcomes/ok-false.ts",
+      "contractVersion": 1
+    },
+    "compatibilitySource": {
+      "project": "pi-subagents",
+      "version": "0.82.0",
+      "commit": "d85cc77024c745df19a84ed5b676ae2327331091",
+      "license": "MIT"
+    },
+    "errors": []
+  },
+  "calls": [
+    {
+      "callId": "call-1",
+      "key": "lane-a",
+      "occurrence": 1,
+      "params": {
+        "agent": "worker",
+        "task": "交付这次的改动，返回结构化结果"
+      },
+      "openedAt": 1,
+      "settledAt": 2,
+      "outcome": "fulfilled",
+      "reused": false,
+      "result": {
+        "ok": true,
+        "output": "E2E_OUTCOME_DELIVERED"
+      }
+    }
+  ],
+  "controls": [],
+  "checks": [
+    {
+      "name": "the-workflow-really-launched-its-child",
+      "status": "passed"
+    },
+    {
+      "name": "ok-false-return-is-a-completed-run",
+      "status": "passed"
+    }
+  ],
+  "execution": {
+    "outcome": "completed",
+    "failureKind": null,
+    "partial": false
+  },
+  "verdict": "PASS",
+  "expectation": {
+    "matched": true,
+    "expectedVerdict": "PASS",
+    "failedChecks": []
+  },
+  "artifacts": {
+    "reportPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/report.json",
+    "tracePath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/trace.jsonl",
+    "summaryPath": "/mnt/tmp/pws-b6-evidence/project/artifacts/runs/ok-false/5f11779f87709d78873e707ccaaf555a4a931d699ade4214f7f701ef3fdde11b/20261109T214357483Z-d9bdd39a/summary.md"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "reference": "workflow-verdict-routing/wayfinder-a552-mut-task-shape-and-paths",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-task-shape-and-paths.scenario.json",
+  "witnessSha256": "bf22397363de6d5ab9aadcc6453a4517540a199749b205037e62d7fe753b10e8",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "report-bindings-are-absolute-and-distinct/work"
+  ],
+  "declaredFailedChecks": [
+    "report-bindings-are-absolute-and-distinct/work"
+  ],
+  "decisionRef": "pi-workflow-simulator#69"
+}

@@ -1,0 +1,15 @@
+{
+  "reference": "round-loop-gating/loop-mut-fake-pass",
+  "caseName": "fake-pass",
+  "carrier": "loop",
+  "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fake-pass.scenario.json",
+  "witnessSha256": "83b2f6008e20d708e1cbed8b9e757292b86003cb68453464715e671320a43f98",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "incoherent-block-is-not-a-verdict/round-1-verdict"
+  ],
+  "declaredFailedChecks": [
+    "incoherent-block-is-not-a-verdict/round-1-verdict"
+  ],
+  "decisionRef": "pi-workflow-simulator#67"
+}

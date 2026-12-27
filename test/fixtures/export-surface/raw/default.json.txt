@@ -1,0 +1,95 @@
+{
+ "issues": [
+  {
+   "file": "src/agents/digest.ts",
+   "exports": [
+    {
+     "name": "canonicalAgentDigestInput",
+     "line": 46,
+     "col": 17,
+     "pos": 2123
+    }
+   ]
+  },
+  {
+   "file": "src/contracts/preflight.ts",
+   "exports": [
+    {
+     "name": "PREFLIGHT_CONTRACT_VERSION",
+     "line": 5,
+     "col": 14,
+     "pos": 335
+    }
+   ],
+   "types": [
+    {
+     "name": "PreflightValidationIssue",
+     "line": 11,
+     "col": 18,
+     "pos": 566
+    },
+    {
+     "name": "PreflightValidationWarning",
+     "line": 19,
+     "col": 18,
+     "pos": 801
+    },
+    {
+     "name": "PreflightErrorKind",
+     "line": 58,
+     "col": 13,
+     "pos": 2277
+    },
+    {
+     "name": "PreflightScenarioIdentity",
+     "line": 70,
+     "col": 18,
+     "pos": 2548
+    }
+   ]
+  },
+  {
+   "file": "src/cli/sanitize.ts",
+   "nsExports": [
+    {
+     "namespace": "barrel",
+     "name": "LEGACY_REPORT_V1_SCRIPT",
+     "line": 28,
+     "col": 10,
+     "pos": 1507
+    },
+    {
+     "namespace": "barrel",
+     "name": "SANITIZE_USAGE_TEXT",
+     "line": 30,
+     "col": 10,
+     "pos": 1615
+    },
+    {
+     "namespace": "barrel",
+     "name": "parseSanitizeArgs",
+     "line": 30,
+     "col": 31,
+     "pos": 1636
+    }
+   ]
+  },
+  {
+   "file": "src/contracts/launch.ts",
+   "types": [
+    {
+     "name": "LaunchRefusal",
+     "line": 90,
+     "col": 18,
+     "pos": 3757
+    },
+    {
+     "name": "LaunchAdapter",
+     "line": 99,
+     "col": 18,
+     "pos": 4056
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+export const shapeVersion = "v1";
+
+export interface ContractShape {
+  readonly c: string;
+}
