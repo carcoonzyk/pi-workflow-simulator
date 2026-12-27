@@ -1,0 +1,246 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-wave-s2d-clean-pass",
+    "title": "S2d solidify batch (4 lanes): worker→reviewer clean pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the S2d solidify batch (pws-wave.js ba0ce0b6) for map #119."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-wave.js",
+    "sha256": "ba0ce0b6bd3eb5482d8cffdf47abe1d8ea74e64733d4395d7a5c26e147a991ad"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-sol-s2d",
+    "wave": "S2d",
+    "parallel": true,
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "reviewRounds": 2,
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#140",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/140",
+        "cwd": "/mnt/tmp/lanes/wfsim-solidify-140",
+        "branch": "lane/wfsim-solidify-140",
+        "scope": [
+          "scenarios/**"
+        ],
+        "gateCmds": [
+          "npm run catalog:index && npm run catalog:check",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-solidify-140 --ref lane/wfsim-solidify-140 --label solidify-140 --ticket 140"
+        ],
+        "reviewChecks": [
+          "凭证验伪：catalog:check rc、branch-gate JSON 四 job 绿、triage 表",
+          "偏离：只动 scenarios/**",
+          "意图对齐：票 140 固化 + #127 triage"
+        ],
+        "briefExtra": [
+          "按 #127 triage 闸门先出 triage 表；参考 #135/#136 真固化样板（catalog scenario + witness + teeth + targets + SOURCE.md + index）。"
+        ]
+      },
+      {
+        "key": "T2",
+        "ref": "pi-workflow-simulator#141",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/141",
+        "cwd": "/mnt/tmp/lanes/wfsim-solidify-141",
+        "branch": "lane/wfsim-solidify-141",
+        "scope": [
+          "scenarios/**"
+        ],
+        "gateCmds": [
+          "npm run catalog:index && npm run catalog:check",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-solidify-141 --ref lane/wfsim-solidify-141 --label solidify-141 --ticket 141"
+        ],
+        "reviewChecks": [
+          "凭证验伪：catalog:check rc、branch-gate JSON 四 job 绿、triage 表",
+          "偏离：只动 scenarios/**",
+          "意图对齐：票 141 固化 + #127 triage"
+        ],
+        "briefExtra": [
+          "按 #127 triage 闸门先出 triage 表；参考 #135/#136 真固化样板（catalog scenario + witness + teeth + targets + SOURCE.md + index）。"
+        ]
+      },
+      {
+        "key": "T3",
+        "ref": "pi-workflow-simulator#142",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/142",
+        "cwd": "/mnt/tmp/lanes/wfsim-solidify-142",
+        "branch": "lane/wfsim-solidify-142",
+        "scope": [
+          "scenarios/**"
+        ],
+        "gateCmds": [
+          "npm run catalog:index && npm run catalog:check",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-solidify-142 --ref lane/wfsim-solidify-142 --label solidify-142 --ticket 142"
+        ],
+        "reviewChecks": [
+          "凭证验伪：catalog:check rc、branch-gate JSON 四 job 绿、triage 表",
+          "偏离：只动 scenarios/**",
+          "意图对齐：票 142 固化 + #127 triage"
+        ],
+        "briefExtra": [
+          "按 #127 triage 闸门先出 triage 表；参考 #135/#136 真固化样板（catalog scenario + witness + teeth + targets + SOURCE.md + index）。"
+        ]
+      },
+      {
+        "key": "T4",
+        "ref": "pi-workflow-simulator#143",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/143",
+        "cwd": "/mnt/tmp/lanes/wfsim-solidify-143",
+        "branch": "lane/wfsim-solidify-143",
+        "scope": [
+          "scenarios/**"
+        ],
+        "gateCmds": [
+          "npm run catalog:index && npm run catalog:check",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-solidify-143 --ref lane/wfsim-solidify-143 --label solidify-143 --ticket 143"
+        ],
+        "reviewChecks": [
+          "凭证验伪：catalog:check rc、branch-gate JSON 四 job 绿、triage 表",
+          "偏离：只动 scenarios/**",
+          "意图对齐：票 143 固化 + #127 triage"
+        ],
+        "briefExtra": [
+          "按 #127 triage 闸门先出 triage 表；参考 #135/#136 真固化样板（catalog scenario + witness + teeth + targets + SOURCE.md + index）。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T1-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\nT1 固化完成。\nCONTRADICTION: no",
+        "runId": "sim-s2d-work-T1"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T1-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2d/T1/reports/review-round-0.md",
+        "runId": "sim-s2d-rev-T1"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T2-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\nT2 固化完成。\nCONTRADICTION: no",
+        "runId": "sim-s2d-work-T2"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T2-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2d/T2/reports/review-round-0.md",
+        "runId": "sim-s2d-rev-T2"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T3-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\nT3 固化完成。\nCONTRADICTION: no",
+        "runId": "sim-s2d-work-T3"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T3-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2d/T3/reports/review-round-0.md",
+        "runId": "sim-s2d-rev-T3"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T4-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\nT4 固化完成。\nCONTRADICTION: no",
+        "runId": "sim-s2d-work-T4"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2d-T4-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2d/T4/reports/review-round-0.md",
+        "runId": "sim-s2d-rev-T4"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "four-lanes",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 4
+      }
+    },
+    {
+      "name": "all-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "eight-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-sol-s2d-",
+        "expected": 8
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
