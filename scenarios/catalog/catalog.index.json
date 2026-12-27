@@ -243,6 +243,18 @@
       "case": "witness-truncation-burns-round"
     },
     {
+      "reference": "inj-map-70/inj-70-map",
+      "path": "scenarios/catalog/inj-map-70/inj-70-map.scenario.json",
+      "sha256": "7b32d3fd5a36a3c72b4941b66400398cf4ecdba7abcc2a71766befeefe07f0fe",
+      "case": "inj-70-map"
+    },
+    {
+      "reference": "inj-map-70/witness-inj-70-skip-audit",
+      "path": "scenarios/catalog/inj-map-70/witnesses/witness-inj-70-skip-audit.scenario.json",
+      "sha256": "718549505464393ab5a2d8394d166eb496728dbbbe4464924efc928cf7ead854",
+      "case": "witness-inj-70-skip-audit"
+    },
+    {
       "reference": "interrupted-run-ledger/interrupt-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
       "sha256": "05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15",
