@@ -1,0 +1,14 @@
+{
+  "reference": "bookmark-construction/witness-review-task-gate-leak",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/bookmark-construction/witnesses/witness-review-task-gate-leak.scenario.json",
+  "witnessSha256": "6a72d350bdd245f5ccc80ecd4970cc5fc068fb05931321718b52d4de271462c9",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "review-task-no-gate-rerun"
+  ],
+  "declaredFailedChecks": [
+    "review-task-no-gate-rerun"
+  ],
+  "decisionRef": "pi-bookmark#1"
+}

@@ -429,6 +429,42 @@
       "case": "witness-f3-model-param"
     },
     {
+      "reference": "bookmark-construction/pb-construction",
+      "path": "scenarios/catalog/bookmark-construction/pb-construction.scenario.json",
+      "sha256": "f37c121db1a26cb6a8b860004775a418be04a6e031e0816d0d883484038fb849",
+      "case": "pb-construction"
+    },
+    {
+      "reference": "bookmark-construction/pb-finish",
+      "path": "scenarios/catalog/bookmark-construction/pb-finish.scenario.json",
+      "sha256": "5e0aa36c730477e92bfb764953b38cf115fdca5e7543678c201f6ae683e11ab6",
+      "case": "pb-finish"
+    },
+    {
+      "reference": "bookmark-construction/pb-wiring",
+      "path": "scenarios/catalog/bookmark-construction/pb-wiring.scenario.json",
+      "sha256": "217762b352504349df8ae09b1108b9955fc4bc8866666adb11944522f31b6676",
+      "case": "pb-wiring"
+    },
+    {
+      "reference": "bookmark-construction/witness-fix-brief-uses-old-name",
+      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-fix-brief-uses-old-name.scenario.json",
+      "sha256": "98340c42509292e552eba084360e89fc65c3e4db2ebec18a4a8dd9cc4d54cf72",
+      "case": "witness-fix-brief-uses-old-name"
+    },
+    {
+      "reference": "bookmark-construction/witness-review-task-gate-leak",
+      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-review-task-gate-leak.scenario.json",
+      "sha256": "6a72d350bdd245f5ccc80ecd4970cc5fc068fb05931321718b52d4de271462c9",
+      "case": "witness-review-task-gate-leak"
+    },
+    {
+      "reference": "bookmark-construction/witness-work-brief-drops-recall-chain",
+      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-work-brief-drops-recall-chain.scenario.json",
+      "sha256": "29985928339b120e0c32c397559a204e4e02093f77690a0938f14d1c90ec9310",
+      "case": "witness-work-brief-drops-recall-chain"
+    },
+    {
       "reference": "smoke5bugs/pb5-three-bugs",
       "path": "scenarios/catalog/smoke5bugs/pb5-three-bugs.scenario.json",
       "sha256": "e174de6ef9ae8d60c84863c28e287ecace25169dd69a24d56f78e4416c47bf59",

@@ -1,0 +1,14 @@
+{
+  "reference": "bookmark-construction/witness-work-brief-drops-recall-chain",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/bookmark-construction/witnesses/witness-work-brief-drops-recall-chain.scenario.json",
+  "witnessSha256": "29985928339b120e0c32c397559a204e4e02093f77690a0938f14d1c90ec9310",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "work-task-has-key-terms"
+  ],
+  "declaredFailedChecks": [
+    "work-task-has-key-terms"
+  ],
+  "decisionRef": "pi-bookmark#32"
+}
