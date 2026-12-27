@@ -321,6 +321,18 @@
       "case": "witness-timeout-missing-ledger"
     },
     {
+      "reference": "pb-session-wayfinder/pb-session-research",
+      "path": "scenarios/catalog/pb-session-wayfinder/pb-session-research.scenario.json",
+      "sha256": "c781396d937c6c35fadbdfb8fc464456a0bab1febbb821be59703b74d50cf6eb",
+      "case": "pb-session-research"
+    },
+    {
+      "reference": "pb-session-wayfinder/witness-r73-worker-agent",
+      "path": "scenarios/catalog/pb-session-wayfinder/witnesses/witness-r73-worker-agent.scenario.json",
+      "sha256": "09a71393aaf642cb9efc098659b37a3c29a68e8fcb85652bc0c3006d626bdaed",
+      "case": "witness-r73-worker-agent"
+    },
+    {
       "reference": "pi-app-drawer-64/w1-20261212",
       "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
       "sha256": "317f64066be4d7890e966f35bec934129d53eef990ac6b5147023b219a9e0bea",
