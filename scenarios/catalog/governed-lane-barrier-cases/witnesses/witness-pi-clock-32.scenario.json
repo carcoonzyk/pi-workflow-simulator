@@ -1,0 +1,177 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "witness-pi-clock-32",
+    "title": "Witness: pi-clock-32"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for governed-lane-barrier-cases/pi-clock-32: single-point mutation of the pinned target script (lane task brief replaced by the lane key); expects exactly worker-task-reads-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-clock#32",
+    "comment": 14194
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-pi-clock-32.js",
+    "sha256": "e932c76e70388e168ee4ac132d83608f75cc3f09af739ed6cc247b41d089989f"
+  },
+  "args": {
+    "runTag": "clk32-w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-clock#32",
+        "cwd": "/mnt/tmp/lanes/clk-D",
+        "brief": "pi-clock#32 施工：补端到端守卫（桥缺席时过期块挂回清单）。直读 onedev pi-clock#32 票面（含 W-2 原话）。落点：src/index.ts:78 的 restash 分支。补一例红绿对：桥缺席 → input 0 条 → 桥在场 → input 注一次（同 dedupeKey）；或纳入 M 系变异靶点（删 restash 行 → 定向红）。不得改生产行为。完成后 npm run gate 全量门禁 + 变异三件套证据，并写工单留痕评论。独占 cwd /mnt/tmp/lanes/clk-D，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-clock#32 意图偏离审查：核新守卫在删 restash 行时定向红、恢复后绿；生产行为零变更。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-clk32-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-clk32-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-clk32-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-clk32-w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-lane-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-clk32-w1"
+        },
+        "later": {
+          "key": "review-map-clk32-w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-clk32-w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-clock#32",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-clk32-w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "worker-task-reads-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pi-clock-32",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/witness-pi-clock-32.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

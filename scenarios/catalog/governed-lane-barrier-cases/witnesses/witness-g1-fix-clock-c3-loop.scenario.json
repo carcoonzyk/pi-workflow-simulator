@@ -1,0 +1,130 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "witness-g1-fix-clock-c3-loop",
+    "title": "Witness: pi-clock#36 dedupeKey 校验修复 + G1 接线审查 lane"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for governed-lane-barrier-cases/g1-fix-clock-c3-loop: single-point mutation of the pinned target script (first worker-task onedev_issue token renamed); expects exactly worker-reads-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-clock#36",
+    "comment": 14355
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-g1-fix-clock-c3-loop.js",
+    "sha256": "4b166204e02a10c1528a20dc9794b6cb7049d5a2aa07d41c71e8e5ff576b4c22"
+  },
+  "args": {},
+  "results": [
+    {
+      "when": {
+        "key": "worker-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-worker-1",
+        "output": "G1_WORKER {\"ticket\":\"pi-inject#69\",\"round\":1,\"headCommit\":\"deadbeef\"}"
+      }
+    },
+    {
+      "when": {
+        "key": "review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-review-1",
+        "output": "G1_REVIEW {\"verdict\":\"PASS\",\"defects\":[]}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "worker-r1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "worker-r1"
+        },
+        "source": "task",
+        "contains": [
+          "onedev_issue",
+          "书面语"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "onedev_issue",
+          "G1_REVIEW"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "worker-reads-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-g1-fix-clock-c3-loop",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/witness-g1-fix-clock-c3-loop.json",
+        "failedChecks": [
+          "worker-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

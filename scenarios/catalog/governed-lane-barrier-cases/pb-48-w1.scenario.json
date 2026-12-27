@@ -1,0 +1,174 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "pb-48-w1",
+    "title": "pb-48-w1"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#48 construction lane A (commit f88e044 → merge 41b070f; gate EXIT=0, 79 files / 694 tests; reviewer review-map-pb48w1 PASS; pi-bookmark#48 comment 14209). Target pb-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#48",
+    "comment": 14209
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/pb-construct.js",
+    "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+  },
+  "args": {
+    "runTag": "pb48w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-bookmark#48",
+        "cwd": "/mnt/tmp/lanes/pb-48A",
+        "brief": "pi-bookmark#48 施工（v2 第 ③ 步 BucketHazard）。直读 onedev pi-bookmark#48 票面 Work 11 条 / Done when 逐条落地：增量聚合（ledger insert 同事务更新 risk_curve 三级行 session/model/global 各 20 桶 n,bad_sum，pressure() 只读聚合+PAVA O(B)）；收缩链 r_s=(bad_s+κ·r_m)/(n_s+κ)（model→global 同理）κ=50 · n<20 合并相邻桶 · PAVA n+κ 加权 · Δu=0.05；r_base = u≤0.25 低载桶合并后的收缩率（无数据 0.08）；P=clamp01((ρ−1)/2) · u≥1⇒P=1 强制 · u 封顶 [0,1] · ledger 存原始 used_tokens；切换条件 n≥20 桶占比 ≥1/3 才用数据曲线否则整条回退 FixedKnee（u_soft 0.25/u_hard 0.40）；高 u 无数据桶 max(末有数据桶外推, 先验 P)；停滞 P>0.7 且 10 动作无进度 → 0.5/0.75/1.0 封顶 1.0，进度事件重置，压缩/换代清零；干预对照（压缩成功且前后各 ≥10 动作 → interventions 表；post≤0.5·pre ⇒ u_hard←EMA(u_hard,pre_u) α=0.3，u_soft=0.625·u_hard；否则 no-op+审计行）；冷却 10=M=10 一致性测试；聚合口径：每动作三层原始计数各 +1，收缩只在读时做（不双重收缩）；会话层键 = 段键 (session,gen)；u=null 行 ledger 照写、不进桶聚合、D_cap 用上一已知 P。先建红测 → 最小实现转绿 → npm run gate EXIT=0 → 生产路径证据 → 留痕 → commit。独占 cwd /mnt/tmp/lanes/pb-48A，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-bookmark#48 意图偏离审：核 ③ 只换 P 来源（不动排期尺 / 不变量 4）+ 收缩链/PAVA/r_base/P 公式/切换条件/停滞/干预对照 + 三级原始计数不双重收缩 + 会话层键=段键 + u=null 不进桶聚合；守卫先红后绿。给 VERDICT: PASS/FAIL。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-pb48w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-pb48w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-pb48w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-pb48w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-lane-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-pb48w1"
+        },
+        "later": {
+          "key": "review-map-pb48w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-pb48w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#48",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-pb48w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pb-48-w1",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/pb-48-w1.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}
