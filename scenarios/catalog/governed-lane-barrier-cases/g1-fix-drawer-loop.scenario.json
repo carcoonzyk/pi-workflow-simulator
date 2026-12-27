@@ -1,0 +1,127 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "g1-fix-drawer-loop",
+    "title": "pi-app-drawer#115 复查修复 lane"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the G1 fix lane for pi-app-drawer#115 (fixes 552ec43/4eb87d3 → merge 3df8bcb; gate EXIT=0, 742 tests; reviewer PASS; pi-app-drawer#115 comment 14348). Target g1-fix-drawer.js matches draft target.sha256 (c644e3105585…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-app-drawer#115",
+    "comment": 14348
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/g1-fix-drawer.js",
+    "sha256": "c644e3105585777ac3c32a24b6cb42bf661d5e28de0230df32232b820a3efb39"
+  },
+  "args": {},
+  "results": [
+    {
+      "when": {
+        "key": "worker-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-worker-1",
+        "output": "G1_WORKER {\"ticket\":\"pi-inject#69\",\"round\":1,\"headCommit\":\"deadbeef\"}"
+      }
+    },
+    {
+      "when": {
+        "key": "review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-review-1",
+        "output": "G1_REVIEW {\"verdict\":\"PASS\",\"defects\":[]}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "worker-r1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "worker-r1"
+        },
+        "source": "task",
+        "contains": [
+          "onedev_issue",
+          "书面语"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "onedev_issue",
+          "G1_REVIEW"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-g1-fix-drawer-loop",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/g1-fix-drawer-loop.json",
+        "failedChecks": [
+          "worker-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

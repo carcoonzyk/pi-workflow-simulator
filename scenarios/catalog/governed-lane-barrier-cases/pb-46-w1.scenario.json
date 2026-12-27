@@ -1,0 +1,174 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "pb-46-w1",
+    "title": "pb-46-w1"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#46 construction lane A (commit 24a2c34 → merge b44fda2; gate EXIT=0, 72 files / 623 tests; reviewer review-map-pb46w1 PASS; pi-bookmark#46 comments 14204/14207). Target pb-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#46",
+    "comment": 14207
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/pb-construct.js",
+    "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+  },
+  "args": {
+    "runTag": "pb46w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-bookmark#46",
+        "cwd": "/mnt/tmp/lanes/pb-46A",
+        "brief": "pi-bookmark#46 施工（v2 第 ① 步 · 纯增量，不动 v1 旧路）。直读 onedev pi-bookmark#46 票面 Work 9 条 / Done when，逐条落地：P provider（observe / pressure / notify_intervention，FixedKnee u_soft 0.25 / u_hard 0.40）、action_ledger 表（migration）、记账单位（tool_result=1 动作；bookmark_* 不计；被闸挡不记动作但坏度进 D_cap 不进曲线账本）、坏度表生效行（探针全错休眠）、D_cap 公式（H=1.5 · 冷却 10 动作）、强证据直通、进度事件清单、该写义务按 turn 边界、曲线账本只吃 u=used/window。先建可编译红测（因目标行为缺失而红）→ 最小实现转绿 → npm run gate EXIT=0 → 生产路径证据 → onedev_comment 留痕 → commit。独占 cwd /mnt/tmp/lanes/pb-46A，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-bookmark#46 意图偏离审：核 ① 是否越界（不动 v1 旧路；不变量 4 一字不动）；坏度表、D_cap 公式、冷却 10、强证据直通、ledger 只吃 u=used/window 逐条对票；守卫先红后绿。给出 VERDICT: PASS/FAIL。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-pb46w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-pb46w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-pb46w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-pb46w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-lane-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-pb46w1"
+        },
+        "later": {
+          "key": "review-map-pb46w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-pb46w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#46",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-pb46w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pb-46-w1",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/pb-46-w1.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

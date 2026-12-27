@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-g1-drop-leafguard-loop",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-drop-leafguard-loop.scenario.json",
+  "witnessSha256": "2d96a94f61bc5780e26d2608864913bddd508e5955d8338e58a990a04da856bd",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-reads-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-reads-ticket"
+  ],
+  "decisionRef": "pi-app-drawer#116"
+}

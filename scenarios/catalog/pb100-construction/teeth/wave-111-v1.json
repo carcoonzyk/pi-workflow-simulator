@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-worker-brief-allows-subagents",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-worker-brief-allows-subagents.scenario.json",
+  "witnessSha256": "eb0a8442d9f1eaaade448a0381ecb319bde02853a60b23f9ebae2890d0a9bf1a",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-direct-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-direct-ticket"
+  ],
+  "decisionRef": "pi-bookmark#111"
+}

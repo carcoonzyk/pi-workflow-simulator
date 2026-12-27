@@ -1,0 +1,163 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "witness-pb82-doc-clean-brief-dropped",
+    "title": "Witness: pi-bookmark#82 doc loop: impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for round-loop-gating-cases/pb82-doc-clean-pass: single-point mutation of the pinned target script (task-brief text); expects exactly impl-brief-pins-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#82",
+    "comment": 14321
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/witness-pb82-doc-clean-brief-dropped.js",
+    "sha256": "849693b918b0e77b53108ae1ffc572628291c82a33655102cb75b282ad7a0f05"
+  },
+  "args": {
+    "runTag": "pb82",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-82",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb82"
+      },
+      "return": {
+        "ok": true,
+        "output": "docs clause + guard test; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb82"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb82",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb82",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb82"
+        },
+        "later": {
+          "key": "review-pb82"
+        }
+      }
+    },
+    {
+      "name": "impl-brief-pins-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-pb82"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#82",
+          "docs/agents/bookmark.md",
+          "逐字"
+        ]
+      }
+    },
+    {
+      "name": "review-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-pb82"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "第一次工具调用"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "impl-brief-pins-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb82-doc-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/witness-pb82-doc-clean-brief-dropped.json",
+        "failedChecks": [
+          "impl-brief-pins-ticket"
+        ]
+      }
+    ]
+  }
+}

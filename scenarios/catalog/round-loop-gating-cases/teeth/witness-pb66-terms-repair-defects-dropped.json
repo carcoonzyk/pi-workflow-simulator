@@ -1,0 +1,14 @@
+{
+  "reference": "round-loop-gating-cases/witness-pb66-terms-repair-defects-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb66-terms-repair-defects-dropped.scenario.json",
+  "witnessSha256": "74125a9e24ff1feeb064e39fd629ebb10de4f5b3ba080f6ec77dde5a40f26b9a",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "repair-carries-reviewer-defects"
+  ],
+  "declaredFailedChecks": [
+    "repair-carries-reviewer-defects"
+  ],
+  "decisionRef": "pi-bookmark#66"
+}

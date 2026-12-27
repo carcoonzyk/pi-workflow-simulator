@@ -1,0 +1,225 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of pi-bookmark wiring construction workflow (map pi-bookmark#1, ticket #32: runtime wiring of attention ruler debt 32->0): work -> fresh review -> serial merge+close -> map intent review. Results describe happy-path dispatch shape (4 launches, barrier order, no model/timeoutMs)."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-145-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pi-bookmark-construction/targets/witness-work-brief-drops-recall-chain.js",
+    "sha256": "936a5a8b49606743664cc56c923129698b9b233fab2cbd066bd5cf1beac51674"
+  },
+  "args": {
+    "runTag": "pb-wiring-20261218",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pi-bookmark-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb3-32-work-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb3-32-work-r1",
+        "output": "GATE: exit 0\nEVIDENCE: production path ok\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb3-32-work-r1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb3-32-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb3-32-review-r1",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb3-32-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pb3-32-merge"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb3-32-merge",
+        "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb3-32-merge.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb3-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb3-map-review-r1",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb3-map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pb3-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb3-",
+        "expected": 4
+      }
+    },
+    {
+      "name": "work-task-has-key-terms",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb3-32-work-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#32",
+          "classifyRecall",
+          "emitSignal",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb3-32-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "before:pb3-32-work-r1->pb3-32-review-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb3-32-work-r1"
+        },
+        "later": {
+          "key": "pb3-32-review-r1"
+        }
+      }
+    },
+    {
+      "name": "before:pb3-32-review-r1->pb3-32-merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb3-32-review-r1"
+        },
+        "later": {
+          "key": "pb3-32-merge"
+        }
+      }
+    },
+    {
+      "name": "before:pb3-32-merge->pb3-map-review-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb3-32-merge"
+        },
+        "later": {
+          "key": "pb3-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "map-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/map/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "work-task-has-key-terms"
+    ]
+  },
+  "meta": {
+    "family": "pi-bookmark-construction",
+    "name": "witness-work-brief-drops-recall-chain",
+    "title": "Mutation witness: #32 work brief drops the recall classification chain"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pi-bookmark-construction/witness-work-brief-drops-recall-chain",
+        "report": "scenarios/catalog/pi-bookmark-construction/teeth/witness-work-brief-drops-recall-chain.json",
+        "failedChecks": [
+          "work-task-has-key-terms"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#32",
+    "comment": 14087
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-g1-fix-lag-loop",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-fix-lag-loop.scenario.json",
+  "witnessSha256": "3f4df3e29f5940feb914e594e12db57c049a36825ff1cfc40ef966c62d6f3bd2",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-reads-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-reads-ticket"
+  ],
+  "decisionRef": "pi-bookmark#85"
+}

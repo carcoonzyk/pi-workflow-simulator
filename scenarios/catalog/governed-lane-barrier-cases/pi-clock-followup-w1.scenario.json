@@ -1,0 +1,258 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "pi-clock-followup-w1",
+    "title": "pi-clock 第二轮：并行 lane 收 #23/#25/#26+#27 → 串行合流 → 地图意图审"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-clock#1 second-round pipeline (runTag pc-w1; draft simulation PASS 10/10 checks, 5 calls in pi-clock#1 comment 14159; lanes P/Q/R = pi-clock#23/#25/#26+#27 → merge M1 → map review). Target pi-clock-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-clock#1",
+    "comment": 14159
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/pi-clock-construct.js",
+    "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+  },
+  "args": {
+    "runTag": "pc-w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "P",
+        "wave": 1,
+        "ref": "pi-clock#23",
+        "cwd": "/mnt/tmp/lanes/pc-P",
+        "brief": "pi-clock#23 重构·收敛双读：inject 桥形状闸（src/anchor-hooks.ts:93 与 src/remind/inject.ts:35）与 config 读取（src/anchor-config.ts:23 与 src/remind/limits.ts:44）合成单一事实源。直读 onedev pi-clock#23。保 census 断言，行为零变更。完成后 npm run gate 全量门禁 + 生产路径可执行证据。独占 cwd /mnt/tmp/lanes/pc-P，勿 push、勿改主树。"
+      },
+      {
+        "key": "Q",
+        "wave": 1,
+        "ref": "pi-clock#25",
+        "cwd": "/mnt/tmp/lanes/pc-Q",
+        "brief": "pi-clock#25 改进·prune 判据①依赖宿主会话文件命名口径（<ts>_<sessionId>.jsonl）收敛为不依赖命名的判定或宿主接口。直读 pi-clock#25。保兜底与守卫。完成后 npm run gate 全量门禁 + 生产路径证据。独占 cwd /mnt/tmp/lanes/pc-Q，勿 push、勿改主树。"
+      },
+      {
+        "key": "R",
+        "wave": 1,
+        "ref": "pi-clock#26+#27",
+        "cwd": "/mnt/tmp/lanes/pc-R",
+        "brief": "pi-clock#26 与 pi-clock#27 两票同 lane 顺序做：先 #26（G3 红线补轮次轴 everyTurns 抬升断言），再 #27（按 #24 决议落地：到点无下限、节律有下限；docs 口径句逐字用 #24 resolution 那句；guard 加 in=5s 被接受断言；查 due 侧无 floor 检查并留 grep 证据）。直读 pi-clock#26/#27 与 #24 resolution。完成后 npm run gate 全量门禁 + 生产路径证据。独占 cwd /mnt/tmp/lanes/pc-R，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [
+      {
+        "key": "M1",
+        "wave": 1,
+        "brief": "串行合流 wave1：按 P → Q → R 顺序合并，每合并一次 npm run gate；不 push。"
+      }
+    ],
+    "review": {
+      "agent": "reviewer",
+      "brief": "整张子地图 pi-clock#1 意图偏离审查（第二轮收口）：逐票对账 Decisions so far 与 #23/#25/#26/#27 落点。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-P-pc-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-Q-pc-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-R-pc-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "merge-M1-w1-pc-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-pc-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-P-pc-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "work-Q-pc-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "work-R-pc-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "merge-M1-w1-pc-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-pc-w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-P-Q",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-P-pc-w1"
+        },
+        "later": {
+          "key": "work-Q-pc-w1"
+        }
+      }
+    },
+    {
+      "name": "before-Q-merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-Q-pc-w1"
+        },
+        "later": {
+          "key": "merge-M1-w1-pc-w1"
+        }
+      }
+    },
+    {
+      "name": "before-merge-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "merge-M1-w1-pc-w1"
+        },
+        "later": {
+          "key": "review-map-pc-w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-R-pc-w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-clock#26",
+          "pi-clock#27",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-pc-w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pi-clock-followup-w1",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/pi-clock-followup-w1.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

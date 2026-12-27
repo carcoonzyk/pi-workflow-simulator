@@ -1,0 +1,177 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "witness-pi-inject-65",
+    "title": "Witness: pi-inject-65"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for governed-lane-barrier-cases/pi-inject-65: single-point mutation of the pinned target script (lane task brief replaced by the lane key); expects exactly worker-task-reads-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-inject#65",
+    "comment": 14189
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-pi-inject-65.js",
+    "sha256": "e932c76e70388e168ee4ac132d83608f75cc3f09af739ed6cc247b41d089989f"
+  },
+  "args": {
+    "runTag": "inj65-w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-inject#65",
+        "cwd": "/mnt/tmp/lanes/inj-B",
+        "brief": "pi-inject#65 施工：wake 去闸。直读 onedev pi-inject#65 票面 Work 5 条（删 Config.wake.enabled 与 maxWakesPerMinute 两道暗闸；保留 wake 字段/wake 判定/G-idle 自记账/coalesce/能力探测/InjectOutcome）。落点：src/wake.ts、src/config.ts、相关 tests 与 docs；删「未启用/超限不响」断言改为四断言。完成后 npm run gate 全量门禁 + 生产路径证据，并写工单留痕评论。独占 cwd /mnt/tmp/lanes/inj-B，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-inject#65 意图偏离审查：核两道暗闸确已删净（Config 无 wake 段、无速率窗）、wake:true+idle+可渲染必按铃、coalesce/能力缺失/非 idle 不响仍在。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-inj65-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-inj65-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-inj65-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-inj65-w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-lane-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-inj65-w1"
+        },
+        "later": {
+          "key": "review-map-inj65-w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-inj65-w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-inject#65",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-inj65-w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "worker-task-reads-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pi-inject-65",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/witness-pi-inject-65.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

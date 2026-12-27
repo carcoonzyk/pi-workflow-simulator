@@ -1,0 +1,164 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "witness-pb65-due-clean-brief-dropped",
+    "title": "Witness: pi-bookmark#65 due-post loop: impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for round-loop-gating-cases/pb65-due-clean-pass: single-point mutation of the pinned target script (task-brief text); expects exactly impl-brief-pins-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#65",
+    "comment": 14274
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/witness-pb65-due-clean-brief-dropped.js",
+    "sha256": "b5ea5c1309bac48ff07b5a4cddecc685e1a14c8b2fb078f78b485cb5fd66755c"
+  },
+  "args": {
+    "runTag": "pb65",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-65",
+    "ticketRef": "pi-bookmark#65",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb65"
+      },
+      "return": {
+        "ok": true,
+        "output": "due post-rollover delivery implemented; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb65"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb65",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb65",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb65"
+        },
+        "later": {
+          "key": "review-pb65"
+        }
+      }
+    },
+    {
+      "name": "impl-brief-pins-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-pb65"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#65",
+          "DUE_BLOCK_TITLE",
+          "本轮已降级"
+        ]
+      }
+    },
+    {
+      "name": "review-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-pb65"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "dueList"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "impl-brief-pins-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb65-due-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/witness-pb65-due-clean-brief-dropped.json",
+        "failedChecks": [
+          "impl-brief-pins-ticket"
+        ]
+      }
+    ]
+  }
+}

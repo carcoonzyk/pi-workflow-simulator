@@ -1,0 +1,231 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "witness-pb78-initgate-clean-brief-dropped",
+    "title": "Witness: pi-bookmark#78 sub-ticket chain (#81,#80,#79): impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for round-loop-gating-cases/pb78-initgate-clean-pass: single-point mutation of the pinned target script (task-brief text); expects exactly impl-c-brief-pins-w5 to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#78",
+    "comment": 14315
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/witness-pb78-initgate-clean-brief-dropped.js",
+    "sha256": "b9c5e14db5b5ea0b36edf9a24c8cdc9138d28c9892095f66675705ac02403962"
+  },
+  "args": {
+    "runTag": "pb78",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-78",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-c-pb78"
+      },
+      "return": {
+        "ok": true,
+        "output": "LOOP_EXEMPT_TOOLS whitelist + docs clause; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-c-pb78"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    },
+    {
+      "when": {
+        "key": "impl-b-pb78"
+      },
+      "return": {
+        "ok": true,
+        "output": "validation examples + minimalExample; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-b-pb78"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    },
+    {
+      "when": {
+        "key": "impl-a-pb78"
+      },
+      "return": {
+        "ok": true,
+        "output": "init gate + shell v0 + markRulerStale; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-a-pb78"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-c-pb78",
+            "occurrence": 1
+          },
+          {
+            "key": "review-c-pb78",
+            "occurrence": 1
+          },
+          {
+            "key": "impl-b-pb78",
+            "occurrence": 1
+          },
+          {
+            "key": "review-b-pb78",
+            "occurrence": 1
+          },
+          {
+            "key": "impl-a-pb78",
+            "occurrence": 1
+          },
+          {
+            "key": "review-a-pb78",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-c-before-review-c",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-c-pb78"
+        },
+        "later": {
+          "key": "review-c-pb78"
+        }
+      }
+    },
+    {
+      "name": "impl-c-brief-pins-w5",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-c-pb78"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#81",
+          "LOOP_EXEMPT_TOOLS",
+          "browser_wait_for_load",
+          "pi-bookmark#78"
+        ]
+      }
+    },
+    {
+      "name": "review-c-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-c-pb78"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "LOOP_EXEMPT_TOOLS"
+        ]
+      }
+    },
+    {
+      "name": "impl-a-brief-pins-w1-w3",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-a-pb78"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#79",
+          "uninitialized",
+          "markRulerStale"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "impl-c-brief-pins-w5"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb78-initgate-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/witness-pb78-initgate-clean-brief-dropped.json",
+        "failedChecks": [
+          "impl-c-brief-pins-w5"
+        ]
+      }
+    ]
+  }
+}
