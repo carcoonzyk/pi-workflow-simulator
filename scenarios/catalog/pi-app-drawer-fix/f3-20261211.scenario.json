@@ -1,0 +1,165 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-app-drawer 子地图 #35 W35FIX3 wave dispatch (pi-app-drawer#58) against the unmodified carrier. Expectation table is evidence about dispatch shape only (1 worker + 1 fresh reviewer per lane, zero model/timeoutMs, PASS routing), not an incident reproduction and not a verdict on delivery quality."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pad35"
+  },
+  "target": {
+    "path": "scenarios/catalog/pi-app-drawer-fix/targets/pi-app-drawer-carrier.js",
+    "sha256": "f83fec0d9c27819d139608a9e777b1ee87dcd757b684f10b8562d6ab1528e4be"
+  },
+  "args": {
+    "runTag": "w35fix3",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/PLUIN/pi-app-drawer",
+      "evidenceRoot": "/mnt/tmp/pad35/evidence",
+      "retries": 1,
+      "reviewRounds": 2,
+      "subMapRef": "pi-app-drawer#35",
+      "authorityLines": [
+        "pi-app-drawer#54（裁决 Q2：门要关 —— 违规 App 拒上架而非整站崩；notify + 载荷 rejectedApps；PI_APP_DRAWER_SCENT=warn 降级；CI/gate 恒 strict；存量 5 条走 #42 白名单）",
+        "pi-app-drawer#45（四规则判据 + 5C 只拦新增/改动）",
+        "pi-app-drawer#42（存量 5 条：lens / onedev / system-base / wayfinder / handoff）",
+        "pi-app-drawer#35 Notes（快照边界：唯一裂缝 = loadDrawerConfig 只在 init 读一次 ⇒ 载荷带 sha 比对）"
+      ]
+    },
+    "lanes": [
+      {
+        "key": "pad35-58",
+        "ref": "pi-app-drawer#58",
+        "cwd": "/mnt/tmp/lanes/pad35-58",
+        "gate": "ts",
+        "filesTouch": [
+          "src/index.ts",
+          "src/config/loader.ts",
+          "src/observe.ts",
+          "src/tool/app-drawer.ts",
+          "docs/agents/app-drawer.md",
+          "test/lint-incremental.test.ts",
+          "test/observe.test.ts"
+        ],
+        "reviewChecks": [
+          "轨道 B 实测：删掉阻断消费点 ⇒ 新增不合规 App 仍被注册，测试必须红并点名该 App id（不接受「日志里有报错」式断言）",
+          "不崩整站：违规 App 被拒上架后，同一目录里合规 App 仍正常上架（正向断言）",
+          "载荷 rejectedApps 恒带名字 + 原因；合规 App 一个都不出现（反向断言）",
+          "PI_APP_DRAWER_SCENT=warn 同输入两态：strict 拒 / warn 只警告，其余行为一致",
+          "存量白名单存在性守卫：白名单条目必须真存在且确实不合规（防白名单腐烂成免死牌）",
+          "staleConfig 监视面 = 读盘面：pi-app-drawer.d/*.json 片段改动置 true；PI_APP_DRAWER_CONFIG 覆盖路径场景有覆盖",
+          "docs/agents/app-drawer.md §4 口径与实现一致（只 sha 判定就写 sha，未用的 mtime 删掉）"
+        ],
+        "tdd": true,
+        "workerBriefExtra": [
+          "本票只做「接线 + 可见性 + 监视面」，禁改四规则判据本体（src/scent.ts 是 #52 的唯一事实源）。",
+          "白名单放配置/loader 侧并带存在性校验，禁写成代码里的 if (id === \"lens\") 式硬编码。",
+          "src/observe.ts 与 #57 写集重叠但已串行（本票 blocked by #57）：开工前先 rebase 到 #57 合流后的 main。",
+          "src/tool/app-drawer.ts 与 #55 写集重叠但已串行（#55 在 F1 合流）：同上，先 rebase。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-pad35-58-w35fix3-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-58-work",
+        "output": "## 门禁\nnpm run gate / ts_extension verify → 全绿\n\nGATE: PASS\nTREE: 3afe928a84a46898b75438cf8924add928a471ef\nWRITESET: src/index.ts src/config/loader.ts src/observe.ts src/tool/app-drawer.ts docs/agents/app-drawer.md test/lint-incremental.test.ts test/observe.test.ts\nRED: AssertionError: pi-app-drawer#58 目标机制缺失断言失败（点名本票机制）\nGREEN: 还原后同一断言转绿（passed）",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-58/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pad35-58-w35fix3-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-58-review",
+        "output": "复核完成：tree 重算一致、diff ⊆ 写集、Done when 逐条对齐。",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-58/reports/review-round-0.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "evidence": "tree 重算一致；GATE 尾部自洽；无跳过",
+          "writeset": "diff ⊆ {src/index.ts, src/config/loader.ts, src/observe.ts, src/tool/app-drawer.ts, docs/agents/app-drawer.md, test/lint-incremental.test.ts, test/observe.test.ts}",
+          "intent": "票面 Done when 逐条通过",
+          "findings": []
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "one-worker-pad35-58",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "work-pad35-58",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-review-pad35-58",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-pad35-58",
+        "expected": 1
+      }
+    },
+    {
+      "name": "no-dispatch-carries-model-or-timeout",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "lane-pad35-58-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "pi-app-drawer-fix",
+    "name": "f3-20261211",
+    "title": "修复波 F3：#58 词面门禁落到生产与配置监视面"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pi-app-drawer-fix/witness-f3-model-param",
+        "report": "scenarios/catalog/pi-app-drawer-fix/teeth/f3-20261211.json",
+        "failedChecks": [
+          "no-dispatch-carries-model-or-timeout"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-app-drawer#35",
+    "comment": 13436
+  }
+}
