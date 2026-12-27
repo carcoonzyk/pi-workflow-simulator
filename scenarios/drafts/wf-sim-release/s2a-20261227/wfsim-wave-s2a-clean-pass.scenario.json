@@ -1,0 +1,125 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-wave-s2a-clean-pass",
+    "title": "S2a solidify template wave (#133): single lane worker→reviewer clean pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the S2a solidify template wave (pws-wave.js ba0ce0b6) for map #119."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-wave.js",
+    "sha256": "ba0ce0b6bd3eb5482d8cffdf47abe1d8ea74e64733d4395d7a5c26e147a991ad"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-sol-s2a",
+    "wave": "S2a",
+    "parallel": true,
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "reviewRounds": 2,
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#133",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/133",
+        "cwd": "/mnt/tmp/lanes/wfsim-solidify-133",
+        "branch": "lane/wfsim-solidify-133",
+        "scope": [
+          "scenarios/**"
+        ],
+        "gateCmds": [
+          "npm run catalog:index && npm run catalog:check",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-solidify-133 --ref lane/wfsim-solidify-133 --label solidify-133 --ticket 133"
+        ],
+        "reviewChecks": [
+          "凭证验伪：catalog:check rc、branch-gate JSON 四 job 绿",
+          "偏离：只动 scenarios/**",
+          "意图对齐：票 133 固化 Done when"
+        ],
+        "briefExtra": [
+          "波 2 样板：固化 #133（smoke5bugs 1 份）。重门禁不本机跑；提交后跑 branch-gate helper（推 wfsim/solidify-133 分支 + PR，等 Actions 四 job 绿）。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-sol-s2a-T1-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\n#133 固化完成；branch-gate 四 job 绿。\nCONTRADICTION: no",
+        "runId": "sim-s2a-work"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2a-T1-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2a/T1/reports/review-round-0.md",
+        "runId": "sim-s2a-rev"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "one-lane",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "lane-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-sol-s2a-T1-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "no-extra-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-sol-s2a-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
