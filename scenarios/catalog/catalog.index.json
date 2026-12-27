@@ -357,6 +357,138 @@
       "case": "witness-r73-worker-agent"
     },
     {
+      "reference": "pb100-construction/wave-111-resume-v1",
+      "path": "scenarios/catalog/pb100-construction/wave-111-resume-v1.scenario.json",
+      "sha256": "80d9dd91033d95489fdc4d7f441d08016e4ebbf5738a633e452e00bc1c790015",
+      "case": "wave-111-resume-v1"
+    },
+    {
+      "reference": "pb100-construction/wave-111-v1",
+      "path": "scenarios/catalog/pb100-construction/wave-111-v1.scenario.json",
+      "sha256": "7c1c1810c1bac940d97805e01fd6c46895db3d87666d109e572ea3d91a639f46",
+      "case": "wave-111-v1"
+    },
+    {
+      "reference": "pb100-construction/wave-112-v1",
+      "path": "scenarios/catalog/pb100-construction/wave-112-v1.scenario.json",
+      "sha256": "a34dfa22110a509b3447e5e8804e747f67a8e1db96ca295d865f699b534bb05d",
+      "case": "wave-112-v1"
+    },
+    {
+      "reference": "pb100-construction/wave-113-v1",
+      "path": "scenarios/catalog/pb100-construction/wave-113-v1.scenario.json",
+      "sha256": "f53c07f1e9d8efb18eb6f3c3fdd1e6e912f2b0225f16f062ea05ba67a528f147",
+      "case": "wave-113-v1"
+    },
+    {
+      "reference": "pb100-construction/wave-114-89-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-114-89-v2.scenario.json",
+      "sha256": "09fbd9159fc99fdd9ee788cc20efd7becb14a4c0c48b0ff1e4990ce75aa97498",
+      "case": "wave-114-89-v2"
+    },
+    {
+      "reference": "pb100-construction/wave-89-static-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-89-static-v2.scenario.json",
+      "sha256": "b1623eb7565eac859c772e9baaa2d459a0d06160b00981b86151350115acffa8",
+      "case": "wave-89-static-v2"
+    },
+    {
+      "reference": "pb100-construction/wave-89-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-89-v2.scenario.json",
+      "sha256": "d57d5c49e57297817a39c4a1aae67a0bd81e618e2379ccb343ac021e055087f0",
+      "case": "wave-89-v2"
+    },
+    {
+      "reference": "pb100-construction/wave-map-audit-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-map-audit-v2.scenario.json",
+      "sha256": "7bba43cbb29b6c99ecc40b393c24fc5bf42f5bdab8ebcaf35d0a2ecd109a8b20",
+      "case": "wave-map-audit-v2"
+    },
+    {
+      "reference": "pb100-construction/wave-queue-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-queue-v2.scenario.json",
+      "sha256": "63a64c6e1fdc4cfe2f03f8a6058cbd2cae8826aaa45496e756474b9cf76a2c4a",
+      "case": "wave-queue-v2"
+    },
+    {
+      "reference": "pb100-construction/wave-recovery-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-recovery-v2.scenario.json",
+      "sha256": "c13bb0b0b95b6d62fc9112555c7237a688868c394825e556f3d56494de2843af",
+      "case": "wave-recovery-v2"
+    },
+    {
+      "reference": "pb100-construction/wave-review-verdict-v2",
+      "path": "scenarios/catalog/pb100-construction/wave-review-verdict-v2.scenario.json",
+      "sha256": "1f902e45379f9869375e550e0926e9b3fa8bd3d43b079a8375eb6f403418f56a",
+      "case": "wave-review-verdict-v2"
+    },
+    {
+      "reference": "pb100-construction/witness-base-propagation-dropped",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-base-propagation-dropped.scenario.json",
+      "sha256": "c2b03132f7d05dfbf35bee536dd8e02f5c0d8f1b11b6daf1afc97a375255b839",
+      "case": "witness-base-propagation-dropped"
+    },
+    {
+      "reference": "pb100-construction/witness-brief-extra-dropped",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-brief-extra-dropped.scenario.json",
+      "sha256": "b9895db115250ff44ce5c8946a43c76e39bbf0e20cdac0c767476f65c82168c9",
+      "case": "witness-brief-extra-dropped"
+    },
+    {
+      "reference": "pb100-construction/witness-next-ticket-marker-broken",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-next-ticket-marker-broken.scenario.json",
+      "sha256": "479db4b59f4f71508881384cebe2254affd3b05c694521f85aac63eb5a6569dc",
+      "case": "witness-next-ticket-marker-broken"
+    },
+    {
+      "reference": "pb100-construction/witness-recovery-brief-drops-contract",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-recovery-brief-drops-contract.scenario.json",
+      "sha256": "157099cdbd1fa4221f87dfdc1a5572548c82230d94cb884ac59199ca6a5e0371",
+      "case": "witness-recovery-brief-drops-contract"
+    },
+    {
+      "reference": "pb100-construction/witness-repair-brief-drops-findings",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-repair-brief-drops-findings.scenario.json",
+      "sha256": "3db61c75294aebd05793cfe990f8b4f8b0644b7becace11f589ea0d27119895d",
+      "case": "witness-repair-brief-drops-findings"
+    },
+    {
+      "reference": "pb100-construction/witness-resume-brief-drops-no-gate",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-resume-brief-drops-no-gate.scenario.json",
+      "sha256": "cc8e77015fbf35af4db9d7e907661974af4f59e5ed5d1b431a78511541b2a384",
+      "case": "witness-resume-brief-drops-no-gate"
+    },
+    {
+      "reference": "pb100-construction/witness-review-terminal-handoff-broken",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-review-terminal-handoff-broken.scenario.json",
+      "sha256": "1002ae12d146021123f575a665b66b0905bed19e70b61bec45de7697c88d7a28",
+      "case": "witness-review-terminal-handoff-broken"
+    },
+    {
+      "reference": "pb100-construction/witness-reviewer-brief-drops-verification",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-reviewer-brief-drops-verification.scenario.json",
+      "sha256": "820efba5f746c94158a9a849c1a1dd66100095c2766eb839fb9f82721ecfcc59",
+      "case": "witness-reviewer-brief-drops-verification"
+    },
+    {
+      "reference": "pb100-construction/witness-verdict-fallback-dropped",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-verdict-fallback-dropped.scenario.json",
+      "sha256": "433d2791cc3e78fdd4523e6ca66e81b6158392fecfe9ade0d373cd96ae15eac8",
+      "case": "witness-verdict-fallback-dropped"
+    },
+    {
+      "reference": "pb100-construction/witness-worker-brief-allows-subagents",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-worker-brief-allows-subagents.scenario.json",
+      "sha256": "eb0a8442d9f1eaaade448a0381ecb319bde02853a60b23f9ebae2890d0a9bf1a",
+      "case": "witness-worker-brief-allows-subagents"
+    },
+    {
+      "reference": "pb100-construction/witness-worker-brief-drops-production-evidence",
+      "path": "scenarios/catalog/pb100-construction/witnesses/witness-worker-brief-drops-production-evidence.scenario.json",
+      "sha256": "3852f067d447d5a85c0b543870baed89cbce58cb606166423efa4eabfe012161",
+      "case": "witness-worker-brief-drops-production-evidence"
+    },
+    {
       "reference": "pb100-map-audit/final-static-v1",
       "path": "scenarios/catalog/pb100-map-audit/final-static-v1.scenario.json",
       "sha256": "ba786d7a4e4ebf7ead84c7a733a3564b0eb028580c4a4c5dbdc7b1f349041f7f",
