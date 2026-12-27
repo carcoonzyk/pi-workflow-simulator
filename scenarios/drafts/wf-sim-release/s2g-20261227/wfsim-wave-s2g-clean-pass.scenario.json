@@ -1,0 +1,125 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-wave-s2g-clean-pass",
+    "title": "S2g solidify wave (#151 governed-lane-barrier): single lane worker→reviewer clean pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the S2g solidify wave (pws-wave.js ba0ce0b6) for map #119."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-wave.js",
+    "sha256": "ba0ce0b6bd3eb5482d8cffdf47abe1d8ea74e64733d4395d7a5c26e147a991ad"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-sol-s2g",
+    "wave": "S2g",
+    "parallel": true,
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "reviewRounds": 2,
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#151",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/151",
+        "cwd": "/mnt/tmp/lanes/wfsim-solidify-151",
+        "branch": "lane/wfsim-solidify-151",
+        "scope": [
+          "scenarios/**"
+        ],
+        "gateCmds": [
+          "npm run catalog:index && npm run catalog:check",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-solidify-151 --ref lane/wfsim-solidify-151 --label solidify-151 --ticket 151"
+        ],
+        "reviewChecks": [
+          "凭证验伪：catalog:check rc、branch-gate JSON 四 job 绿、triage 表",
+          "偏离：只动 scenarios/**（原 governed-lane-barrier 与 census 测试不得改）",
+          "意图对齐：票 151 固化 + #127 triage + 超管裁决 B"
+        ],
+        "briefExtra": [
+          "按 #150 同款超管裁决 B：新条目进新族 scenarios/catalog/governed-lane-barrier-cases/（meta.family 改新族名），原 governed-lane-barrier 目录、r9-r13-pack-census/migration-census 测试、docs/incidents/entries/carriers.ts 一律不改；28 份草稿散在 scenarios/drafts 根目录（meta.family=governed-lane-barrier），catalog 已有同名族 24 份（aether-* 等，名字不重叠）；先逐份 triage 再固化 KEEP 者；参考 #150 大批量样板。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-sol-s2g-T1-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\n#151 governed-lane-barrier 固化完成。\nCONTRADICTION: no",
+        "runId": "sim-s2g-work"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2g-T1-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2g/T1/reports/review-round-0.md",
+        "runId": "sim-s2g-rev"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "one-lane",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "lane-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-sol-s2g-T1-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "no-extra-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-sol-s2g-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
