@@ -243,6 +243,18 @@
       "case": "witness-truncation-burns-round"
     },
     {
+      "reference": "inj-map-70/inj-70-map",
+      "path": "scenarios/catalog/inj-map-70/inj-70-map.scenario.json",
+      "sha256": "8c1186dad6ae237f8dae30cf54a3df17e8b6e9a6590e5df2d13e09e75112dbe5",
+      "case": "inj-70-map"
+    },
+    {
+      "reference": "inj-map-70/witness-inj-70-skip-audit",
+      "path": "scenarios/catalog/inj-map-70/witnesses/witness-inj-70-skip-audit.scenario.json",
+      "sha256": "afd80bbbacf6603c4887d1f570fd50f52ff297c1f5705c81991d6395d4975d01",
+      "case": "witness-inj-70-skip-audit"
+    },
+    {
       "reference": "interrupted-run-ledger/interrupt-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
       "sha256": "05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15",
@@ -283,6 +295,18 @@
       "path": "scenarios/catalog/interrupted-run-ledger/witnesses/witness-timeout-missing-ledger.scenario.json",
       "sha256": "83fc0fb4525ec168ad3128278ec6be58900a8f86bc25ab4d63953b994ad7c6ef",
       "case": "witness-timeout-missing-ledger"
+    },
+    {
+      "reference": "pi-app-drawer-64/w1-20261212",
+      "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
+      "sha256": "b3b55b143d8f2c5445d7ff17d2033f6b9d6cc01a11968cd9adc99d2a4338cc28",
+      "case": "w1-20261212"
+    },
+    {
+      "reference": "pi-app-drawer-64/witness-w1-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-64/witnesses/witness-w1-model-param.scenario.json",
+      "sha256": "9a8a2f0fe71f75144e9fb8fbecedf2d1d43d6a7c1ebaa34c93b1d42eb8b146fd",
+      "case": "witness-w1-model-param"
     },
     {
       "reference": "retry-context-continuity/parallel-chains-r1-defect",
