@@ -369,6 +369,18 @@
       "case": "witness-body-identity-dropped"
     },
     {
+      "reference": "pb100-research/parallel-research-v4",
+      "path": "scenarios/catalog/pb100-research/parallel-research-v4.scenario.json",
+      "sha256": "4806a43198b817c1b30f8d90a0cb488790557f2bd5c6b90cc1406265466198c8",
+      "case": "parallel-research-v4"
+    },
+    {
+      "reference": "pb100-research/witness-status-marker-key-dropped",
+      "path": "scenarios/catalog/pb100-research/witnesses/witness-status-marker-key-dropped.scenario.json",
+      "sha256": "25d1370180931c73b96005f89f438e4e54a7e3ee99bc6e0de456ea11b82d6658",
+      "case": "witness-status-marker-key-dropped"
+    },
+    {
       "reference": "pi-app-drawer-64/w1-20261212",
       "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
       "sha256": "317f64066be4d7890e966f35bec934129d53eef990ac6b5147023b219a9e0bea",
