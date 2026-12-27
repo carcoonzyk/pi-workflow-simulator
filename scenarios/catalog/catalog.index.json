@@ -285,6 +285,18 @@
       "case": "witness-timeout-missing-ledger"
     },
     {
+      "reference": "pi-app-drawer-64/w1-20261212",
+      "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
+      "sha256": "b3b55b143d8f2c5445d7ff17d2033f6b9d6cc01a11968cd9adc99d2a4338cc28",
+      "case": "w1-20261212"
+    },
+    {
+      "reference": "pi-app-drawer-64/witness-w1-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-64/witnesses/witness-w1-model-param.scenario.json",
+      "sha256": "9a8a2f0fe71f75144e9fb8fbecedf2d1d43d6a7c1ebaa34c93b1d42eb8b146fd",
+      "case": "witness-w1-model-param"
+    },
+    {
       "reference": "retry-context-continuity/parallel-chains-r1-defect",
       "path": "scenarios/catalog/retry-context-continuity/parallel-chains-r1-defect.scenario.json",
       "sha256": "d2f08fc360302e26a8819c11925a28904ac15198f735294784ed6e3e51775c71",
