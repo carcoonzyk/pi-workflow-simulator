@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-worker-brief-drops-production-evidence",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-worker-brief-drops-production-evidence.scenario.json",
+  "witnessSha256": "3852f067d447d5a85c0b543870baed89cbce58cb606166423efa4eabfe012161",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-direct-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-direct-ticket"
+  ],
+  "decisionRef": "pi-bookmark#113"
+}

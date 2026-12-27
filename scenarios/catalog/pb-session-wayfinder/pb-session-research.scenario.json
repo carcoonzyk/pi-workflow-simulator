@@ -1,0 +1,315 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "pb-session-wayfinder",
+    "name": "pb-session-research",
+    "title": "pi-bookmark 会话特性适配 research 五票并行研究（debugger × 5，只读）"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb-session-wayfinder/targets/wayfinder-pb-session-research.js",
+    "sha256": "39e76ae333ca308e60a405ecd408594c6b9ee163fcbb2f598dd5ef2ebed34713"
+  },
+  "args": {
+    "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+    "evidenceDir": "/mnt/tmp/wayfinder-pb70",
+    "tickets": [
+      {
+        "key": "r71",
+        "ref": "infra#71",
+        "title": "session_start/shutdown reason 矩阵（startup/reload/new/resume/fork/quit）与 pi-bookmark 钩子覆盖",
+        "question": "pi 的 session_start（startup/reload/new/resume/fork）与 session_shutdown（quit/reload/new/resume/fork）逐 reason 在 pi-bookmark 中的处理与缺口（hooks.ts:243 / session-entry.ts:180 / turn-receipts.ts:100）",
+        "report": "/mnt/tmp/wayfinder-pb70/infra-71.md"
+      },
+      {
+        "key": "r72",
+        "ref": "infra#72",
+        "title": "/tree 与 session_tree / session_before_tree：分支失效与 seen 版本判据",
+        "question": "/tree 回退或切换分支时事件语义与 pi-bookmark 的覆盖度（branch-invalidate.ts 的 entryId 核对、session-hooks.ts:158 的 tree_rollback 与 seen、producer 对账重投）",
+        "report": "/mnt/tmp/wayfinder-pb70/infra-72.md"
+      },
+      {
+        "key": "r73",
+        "ref": "infra#73",
+        "title": "/fork 与 /clone：session_before_fork、空本判断与副本继承",
+        "question": "/fork 与 /clone 触发的事件、session 文件派生方式与 pi-bookmark session-entry.ts:177 的处理口径（空本判断、records/edges/scopes/生命周期事件复制、receipt sid8 归属）",
+        "report": "/mnt/tmp/wayfinder-pb70/infra-73.md"
+      },
+      {
+        "key": "r74",
+        "ref": "infra#74",
+        "title": "/reload 与进程重启/崩溃恢复：持久化状态恢复口径",
+        "question": "进程重启或崩溃恢复后 pi-bookmark 的跨进程存活状态（seen、在途注入、probe pending/冷却、handoff_pending、未销写义务、修复闸失败计数、tier/segment、context_edit 清空效果）与缺口",
+        "report": "/mnt/tmp/wayfinder-pb70/infra-74.md"
+      },
+      {
+        "key": "r75",
+        "ref": "infra#75",
+        "title": "会话 JSONL 树与 SessionManager：sessionId/leafId/branch 语义及 receipt sid8 指针碰撞",
+        "question": "会话 JSONL 树（entry id/parentId、moveTo、getBranch）到 pi-bookmark sessionId 与 receipt sid8 的映射、/fork /clone /tree 后的稳定性与 SQLite 串本子/孤儿风险",
+        "report": "/mnt/tmp/wayfinder-pb70/infra-75.md"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "r71"
+      },
+      "return": {
+        "ok": true,
+        "output": "…研究结论…\n=== RESEARCH FINDINGS ===\nTICKET: infra#71\nSTATUS: DONE\nGAPS: 2\nREPORT: /mnt/tmp/wayfinder-pb70/infra-71.md\n=== END RESEARCH FINDINGS ==="
+      }
+    },
+    {
+      "when": {
+        "key": "r72"
+      },
+      "return": {
+        "ok": true,
+        "output": "…研究结论…\n=== RESEARCH FINDINGS ===\nTICKET: infra#72\nSTATUS: DONE\nGAPS: 2\nREPORT: /mnt/tmp/wayfinder-pb70/infra-72.md\n=== END RESEARCH FINDINGS ==="
+      }
+    },
+    {
+      "when": {
+        "key": "r73"
+      },
+      "return": {
+        "ok": true,
+        "output": "…研究结论…\n=== RESEARCH FINDINGS ===\nTICKET: infra#73\nSTATUS: DONE\nGAPS: 2\nREPORT: /mnt/tmp/wayfinder-pb70/infra-73.md\n=== END RESEARCH FINDINGS ==="
+      }
+    },
+    {
+      "when": {
+        "key": "r74"
+      },
+      "return": {
+        "ok": true,
+        "output": "…研究结论…\n=== RESEARCH FINDINGS ===\nTICKET: infra#74\nSTATUS: DONE\nGAPS: 2\nREPORT: /mnt/tmp/wayfinder-pb70/infra-74.md\n=== END RESEARCH FINDINGS ==="
+      }
+    },
+    {
+      "when": {
+        "key": "r75"
+      },
+      "return": {
+        "ok": true,
+        "output": "…研究结论…\n=== RESEARCH FINDINGS ===\nTICKET: infra#75\nSTATUS: DONE\nGAPS: 2\nREPORT: /mnt/tmp/wayfinder-pb70/infra-75.md\n=== END RESEARCH FINDINGS ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "five-tickets-parallel-in-order",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "r71",
+            "occurrence": 1
+          },
+          {
+            "key": "r72",
+            "occurrence": 1
+          },
+          {
+            "key": "r73",
+            "occurrence": 1
+          },
+          {
+            "key": "r74",
+            "occurrence": 1
+          },
+          {
+            "key": "r75",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "launch-count-five",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "r7",
+        "expected": 5
+      }
+    },
+    {
+      "name": "all-readers-debugger",
+      "predicate": "launch.declarations@1",
+      "with": {
+        "participants": [
+          {
+            "key": "r71",
+            "role": "reader",
+            "agent": "debugger",
+            "writes": []
+          },
+          {
+            "key": "r72",
+            "role": "reader",
+            "agent": "debugger",
+            "writes": []
+          },
+          {
+            "key": "r73",
+            "role": "reader",
+            "agent": "debugger",
+            "writes": []
+          },
+          {
+            "key": "r74",
+            "role": "reader",
+            "agent": "debugger",
+            "writes": []
+          },
+          {
+            "key": "r75",
+            "role": "reader",
+            "agent": "debugger",
+            "writes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "brief-r71-names-ticket-repo-report",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "r71",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "infra#71",
+          "session_start/shutdown reason 矩阵（startup/reload/new/resume/fork/quit）与 pi-bookmark 钩子覆盖",
+          "pi 的 session_start（startup/reload/new/resume/fork）与 session_shutdown（quit/reload/new/resume/fork）逐 reason 在 pi-bookmark 中的处理与缺口（hooks.ts:243 / session-entry.ts:180 / turn-receipts.ts:100）",
+          "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+          "/mnt/tmp/wayfinder-pb70/infra-71.md",
+          "只读"
+        ]
+      }
+    },
+    {
+      "name": "brief-r72-names-ticket-repo-report",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "r72",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "infra#72",
+          "/tree 与 session_tree / session_before_tree：分支失效与 seen 版本判据",
+          "/tree 回退或切换分支时事件语义与 pi-bookmark 的覆盖度（branch-invalidate.ts 的 entryId 核对、session-hooks.ts:158 的 tree_rollback 与 seen、producer 对账重投）",
+          "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+          "/mnt/tmp/wayfinder-pb70/infra-72.md",
+          "只读"
+        ]
+      }
+    },
+    {
+      "name": "brief-r73-names-ticket-repo-report",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "r73",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "infra#73",
+          "/fork 与 /clone：session_before_fork、空本判断与副本继承",
+          "/fork 与 /clone 触发的事件、session 文件派生方式与 pi-bookmark session-entry.ts:177 的处理口径（空本判断、records/edges/scopes/生命周期事件复制、receipt sid8 归属）",
+          "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+          "/mnt/tmp/wayfinder-pb70/infra-73.md",
+          "只读"
+        ]
+      }
+    },
+    {
+      "name": "brief-r74-names-ticket-repo-report",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "r74",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "infra#74",
+          "/reload 与进程重启/崩溃恢复：持久化状态恢复口径",
+          "进程重启或崩溃恢复后 pi-bookmark 的跨进程存活状态（seen、在途注入、probe pending/冷却、handoff_pending、未销写义务、修复闸失败计数、tier/segment、context_edit 清空效果）与缺口",
+          "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+          "/mnt/tmp/wayfinder-pb70/infra-74.md",
+          "只读"
+        ]
+      }
+    },
+    {
+      "name": "brief-r75-names-ticket-repo-report",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "r75",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "infra#75",
+          "会话 JSONL 树与 SessionManager：sessionId/leafId/branch 语义及 receipt sid8 指针碰撞",
+          "会话 JSONL 树（entry id/parentId、moveTo、getBranch）到 pi-bookmark sessionId 与 receipt sid8 的映射、/fork /clone /tree 后的稳定性与 SQLite 串本子/孤儿风险",
+          "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+          "/mnt/tmp/wayfinder-pb70/infra-75.md",
+          "只读"
+        ]
+      }
+    },
+    {
+      "name": "workflow-reports-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "workflow-ticket-count",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ticketCount",
+        "op": "equals",
+        "expected": 5
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-142-cwd"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark session-feature wayfinder research fan-out under map infra#70 (infra#70 comment 14393 records validate=valid and simulate=PASS for this draft; real workflow run 76190719-de40-4bff-8db1-b411138bc551; research tickets infra#71..infra#75 all Closed with resolutions 14394..14398): 5 x debugger read-only researchers fanned out in parallel with ticket/repo/report briefs, then a summary returning ok=true and ticketCount=5. Expectation table is evidence about dispatch shape and recorded results only - not a verdict on research quality."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb-session-wayfinder/witness-r73-worker-agent",
+        "report": "scenarios/catalog/pb-session-wayfinder/teeth/pb-session-research.json",
+        "failedChecks": [
+          "all-readers-debugger"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "infra#70",
+    "comment": 14393
+  }
+}

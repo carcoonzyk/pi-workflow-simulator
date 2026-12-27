@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-next-ticket-marker-broken",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-next-ticket-marker-broken.scenario.json",
+  "witnessSha256": "479db4b59f4f71508881384cebe2254affd3b05c694521f85aac63eb5a6569dc",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "review-terminal-handoff"
+  ],
+  "declaredFailedChecks": [
+    "review-terminal-handoff"
+  ],
+  "decisionRef": "pi-bookmark#89"
+}

@@ -1,0 +1,14 @@
+{
+  "reference": "round-loop-gating-cases/witness-inj-docs-repair-defects-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-inj-docs-repair-defects-dropped.scenario.json",
+  "witnessSha256": "773f3cc5b0f47c2463cba7e19b4715672a7450daf7de46839482c533ac86e0c4",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "repair-carries-reviewer-defects"
+  ],
+  "declaredFailedChecks": [
+    "repair-carries-reviewer-defects"
+  ],
+  "decisionRef": "pi-inject#68"
+}

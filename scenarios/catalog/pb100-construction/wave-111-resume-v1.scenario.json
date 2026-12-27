@@ -1,0 +1,186 @@
+{
+  "contractVersion": 2,
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-149-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb100-construction/targets/pb100-construction.js",
+    "sha256": "13aaffafb37b2fc4c14e31e1a0e3091cf84e39f0a12cab9f213320ff973eb162"
+  },
+  "args": {
+    "startPass": 2,
+    "maxReviewPasses": 1,
+    "tickets": [
+      {
+        "number": 111,
+        "ref": "pi-bookmark#111",
+        "cwd": "/mnt/tmp/lanes/pb100-111",
+        "branch": "lane/pb-mech-111",
+        "baseRevision": "e96b8c3f179837f7389f191400e992076e2b8d9b",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-111/111",
+        "resumeRunId": "88b01f0c-dd87-43d7-b415-be4159ec224f"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb100-111-worker-2"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-111-worker-2",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-111/111/worker-r2-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#111\nBRANCH: lane/pb-mech-111\nCOMMIT: becbe657a7258b9414ec423280de25bd8c08a297\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-111/111/worker-r2.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-111/111\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: output contract restored"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-111-review-2"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-111-review-2",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-111/111/review-r2-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#111\nCOMMIT: becbe657a7258b9414ec423280de25bd8c08a297\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-111/111/review-r2.md\nFINDINGS: evidence and intent aligned"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "resume-review-count",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb100-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "aggregate-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "worker-done",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/workerStatus",
+        "op": "equals",
+        "expected": "done"
+      }
+    },
+    {
+      "name": "review-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/reviewStatus",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "gate-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/gateStatus",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "production-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/productionStatus",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "resume-no-rework",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-111-worker-2"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#111",
+          "不修改源码",
+          "不重跑全量门禁",
+          "worker-r1.md",
+          "WORKER_STATUS"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-bounded",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-111-review-2"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#111",
+          "直读工单",
+          "凭证验伪",
+          "不重跑 npm run gate",
+          "不修改任何源码"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-111-resume-v1",
+    "title": "恢复 #111 Worker 输出契约后进入独立验伪"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#111 resume path using pb100-construction.js (authoring sha 13aaffafb37b…; real Run a5cb1cc8-ed46-46f2-b7d7-15b06b63a8b3 after worker 1190b50f-084d-4107-8900-053bf3184c55 ended with output contract missing, comment 14550; independent review PASS and merge becbe657 in comment 14551). args startPass=2 over one ticket; the results table records the resumed worker and reviewer PASS outputs; the expectation table is evidence about two dispatch keys, resume task contract text, reviewer boundedness and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#111",
+    "comment": 14551
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb100-construction/witness-resume-brief-drops-no-gate",
+        "report": "scenarios/catalog/pb100-construction/teeth/wave-111-resume-v1.json",
+        "failedChecks": [
+          "resume-no-rework"
+        ]
+      }
+    ]
+  }
+}

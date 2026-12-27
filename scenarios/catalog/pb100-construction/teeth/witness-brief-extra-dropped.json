@@ -1,0 +1,16 @@
+{
+  "reference": "pb100-construction/witness-brief-extra-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-brief-extra-dropped.scenario.json",
+  "witnessSha256": "b9895db115250ff44ce5c8946a43c76e39bbf0e20cdac0c767476f65c82168c9",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-114-scope",
+    "worker-89-gets-base"
+  ],
+  "declaredFailedChecks": [
+    "worker-114-scope",
+    "worker-89-gets-base"
+  ],
+  "decisionRef": "pi-bookmark#114"
+}

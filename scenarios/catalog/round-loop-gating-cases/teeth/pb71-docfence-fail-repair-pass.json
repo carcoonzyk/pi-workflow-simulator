@@ -1,0 +1,14 @@
+{
+  "reference": "round-loop-gating-cases/witness-pb71-docfence-repair-defects-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb71-docfence-repair-defects-dropped.scenario.json",
+  "witnessSha256": "6770325d632c599688df04a56c2b9729c98a1326e94687147d3caa3d795b9cc9",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "repair-carries-reviewer-defects"
+  ],
+  "declaredFailedChecks": [
+    "repair-carries-reviewer-defects"
+  ],
+  "decisionRef": "pi-bookmark#71"
+}

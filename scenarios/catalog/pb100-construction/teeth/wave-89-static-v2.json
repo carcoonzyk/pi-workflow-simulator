@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-review-terminal-handoff-broken",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-review-terminal-handoff-broken.scenario.json",
+  "witnessSha256": "1002ae12d146021123f575a665b66b0905bed19e70b61bec45de7697c88d7a28",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "review-terminal-handoff"
+  ],
+  "declaredFailedChecks": [
+    "review-terminal-handoff"
+  ],
+  "decisionRef": "pi-bookmark#89"
+}
