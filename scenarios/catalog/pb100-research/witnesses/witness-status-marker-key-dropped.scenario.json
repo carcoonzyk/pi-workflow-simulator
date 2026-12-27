@@ -1,0 +1,266 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#100 four-lane research workflow pb100-research.js with its four-ticket payload (pi-bookmark#101/#102/#103/#106). Authoring record pi-bookmark#100 comment 14506: target sha256 552f7579e510acfb8335ceeeaa42aa1cb9b3ce67bda89077872a2a15d978ddca, scenario sha256 95913c69d4fd89deed645b5b97cf10d2be3ebebd6c4616eae49d68c3f22c0f1f, simulation PASS 12/12 checks / 4 launches. The real run 225a8707-5f71-46b9-a05a-23f5fb0d6e56 (comment 14512) returned ok:false because the child reports lacked the marker lines, so the results table here supplies the marker-bearing output shape the workflow projects; the expectation table is evidence about dispatch shape, four-lane launch count, per-lane marker projection, aggregate ok and task scope text only - not a defect reproduction and not a verdict on research quality."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-148-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb100-research/targets/witness-status-marker-key-dropped.js",
+    "sha256": "ddf3b40c26d9843f3dbc8188034e9fac0b5ecb60bb9affac9759dba8095e3bbb"
+  },
+  "args": {
+    "tickets": [
+      {
+        "number": 101,
+        "ref": "pi-bookmark#101",
+        "title": "移除决策模型会影响哪些探针、配置与升档契约？",
+        "cwd": "/mnt/tmp/lanes/pb100-101",
+        "branch": "research/pb100-101",
+        "reportPath": "/mnt/tmp/lanes/pb100-101/evidence/wayfinder/pi-bookmark-100/pi-bookmark-101.md"
+      },
+      {
+        "number": 102,
+        "ref": "pi-bookmark#102",
+        "title": "初始闸报错如何沿修复闸与信号账本放大为快速升档？",
+        "cwd": "/mnt/tmp/lanes/pb100-102",
+        "branch": "research/pb100-102",
+        "reportPath": "/mnt/tmp/lanes/pb100-102/evidence/wayfinder/pi-bookmark-100/pi-bookmark-102.md"
+      },
+      {
+        "number": 103,
+        "ref": "pi-bookmark#103",
+        "title": "机制联动与 loop、轮询、诊断工具在哪里共享或误认信号？",
+        "cwd": "/mnt/tmp/lanes/pb100-103",
+        "branch": "research/pb100-103",
+        "reportPath": "/mnt/tmp/lanes/pb100-103/evidence/wayfinder/pi-bookmark-100/pi-bookmark-103.md"
+      },
+      {
+        "number": 106,
+        "ref": "pi-bookmark#106",
+        "title": "回放近 3 日会话：真实升档风险与控制面噪声各占多少？",
+        "cwd": "/mnt/tmp/lanes/pb100-106",
+        "branch": "research/pb100-106",
+        "reportPath": "/mnt/tmp/lanes/pb100-106/evidence/wayfinder/pi-bookmark-100/pi-bookmark-106.md"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb100-101"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-101",
+        "outputReference": "/mnt/tmp/pb100-research/101-result.md",
+        "output": "RESEARCH_STATUS: DONE\nTICKET: pi-bookmark#101\nBRANCH: research/pb100-101\nCOMMIT: 1111111111111111111111111111111111111111\nREPORT_PATH: /mnt/tmp/lanes/pb100-101/evidence/wayfinder/pi-bookmark-100/pi-bookmark-101.md\nSUMMARY: model dependency inventory"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-102"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-102",
+        "outputReference": "/mnt/tmp/pb100-research/102-result.md",
+        "output": "RESEARCH_STATUS: DONE\nTICKET: pi-bookmark#102\nBRANCH: research/pb100-102\nCOMMIT: 2222222222222222222222222222222222222222\nREPORT_PATH: /mnt/tmp/lanes/pb100-102/evidence/wayfinder/pi-bookmark-100/pi-bookmark-102.md\nSUMMARY: initial gate causal chain"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-103"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-103",
+        "outputReference": "/mnt/tmp/pb100-research/103-result.md",
+        "output": "RESEARCH_STATUS: DONE\nTICKET: pi-bookmark#103\nBRANCH: research/pb100-103\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/lanes/pb100-103/evidence/wayfinder/pi-bookmark-100/pi-bookmark-103.md\nSUMMARY: mechanism conflict matrix"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-106"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-106",
+        "outputReference": "/mnt/tmp/pb100-research/106-result.md",
+        "output": "RESEARCH_STATUS: DONE\nTICKET: pi-bookmark#106\nBRANCH: research/pb100-106\nCOMMIT: 4444444444444444444444444444444444444444\nREPORT_PATH: /mnt/tmp/lanes/pb100-106/evidence/wayfinder/pi-bookmark-100/pi-bookmark-106.md\nSUMMARY: three-day replay baseline"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "four-research-lanes",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb100-",
+        "expected": 4
+      }
+    },
+    {
+      "name": "aggregate-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "model-research-done",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "done"
+      }
+    },
+    {
+      "name": "init-research-done",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/1/status",
+        "op": "equals",
+        "expected": "done"
+      }
+    },
+    {
+      "name": "mechanism-research-done",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/2/status",
+        "op": "equals",
+        "expected": "done"
+      }
+    },
+    {
+      "name": "replay-research-done",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/3/status",
+        "op": "equals",
+        "expected": "done"
+      }
+    },
+    {
+      "name": "model-task-identity",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-101"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#101",
+          "research/SKILL.md",
+          "RESEARCH_STATUS"
+        ]
+      }
+    },
+    {
+      "name": "init-task-identity",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-102"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#102",
+          "research/SKILL.md",
+          "RESEARCH_STATUS"
+        ]
+      }
+    },
+    {
+      "name": "mechanism-task-identity",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-103"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#103",
+          "research/SKILL.md",
+          "RESEARCH_STATUS"
+        ]
+      }
+    },
+    {
+      "name": "replay-task-identity",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-106"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#106",
+          "research/SKILL.md",
+          "RESEARCH_STATUS"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "aggregate-ok",
+      "init-research-done",
+      "mechanism-research-done",
+      "model-research-done",
+      "replay-research-done"
+    ]
+  },
+  "meta": {
+    "family": "pb100-research",
+    "name": "witness-status-marker-key-dropped",
+    "title": "Mutation witness: reading a wrong marker key turns every lane status into missing"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb100-research/witness-status-marker-key-dropped",
+        "report": "scenarios/catalog/pb100-research/teeth/witness-status-marker-key-dropped.json",
+        "failedChecks": [
+          "aggregate-ok",
+          "init-research-done",
+          "mechanism-research-done",
+          "model-research-done",
+          "replay-research-done"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#100",
+    "comment": 14506
+  }
+}
