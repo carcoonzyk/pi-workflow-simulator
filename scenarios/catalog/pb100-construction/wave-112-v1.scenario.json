@@ -1,0 +1,185 @@
+{
+  "contractVersion": 2,
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-149-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb100-construction/targets/pb100-construction.js",
+    "sha256": "13aaffafb37b2fc4c14e31e1a0e3091cf84e39f0a12cab9f213320ff973eb162"
+  },
+  "args": {
+    "maxReviewPasses": 2,
+    "tickets": [
+      {
+        "number": 112,
+        "ref": "pi-bookmark#112",
+        "cwd": "/mnt/tmp/lanes/pb100-112",
+        "branch": "lane/pb-mech-112",
+        "baseRevision": "becbe657a7258b9414ec423280de25bd8c08a297",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-112/112"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb100-112-worker-1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-112-worker-1",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-112/112/worker-r1-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#112\nBRANCH: lane/pb-mech-112\nCOMMIT: 2222222222222222222222222222222222222222\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-112/112/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-112/112\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: unique arbitration and mechanism contracts implemented"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-112-review-1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-pb100-112-review-1",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-112/112/review-r1-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#112\nCOMMIT: 2222222222222222222222222222222222222222\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-112/112/review-r1.md\nFINDINGS: evidence and intent aligned"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "worker-review-count",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb100-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "aggregate-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "worker-done",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/workerStatus",
+        "op": "equals",
+        "expected": "done"
+      }
+    },
+    {
+      "name": "review-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/reviewStatus",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "gate-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/gateStatus",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "production-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/productionStatus",
+        "op": "equals",
+        "expected": "pass"
+      }
+    },
+    {
+      "name": "worker-direct-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-112-worker-1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#112",
+          "直读该工单",
+          "becbe657a7258b9414ec423280de25bd8c08a297",
+          "npm run gate",
+          "生产路径可执行证据",
+          "不得派生子代理"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-bounded",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-112-review-1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#112",
+          "直读工单",
+          "凭证验伪",
+          "不重跑 npm run gate",
+          "不修改任何源码"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "wave-112-v1",
+    "title": "pi-bookmark#112 唯一裁决与机制注册门禁施工及有界验伪"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of pi-bookmark#112 construction wave-112 using pb100-construction.js (13aaffafb37b…; scenario sha c65b477ed136…; comments 14554 validation and simulate 10/10; real Run 70e9e694-b550-4828-b5ad-5c6410a4dfc1 with reviewer f4c26e65-4e75-4b7d-8bc2-05164589f461 PASS and merge 46a7727 in comment 14555). results table records worker+reviewer PASS; the expectation table covers two launches, task contract text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#112",
+    "comment": 14555
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb100-construction/witness-reviewer-brief-drops-verification",
+        "report": "scenarios/catalog/pb100-construction/teeth/wave-112-v1.json",
+        "failedChecks": [
+          "reviewer-bounded"
+        ]
+      }
+    ]
+  }
+}

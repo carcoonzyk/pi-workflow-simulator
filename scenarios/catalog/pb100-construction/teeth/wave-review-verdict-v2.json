@@ -1,0 +1,16 @@
+{
+  "reference": "pb100-construction/witness-verdict-fallback-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-verdict-fallback-dropped.scenario.json",
+  "witnessSha256": "433d2791cc3e78fdd4523e6ca66e81b6158392fecfe9ade0d373cd96ae15eac8",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "aggregate-ok",
+    "markdown-integrated"
+  ],
+  "declaredFailedChecks": [
+    "aggregate-ok",
+    "markdown-integrated"
+  ],
+  "decisionRef": "pi-bookmark#114"
+}

@@ -1,0 +1,218 @@
+{
+  "contractVersion": 2,
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-149-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb100-construction/targets/witness-recovery-brief-drops-contract.js",
+    "sha256": "a583882a6067962fd96b1f3dca21d4ceac029ddb30c69c03787d14139c7d8f77"
+  },
+  "args": {
+    "autoHandoff": true,
+    "integrationCwd": "/mnt/tmp/lanes/pb100-integration",
+    "integrationBranch": "integration/pb100-escalation",
+    "mapRef": "pi-bookmark#100",
+    "maxReviewPasses": 2,
+    "tickets": [
+      {
+        "number": 113,
+        "ref": "pi-bookmark#113",
+        "cwd": "/mnt/tmp/lanes/pb100-113",
+        "branch": "lane/pb-mech-113",
+        "baseRevision": "46a7727ac2c31dd0ec66520c2976934913cf9954",
+        "evidenceDir": "/mnt/tmp/pb100-construction/wave-113/113"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb100-113-worker-1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-w1",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/worker-r1-result.md",
+        "output": "{\"status\":\"ok\"}"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-113-worker-1-recovery"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-w1-recovered",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/worker-r1-recovery-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#113\nBRANCH: lane/pb-mech-113\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/worker-r1.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-113/113\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: recovered"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-113-review-1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-r1",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/review-r1-result.md",
+        "output": "REVIEW_STATUS: FAIL\nTICKET: pi-bookmark#113\nCOMMIT: 3333333333333333333333333333333333333333\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/review-r1.md\nMERGE_STATUS: NOT_REQUESTED\nBASE_REVISION:\nFINDINGS: B1 missing-retirement-guard"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-113-worker-2"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-w2",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/worker-r2-result.md",
+        "output": "WORKER_STATUS: DONE\nTICKET: pi-bookmark#113\nBRANCH: lane/pb-mech-113\nCOMMIT: 4444444444444444444444444444444444444444\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/worker-r2.md\nEVIDENCE_DIR: /mnt/tmp/pb100-construction/wave-113/113\nGATE_STATUS: PASS\nPRODUCTION_STATUS: PASS\nSUMMARY: reworked"
+      }
+    },
+    {
+      "when": {
+        "key": "pb100-113-review-2"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-r2",
+        "outputReference": "/mnt/tmp/pb100-construction/wave-113/113/review-r2-result.md",
+        "output": "REVIEW_STATUS: PASS\nTICKET: pi-bookmark#113\nCOMMIT: 4444444444444444444444444444444444444444\nREPORT_PATH: /mnt/tmp/pb100-construction/wave-113/113/review-r2.md\nMERGE_STATUS: DONE\nBASE_REVISION: 5555555555555555555555555555555555555555\nFINDINGS: pass and merged"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "aggregate-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "five-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb100-",
+        "expected": 5
+      }
+    },
+    {
+      "name": "integrated",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/integratedRevision",
+        "op": "equals",
+        "expected": "5555555555555555555555555555555555555555"
+      }
+    },
+    {
+      "name": "rework-commit",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/commit",
+        "op": "equals",
+        "expected": "4444444444444444444444444444444444444444"
+      }
+    },
+    {
+      "name": "recovery-history",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/history/1/stage",
+        "op": "equals",
+        "expected": "recovery"
+      }
+    },
+    {
+      "name": "rework-history",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/history/3/stage",
+        "op": "equals",
+        "expected": "rework"
+      }
+    },
+    {
+      "name": "recovery-brief",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-113-worker-1-recovery"
+        },
+        "source": "task",
+        "contains": [
+          "施工或输出契约未完整",
+          "缺什么补什么"
+        ]
+      }
+    },
+    {
+      "name": "rework-brief",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb100-113-worker-2"
+        },
+        "source": "task",
+        "contains": [
+          "上一轮 Reviewer 原文",
+          "B1 missing-retirement-guard"
+        ]
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "recovery-brief"
+    ]
+  },
+  "meta": {
+    "family": "pb100-construction",
+    "name": "witness-recovery-brief-drops-contract",
+    "title": "Witness: 输出契约自动恢复与审查失败自动返工"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#113 recovery/rework path using pb100-construction-v2.js (30d5a7adb47c…; interruption Run 30d4050e-8059-4a45-afb9-cfedce1e28b8 in comment 14559 and final merge fb26990 in comment 14563; comments 14567/14570). results table records recovery after a missing output contract, rework, then PASS across five launches; the expectation table covers recovery/rework history and brief contract text only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#113",
+    "comment": 14563
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb100-construction/witness-recovery-brief-drops-contract",
+        "report": "scenarios/catalog/pb100-construction/teeth/witness-recovery-brief-drops-contract.json",
+        "failedChecks": [
+          "recovery-brief"
+        ]
+      }
+    ]
+  }
+}

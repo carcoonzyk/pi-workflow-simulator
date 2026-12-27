@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-reviewer-brief-drops-verification",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-reviewer-brief-drops-verification.scenario.json",
+  "witnessSha256": "820efba5f746c94158a9a849c1a1dd66100095c2766eb839fb9f82721ecfcc59",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "reviewer-bounded"
+  ],
+  "declaredFailedChecks": [
+    "reviewer-bounded"
+  ],
+  "decisionRef": "pi-bookmark#112"
+}
