@@ -1,0 +1,323 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark finish workflow (after main workflow halted at #28 merge gate red): #28 collision fix -> fresh review -> serial merge+close -> surface band intent review -> #30 acceptance -> map intent review. Results table describes the happy-path dispatch shape (8 launches, barrier order, no model/timeoutMs)."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-145-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/pi-bookmark-construction/targets/witness-fix-brief-uses-old-name.js",
+    "sha256": "964d2ed84267c69e55b990520a5c5ddce835f94eadbb774eb788d76a1ce90822"
+  },
+  "args": {
+    "runTag": "pb-finish-20261218",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",
+      "laneRoot": "/mnt/tmp/lanes",
+      "evidenceRoot": "/mnt/tmp/pi-bookmark-evidence",
+      "integrateBranch": "main",
+      "gateCmd": "npm run gate"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb2-fix28-work-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-fix28-work-r1",
+        "output": "GATE: exit 0\nEVIDENCE: production path ok\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-fix28-work-r1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-fix28-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-fix28-review-r1",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-fix28-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-fix28-merge"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-fix28-merge",
+        "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-fix28-merge.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-band-surface-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-band-surface-review-r1",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-band-surface-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-30-work-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-30-work-r1",
+        "output": "GATE: exit 0\nEVIDENCE: production path ok\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-30-work-r1.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-30-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-30-review-r1",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-30-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-30-merge"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-30-merge",
+        "output": "MERGE: OK\nHEAD=deadbeef\nGATE_EXIT=0\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-30-merge.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pb2-map-review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pb2-map-review-r1",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pi-bookmark-evidence/sim/pb2-map-review-r1.md",
+        "structuredOutput": {
+          "verdict": "PASS"
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "count:pb2-",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pb2-",
+        "expected": 8
+      }
+    },
+    {
+      "name": "fix-task-has-ruling",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb2-fix28-work-r1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#28",
+          "DUE_BLOCK_TITLE",
+          "renderDueBlock",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "review-task-no-gate-rerun",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb2-fix28-review-r1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "before:pb2-fix28-work-r1->pb2-fix28-review-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-fix28-work-r1"
+        },
+        "later": {
+          "key": "pb2-fix28-review-r1"
+        }
+      }
+    },
+    {
+      "name": "before:pb2-fix28-review-r1->pb2-fix28-merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-fix28-review-r1"
+        },
+        "later": {
+          "key": "pb2-fix28-merge"
+        }
+      }
+    },
+    {
+      "name": "before:pb2-fix28-merge->pb2-band-surface-review-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-fix28-merge"
+        },
+        "later": {
+          "key": "pb2-band-surface-review-r1"
+        }
+      }
+    },
+    {
+      "name": "before:pb2-band-surface-review-r1->pb2-30-work-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-band-surface-review-r1"
+        },
+        "later": {
+          "key": "pb2-30-work-r1"
+        }
+      }
+    },
+    {
+      "name": "before:pb2-30-work-r1->pb2-30-review-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-30-work-r1"
+        },
+        "later": {
+          "key": "pb2-30-review-r1"
+        }
+      }
+    },
+    {
+      "name": "before:pb2-30-review-r1->pb2-30-merge",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-30-review-r1"
+        },
+        "later": {
+          "key": "pb2-30-merge"
+        }
+      }
+    },
+    {
+      "name": "before:pb2-30-merge->pb2-map-review-r1",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "pb2-30-merge"
+        },
+        "later": {
+          "key": "pb2-map-review-r1"
+        }
+      }
+    },
+    {
+      "name": "result-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "DONE"
+      }
+    },
+    {
+      "name": "map-verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/map/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "fix-task-has-ruling"
+    ]
+  },
+  "meta": {
+    "family": "pi-bookmark-construction",
+    "name": "witness-fix-brief-uses-old-name",
+    "title": "Mutation witness: #28 fix brief keeps the old colliding symbol name"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pi-bookmark-construction/witness-fix-brief-uses-old-name",
+        "report": "scenarios/catalog/pi-bookmark-construction/teeth/witness-fix-brief-uses-old-name.json",
+        "failedChecks": [
+          "fix-task-has-ruling"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#28",
+    "comment": 14082
+  }
+}

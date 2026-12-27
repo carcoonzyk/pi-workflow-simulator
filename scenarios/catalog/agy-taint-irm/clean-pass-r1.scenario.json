@@ -1,0 +1,144 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "agy-taint-irm",
+    "name": "clean-pass-r1",
+    "title": "worker 识别 IRN 落地并污染 + reviewer 单轮 PASS 收口"
+  },
+  "target": {
+    "path": "scenarios/catalog/agy-taint-irm/targets/agy-taint-irm-loop.js",
+    "sha256": "5a04b25b7423582003af638f64e6e5b2a80be2ebe1b1dfda186d801163a2719b"
+  },
+  "args": {
+    "ticket": "ai-proxy-sentinel#544",
+    "cwd": "/mnt/tmp/lanes/agy-taint-irm",
+    "evidenceDir": "/mnt/tmp/agy-taint-irm/evidence",
+    "rounds": 3
+  },
+  "results": [
+    {
+      "when": {
+        "key": "worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "已污染 2 个 IRN 落地（sg-xxx.459292.xyz、jp-yyy.344211.cc），各采样 8 次见 IRN；未污染 2 个干净落地；证据在 /mnt/tmp/agy-taint-irm/evidence/"
+      }
+    },
+    {
+      "when": {
+        "key": "reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nevidence_authentic: true\nintent_aligned: true"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "worker-then-reviewer-once-each",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "worker.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "reviewer.r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-names-taint-mechanics",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "worker.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "ai-proxy-sentinel#544",
+          "sentinel_landing_taints",
+          "gemini.google.com",
+          "IRN",
+          "manual:stopgap",
+          "/mnt/tmp/lanes/agy-taint-irm"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-brief-names-verdict-and-readonly",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "reviewer.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "sentinel_landing_taints",
+          "VERDICT: PASS",
+          "只读"
+        ]
+      }
+    },
+    {
+      "name": "loop-passes-single-round/ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "loop-passes-single-round/verdict",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "loop-passes-single-round/rounds",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/rounds",
+        "op": "equals",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "source": {
+    "kind": "incident",
+    "issues": [
+      "ai-proxy-sentinel#544"
+    ],
+    "note": "Incident ai-proxy-sentinel#544: Google-AI-Safe IRN multi-egress landings caused agy LOCATION_NOT_ELIGIBLE; remediation tainted only IRN landings in sentinel_landing_taints (manual:stopgap). This clean-pass replay pins the remediation workflow (workflow 12d2ae00; terminal gate comment 13306, reviewer VERDICT: PASS): worker.r1 brief names the taint mechanics and reviewer.r1 returns PASS in one round."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "agy-taint-irm/witness-worker-brief-taint-mechanics",
+        "report": "scenarios/catalog/agy-taint-irm/teeth/clean-pass-r1.json",
+        "failedChecks": [
+          "worker-brief-names-taint-mechanics"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "ai-proxy-sentinel#544",
+    "comment": 13306
+  }
+}

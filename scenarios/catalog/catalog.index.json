@@ -3,6 +3,18 @@
   "contractVersion": 2,
   "scenarios": [
     {
+      "reference": "agy-taint-irm/clean-pass-r1",
+      "path": "scenarios/catalog/agy-taint-irm/clean-pass-r1.scenario.json",
+      "sha256": "f6f330fa4fe1897b2a6ca1164f33b6e0b75d880f490a7fe03fe5b9ba601cb97f",
+      "case": "clean-pass-r1"
+    },
+    {
+      "reference": "agy-taint-irm/witness-worker-brief-taint-mechanics",
+      "path": "scenarios/catalog/agy-taint-irm/witnesses/witness-worker-brief-taint-mechanics.scenario.json",
+      "sha256": "1e81114994ddd9adeb8e3fb2e88371016cf4ce45d1656c6ce3596102b05e0a2e",
+      "case": "witness-worker-brief-taint-mechanics"
+    },
+    {
       "reference": "concurrent-write-discipline/concurrent-writers-different-cwd",
       "path": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-different-cwd.scenario.json",
       "sha256": "c289eb001f22d85c67f785550d6030215dedd66a10623585576aa259c007dca8",
@@ -243,6 +255,30 @@
       "case": "witness-truncation-burns-round"
     },
     {
+      "reference": "inj-map-70/inj-70-map",
+      "path": "scenarios/catalog/inj-map-70/inj-70-map.scenario.json",
+      "sha256": "8c1186dad6ae237f8dae30cf54a3df17e8b6e9a6590e5df2d13e09e75112dbe5",
+      "case": "inj-70-map"
+    },
+    {
+      "reference": "inj-map-70/witness-inj-70-skip-audit",
+      "path": "scenarios/catalog/inj-map-70/witnesses/witness-inj-70-skip-audit.scenario.json",
+      "sha256": "afd80bbbacf6603c4887d1f570fd50f52ff297c1f5705c81991d6395d4975d01",
+      "case": "witness-inj-70-skip-audit"
+    },
+    {
+      "reference": "inj-map-74/inj-74-map",
+      "path": "scenarios/catalog/inj-map-74/inj-74-map.scenario.json",
+      "sha256": "e89c4c6dca72d3b748871163b657bbe21061ec258017a36f289c8cc452ba37bd",
+      "case": "inj-74-map"
+    },
+    {
+      "reference": "inj-map-74/witness-audit-skipped",
+      "path": "scenarios/catalog/inj-map-74/witnesses/witness-audit-skipped.scenario.json",
+      "sha256": "1a9c3907f53e272142154284ce08a8520c21f58b9af3f45158323337419d5fe1",
+      "case": "witness-audit-skipped"
+    },
+    {
       "reference": "interrupted-run-ledger/interrupt-ledger",
       "path": "scenarios/catalog/interrupted-run-ledger/interrupt-ledger.pack.json",
       "sha256": "05c2772546e5924e65bf0f15ba1c2f6f430a1ef0ccaa631b19e6aa641c98fd15",
@@ -283,6 +319,114 @@
       "path": "scenarios/catalog/interrupted-run-ledger/witnesses/witness-timeout-missing-ledger.scenario.json",
       "sha256": "83fc0fb4525ec168ad3128278ec6be58900a8f86bc25ab4d63953b994ad7c6ef",
       "case": "witness-timeout-missing-ledger"
+    },
+    {
+      "reference": "pb-fix-wave/pb-fix-wave-happy",
+      "path": "scenarios/catalog/pb-fix-wave/pb-fix-wave-happy.scenario.json",
+      "sha256": "b040c425a1c626b24b2d02447a5ae60e145ddb707ac31b7ce9321a07af9c2db8",
+      "case": "pb-fix-wave-happy"
+    },
+    {
+      "reference": "pb-fix-wave/witness-reviewer-agent-worker",
+      "path": "scenarios/catalog/pb-fix-wave/witnesses/witness-reviewer-agent-worker.scenario.json",
+      "sha256": "bd6a14237ce6358d04df1da288441b9e24acc74fd46cada80006f44d2f2ae984",
+      "case": "witness-reviewer-agent-worker"
+    },
+    {
+      "reference": "pb-fix-wire-lane/pb-fix-wire-loop-happy",
+      "path": "scenarios/catalog/pb-fix-wire-lane/pb-fix-wire-loop-happy.scenario.json",
+      "sha256": "f752ad7bf048d0f301825c378bdc561d935cc5b8cd3ec82f5dbfabd87a369082",
+      "case": "pb-fix-wire-loop-happy"
+    },
+    {
+      "reference": "pb-fix-wire-lane/witness-worker-brief-drops-tdd",
+      "path": "scenarios/catalog/pb-fix-wire-lane/witnesses/witness-worker-brief-drops-tdd.scenario.json",
+      "sha256": "b78a7a46e1b4bf585fc3960363933d00a091c85384dcf7413a04e844caf79a54",
+      "case": "witness-worker-brief-drops-tdd"
+    },
+    {
+      "reference": "pb-session-wayfinder/pb-session-research",
+      "path": "scenarios/catalog/pb-session-wayfinder/pb-session-research.scenario.json",
+      "sha256": "be38ee5c6c51c5d55676170b2d83619232ac3c3dfd9de2a46eefb046d0cc63c5",
+      "case": "pb-session-research"
+    },
+    {
+      "reference": "pb-session-wayfinder/witness-r73-worker-agent",
+      "path": "scenarios/catalog/pb-session-wayfinder/witnesses/witness-r73-worker-agent.scenario.json",
+      "sha256": "772ce3e0789cfb78458bf85b70fa4dfd78feef369d492d452634660a4ecb8e71",
+      "case": "witness-r73-worker-agent"
+    },
+    {
+      "reference": "pb100-map-audit/final-static-v1",
+      "path": "scenarios/catalog/pb100-map-audit/final-static-v1.scenario.json",
+      "sha256": "ba786d7a4e4ebf7ead84c7a733a3564b0eb028580c4a4c5dbdc7b1f349041f7f",
+      "case": "final-static-v1"
+    },
+    {
+      "reference": "pb100-map-audit/witness-body-identity-dropped",
+      "path": "scenarios/catalog/pb100-map-audit/witnesses/witness-body-identity-dropped.scenario.json",
+      "sha256": "5088012c8aa0aa8566c860cbdb2840dde7c3635e1a88a5555f38ab2e6b059cde",
+      "case": "witness-body-identity-dropped"
+    },
+    {
+      "reference": "pi-app-drawer-64/w1-20261212",
+      "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
+      "sha256": "b3b55b143d8f2c5445d7ff17d2033f6b9d6cc01a11968cd9adc99d2a4338cc28",
+      "case": "w1-20261212"
+    },
+    {
+      "reference": "pi-app-drawer-64/witness-w1-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-64/witnesses/witness-w1-model-param.scenario.json",
+      "sha256": "9a8a2f0fe71f75144e9fb8fbecedf2d1d43d6a7c1ebaa34c93b1d42eb8b146fd",
+      "case": "witness-w1-model-param"
+    },
+    {
+      "reference": "pi-app-drawer-audit/map35-closed-20261212",
+      "path": "scenarios/catalog/pi-app-drawer-audit/map35-closed-20261212.scenario.json",
+      "sha256": "e37937dee55f58c4388a0f47e5517165bc5f7419e4c4dad5703634614686e262",
+      "case": "map35-closed-20261212"
+    },
+    {
+      "reference": "pi-app-drawer-audit/witness-map35-closed-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-audit/witnesses/witness-map35-closed-model-param.scenario.json",
+      "sha256": "c247ec56ff449940022e008847ce8a0e31954b3e036b10fa53309b0ea12ee6b4",
+      "case": "witness-map35-closed-model-param"
+    },
+    {
+      "reference": "pi-bookmark-construction/pb-construction",
+      "path": "scenarios/catalog/pi-bookmark-construction/pb-construction.scenario.json",
+      "sha256": "bf4fc9c74611d5be3b63baabb2e8746e7dc998b76c93c13e4b809e5091e16efe",
+      "case": "pb-construction"
+    },
+    {
+      "reference": "pi-bookmark-construction/pb-finish",
+      "path": "scenarios/catalog/pi-bookmark-construction/pb-finish.scenario.json",
+      "sha256": "e1f7777f8e5fb5d53ce1ae2c96ae058a66df9b752add9d04df9844d2448a90ad",
+      "case": "pb-finish"
+    },
+    {
+      "reference": "pi-bookmark-construction/pb-wiring",
+      "path": "scenarios/catalog/pi-bookmark-construction/pb-wiring.scenario.json",
+      "sha256": "2421feece835a8c089f97bc52d2caf8e6e87f0acb7c2ef5eb3afd842e5497a48",
+      "case": "pb-wiring"
+    },
+    {
+      "reference": "pi-bookmark-construction/witness-fix-brief-uses-old-name",
+      "path": "scenarios/catalog/pi-bookmark-construction/witnesses/witness-fix-brief-uses-old-name.scenario.json",
+      "sha256": "c98d32d9f3e57b6dea91001308afbab638e653d3fe4390c52719657f62b06410",
+      "case": "witness-fix-brief-uses-old-name"
+    },
+    {
+      "reference": "pi-bookmark-construction/witness-review-task-gate-leak",
+      "path": "scenarios/catalog/pi-bookmark-construction/witnesses/witness-review-task-gate-leak.scenario.json",
+      "sha256": "dbbdf2fdb30c4e3a0a13274f373d8541a7dee3eced898a7d241d62f4a32098fb",
+      "case": "witness-review-task-gate-leak"
+    },
+    {
+      "reference": "pi-bookmark-construction/witness-work-brief-drops-recall-chain",
+      "path": "scenarios/catalog/pi-bookmark-construction/witnesses/witness-work-brief-drops-recall-chain.scenario.json",
+      "sha256": "8748883cedae0dc871baaeecf9d58bfc92937f5b736cc1234f38a31f2da78f62",
+      "case": "witness-work-brief-drops-recall-chain"
     },
     {
       "reference": "retry-context-continuity/parallel-chains-r1-defect",

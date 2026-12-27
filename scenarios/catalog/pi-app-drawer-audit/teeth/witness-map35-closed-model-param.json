@@ -1,0 +1,14 @@
+{
+  "reference": "pi-app-drawer-audit/witness-map35-closed-model-param",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pi-app-drawer-audit/witnesses/witness-map35-closed-model-param.scenario.json",
+  "witnessSha256": "c247ec56ff449940022e008847ce8a0e31954b3e036b10fa53309b0ea12ee6b4",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "no-model-or-timeout"
+  ],
+  "declaredFailedChecks": [
+    "no-model-or-timeout"
+  ],
+  "decisionRef": "pi-app-drawer#4"
+}
