@@ -1,0 +1,129 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-wave-b1-clean-pass",
+    "title": "B1 fix wave (#162 public-tree internal-token guard): single lane worker→reviewer clean pass"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the B1 fix wave (pws-wave.js ba0ce0b6) for map #119 wave-3 blocker B1."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-wave.js",
+    "sha256": "ba0ce0b6bd3eb5482d8cffdf47abe1d8ea74e64733d4395d7a5c26e147a991ad"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-b1",
+    "wave": "B1",
+    "parallel": true,
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "reviewRounds": 2,
+      "retries": 1
+    },
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#162",
+        "webUrl": "https://example.com/pi-workflow-simulator/issues/162",
+        "cwd": "/mnt/tmp/lanes/wfsim-b1-162",
+        "branch": "lane/wfsim-b1-162",
+        "scope": [
+          "scripts/release/**",
+          "test/**"
+        ],
+        "gateCmds": [
+          "npm run gate",
+          "node /mnt/tmp/wfsim-branch-gate.mjs --repo /mnt/tmp/lanes/wfsim-b1-162 --ref lane/wfsim-b1-162 --label b1-162 --ticket 162"
+        ],
+        "reviewChecks": [
+          "凭证验伪：npm run gate rc=0、branch-gate JSON 四 job 绿、rename-map 6 条映射、结构化 token 守卫断言与防退化测试",
+          "偏离：只动 scripts/release/** 与 test/**（scenarios/drafts 原稿与既有 catalog 场景字节不得改）",
+          "意图对齐：票 162 + oracle 方案 1（补映射 + fail-closed 结构化 token 守卫 + 重生成口径）+ #121 守卫"
+        ],
+        "briefExtra": [
+          "oracle 7615f557 裁决（/mnt/tmp/lanes/wfsim-evidence/wave3/b1-oracle.md）：采方案 1，否决白名单。",
+          "6 条映射：family bookmark-construction→bookmark-construction；target bookmark-finish.js→bookmark-finish.js；target bookmark-wiring.js→bookmark-wiring.js；identifier bookmark-42→bookmark-42；identifier inject-64→inject-64；identifier inject-65→inject-65。",
+          "守卫边界：只扫结构化字段，散文 meta.title 归 #125 不在守卫范围；命中即 ReleaseError 失败关闭。",
+          "注意 ALL_LEGS 字典序变化可能触发 ledger-resign-id-drift，若触发在 adapt-census.mjs 增补重排 adaptation 并验证 npm run gate 全绿。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-b1-T1-work-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 交付\n#162 B1 公开树内部 token 守卫补漏完成。\nCONTRADICTION: no",
+        "runId": "sim-b1-work"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-b1-T1-review-R0"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n凭证可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/B1/T1/reports/review-round-0.md",
+        "runId": "sim-b1-rev"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "one-lane",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results",
+        "op": "length",
+        "expected": 1
+      }
+    },
+    {
+      "name": "lane-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-b1-T1-",
+        "expected": 2
+      }
+    },
+    {
+      "name": "no-extra-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-b1-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
