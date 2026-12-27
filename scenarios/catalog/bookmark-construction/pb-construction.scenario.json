@@ -8,8 +8,8 @@
     "cwd": "/mnt/tmp/wfsim-145-cwd"
   },
   "target": {
-    "path": "scenarios/catalog/pi-bookmark-construction/targets/witness-review-task-gate-leak.js",
-    "sha256": "7cc98c51c09205635d6321bfa53cc3c21c1b7b57a509b53954f1cc1c6d4d46ba"
+    "path": "scenarios/catalog/bookmark-construction/targets/bookmark-construction.js",
+    "sha256": "dad94dcd05a336b905d02ba0194b002e4a0a90e335caab295368c7cb2c5c4036"
   },
   "args": {
     "runTag": "pb-20261218",
@@ -977,22 +977,19 @@
     }
   ],
   "expect": {
-    "verdict": "VIOLATION",
-    "failedChecks": [
-      "review-task-no-gate-rerun"
-    ]
+    "verdict": "PASS"
   },
   "meta": {
-    "family": "pi-bookmark-construction",
-    "name": "witness-review-task-gate-leak",
-    "title": "Mutation witness: reviewer brief leaks the gate command"
+    "family": "bookmark-construction",
+    "name": "pb-construction",
+    "title": "pi-bookmark 施工：13 票流水线并行循环 lane + 串行合流"
   },
   "teeth": {
     "controls": [
       {
         "kind": "mutation",
-        "scenario": "pi-bookmark-construction/witness-review-task-gate-leak",
-        "report": "scenarios/catalog/pi-bookmark-construction/teeth/witness-review-task-gate-leak.json",
+        "scenario": "bookmark-construction/witness-review-task-gate-leak",
+        "report": "scenarios/catalog/bookmark-construction/teeth/pb-construction.json",
         "failedChecks": [
           "review-task-no-gate-rerun"
         ]

@@ -8,7 +8,7 @@
     "cwd": "/mnt/tmp/wfsim-145-cwd"
   },
   "target": {
-    "path": "scenarios/catalog/pi-bookmark-construction/targets/witness-fix-brief-uses-old-name.js",
+    "path": "scenarios/catalog/bookmark-construction/targets/witness-fix-brief-uses-old-name.js",
     "sha256": "964d2ed84267c69e55b990520a5c5ddce835f94eadbb774eb788d76a1ce90822"
   },
   "args": {
@@ -300,7 +300,7 @@
     ]
   },
   "meta": {
-    "family": "pi-bookmark-construction",
+    "family": "bookmark-construction",
     "name": "witness-fix-brief-uses-old-name",
     "title": "Mutation witness: #28 fix brief keeps the old colliding symbol name"
   },
@@ -308,8 +308,8 @@
     "controls": [
       {
         "kind": "mutation",
-        "scenario": "pi-bookmark-construction/witness-fix-brief-uses-old-name",
-        "report": "scenarios/catalog/pi-bookmark-construction/teeth/witness-fix-brief-uses-old-name.json",
+        "scenario": "bookmark-construction/witness-fix-brief-uses-old-name",
+        "report": "scenarios/catalog/bookmark-construction/teeth/witness-fix-brief-uses-old-name.json",
         "failedChecks": [
           "fix-task-has-ruling"
         ]

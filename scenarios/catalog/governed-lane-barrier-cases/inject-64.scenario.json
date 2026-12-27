@@ -2,16 +2,16 @@
   "contractVersion": 2,
   "meta": {
     "family": "governed-lane-barrier-cases",
-    "name": "pi-inject-65",
-    "title": "pi-inject-65"
+    "name": "inject-64",
+    "title": "inject-64"
   },
   "source": {
     "kind": "synthetic",
-    "rationale": "Authored replay of the pi-inject#65 lane inj-65A (commit 34a6db5 → merge f6a1091; gate EXIT=0, 167 tests; reviewer review-map-inj65-w1 PASS; pi-inject#65 comments 14187/14188/14189). Target inj-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+    "rationale": "Authored replay of the pi-inject#64 lane inj-64A (commit 3f6ea67 → merge bf30b7a; gate EXIT=0, 170 tests; reviewer review-map-inj64-w1 PASS; pi-inject#64 comments 14181/14185). Target inj-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
   },
   "reviewRef": {
-    "issue": "pi-inject#65",
-    "comment": 14189
+    "issue": "pi-inject#64",
+    "comment": 14185
   },
   "context": {
     "cwd": "/mnt/tmp/wfsim-151-cwd"
@@ -21,7 +21,7 @@
     "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
   },
   "args": {
-    "runTag": "inj65-w1",
+    "runTag": "inj64-w1",
     "session": {
       "repoCwd": "/mnt/tmp/wfsim-151-cwd"
     },
@@ -29,22 +29,22 @@
       {
         "key": "A",
         "wave": 1,
-        "ref": "pi-inject#65",
-        "cwd": "/mnt/tmp/lanes/inj-B",
-        "brief": "pi-inject#65 施工：wake 去闸。直读 onedev pi-inject#65 票面 Work 5 条（删 Config.wake.enabled 与 maxWakesPerMinute 两道暗闸；保留 wake 字段/wake 判定/G-idle 自记账/coalesce/能力探测/InjectOutcome）。落点：src/wake.ts、src/config.ts、相关 tests 与 docs；删「未启用/超限不响」断言改为四断言。完成后 npm run gate 全量门禁 + 生产路径证据，并写工单留痕评论。独占 cwd /mnt/tmp/lanes/inj-B，勿 push、勿改主树。"
+        "ref": "pi-inject#64",
+        "cwd": "/mnt/tmp/lanes/inj-A",
+        "brief": "pi-inject#64 施工：注入面加 wake 开关。直读 onedev pi-inject#64 票面 Work/Done when（5 条）与现有 src/types.ts（InjectionRequest 在 :45、PiInjectBridge.inject 在 :300、ExtensionApiLike.sendMessage 在 :279）。落点：types.ts 加 wake?: boolean 与 InjectOutcome{queued,woke}；registry.inject 返回 outcome；平台 config 加 wake.enabled(缺省 false)/maxWakesPerMinute；idle 记账与 coalesce/节流；api.sendMessage({customType,content:'⏰',display:false},{triggerTurn:true}) 仅在 wake && 启用 && 有可渲染条目 && idle 时调一次；能力缺失静默 no-op。不得改既有渲染/ttl/collapse/dedupe 语义。完成后 npm run gate 全量门禁 + 生产路径可执行证据，并写工单留痕评论。独占 cwd /mnt/tmp/lanes/inj-A，勿 push、勿改主树。"
       }
     ],
     "merges": [],
     "review": {
       "agent": "reviewer",
-      "brief": "pi-inject#65 意图偏离审查：核两道暗闸确已删净（Config 无 wake 段、无速率窗）、wake:true+idle+可渲染必按铃、coalesce/能力缺失/非 idle 不响仍在。"
+      "brief": "pi-inject#64 意图偏离审查：核 wake 开关契约（可选字段/默认关/三条件/coalesce/节流/outcome/兼容旧 payload 字节等价）。"
     },
     "rounds": 2
   },
   "results": [
     {
       "when": {
-        "key": "work-A-inj65-w1"
+        "key": "work-A-inj64-w1"
       },
       "return": {
         "ok": true,
@@ -53,7 +53,7 @@
     },
     {
       "when": {
-        "key": "review-map-inj65-w1"
+        "key": "review-map-inj64-w1"
       },
       "return": {
         "ok": true,
@@ -88,11 +88,11 @@
       "with": {
         "expected": [
           {
-            "key": "work-A-inj65-w1",
+            "key": "work-A-inj64-w1",
             "occurrence": 1
           },
           {
-            "key": "review-map-inj65-w1",
+            "key": "review-map-inj64-w1",
             "occurrence": 1
           }
         ]
@@ -103,10 +103,10 @@
       "predicate": "launch.before@1",
       "with": {
         "earlier": {
-          "key": "work-A-inj65-w1"
+          "key": "work-A-inj64-w1"
         },
         "later": {
-          "key": "review-map-inj65-w1"
+          "key": "review-map-inj64-w1"
         }
       }
     },
@@ -115,11 +115,11 @@
       "predicate": "launch.text@1",
       "with": {
         "selector": {
-          "key": "work-A-inj65-w1"
+          "key": "work-A-inj64-w1"
         },
         "source": "task",
         "contains": [
-          "pi-inject#65",
+          "pi-inject#64",
           "npm run gate"
         ]
       }
@@ -129,7 +129,7 @@
       "predicate": "launch.text@1",
       "with": {
         "selector": {
-          "key": "review-map-inj65-w1"
+          "key": "review-map-inj64-w1"
         },
         "source": "task",
         "notContains": [
@@ -163,8 +163,8 @@
     "controls": [
       {
         "kind": "mutation",
-        "scenario": "governed-lane-barrier-cases/witness-pi-inject-65",
-        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/pi-inject-65.json",
+        "scenario": "governed-lane-barrier-cases/witness-inject-64",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/inject-64.json",
         "failedChecks": [
           "worker-task-reads-ticket"
         ]

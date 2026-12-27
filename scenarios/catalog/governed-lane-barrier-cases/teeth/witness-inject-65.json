@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-inject-65",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-65.scenario.json",
+  "witnessSha256": "5964d70985019df5bbea16136095a1bfb0bf1df252efc90b68f26e70cc829479",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-task-reads-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-task-reads-ticket"
+  ],
+  "decisionRef": "pi-inject#65"
+}

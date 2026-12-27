@@ -8,7 +8,7 @@
     "cwd": "/mnt/tmp/wfsim-145-cwd"
   },
   "target": {
-    "path": "scenarios/catalog/pi-bookmark-construction/targets/pi-bookmark-wiring.js",
+    "path": "scenarios/catalog/bookmark-construction/targets/bookmark-wiring.js",
     "sha256": "99ea5f42176c3bb1d168a3db9e4bb983644e03e7b04cb1a13adefa574e434ff6"
   },
   "args": {
@@ -199,7 +199,7 @@
     "verdict": "PASS"
   },
   "meta": {
-    "family": "pi-bookmark-construction",
+    "family": "bookmark-construction",
     "name": "pb-wiring",
     "title": "pi-bookmark 接线：#32 注意力标尺运行时接线 → 整图审查"
   },
@@ -207,8 +207,8 @@
     "controls": [
       {
         "kind": "mutation",
-        "scenario": "pi-bookmark-construction/witness-work-brief-drops-recall-chain",
-        "report": "scenarios/catalog/pi-bookmark-construction/teeth/pb-wiring.json",
+        "scenario": "bookmark-construction/witness-work-brief-drops-recall-chain",
+        "report": "scenarios/catalog/bookmark-construction/teeth/pb-wiring.json",
         "failedChecks": [
           "work-task-has-key-terms"
         ]

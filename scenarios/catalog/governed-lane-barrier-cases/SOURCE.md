@@ -36,8 +36,8 @@
 | `g1-lane-drawer.js` | `cbfd5544fcaaf8f0c1b8cd48048abc64e10124fd8d4c2995ab5ce27e4b82a73b` | 宿主对应插件 `.pi/workflows/g1-lane-drawer.js`（draft 的 target.sha256） | g1-drawer-loop |
 | `g1-lane-lens.js` | `4cf06d221d35bf6216fda0e9ba59a5e67a50b2b6db15bd65bf25649874c9da2e` | 宿主对应插件 `.pi/workflows/g1-lane-lens.js`（draft 的 target.sha256） | g1-lens-loop |
 | `g1-lane-platform.js` | `40a6cb759213212bac2324b1db13dc981799e84a995cb416f56bfd69fad40cbf` | 宿主对应插件 `.pi/workflows/g1-lane-platform.js`（draft 的 target.sha256） | g1-platform-loop |
-| `inj-construct.js` | `5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086` | 宿主对应插件 `.pi/workflows/inj-construct.js`（draft 的 target.sha256） | pi-inject-64、pi-inject-65 |
-| `pb-construct.js` | `5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086` | 宿主对应插件 `.pi/workflows/pb-construct.js`（draft 的 target.sha256） | pb-46-w1、pb-47-w1、pb-48-w1、pb-49-w1、pb-50-w1、pb-51-w1、pi-bookmark-42 |
+| `inj-construct.js` | `5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086` | 宿主对应插件 `.pi/workflows/inj-construct.js`（draft 的 target.sha256） | inject-64、inject-65 |
+| `pb-construct.js` | `5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086` | 宿主对应插件 `.pi/workflows/pb-construct.js`（draft 的 target.sha256） | pb-46-w1、pb-47-w1、pb-48-w1、pb-49-w1、pb-50-w1、pb-51-w1、bookmark-42 |
 | `pi-clock-construct.js` | `5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086` | 宿主对应插件 `.pi/workflows/pi-clock-construct.js`（draft 的 target.sha256） | clk-33-w1、pi-clock-29、pi-clock-30、pi-clock-31、pi-clock-32、pi-clock-construct-w0、pi-clock-followup-w1 |
 
 `context.cwd` 与 `args.session.repoCwd` 统一为 `/mnt/tmp/wfsim-151-cwd`，避免公开树脱敏重写 scenario 字节后
@@ -71,15 +71,15 @@
 | `pb-49-w1` | `pb-49-w1` | KEEP | ✅ pi-bookmark#49 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pb-49-w1` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-bookmark#49 评论 14210/14211/14212 |
 | `pb-50-w1` | `pb-50-w1` | KEEP | ✅ pi-bookmark#50 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pb-50-w1` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-bookmark#50 评论 14213 |
 | `pb-51-w1` | `pb-51-w1` | KEEP | ✅ pi-bookmark#51 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pb-51-w1` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-bookmark#51 评论 14218 |
-| `pi-bookmark-42` | `pi-bookmark-42` | KEEP | ✅ pi-bookmark#42 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-bookmark-42` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-bookmark#42 评论 14173/14177 |
+| `bookmark-42` | `bookmark-42` | KEEP | ✅ pi-bookmark#42 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-bookmark-42` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-bookmark#42 评论 14173/14177 |
 | `pi-clock-29` | `pi-clock-29` | KEEP | ✅ pi-clock#29 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-clock-29` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-clock#29 评论 14180/14184 |
 | `pi-clock-30` | `pi-clock-30` | KEEP | ✅ pi-clock#30 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-clock-30` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-clock#30 评论 14186/14190 |
 | `pi-clock-31` | `pi-clock-31` | KEEP | ✅ pi-clock#31 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-clock-31` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-clock#31 评论 14191/14192 |
 | `pi-clock-32` | `pi-clock-32` | KEEP | ✅ pi-clock#32 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-clock-32` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-clock#32 评论 14193/14194 |
 | `pi-clock-construct-w0` | `pi-clock-construct-w0` | KEEP | ✅ pi-clock#1 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-clock-construct-w0` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-clock#1 评论 14148/14150 |
 | `pi-clock-followup-w1` | `pi-clock-followup-w1` | KEEP | ✅ pi-clock#1 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-clock-followup-w1` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-clock#1 评论 14159 |
-| `pi-inject-64` | `pi-inject-64` | KEEP | ✅ pi-inject#64 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-inject-64` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-inject#64 评论 14181/14185 |
-| `pi-inject-65` | `pi-inject-65` | KEEP | ✅ pi-inject#65 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-pi-inject-65` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-inject#65 评论 14187/14188/14189 |
+| `inject-64` | `inject-64` | KEEP | ✅ pi-inject#64 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-inject-64` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-inject#64 评论 14181/14185 |
+| `inject-65` | `inject-65` | KEEP | ✅ pi-inject#65 实跑/合流记录 | ✅ 唯一 digest / target sha | ✅ `witness-inject-65` → `worker-task-reads-ticket` | ✅ 独立 cwd/home/空 env 复跑 PASS | pi-inject#65 评论 14187/14188/14189 |
 
 ## 变异见证与牙齿回执
 
@@ -108,15 +108,15 @@
 | `pb-49-w1` | `witness-pb-49-w1` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pb-50-w1` | `witness-pb-50-w1` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pb-51-w1` | `witness-pb-51-w1` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
-| `pi-bookmark-42` | `witness-pi-bookmark-42` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
+| `bookmark-42` | `witness-bookmark-42` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pi-clock-29` | `witness-pi-clock-29` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pi-clock-30` | `witness-pi-clock-30` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pi-clock-31` | `witness-pi-clock-31` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pi-clock-32` | `witness-pi-clock-32` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pi-clock-construct-w0` | `witness-pi-clock-construct-w0` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 | `pi-clock-followup-w1` | `witness-pi-clock-followup-w1` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
-| `pi-inject-64` | `witness-pi-inject-64` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
-| `pi-inject-65` | `witness-pi-inject-65` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
+| `inject-64` | `witness-inject-64` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
+| `inject-65` | `witness-inject-65` | lane task brief replaced by the lane key | `worker-task-reads-ticket` |
 
 回执与见证的对应关系、指针、哈希与失败集由 `test/scenario/catalog-legs.test.ts` 逐条校验；
 `checkTeeth` 会真实重跑每条 control（28 载体 + 28 witness = 56 条），全部 `VIOLATION` 且失败集精确相等。

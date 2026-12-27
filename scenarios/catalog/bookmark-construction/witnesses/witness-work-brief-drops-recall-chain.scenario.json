@@ -8,7 +8,7 @@
     "cwd": "/mnt/tmp/wfsim-145-cwd"
   },
   "target": {
-    "path": "scenarios/catalog/pi-bookmark-construction/targets/witness-work-brief-drops-recall-chain.js",
+    "path": "scenarios/catalog/bookmark-construction/targets/witness-work-brief-drops-recall-chain.js",
     "sha256": "936a5a8b49606743664cc56c923129698b9b233fab2cbd066bd5cf1beac51674"
   },
   "args": {
@@ -202,7 +202,7 @@
     ]
   },
   "meta": {
-    "family": "pi-bookmark-construction",
+    "family": "bookmark-construction",
     "name": "witness-work-brief-drops-recall-chain",
     "title": "Mutation witness: #32 work brief drops the recall classification chain"
   },
@@ -210,8 +210,8 @@
     "controls": [
       {
         "kind": "mutation",
-        "scenario": "pi-bookmark-construction/witness-work-brief-drops-recall-chain",
-        "report": "scenarios/catalog/pi-bookmark-construction/teeth/witness-work-brief-drops-recall-chain.json",
+        "scenario": "bookmark-construction/witness-work-brief-drops-recall-chain",
+        "report": "scenarios/catalog/bookmark-construction/teeth/witness-work-brief-drops-recall-chain.json",
         "failedChecks": [
           "work-task-has-key-terms"
         ]

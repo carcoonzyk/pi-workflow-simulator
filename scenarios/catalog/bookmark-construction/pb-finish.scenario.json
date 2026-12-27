@@ -8,7 +8,7 @@
     "cwd": "/mnt/tmp/wfsim-145-cwd"
   },
   "target": {
-    "path": "scenarios/catalog/pi-bookmark-construction/targets/pi-bookmark-finish.js",
+    "path": "scenarios/catalog/bookmark-construction/targets/bookmark-finish.js",
     "sha256": "17789b3a0685f669f01669cd352b76685fc52d307d806534b5e504da50df8e6c"
   },
   "args": {
@@ -297,7 +297,7 @@
     "verdict": "PASS"
   },
   "meta": {
-    "family": "pi-bookmark-construction",
+    "family": "bookmark-construction",
     "name": "pb-finish",
     "title": "pi-bookmark 收尾： #28 修复 → band 审查 → #30 验收 → 整图审查"
   },
@@ -305,8 +305,8 @@
     "controls": [
       {
         "kind": "mutation",
-        "scenario": "pi-bookmark-construction/witness-fix-brief-uses-old-name",
-        "report": "scenarios/catalog/pi-bookmark-construction/teeth/pb-finish.json",
+        "scenario": "bookmark-construction/witness-fix-brief-uses-old-name",
+        "report": "scenarios/catalog/bookmark-construction/teeth/pb-finish.json",
         "failedChecks": [
           "fix-task-has-ruling"
         ]
