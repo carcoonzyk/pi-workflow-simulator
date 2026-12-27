@@ -1,0 +1,14 @@
+{
+  "reference": "pi-app-drawer-64/witness-w1-model-param",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pi-app-drawer-64/witnesses/witness-w1-model-param.scenario.json",
+  "witnessSha256": "76c72c093af62c2d4ee34e12eef7a0608f146776838ffb214a14639354469743",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "no-model-or-timeout"
+  ],
+  "declaredFailedChecks": [
+    "no-model-or-timeout"
+  ],
+  "decisionRef": "pi-app-drawer#64"
+}
