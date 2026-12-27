@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-repair-brief-drops-findings",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-repair-brief-drops-findings.scenario.json",
+  "witnessSha256": "3db61c75294aebd05793cfe990f8b4f8b0644b7becace11f589ea0d27119895d",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "repair-gets-findings"
+  ],
+  "declaredFailedChecks": [
+    "repair-gets-findings"
+  ],
+  "decisionRef": "pi-bookmark#100"
+}

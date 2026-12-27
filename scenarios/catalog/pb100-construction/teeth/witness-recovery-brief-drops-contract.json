@@ -1,0 +1,14 @@
+{
+  "reference": "pb100-construction/witness-recovery-brief-drops-contract",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-recovery-brief-drops-contract.scenario.json",
+  "witnessSha256": "157099cdbd1fa4221f87dfdc1a5572548c82230d94cb884ac59199ca6a5e0371",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "recovery-brief"
+  ],
+  "declaredFailedChecks": [
+    "recovery-brief"
+  ],
+  "decisionRef": "pi-bookmark#113"
+}

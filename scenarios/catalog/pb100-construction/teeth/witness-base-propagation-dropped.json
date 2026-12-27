@@ -1,0 +1,16 @@
+{
+  "reference": "pb100-construction/witness-base-propagation-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-construction/witnesses/witness-base-propagation-dropped.scenario.json",
+  "witnessSha256": "c2b03132f7d05dfbf35bee536dd8e02f5c0d8f1b11b6daf1afc97a375255b839",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "next-worker-gets-base",
+    "second-base-propagated"
+  ],
+  "declaredFailedChecks": [
+    "next-worker-gets-base",
+    "second-base-propagated"
+  ],
+  "decisionRef": "pi-bookmark#114"
+}

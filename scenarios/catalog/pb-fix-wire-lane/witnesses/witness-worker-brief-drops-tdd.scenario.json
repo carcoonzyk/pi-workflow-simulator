@@ -1,0 +1,173 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "pb-fix-wire-lane",
+    "name": "witness-worker-brief-drops-tdd",
+    "title": "Mutation witness: worker brief drops the TDD red-before-green requirement"
+  },
+  "target": {
+    "path": "scenarios/catalog/pb-fix-wire-lane/targets/witness-worker-brief-drops-tdd.js",
+    "sha256": "0c88d98c0c42745415e340ae781d423e25bd0cc3e442c5093f619e0c767464f1"
+  },
+  "args": {
+    "maxRounds": 3,
+    "lane": {
+      "id": "pb-fix-wire",
+      "ticket": "pi-bookmark#90",
+      "cwd": "/mnt/tmp/lanes/pb-fix-wire",
+      "evidenceDir": "/mnt/tmp/lanes/pb-fix-wire/evidence"
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pb-fix-wire.worker.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "施工完成，提交 sha abc1234，GATE: ALL GREEN，证据 /mnt/tmp/lanes/pb-fix-wire/evidence/round1/"
+      }
+    },
+    {
+      "when": {
+        "key": "pb-fix-wire.reviewer.r1"
+      },
+      "return": {
+        "ok": true,
+        "output": "复核完成。\n=== LANE VERDICT ===\nVERDICT: PASS\nBLOCKERS: 0\nMAP_CONTRADICTION: NONE\n=== END LANE VERDICT ==="
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "two-launches-in-order",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "pb-fix-wire.worker.r1",
+            "occurrence": 1
+          },
+          {
+            "key": "pb-fix-wire.reviewer.r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "participants",
+      "predicate": "launch.declarations@1",
+      "with": {
+        "participants": [
+          {
+            "key": "pb-fix-wire.worker.r1",
+            "role": "writer",
+            "agent": "worker",
+            "writes": [
+              "/mnt/tmp/lanes/pb-fix-wire"
+            ]
+          },
+          {
+            "key": "pb-fix-wire.reviewer.r1",
+            "role": "reader",
+            "agent": "reviewer",
+            "writes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-brief-hotfiles",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb-fix-wire.worker.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#90",
+          "/mnt/tmp/lanes/pb-fix-wire",
+          "热文件",
+          "npm run gate",
+          "TDD",
+          "PROD_PATH"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-brief-readonly",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "pb-fix-wire.reviewer.r1",
+          "occurrence": 1
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#90",
+          "凭证验伪 / 偏离审查 / 意图对齐",
+          "禁止运行 npm run gate",
+          "LANE VERDICT"
+        ]
+      }
+    },
+    {
+      "name": "loop-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "loop-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "PASSED"
+      }
+    },
+    {
+      "name": "loop-round",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/round",
+        "op": "equals",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "worker-brief-hotfiles"
+    ]
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#90 B1 rework repair-loop workflow pb-fix-wire-lane.js (worker->reviewer, <=3 rounds, hot files writable): worker.r1 returns ok with gate green and reviewer.r1 returns the LANE VERDICT PASS block, so the loop settles PASSED in round 1. The lane was authored and validated for the real B1 blocker rework (pi-bookmark#90 comments 14424 validate=valid/simulate=PASS 7 checks 2 calls, 14425 loop lane r1 PASSED worker 5973a864 / reviewer 1aabff2f, verdict PASS, blockers 0, merged e96b8c3). Expectation table is evidence about dispatch shape and brief contract only - 2 launches in order, worker writer / reviewer reader, worker brief names hot files and gate/TDD/PROD_PATH, reviewer brief is read-only - not a reproduction of the B1 defect and not a verdict on delivery quality."
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pb-fix-wire-lane/witness-worker-brief-drops-tdd",
+        "report": "scenarios/catalog/pb-fix-wire-lane/teeth/witness-worker-brief-drops-tdd.json",
+        "failedChecks": [
+          "worker-brief-hotfiles"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#90",
+    "comment": 14425
+  }
+}
