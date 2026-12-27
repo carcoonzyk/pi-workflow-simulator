@@ -1,0 +1,14 @@
+{
+  "reference": "bookmark-construction/witness-fix-brief-uses-old-name",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/bookmark-construction/witnesses/witness-fix-brief-uses-old-name.scenario.json",
+  "witnessSha256": "98340c42509292e552eba084360e89fc65c3e4db2ebec18a4a8dd9cc4d54cf72",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "fix-task-has-ruling"
+  ],
+  "declaredFailedChecks": [
+    "fix-task-has-ruling"
+  ],
+  "decisionRef": "pi-bookmark#28"
+}
