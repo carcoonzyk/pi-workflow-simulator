@@ -1,0 +1,161 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "pb71-docfence-clean-pass",
+    "title": "pi-bookmark#71 doc fence loop: impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#71 pb-71-docfence-loop.js clean-pass branch observed in run 4d50a342 (impl=ca510f1d, review=7c7bbe1f, roundsUsed=0); cited comments 14289/14290 (script sha256 45985546203e…; draft target.sha256 matches the pinned bytes). results table records reviewer/worker PASS outputs; the expectation table covers the launch sequence, task contract text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#71",
+    "comment": 14290
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/pb-71-docfence-loop.js",
+    "sha256": "45985546203e69fd7b78f518ee3a8fa561e90e162b8801b118e44cad083d8dba"
+  },
+  "args": {
+    "runTag": "pb71",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-71",
+    "ticketRef": "pi-bookmark#71",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb71"
+      },
+      "return": {
+        "ok": true,
+        "output": "docs counts aligned + doc-fact-fence; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb71"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb71",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb71",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb71"
+        },
+        "later": {
+          "key": "review-pb71"
+        }
+      }
+    },
+    {
+      "name": "impl-brief-pins-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-pb71"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#71",
+          "doc-fact-fence",
+          "注入面（8 块"
+        ]
+      }
+    },
+    {
+      "name": "review-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-pb71"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "BLOCK_KINDS"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb71-docfence-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/pb71-docfence-clean-pass.json",
+        "failedChecks": [
+          "impl-brief-pins-ticket"
+        ]
+      }
+    ]
+  }
+}

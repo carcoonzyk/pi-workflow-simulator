@@ -1,0 +1,183 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "pb82-doc-fail-repair-pass",
+    "title": "pi-bookmark#82 doc loop: review FAIL, repair, re-review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#82 pb-82-doc-loop.js bounded FAIL→repair→re-PASS branch; the cited source comments record the sibling clean-pass run, so this repair-path expectation is a pre-dispatch synthetic branch not observed in reviewer PASS and merge 3709478 -> 4e3f6d2; work log comment 14319, independent review comment 14320, merge comment 14321 (no run id recorded); cited comments 14318/14321 (script sha256 02cd996911c5…; draft target.sha256 matches the pinned bytes). results table records reviewer/worker PASS outputs; the expectation table covers the launch sequence, task contract text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#82",
+    "comment": 14321
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/pb-82-doc-loop.js",
+    "sha256": "02cd996911c519e92d7836021f337b7e954eca8b444e3b1620057b2869966955"
+  },
+  "args": {
+    "runTag": "pb82",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-82",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb82"
+      },
+      "return": {
+        "ok": true,
+        "output": "docs clause missing guard test"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb82"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nblocker: 缺静态守卫测试（docs/agents/bookmark.md:1）"
+      }
+    },
+    {
+      "when": {
+        "key": "repair-r1-pb82"
+      },
+      "return": {
+        "ok": true,
+        "output": "added guard test; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-r1-pb82"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb82",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb82",
+            "occurrence": 1
+          },
+          {
+            "key": "repair-r1-pb82",
+            "occurrence": 1
+          },
+          {
+            "key": "review-r1-pb82",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "review-before-repair",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "review-pb82"
+        },
+        "later": {
+          "key": "repair-r1-pb82"
+        }
+      }
+    },
+    {
+      "name": "repair-before-rereview",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "repair-r1-pb82"
+        },
+        "later": {
+          "key": "review-r1-pb82"
+        }
+      }
+    },
+    {
+      "name": "repair-carries-reviewer-defects",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "repair-r1-pb82"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: FAIL",
+          "docs/agents/bookmark.md:1"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb82-doc-repair-defects-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/pb82-doc-fail-repair-pass.json",
+        "failedChecks": [
+          "repair-carries-reviewer-defects"
+        ]
+      }
+    ]
+  }
+}

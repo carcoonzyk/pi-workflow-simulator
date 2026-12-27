@@ -1,0 +1,162 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "pb69-70-68-clean-pass",
+    "title": "pi-bookmark#69/#70/#68 loop: impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#69 pb-69-70-68-loop.js clean-pass branch observed in run c0357c8b (impl=ab7ff51c, review=c8fe5595, roundsUsed=0; sibling tickets #70/#68 share merge comments 14286/14287); cited comments 14284/14285 (script sha256 6e7258a236ba…; draft target.sha256 matches the pinned bytes). results table records reviewer/worker PASS outputs; the expectation table covers the launch sequence, task contract text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#69",
+    "comment": 14285
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/pb-69-70-68-loop.js",
+    "sha256": "6e7258a236ba7e9f4ff66c6326e5d73bb88fdd68b3907f1b72fb7f5789f46494"
+  },
+  "args": {
+    "runTag": "pb697068",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-69",
+    "ticketRef": "pi-bookmark#69",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb697068"
+      },
+      "return": {
+        "ok": true,
+        "output": "A3-b + full-block fix + docs; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb697068"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb697068",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb697068",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb697068"
+        },
+        "later": {
+          "key": "review-pb697068"
+        }
+      }
+    },
+    {
+      "name": "impl-brief-pins-tickets",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-pb697068"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#69",
+          "pi-bookmark#70",
+          "pi-bookmark#68",
+          "A3-b"
+        ]
+      }
+    },
+    {
+      "name": "review-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-pb697068"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "latestBookmarkInjectionVersion"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb69-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/pb69-70-68-clean-pass.json",
+        "failedChecks": [
+          "impl-brief-pins-tickets"
+        ]
+      }
+    ]
+  }
+}

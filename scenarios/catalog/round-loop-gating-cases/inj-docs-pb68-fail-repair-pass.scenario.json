@@ -1,0 +1,205 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "inj-docs-pb68-fail-repair-pass",
+    "title": "pi-inject#68 docs loop: impl, review FAIL, repair, review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-inject#68 inj-docs-loop.js bounded FAIL→repair→re-PASS branch; the cited source comments record the sibling clean-pass run, so this repair-path expectation is a pre-dispatch synthetic branch not observed in run bfc78aa9 (impl=ae56b01d, review=82d92e9a, roundsUsed=0); cited comments 14270/14271 (script sha256 f469ff640d98…; draft target.sha256 matches the pinned bytes). results table records reviewer/worker PASS outputs; the expectation table covers the launch sequence, task contract text and aggregate result only — not a defect reproduction and not a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-inject#68",
+    "comment": 14271
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/inj-docs-loop.js",
+    "sha256": "f469ff640d982932ee080e342d718505ac7da62c2f63250e14cbc9c88b3602be"
+  },
+  "args": {
+    "runTag": "pb68",
+    "laneCwd": "/mnt/tmp/lanes/pi-inject-68",
+    "ticketRef": "pi-inject#68",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb68"
+      },
+      "return": {
+        "ok": true,
+        "output": "docs updated"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb68"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: FAIL\nblocker: README 缺文档导航章节（README.md:1）"
+      }
+    },
+    {
+      "when": {
+        "key": "repair-r1-pb68"
+      },
+      "return": {
+        "ok": true,
+        "output": "repaired"
+      }
+    },
+    {
+      "when": {
+        "key": "review-r1-pb68"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb68",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb68",
+            "occurrence": 1
+          },
+          {
+            "key": "repair-r1-pb68",
+            "occurrence": 1
+          },
+          {
+            "key": "review-r1-pb68",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb68"
+        },
+        "later": {
+          "key": "review-pb68"
+        }
+      }
+    },
+    {
+      "name": "review-before-repair",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "review-pb68"
+        },
+        "later": {
+          "key": "repair-r1-pb68"
+        }
+      }
+    },
+    {
+      "name": "repair-before-rereview",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "repair-r1-pb68"
+        },
+        "later": {
+          "key": "review-r1-pb68"
+        }
+      }
+    },
+    {
+      "name": "repair-carries-reviewer-defects",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "repair-r1-pb68"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: FAIL",
+          "README.md:1"
+        ]
+      }
+    },
+    {
+      "name": "result-rounds-used-one",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/roundsUsed",
+        "op": "equals",
+        "expected": 1
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-inj-docs-repair-defects-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/inj-docs-pb68-fail-repair-pass.json",
+        "failedChecks": [
+          "repair-carries-reviewer-defects"
+        ]
+      }
+    ]
+  }
+}
