@@ -1,0 +1,164 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "round-loop-gating-cases",
+    "name": "witness-pb73-context-clean-brief-dropped",
+    "title": "Witness: pi-bookmark#73 context governance loop: impl then review PASS"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for round-loop-gating-cases/pb73-context-clean-pass: single-point mutation of the pinned target script (task-brief text); expects exactly impl-brief-pins-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#73",
+    "comment": 14294
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-150-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/round-loop-gating-cases/targets/witness-pb73-context-clean-brief-dropped.js",
+    "sha256": "2cb17b6fb0cb1c635fd104cf1bb2833c0ef62d649d44fc6ded9a29a895c7d626"
+  },
+  "args": {
+    "runTag": "pb73",
+    "laneCwd": "/mnt/tmp/lanes/pi-bookmark-73",
+    "ticketRef": "pi-bookmark#73",
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "impl-pb73"
+      },
+      "return": {
+        "ok": true,
+        "output": "waterline + per-model priors + knee + cooldown; gate 0"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pb73"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS\nfindings: none"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "impl-pb73",
+            "occurrence": 1
+          },
+          {
+            "key": "review-pb73",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "impl-before-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "impl-pb73"
+        },
+        "later": {
+          "key": "review-pb73"
+        }
+      }
+    },
+    {
+      "name": "impl-brief-pins-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "impl-pb73"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#73",
+          "waterline_hard",
+          "context.models"
+        ]
+      }
+    },
+    {
+      "name": "review-brief-asks-verdict",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-pb73"
+        },
+        "source": "task",
+        "contains": [
+          "VERDICT: PASS",
+          "waterline_soft"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "impl-brief-pins-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "round-loop-gating-cases/witness-pb73-context-clean-brief-dropped",
+        "report": "scenarios/catalog/round-loop-gating-cases/teeth/witness-pb73-context-clean-brief-dropped.json",
+        "failedChecks": [
+          "impl-brief-pins-ticket"
+        ]
+      }
+    ]
+  }
+}

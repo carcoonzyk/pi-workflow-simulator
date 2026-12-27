@@ -753,6 +753,222 @@
       "case": "witness-unbounded-rounds"
     },
     {
+      "reference": "round-loop-gating-cases/inj-docs-pb68-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/inj-docs-pb68-clean-pass.scenario.json",
+      "sha256": "440b208f7039565486007d2ea04dad52774a1fef3cfa281ac742629420c3147a",
+      "case": "inj-docs-pb68-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/inj-docs-pb68-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/inj-docs-pb68-fail-repair-pass.scenario.json",
+      "sha256": "d6838a3c27bb8735b470ae492d10cbb6c099d5f281ce80622bd695372501e61c",
+      "case": "inj-docs-pb68-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb65-due-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb65-due-clean-pass.scenario.json",
+      "sha256": "1d2da5591d2438e07e04aad87d9dcd9a843a499645b905d6b087320e6fecba81",
+      "case": "pb65-due-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb65-due-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb65-due-fail-repair-pass.scenario.json",
+      "sha256": "e5b119c018b5d86c6035a6f0be875bb9de4c1592898c4d7f19efd5f2fbee82df",
+      "case": "pb65-due-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb66-terms-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb66-terms-clean-pass.scenario.json",
+      "sha256": "ddda27ec294abb11870a20d9e4461fd1f8be8e08fb5562561f915a6882eae7e0",
+      "case": "pb66-terms-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb66-terms-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb66-terms-fail-repair-pass.scenario.json",
+      "sha256": "7eb1c752b488b830b359b0df3c0985fbc4f19233ef53c715be058d682a24157a",
+      "case": "pb66-terms-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb69-70-68-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb69-70-68-clean-pass.scenario.json",
+      "sha256": "796a2b876b40aec32a61b6a8cd8db209bc1ac00109939d13166a57fc71cc4498",
+      "case": "pb69-70-68-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb69-70-68-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb69-70-68-fail-repair-pass.scenario.json",
+      "sha256": "0217ce9bf18513404670405bdc25269acb560eafaa2dc44b85064f9c2e2ec793",
+      "case": "pb69-70-68-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb71-docfence-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb71-docfence-clean-pass.scenario.json",
+      "sha256": "b3138cc275aa87bbbcc4571c8c83d3416b623f31113be799f3f468e0d7d3249a",
+      "case": "pb71-docfence-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb71-docfence-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb71-docfence-fail-repair-pass.scenario.json",
+      "sha256": "7545ce7eb159fc12692296115df84eafd3ef5a7536ae191f453f8a655ba87f68",
+      "case": "pb71-docfence-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb73-context-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb73-context-clean-pass.scenario.json",
+      "sha256": "6cc7ddff1309557656669dd11e3101a559ac4037e728089d95f16a26a9861ba0",
+      "case": "pb73-context-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb73-context-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb73-context-fail-repair-pass.scenario.json",
+      "sha256": "3d970db0f1021a730546cb3aed714f9e9b82b2fae897d95fbfd349ea7dd27256",
+      "case": "pb73-context-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb78-initgate-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb78-initgate-clean-pass.scenario.json",
+      "sha256": "45e94564065a80e036a0d3714b2d9e1fe697ea12d021583c4092e752b9ae2e5f",
+      "case": "pb78-initgate-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb78-initgate-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb78-initgate-fail-repair-pass.scenario.json",
+      "sha256": "9d737c3edc5518bda9b91b5e0583de99860286f30650b77eab013e6a099769ac",
+      "case": "pb78-initgate-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb82-doc-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb82-doc-clean-pass.scenario.json",
+      "sha256": "bcd4edaf9737280b6886b1daac66c64646306cea2ed8775b80dc6d2505f4d34a",
+      "case": "pb82-doc-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb82-doc-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb82-doc-fail-repair-pass.scenario.json",
+      "sha256": "48d2d3d2fa7fe13145b2000aec8c9ece82da8925e66f20b87ea5929767a01709",
+      "case": "pb82-doc-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb83-badge-clean-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb83-badge-clean-pass.scenario.json",
+      "sha256": "ea865187412a7400c0ef86540af22392156be15cb5132fed4fdc3dc103ce56ae",
+      "case": "pb83-badge-clean-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/pb83-badge-fail-repair-pass",
+      "path": "scenarios/catalog/round-loop-gating-cases/pb83-badge-fail-repair-pass.scenario.json",
+      "sha256": "79976654dfd94ded9ea28676b021c3ea9ec187d35942e9eec9f4a0da390eb08c",
+      "case": "pb83-badge-fail-repair-pass"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-inj-docs-clean-ticket-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-inj-docs-clean-ticket-dropped.scenario.json",
+      "sha256": "6b17cf4bf3441f7ae30c409c4a9801f56d37232bac16229844cbb04d2d0e9efc",
+      "case": "witness-inj-docs-clean-ticket-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-inj-docs-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-inj-docs-repair-defects-dropped.scenario.json",
+      "sha256": "773f3cc5b0f47c2463cba7e19b4715672a7450daf7de46839482c533ac86e0c4",
+      "case": "witness-inj-docs-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb65-due-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb65-due-clean-brief-dropped.scenario.json",
+      "sha256": "6fc324669cb4aafd0b76dedf143e754b0833a9ab9d7603201218479fc51eca9e",
+      "case": "witness-pb65-due-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb65-due-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb65-due-repair-defects-dropped.scenario.json",
+      "sha256": "a59e0487e73f61b1232c9b79ef34eaa63094c2a3579dc98374e8eded5613070e",
+      "case": "witness-pb65-due-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb66-terms-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb66-terms-clean-brief-dropped.scenario.json",
+      "sha256": "eba4707fdc41a7ef52f285437032221abe9682e85a2a2d3a16e4b905e8ac2cdd",
+      "case": "witness-pb66-terms-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb66-terms-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb66-terms-repair-defects-dropped.scenario.json",
+      "sha256": "74125a9e24ff1feeb064e39fd629ebb10de4f5b3ba080f6ec77dde5a40f26b9a",
+      "case": "witness-pb66-terms-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb69-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb69-clean-brief-dropped.scenario.json",
+      "sha256": "a4ca6708ab5f6f1a6633c40e7d2c5932b7d856f277f417605fae5e0316d6b1d9",
+      "case": "witness-pb69-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb69-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb69-repair-defects-dropped.scenario.json",
+      "sha256": "08b24d175e1beddf3589d85a9e324d76958798a210919b1241f5de9cae5eee72",
+      "case": "witness-pb69-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb71-docfence-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb71-docfence-clean-brief-dropped.scenario.json",
+      "sha256": "793325871711c917c7a5cb63a4d7a6868db32f19cef8f40cce81578751ee589d",
+      "case": "witness-pb71-docfence-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb71-docfence-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb71-docfence-repair-defects-dropped.scenario.json",
+      "sha256": "6770325d632c599688df04a56c2b9729c98a1326e94687147d3caa3d795b9cc9",
+      "case": "witness-pb71-docfence-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb73-context-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb73-context-clean-brief-dropped.scenario.json",
+      "sha256": "e3a9dc2fcba59df28d2094996edf7f12759c234c2b554aa06c7c71015cc08f10",
+      "case": "witness-pb73-context-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb73-context-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb73-context-repair-defects-dropped.scenario.json",
+      "sha256": "175ca1c07b987d39f615a73dc59c99566a7bdc07ba1bd01833f68a9cc3781804",
+      "case": "witness-pb73-context-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb78-initgate-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb78-initgate-clean-brief-dropped.scenario.json",
+      "sha256": "b84939d31122255239dbfb23729a7bced5bc0a07be2fc3be9e55b8cac1d68f72",
+      "case": "witness-pb78-initgate-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb78-initgate-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb78-initgate-repair-defects-dropped.scenario.json",
+      "sha256": "ec1dedfa42249b74e26a32ca0dbdd748ae60572f6fa3df69f4d401efd379f088",
+      "case": "witness-pb78-initgate-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb82-doc-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb82-doc-clean-brief-dropped.scenario.json",
+      "sha256": "c266b58f8dbb3280173c278d250014b38f4ba4ad5de3d390db1a6bbe28d0f39c",
+      "case": "witness-pb82-doc-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb82-doc-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb82-doc-repair-defects-dropped.scenario.json",
+      "sha256": "6c3b15d0ee4821237f712ec0c42b4ac55aacf6f79e01236870c41d77b7d6d09d",
+      "case": "witness-pb82-doc-repair-defects-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb83-badge-clean-brief-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb83-badge-clean-brief-dropped.scenario.json",
+      "sha256": "6ff552779fb34a28ba7ce7cd2b028c5f503fb577e1e2521d0a8e217659fbca27",
+      "case": "witness-pb83-badge-clean-brief-dropped"
+    },
+    {
+      "reference": "round-loop-gating-cases/witness-pb83-badge-repair-defects-dropped",
+      "path": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb83-badge-repair-defects-dropped.scenario.json",
+      "sha256": "9611687f4f5b1cfd03eb57a6dff447151186f3f37fd56b9ed1d39b179d2f12af",
+      "case": "witness-pb83-badge-repair-defects-dropped"
+    },
+    {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
       "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",

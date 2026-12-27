@@ -1,0 +1,14 @@
+{
+  "reference": "round-loop-gating-cases/witness-pb78-initgate-clean-brief-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb78-initgate-clean-brief-dropped.scenario.json",
+  "witnessSha256": "b84939d31122255239dbfb23729a7bced5bc0a07be2fc3be9e55b8cac1d68f72",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "impl-c-brief-pins-w5"
+  ],
+  "declaredFailedChecks": [
+    "impl-c-brief-pins-w5"
+  ],
+  "decisionRef": "pi-bookmark#78"
+}

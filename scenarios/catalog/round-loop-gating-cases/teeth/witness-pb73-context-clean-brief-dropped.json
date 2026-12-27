@@ -1,0 +1,14 @@
+{
+  "reference": "round-loop-gating-cases/witness-pb73-context-clean-brief-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/round-loop-gating-cases/witnesses/witness-pb73-context-clean-brief-dropped.scenario.json",
+  "witnessSha256": "e3a9dc2fcba59df28d2094996edf7f12759c234c2b554aa06c7c71015cc08f10",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "impl-brief-pins-ticket"
+  ],
+  "declaredFailedChecks": [
+    "impl-brief-pins-ticket"
+  ],
+  "decisionRef": "pi-bookmark#73"
+}
