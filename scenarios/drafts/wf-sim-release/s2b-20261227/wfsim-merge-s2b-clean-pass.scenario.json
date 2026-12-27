@@ -1,0 +1,133 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "wf-sim-release",
+    "name": "wfsim-merge-s2b-clean-pass",
+    "title": "S2b solidify batch merge: four lanes integrate then verify"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Pre-dispatch simulation of the S2b serial merge carrier (pws-merge.js 6db1ac14) for map #119."
+  },
+  "target": {
+    "path": ".pi/workflows/pws-merge.js",
+    "sha256": "6db1ac148438002e2cf7065c9d77332e647cca9cf50434286e99fc577ede6e53"
+  },
+  "context": {
+    "cwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator"
+  },
+  "args": {
+    "runTag": "wfsim-sol-s2bm",
+    "wave": "S2b",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/onedev/github/AI/AGENT/PI/PLUIN/pi-workflow-simulator",
+      "evidenceRoot": "/mnt/tmp/lanes/wfsim-evidence",
+      "retries": 1
+    },
+    "gateCmds": [
+      "npm run catalog:index && npm run catalog:check"
+    ],
+    "lanes": [
+      {
+        "key": "T1",
+        "ref": "pi-workflow-simulator#134",
+        "branch": "lane/wfsim-solidify-134"
+      },
+      {
+        "key": "T2",
+        "ref": "pi-workflow-simulator#146",
+        "branch": "lane/wfsim-solidify-146"
+      },
+      {
+        "key": "T3",
+        "ref": "pi-workflow-simulator#147",
+        "branch": "lane/wfsim-solidify-147"
+      },
+      {
+        "key": "T4",
+        "ref": "pi-workflow-simulator#135",
+        "branch": "lane/wfsim-solidify-135"
+      }
+    ],
+    "verify": {
+      "checks": [
+        "凭证验伪：合流日志与轻门禁 rc",
+        "偏离：只合声明分支",
+        "意图对齐：S2b 四族固化"
+      ]
+    }
+  },
+  "results": [
+    {
+      "when": {
+        "key": "wfsim-sol-s2bm-merge-integrate"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 合流\nMERGE: OK\nLANE: T1 merged aaa111\nLANE: T2 merged bbb222\nLANE: T3 merged ccc333\nLANE: T4 merged ddd444\nHEAD: ddd444\nROLLBACK_POINT: bbb000",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2b/merge/integrate/report-wfsim-sol-s2bm.md",
+        "runId": "sim-s2b-merge"
+      }
+    },
+    {
+      "when": {
+        "key": "wfsim-sol-s2bm-merge-verify"
+      },
+      "return": {
+        "ok": true,
+        "output": "## 复核\n合流日志与门禁回执可核。\nVERDICT: PASS\nCONTRADICTION: no",
+        "outputReference": "/mnt/tmp/lanes/wfsim-evidence/S2b/merge/verify/report-wfsim-sol-s2bm.md",
+        "runId": "sim-s2b-verify"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "merge-ok",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "merge-status-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/status",
+        "op": "equals",
+        "expected": "MERGE_PASS"
+      }
+    },
+    {
+      "name": "merge-verify-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "merge-order-four",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/order",
+        "op": "length",
+        "expected": 4
+      }
+    },
+    {
+      "name": "merge-two-launches",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "wfsim-sol-s2bm-",
+        "expected": 2
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  }
+}
