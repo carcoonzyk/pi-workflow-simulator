@@ -1,0 +1,323 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-app-drawer 子地图 #35 W35FIX1 wave dispatch (pi-app-drawer#55 ∥ pi-app-drawer#56 ∥ pi-app-drawer#59) against the unmodified carrier. Expectation table is evidence about dispatch shape only (1 worker + 1 fresh reviewer per lane, zero model/timeoutMs, PASS routing), not an incident reproduction and not a verdict on delivery quality."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pad35"
+  },
+  "target": {
+    "path": "scenarios/catalog/pi-app-drawer-fix/targets/witness-f1-model-param.js",
+    "sha256": "dd4a1caec8e51a24132402b25bd71bebba8ea85be7e6a55940732b4cb0729e22"
+  },
+  "args": {
+    "runTag": "w35fix1",
+    "session": {
+      "repoCwd": "/absolute/project/Workspace/gitea/github/AI/PLUIN/pi-app-drawer",
+      "evidenceRoot": "/mnt/tmp/pad35/evidence",
+      "retries": 1,
+      "reviewRounds": 2,
+      "subMapRef": "pi-app-drawer#35",
+      "authorityLines": [
+        "pi-app-drawer#54（裁决：撞车=插件改词+框架给具体改写建议+新增侧硬拦，索引/排序零改动；违规 App 拒上架+rejectedApps 可见+warn 降级；建承诺蒸发拦截器；检查三层零人工按钮）",
+        "pi-app-drawer#35 Notes（已按 #54 改判：原「自动上移到最近公共祖先」作废；叶子索引硬要求 = 运行时真名 + 描述首行）",
+        "pi-app-drawer#43（叶子进主索引按父级折叠；open 永远是索引；4 scope × 3 mode）",
+        "pi-app-drawer#45（词面判据四规则，lint 与运行时共用同一谓词；5C 只拦新增/改动，存量 5 条走 #42 台账）",
+        "pi-app-drawer#36/#37（排序语义不改造：任何票不得改 BM25F/covered/同义词分层）"
+      ]
+    },
+    "lanes": [
+      {
+        "key": "pad35-55",
+        "ref": "pi-app-drawer#55",
+        "cwd": "/mnt/tmp/lanes/pad35-55",
+        "gate": "ts",
+        "filesTouch": [
+          "src/search/collapse.ts",
+          "src/tree.ts",
+          "src/tool/app-drawer.ts",
+          "test/search-leaf.test.ts"
+        ],
+        "reviewChecks": [
+          "叶子文档 tools 槽真的含运行时描述首行：断言的是「用能力词能命中该叶」，不是「字段存在」",
+          "轨道 B 实测：摘掉描述首行接线 ⇒ scope=leaf + 能力词查询必须红，且红在点名该叶 path 的断言上",
+          "catalogSha 逐字节不变（正反两例：改描述首行不许动指纹）",
+          "97 query 覆盖零漂移：旧集 ⊆ 新集、Top-1 不变、封面帧次序逐位保持",
+          "描述首行唯一来源 = 运行时注册表；不得引入第二份来源或落盘缓存",
+          "父级折叠不变：同一 App 结果仍 ≤1 条，其余进 more"
+        ],
+        "tdd": true,
+        "workerBriefExtra": [
+          "本票写集独占 src/search/collapse.ts + src/tree.ts + src/tool/app-drawer.ts；与 #56（alts 新模块/index）与 #59（census 新模块）不相交，越界即改票。",
+          "test/search-leaf.test.ts 的叶子槽 census 现在把 name-only 钉死了 —— 必须同步改成「name + 描述首行」二槽，不许放宽成模糊匹配。",
+          "src/tree.ts 只允许加叶子 description 字段（及派生），禁改路径规则与码位序。"
+        ]
+      },
+      {
+        "key": "pad35-56",
+        "ref": "pi-app-drawer#56",
+        "cwd": "/mnt/tmp/lanes/pad35-56",
+        "gate": "ts",
+        "filesTouch": [
+          "src/alts.ts",
+          "src/index.ts",
+          "src/config/app.ts",
+          "skills/app-drawer/SKILL.md",
+          "test/manifest-alts.test.ts"
+        ],
+        "reviewChecks": [
+          "对称补齐双向：声明 A→B 时，查 B 必须能反向命中 A（两个方向各有独立断言）",
+          "未注册目标 ⇒ 告警通道可见且点名清单原文，进程不 fail-fast、不崩",
+          "alts 不参与检索打分：97 query Top-1 与集合零漂移（守 #36/#37）",
+          "轨道 B 实测：摘掉对称补齐 ⇒ 反向断言红；摘掉告警 ⇒ 未注册目标场景红",
+          "skills/app-drawer/SKILL.md §1 apps[] 字段清单含 alts，且文字与实现一致（门禁禁止只写字段名不写语义）",
+          "新模块行数 ≤300；不得把逻辑塞回 src/types.ts（已 322 行）"
+        ],
+        "tdd": true,
+        "workerBriefExtra": [
+          "docs 里的字段文档只在 skills/app-drawer/SKILL.md 补；docs/agents/app-drawer.md 归 #58，禁抢。",
+          "src/index.ts 只加装配接线（注册后解析/告警），禁改自举顺序（#47 守卫：先自注册再摘 pi.skills）。",
+          "未注册目标不得让注册失败 —— #44 裁定「运行期解析不 fail-fast」，只在载荷/告警面可见。"
+        ]
+      },
+      {
+        "key": "pad35-59",
+        "ref": "pi-app-drawer#59",
+        "cwd": "/mnt/tmp/lanes/pad35-59",
+        "gate": "ts",
+        "filesTouch": [
+          "src/field-consumers.ts",
+          "test/field-census.test.ts"
+        ],
+        "reviewChecks": [
+          "census 全域扫描：src/types.ts 的 AppManifest 字段逐个人工枚举，禁只扫前 N 个或按行区间",
+          "轨道 B 实测：新增一个只校验、无消费者的字段 ⇒ 测试红并点名该字段（可编译破坏）",
+          "「已声明未接线」清单每条带字段名 + 工单号；清单条目必须真存在于 schema（存在性守卫）",
+          "消费点扫描域 = 生产域 src/**（禁止只扫 test 或 scripts 造成假绿）",
+          "当前三处缺口已登记（叶子描述首行 / alts 运行时 / 撞车建议），并可由 #55/#56/#57 删除登记项",
+          "新模块与测试均 ≤300 行；零第三方依赖、零网络"
+        ],
+        "tdd": true,
+        "workerBriefExtra": [
+          "本票只建 harness，不修任何业务行为；#55/#56 并行时也在改 src，census 的扫描口径必须基于运行时消费者入口而不是字面 grep。",
+          "登记清单是账本不是豁免：删除登记项必须有对应接线，否则 census 必须红。",
+          "禁改 src/types.ts（归 #46/#56 历史写集），只读消费。"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-pad35-55-w35fix1-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-55-work",
+        "output": "## 门禁\nnpm run gate / ts_extension verify → 全绿\n\nGATE: PASS\nTREE: 3afe928a84a46898b75438cf8924add928a471ef\nWRITESET: src/search/collapse.ts src/tree.ts src/tool/app-drawer.ts test/search-leaf.test.ts\nRED: AssertionError: pi-app-drawer#55 目标机制缺失断言失败（点名本票机制）\nGREEN: 还原后同一断言转绿（passed）",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-55/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "work-pad35-56-w35fix1-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-56-work",
+        "output": "## 门禁\nnpm run gate / ts_extension verify → 全绿\n\nGATE: PASS\nTREE: 3afe928a84a46898b75438cf8924add928a471ef\nWRITESET: src/alts.ts src/index.ts src/config/app.ts skills/app-drawer/SKILL.md test/manifest-alts.test.ts\nRED: AssertionError: pi-app-drawer#56 目标机制缺失断言失败（点名本票机制）\nGREEN: 还原后同一断言转绿（passed）",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-56/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "work-pad35-59-w35fix1-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-59-work",
+        "output": "## 门禁\nnpm run gate / ts_extension verify → 全绿\n\nGATE: PASS\nTREE: 3afe928a84a46898b75438cf8924add928a471ef\nWRITESET: src/field-consumers.ts test/field-census.test.ts\nRED: AssertionError: pi-app-drawer#59 目标机制缺失断言失败（点名本票机制）\nGREEN: 还原后同一断言转绿（passed）",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-59/reports/work-round-0.md"
+      }
+    },
+    {
+      "when": {
+        "key": "review-pad35-55-w35fix1-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-55-review",
+        "output": "复核完成：tree 重算一致、diff ⊆ 写集、Done when 逐条对齐。",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-55/reports/review-round-0.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "evidence": "tree 重算一致；GATE 尾部自洽；无跳过",
+          "writeset": "diff ⊆ {src/search/collapse.ts, src/tree.ts, src/tool/app-drawer.ts, test/search-leaf.test.ts}",
+          "intent": "票面 Done when 逐条通过",
+          "findings": []
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "review-pad35-56-w35fix1-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-56-review",
+        "output": "复核完成：tree 重算一致、diff ⊆ 写集、Done when 逐条对齐。",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-56/reports/review-round-0.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "evidence": "tree 重算一致；GATE 尾部自洽；无跳过",
+          "writeset": "diff ⊆ {src/alts.ts, src/index.ts, src/config/app.ts, skills/app-drawer/SKILL.md, test/manifest-alts.test.ts}",
+          "intent": "票面 Done when 逐条通过",
+          "findings": []
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "review-pad35-59-w35fix1-R0"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad35-59-review",
+        "output": "复核完成：tree 重算一致、diff ⊆ 写集、Done when 逐条对齐。",
+        "outputReference": "/mnt/tmp/pad35/evidence/pad35-59/reports/review-round-0.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "evidence": "tree 重算一致；GATE 尾部自洽；无跳过",
+          "writeset": "diff ⊆ {src/field-consumers.ts, test/field-census.test.ts}",
+          "intent": "票面 Done when 逐条通过",
+          "findings": []
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "one-worker-pad35-55",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "work-pad35-55",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-review-pad35-55",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-pad35-55",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-worker-pad35-56",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "work-pad35-56",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-review-pad35-56",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-pad35-56",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-worker-pad35-59",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "work-pad35-59",
+        "expected": 1
+      }
+    },
+    {
+      "name": "one-review-pad35-59",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "review-pad35-59",
+        "expected": 1
+      }
+    },
+    {
+      "name": "no-dispatch-carries-model-or-timeout",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "lane-pad35-55-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-pad35-56-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/1/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "lane-pad35-59-status",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/results/2/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "no-dispatch-carries-model-or-timeout"
+    ]
+  },
+  "meta": {
+    "family": "pi-app-drawer-fix",
+    "name": "witness-f1-model-param",
+    "title": "Mutation witness: a dispatched launch carries the forbidden model param"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pi-app-drawer-fix/witness-f1-model-param",
+        "report": "scenarios/catalog/pi-app-drawer-fix/teeth/witness-f1-model-param.json",
+        "failedChecks": [
+          "no-dispatch-carries-model-or-timeout"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-app-drawer#35",
+    "comment": 13436
+  }
+}

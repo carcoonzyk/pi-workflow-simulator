@@ -1,0 +1,14 @@
+{
+  "reference": "pi-app-drawer-fix/witness-f3-model-param",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f3-model-param.scenario.json",
+  "witnessSha256": "a7e8580f8405b34f6db06a4933d590e793824e2138b9f5235837a32335537bc2",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "no-dispatch-carries-model-or-timeout"
+  ],
+  "declaredFailedChecks": [
+    "no-dispatch-carries-model-or-timeout"
+  ],
+  "decisionRef": "pi-app-drawer#35"
+}

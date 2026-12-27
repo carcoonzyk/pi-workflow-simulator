@@ -393,6 +393,42 @@
       "case": "witness-map35-closed-model-param"
     },
     {
+      "reference": "pi-app-drawer-fix/f1-20261211",
+      "path": "scenarios/catalog/pi-app-drawer-fix/f1-20261211.scenario.json",
+      "sha256": "5d805639dea38d0c08c23d7aa6ac4a51195954a067b8eac2584c8d815bd0a544",
+      "case": "f1-20261211"
+    },
+    {
+      "reference": "pi-app-drawer-fix/f2-20261211",
+      "path": "scenarios/catalog/pi-app-drawer-fix/f2-20261211.scenario.json",
+      "sha256": "b32e367c622b9b149f0b4acc52cc19cad49c1465722993ddf306bb97a018d605",
+      "case": "f2-20261211"
+    },
+    {
+      "reference": "pi-app-drawer-fix/f3-20261211",
+      "path": "scenarios/catalog/pi-app-drawer-fix/f3-20261211.scenario.json",
+      "sha256": "20e6ddcdbe1a125a00ab9476c0a51295cd664141ce2f464881fee622ac2ae5de",
+      "case": "f3-20261211"
+    },
+    {
+      "reference": "pi-app-drawer-fix/witness-f1-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f1-model-param.scenario.json",
+      "sha256": "c50294d6e83ea64e49c4d8278c53c078162bb5d1cc442284651dfb045e1c1a16",
+      "case": "witness-f1-model-param"
+    },
+    {
+      "reference": "pi-app-drawer-fix/witness-f2-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f2-model-param.scenario.json",
+      "sha256": "aa957c04f83f7ae9ba0228eb0f66f978cecedfe425267b864a2b25610c7cdb66",
+      "case": "witness-f2-model-param"
+    },
+    {
+      "reference": "pi-app-drawer-fix/witness-f3-model-param",
+      "path": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f3-model-param.scenario.json",
+      "sha256": "a7e8580f8405b34f6db06a4933d590e793824e2138b9f5235837a32335537bc2",
+      "case": "witness-f3-model-param"
+    },
+    {
       "reference": "smoke5bugs/pb5-three-bugs",
       "path": "scenarios/catalog/smoke5bugs/pb5-three-bugs.scenario.json",
       "sha256": "e174de6ef9ae8d60c84863c28e287ecace25169dd69a24d56f78e4416c47bf59",
