@@ -1,0 +1,228 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "witness-bookmark-42",
+    "title": "Witness: pi-bookmark#42：删别名命令（代码+文档并行）→ 串行合流 → 地图意图审"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Mutation witness for governed-lane-barrier-cases/bookmark-42: single-point mutation of the pinned target script (lane task brief replaced by the lane key); expects exactly worker-task-reads-ticket to fail under the carrier's checks."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#42",
+    "comment": 14177
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-bookmark-42.js",
+    "sha256": "e932c76e70388e168ee4ac132d83608f75cc3f09af739ed6cc247b41d089989f"
+  },
+  "args": {
+    "runTag": "pb42-w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-bookmark#42",
+        "cwd": "/mnt/tmp/lanes/pb-A",
+        "brief": "pi-bookmark#42 施工A（代码域）：按已裁「删别名」摘掉 /bookmark-compress、/bookmark-handoff。直读 onedev pi-bookmark#42（含评论 14128 裁决）与地图 pi-bookmark#1。落点：src/surface/commands.ts（BOOKMARK_COMMAND_NAMES 摘两项、ALIAS_DESCRIPTIONS 整块删、两次 registerCommand 删）、src/ops/command.ts 的 COMPRESS_COMMAND_NAME、src/ops/handoff.ts 的 HANDOFF_COMMAND_NAME 与其引用（注意自派发用的是 /bookmark-next，别改坏）；同步 test/surface-commands.test.ts 等测试期望为 2 条命令（next + status）。完成后 npm run gate 全量门禁 + 生产路径可执行证据。独占 cwd /mnt/tmp/lanes/pb-A，勿 push、勿改主树。"
+      },
+      {
+        "key": "B",
+        "wave": 1,
+        "ref": "pi-bookmark#42",
+        "cwd": "/mnt/tmp/lanes/pb-B",
+        "brief": "pi-bookmark#42 施工B（文档+地图域）：1) docs/agents/bookmark.md:24、skills/bookmark/SKILL.md:36、skills/bookmark/references/architecture.md:29 命令清单删别名，改为唯一推进 /bookmark-next + 只读 /bookmark-status；2) 新增防退化守卫断言（命令注册集合与文档清单相等，落在 test/ 适当文件）；3) 用 onedev_issue update descriptionEdits（锚点式）回写地图 pi-bookmark#1 的「插件形态与面」行命令面描述为 #36/#38 事实。直读 pi-bookmark#42 与地图 #1。完成后 npm run gate 全量门禁。独占 cwd /mnt/tmp/lanes/pb-B，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [
+      {
+        "key": "M1",
+        "wave": 1,
+        "brief": "串行合流 wave1：按 A → B 顺序合并到 main，每合并一次 npm run gate；不 push。"
+      }
+    ],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-bookmark#42 及地图 pi-bookmark#1 意图偏离审查：核别名已删净、文档三处与地图行一致、守卫断言在档、自派发仍走 /bookmark-next。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-pb42-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-B-pb42-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "merge-M1-w1-pb42-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-pb42-w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-pb42-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "work-B-pb42-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "merge-M1-w1-pb42-w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-pb42-w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-A-B",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-pb42-w1"
+        },
+        "later": {
+          "key": "work-B-pb42-w1"
+        }
+      }
+    },
+    {
+      "name": "before-merge-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "merge-M1-w1-pb42-w1"
+        },
+        "later": {
+          "key": "review-map-pb42-w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-pb42-w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#42",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-pb42-w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "worker-task-reads-ticket"
+    ]
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-bookmark-42",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/witness-bookmark-42.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

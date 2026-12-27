@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-g1-drawer-loop",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-drawer-loop.scenario.json",
+  "witnessSha256": "1e56aab767e46c06678273828d4c2f44ca25d9644a24ae11b553a4c5708a7ba5",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-reads-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-reads-ticket"
+  ],
+  "decisionRef": "pi-app-drawer#115"
+}

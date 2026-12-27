@@ -1,0 +1,174 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "pb-49-w1",
+    "title": "pb-49-w1"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-bookmark#49 construction lane A (36ff100 → reviewer FAIL → repair 367cfb3 → PASS → merge 8d7cb5a; gate EXIT=0, 83 files / 750 tests; pi-bookmark#49 comments 14210/14211/14212). Target pb-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#49",
+    "comment": 14212
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/pb-construct.js",
+    "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+  },
+  "args": {
+    "runTag": "pb49w1",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-bookmark#49",
+        "cwd": "/mnt/tmp/lanes/pb-49A",
+        "brief": "pi-bookmark#49 施工（v2 第 ④ 步 收据外移 + 修复闸）。直读 onedev pi-bookmark#49 票面 Work 全部条目 / Done when 逐条落地：receipt 指针 receipt:<sid8>/rNN（全局按 sid8 查 receipts 表，不按当前会话过滤；sid8 碰撞判失手降 ❓）；表 PK(session_id, seq)；六类指针校验（表存在性 + purged 载荷缺失）；收据覆盖所有任务工具结果与 action_ledger 1:1；cmd 泛化 tool+args_digest；exit 可空；truncated 标志；error 全文保留、收据照写不外移；256 KB 超限存头尾各半；浅压改为 ⟦receipt:sid8/rNN⟧ 占位 + 指针（旧占位符文本退役）；修复闸：pi.on('tool_call') 判定（nested 带 parentToolCallId）；放行 codemode 外壳 + 只读白名单 + bookmark_read/list/history/write + app_drawer；修复态硬挡 bash/write/edit/bookmark_new/bookmark_recall/subagent/subagent_supervisor/contact_supervisor/ts_extension/rust_extension/browser_http_get/browser_web_search + 默认拒其余；解锁 = 新本落库 且 即时指针复验 0 失手；连续 2 次修不好 ⇒ 再升一格；无本闸不激活；升档/换代成功清零；健康两问（无未销写义务 + 即时复验 0 失手）；F·修复令文本 + REPAIR_BLOCK_TEXT 拦截回复 golden 逐字（顶层与 nested 同一常量）；压缩从紧/从宽（占比 50% 可配置；从紧 K_eff=1；从宽 K_eff=3 冷却 10→5；深压 N=2 不动）。先建红测 → 最小实现转绿 → npm run gate EXIT=0 → 生产路径证据 → 留痕 → commit。独占 cwd /mnt/tmp/lanes/pb-49A，勿 push、勿改主树。"
+      }
+    ],
+    "merges": [],
+    "review": {
+      "agent": "reviewer",
+      "brief": "pi-bookmark#49 意图偏离审：核 ④ 收据外移 + 修复闸 — 白名单逃生门（修复态挡 codemode 里 tools.bash/write/subagent/bookmark_new/browser_http_get；tools.bookmark_write 必须可调不自锁）；收据跨会话解析 + sid8 碰撞；receipt 指针校验；1:1 收据；256KB 头尾各半；健康两问；F 文本 / REPAIR_BLOCK_TEXT golden 逐字；从紧从宽。给 VERDICT: PASS/FAIL。"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-pb49w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-pb49w1"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-pb49w1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-pb49w1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-lane-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-pb49w1"
+        },
+        "later": {
+          "key": "review-map-pb49w1"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-pb49w1"
+        },
+        "source": "task",
+        "contains": [
+          "pi-bookmark#49",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-pb49w1"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pb-49-w1",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/pb-49-w1.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

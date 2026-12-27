@@ -1,0 +1,127 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "g1-fix-lag-loop",
+    "title": "pi-bookmark#85 升档迟滞修复 lane"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the G1 fix lane for pi-bookmark#85 (add01de → merge eb3b198; gate EXIT=0, 1288 tests; reviewer PASS; pi-bookmark#85 comment 14350). Target g1-fix-lag.js matches draft target.sha256 (45ddb611a381…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-bookmark#85",
+    "comment": 14350
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/g1-fix-lag.js",
+    "sha256": "45ddb611a381b4d3a3cbbf8b150bf05407646796d74c8499f22ed9a684674e0a"
+  },
+  "args": {},
+  "results": [
+    {
+      "when": {
+        "key": "worker-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-worker-1",
+        "output": "G1_WORKER {\"ticket\":\"pi-inject#69\",\"round\":1,\"headCommit\":\"deadbeef\"}"
+      }
+    },
+    {
+      "when": {
+        "key": "review-r1"
+      },
+      "return": {
+        "ok": true,
+        "runId": "sim-review-1",
+        "output": "G1_REVIEW {\"verdict\":\"PASS\",\"defects\":[]}"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "worker-r1",
+            "occurrence": 1
+          },
+          {
+            "key": "review-r1",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "worker-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "worker-r1"
+        },
+        "source": "task",
+        "contains": [
+          "onedev_issue",
+          "书面语"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-r1"
+        },
+        "source": "task",
+        "contains": [
+          "onedev_issue",
+          "G1_REVIEW"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-g1-fix-lag-loop",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/g1-fix-lag-loop.json",
+        "failedChecks": [
+          "worker-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

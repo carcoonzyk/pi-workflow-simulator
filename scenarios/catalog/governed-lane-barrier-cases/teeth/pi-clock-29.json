@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-pi-clock-29",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-29.scenario.json",
+  "witnessSha256": "884ff38547a227fb2951a820b599cf6798b54fd88327e68ca3e1b0307cfc126d",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "worker-task-reads-ticket"
+  ],
+  "declaredFailedChecks": [
+    "worker-task-reads-ticket"
+  ],
+  "decisionRef": "pi-clock#29"
+}

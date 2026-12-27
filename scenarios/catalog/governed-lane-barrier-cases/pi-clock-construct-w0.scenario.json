@@ -1,0 +1,335 @@
+{
+  "contractVersion": 2,
+  "meta": {
+    "family": "governed-lane-barrier-cases",
+    "name": "pi-clock-construct-w0",
+    "title": "pi-clock 施工流水线：两波并行 lane + 串行合流 + 地图意图审"
+  },
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of the pi-clock#1 construction pipeline wave 0 (runTag pc-w0; draft simulation recorded PASS 10/10 checks, 9 calls in pi-clock#1 comment 14148; execution completed with 9 children and main 88530be, runTag pc-w0 in comment 14150). Target pi-clock-construct.js matches draft target.sha256 (5b4cdee20b81…); the results table is an authored replay of the PASS branch and the expectation table covers launch sequence, task contract text and aggregate result only — not a defect reproduction or a verdict on delivery quality."
+  },
+  "reviewRef": {
+    "issue": "pi-clock#1",
+    "comment": 14150
+  },
+  "context": {
+    "cwd": "/mnt/tmp/wfsim-151-cwd"
+  },
+  "target": {
+    "path": "scenarios/catalog/governed-lane-barrier-cases/targets/pi-clock-construct.js",
+    "sha256": "5b4cdee20b810ef5ddb9e98e51567c1734bdf27c02a883e9bc44f26077059086"
+  },
+  "args": {
+    "runTag": "pc-w0",
+    "session": {
+      "repoCwd": "/mnt/tmp/wfsim-151-cwd"
+    },
+    "lanes": [
+      {
+        "key": "A",
+        "wave": 1,
+        "ref": "pi-clock#10",
+        "cwd": "/mnt/tmp/lanes/pc-A",
+        "brief": "pi-clock#10 施工·注入面（input flag 时间锚 + bookmark 三跃迁点）。直读 onedev pi-clock#10 与地图 pi-clock#1 的 Decisions so far（#16/#17/#18/#20）。施工后 npm run gate 全量门禁 + 生产路径可执行证据；勿改 system prompt、只走 pi-inject、TTL=1。"
+      },
+      {
+        "key": "B",
+        "wave": 1,
+        "ref": "pi-clock#11",
+        "cwd": "/mnt/tmp/lanes/pc-B",
+        "brief": "pi-clock#11 施工·提醒状态机（clock_remind set/cancel/list + 双轴 repeat + 聚合折叠 + kind）。直读 pi-clock#11 与决策票 #4/#5/#6/#19/#22。施工后 npm run gate 全量门禁 + 生产路径可执行证据。"
+      },
+      {
+        "key": "C",
+        "wave": 1,
+        "ref": "pi-clock#13",
+        "cwd": "/mnt/tmp/lanes/pc-C",
+        "brief": "pi-clock#13 施工·守卫（TDD 先行，此刻应红）：前缀哈希恒等 / at-most-once / 硬下限抬升。直读 pi-clock#13。只写 test/，不许碰 src/。"
+      },
+      {
+        "key": "D",
+        "wave": 2,
+        "ref": "pi-clock#12",
+        "cwd": "/mnt/tmp/lanes/pc-D",
+        "brief": "pi-clock#12 施工·落盘（per-session 闹钟表，重启与压缩后续跑）。直读 pi-clock#12。施工后 npm run gate 全量门禁 + 生产路径证据。"
+      },
+      {
+        "key": "E",
+        "wave": 2,
+        "ref": "pi-clock#14",
+        "cwd": "/mnt/tmp/lanes/pc-E",
+        "brief": "pi-clock#14 施工·接入 pi-cache-gate（有在挂提醒时 hold(kind=external)，取消/响完 drop）。直读 pi-clock#14。施工后 npm run gate 全量门禁 + 生产路径证据。"
+      },
+      {
+        "key": "F",
+        "wave": 2,
+        "ref": "pi-clock#15",
+        "cwd": "/mnt/tmp/lanes/pc-F",
+        "brief": "pi-clock#15 施工·/clock 悬浮面板（overlay · tab 定时/倒计时 · 5 行窗口 + 位置行）。直读 pi-clock#15 与决策票 #21/#22。施工后 npm run gate 全量门禁 + 生产路径证据。"
+      }
+    ],
+    "merges": [
+      {
+        "key": "M1",
+        "wave": 1,
+        "brief": "串行合流 wave1：按 B → A → C 顺序合并，每合并一次跑 npm run gate"
+      },
+      {
+        "key": "M2",
+        "wave": 2,
+        "brief": "串行合流 wave2：按 D → E → F 顺序合并，顺带确认 C 的守卫转绿"
+      }
+    ],
+    "review": {
+      "agent": "reviewer",
+      "brief": "整张子地图 pi-clock#1 意图偏离审查：逐票对账 Decisions so far"
+    },
+    "rounds": 2
+  },
+  "results": [
+    {
+      "when": {
+        "key": "work-A-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-B-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-C-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "merge-M1-w1-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-D-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-E-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "work-F-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "merge-M2-w2-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "ok"
+      }
+    },
+    {
+      "when": {
+        "key": "review-map-pc-w0"
+      },
+      "return": {
+        "ok": true,
+        "output": "VERDICT: PASS"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "dispatch-shape",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "launch-sequence",
+      "predicate": "launch.sequence@1",
+      "with": {
+        "expected": [
+          {
+            "key": "work-A-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "work-B-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "work-C-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "merge-M1-w1-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "work-D-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "work-E-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "work-F-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "merge-M2-w2-pc-w0",
+            "occurrence": 1
+          },
+          {
+            "key": "review-map-pc-w0",
+            "occurrence": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "before-A-B",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-A-pc-w0"
+        },
+        "later": {
+          "key": "work-B-pc-w0"
+        }
+      }
+    },
+    {
+      "name": "before-wave1-merge-wave2",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "work-C-pc-w0"
+        },
+        "later": {
+          "key": "merge-M1-w1-pc-w0"
+        }
+      }
+    },
+    {
+      "name": "before-merge-review",
+      "predicate": "launch.before@1",
+      "with": {
+        "earlier": {
+          "key": "merge-M2-w2-pc-w0"
+        },
+        "later": {
+          "key": "review-map-pc-w0"
+        }
+      }
+    },
+    {
+      "name": "worker-task-reads-ticket",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "work-A-pc-w0"
+        },
+        "source": "task",
+        "contains": [
+          "pi-clock#10",
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "reviewer-task-no-gate",
+      "predicate": "launch.text@1",
+      "with": {
+        "selector": {
+          "key": "review-map-pc-w0"
+        },
+        "source": "task",
+        "notContains": [
+          "npm run gate"
+        ]
+      }
+    },
+    {
+      "name": "result-ok-true",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/ok",
+        "op": "equals",
+        "expected": true
+      }
+    },
+    {
+      "name": "result-verdict-pass",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/verdict",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "PASS"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "governed-lane-barrier-cases/witness-pi-clock-construct-w0",
+        "report": "scenarios/catalog/governed-lane-barrier-cases/teeth/pi-clock-construct-w0.json",
+        "failedChecks": [
+          "worker-task-reads-ticket"
+        ]
+      }
+    ]
+  }
+}

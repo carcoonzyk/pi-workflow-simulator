@@ -1,0 +1,14 @@
+{
+  "reference": "governed-lane-barrier-cases/witness-g1-downstream-tickets",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-downstream-tickets.scenario.json",
+  "witnessSha256": "a71632275ea158eeabec0c40a87f4ab89761200aab3b5996dbeb4d9d79141fa0",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "task-lens-bridge"
+  ],
+  "declaredFailedChecks": [
+    "task-lens-bridge"
+  ],
+  "decisionRef": "pi-inject#69"
+}

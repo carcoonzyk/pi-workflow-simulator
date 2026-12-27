@@ -75,6 +75,342 @@
       "case": "witness-undelivered-counted"
     },
     {
+      "reference": "governed-lane-barrier-cases/clk-33-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/clk-33-w1.scenario.json",
+      "sha256": "9ccbf47c89ffdc40482e77336696431398c5e07bab9ecdbc50c3b3dcb4621002",
+      "case": "clk-33-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-bookmark-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-bookmark-loop.scenario.json",
+      "sha256": "d62095d1c2e19ad63528f16abc429dc4605b4ec05cf5c45d242a4f53422d3b7e",
+      "case": "g1-bookmark-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-clock-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-clock-loop.scenario.json",
+      "sha256": "c5b34bb07aea6f27fcbbdcd38ca92a79c90ffd93afd6ce9b38925eb0ef81125b",
+      "case": "g1-clock-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-downstream-tickets",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-downstream-tickets.scenario.json",
+      "sha256": "92ce27072ff10be14cda95a0a26562164b9b8e67dbce1334e251428c287365c8",
+      "case": "g1-downstream-tickets"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-drawer-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-drawer-loop.scenario.json",
+      "sha256": "58a82677b9990933f9aaf6010bd1a3d8d42944d4524370ddd9833e80624059e9",
+      "case": "g1-drawer-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-drop-leafguard-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-drop-leafguard-loop.scenario.json",
+      "sha256": "6f6a255cf6ff2552bbf7f6a1bb61264b7bbf535a3a06cbb05ce88197d816af56",
+      "case": "g1-drop-leafguard-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-fix-clock-c3-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-fix-clock-c3-loop.scenario.json",
+      "sha256": "1a0c08a569f7bbafc8dcef80a3cc6176f07077c2b5a8e0a0859ff690df8742e6",
+      "case": "g1-fix-clock-c3-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-fix-clock-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-fix-clock-loop.scenario.json",
+      "sha256": "150670d345a69a86442686c1152e9ef10fbc4533daa046ddc240f5306ed5f5f7",
+      "case": "g1-fix-clock-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-fix-drawer-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-fix-drawer-loop.scenario.json",
+      "sha256": "f30a5eb5985575313a2aa2e8ac43ec85e002d56eeaf49acf8931840c9439337a",
+      "case": "g1-fix-drawer-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-fix-lag-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-fix-lag-loop.scenario.json",
+      "sha256": "946c3831829bc3e990ba8f3fd01843ea4e7b5137578e485a39e0120a06b30db2",
+      "case": "g1-fix-lag-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-fix-lens-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-fix-lens-loop.scenario.json",
+      "sha256": "5b6158b4e5bdd4624c1da202221147062ea02cb8d6c46aa27ae218deb4acb0a0",
+      "case": "g1-fix-lens-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-lens-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-lens-loop.scenario.json",
+      "sha256": "ea1e054eec8931fdcb3808f753845b95d15bd3b77b905aa2f82dbbb379aae50d",
+      "case": "g1-lens-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/g1-platform-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/g1-platform-loop.scenario.json",
+      "sha256": "b01b76ee7387af30b72ea3d810c4f9aefec4c0fc1cddc17e13759e3bca9d00ec",
+      "case": "g1-platform-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pb-46-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pb-46-w1.scenario.json",
+      "sha256": "d8b848a154cc9b65e6fe6e64b63a8dd9bea2e8401224fee688d0d958e673d237",
+      "case": "pb-46-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pb-47-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pb-47-w1.scenario.json",
+      "sha256": "c67369e0441aa7c5971ba9a8cba3a189af8c0305ebf171e84935d87d79b6a19b",
+      "case": "pb-47-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pb-48-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pb-48-w1.scenario.json",
+      "sha256": "ddadfe2e7d8903da4bca691fd5be2eab59d79c46a13704d381f73ff9ba93c343",
+      "case": "pb-48-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pb-49-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pb-49-w1.scenario.json",
+      "sha256": "9aec4f4879d30d0c7765b28648e8c3ef76478da2ebcc1ce30c1de14443ade354",
+      "case": "pb-49-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pb-50-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pb-50-w1.scenario.json",
+      "sha256": "6d8227af7abc3bea4acd381f51cc7665f43cf606ab88cbd0f378dc102e43b8d5",
+      "case": "pb-50-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pb-51-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pb-51-w1.scenario.json",
+      "sha256": "764bc1c9967f1f0e45e3b3fc0dce28f3b24888850cef32dd2bdef32263ab2ff3",
+      "case": "pb-51-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/bookmark-42",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/bookmark-42.scenario.json",
+      "sha256": "adb5d7712c3778a60550e94e7996d9f53fc5b6220a874fe37d9d081c26fe55fa",
+      "case": "bookmark-42"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pi-clock-29",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pi-clock-29.scenario.json",
+      "sha256": "e246d6909d7131655f2e7faa441b0cc2e4a708600eadd0e6fe9b92384e472e8b",
+      "case": "pi-clock-29"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pi-clock-30",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pi-clock-30.scenario.json",
+      "sha256": "378d3d65b92f3ed148525dd909fd6888411075510d98c0e978689531b6f44350",
+      "case": "pi-clock-30"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pi-clock-31",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pi-clock-31.scenario.json",
+      "sha256": "2f8ca463805d57406d85a5f3c3746c553fadb4f3682433e0b48c16a0dc11fc52",
+      "case": "pi-clock-31"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pi-clock-32",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pi-clock-32.scenario.json",
+      "sha256": "ea12b12bc29d1f79a9d35dd4e6c3f2dad172ee1d55239cac9583218e21668e9c",
+      "case": "pi-clock-32"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pi-clock-construct-w0",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pi-clock-construct-w0.scenario.json",
+      "sha256": "e5f89a473c11078f09160551105be15406bfe8cc53b5b63b4a174141becb12c8",
+      "case": "pi-clock-construct-w0"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/pi-clock-followup-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/pi-clock-followup-w1.scenario.json",
+      "sha256": "474dbd0f7f9d78c4b2e48ef8a812fa149c300fb3770b383cecb236db31dcf161",
+      "case": "pi-clock-followup-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/inject-64",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/inject-64.scenario.json",
+      "sha256": "b2a6f8b14258e8b6305845101b4dd8eaa6ad103371da853ce7b5d95bcea78270",
+      "case": "inject-64"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/inject-65",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/inject-65.scenario.json",
+      "sha256": "a12dd66ec7cdba45c291082bf943c6734f87a811f934da31feb4c9af05ba801d",
+      "case": "inject-65"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-clk-33-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-clk-33-w1.scenario.json",
+      "sha256": "4c537e66d2d2b48b151014a10a9fd44a165966eaa8f069e7e4fb1eb2883ce5a2",
+      "case": "witness-clk-33-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-bookmark-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-bookmark-loop.scenario.json",
+      "sha256": "9388042dd226892cf5aa5952daafd137793ddaeaf82f2d0aa9e7adcdd97d82ba",
+      "case": "witness-g1-bookmark-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-clock-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-clock-loop.scenario.json",
+      "sha256": "501dd7c5e076905e42eb68480962f201d122bb86a40786af915063d65c13e8b5",
+      "case": "witness-g1-clock-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-downstream-tickets",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-downstream-tickets.scenario.json",
+      "sha256": "a71632275ea158eeabec0c40a87f4ab89761200aab3b5996dbeb4d9d79141fa0",
+      "case": "witness-g1-downstream-tickets"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-drawer-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-drawer-loop.scenario.json",
+      "sha256": "1e56aab767e46c06678273828d4c2f44ca25d9644a24ae11b553a4c5708a7ba5",
+      "case": "witness-g1-drawer-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-drop-leafguard-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-drop-leafguard-loop.scenario.json",
+      "sha256": "2d96a94f61bc5780e26d2608864913bddd508e5955d8338e58a990a04da856bd",
+      "case": "witness-g1-drop-leafguard-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-fix-clock-c3-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-fix-clock-c3-loop.scenario.json",
+      "sha256": "7ede313cc15d070f60047f81aef093f5b0b2a12cdf70c7199405194c4404e3c7",
+      "case": "witness-g1-fix-clock-c3-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-fix-clock-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-fix-clock-loop.scenario.json",
+      "sha256": "f3bd1ea282e35369841befa353e2abf7543f9e77f00931f9291b209bae3057e4",
+      "case": "witness-g1-fix-clock-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-fix-drawer-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-fix-drawer-loop.scenario.json",
+      "sha256": "ae772bbee41e0c6d9ee5eeb7a1d8da61dca2ddd675d59db45c19ce0f5f476180",
+      "case": "witness-g1-fix-drawer-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-fix-lag-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-fix-lag-loop.scenario.json",
+      "sha256": "3f4df3e29f5940feb914e594e12db57c049a36825ff1cfc40ef966c62d6f3bd2",
+      "case": "witness-g1-fix-lag-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-fix-lens-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-fix-lens-loop.scenario.json",
+      "sha256": "a21a68235c5d4b9ec82a600c44679b84658308a8babaf896eb607a361d88e93c",
+      "case": "witness-g1-fix-lens-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-lens-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-lens-loop.scenario.json",
+      "sha256": "6deff3c1f5e6e2c72f7b5190f84bacc840bffa99b48ea4ca087f5c4019edcecb",
+      "case": "witness-g1-lens-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-g1-platform-loop",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-platform-loop.scenario.json",
+      "sha256": "fcaecf762f11d5a5437e9818eeb77d902f48d26b186c2ce9e9c48125e706f5bd",
+      "case": "witness-g1-platform-loop"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pb-46-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-46-w1.scenario.json",
+      "sha256": "247df5fc88086f966b94b432430dd7a546d37367c3a2b7dffc0337421eb4e7e3",
+      "case": "witness-pb-46-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pb-47-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-47-w1.scenario.json",
+      "sha256": "5b020a1a1b9c3f02a705daac284c2980d131c5d3b79e846cf98866ec786d4d54",
+      "case": "witness-pb-47-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pb-48-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-48-w1.scenario.json",
+      "sha256": "b976f5986e51fc80de1e729b124e0705507c52c08da65a173cf7a85b316a639e",
+      "case": "witness-pb-48-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pb-49-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-49-w1.scenario.json",
+      "sha256": "0ce9ca106c77077d5e00e4c9e3e7b51c31bc2b1e447732b8bb812cd0a40ed0e5",
+      "case": "witness-pb-49-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pb-50-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-50-w1.scenario.json",
+      "sha256": "739d68c57bea095904ccb1bc839865f603feaedce93be1edd01833f0d3353e70",
+      "case": "witness-pb-50-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pb-51-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-51-w1.scenario.json",
+      "sha256": "0bd3bac15849eb38b5e9d458f9b915bce8e22301c5086855b975b12c28eddc91",
+      "case": "witness-pb-51-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-bookmark-42",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-bookmark-42.scenario.json",
+      "sha256": "2f9731c66d531ba1e34e10094a9ad6583871ea4b7a24fb2b51f7640c6bea4ff8",
+      "case": "witness-bookmark-42"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pi-clock-29",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-29.scenario.json",
+      "sha256": "884ff38547a227fb2951a820b599cf6798b54fd88327e68ca3e1b0307cfc126d",
+      "case": "witness-pi-clock-29"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pi-clock-30",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-30.scenario.json",
+      "sha256": "5dcfb5d4d55660c2648db524862971aa0bc8f87959c6b99476e912a294562df3",
+      "case": "witness-pi-clock-30"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pi-clock-31",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-31.scenario.json",
+      "sha256": "30d99f54a6dfb28acb67a45e502be1d454969ee65bccd08a0e3472e46518642d",
+      "case": "witness-pi-clock-31"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pi-clock-32",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-32.scenario.json",
+      "sha256": "1a11991ec911ba2153ca847707dc5c22543a15fdb0e77c8ac71ae6b0a2171e83",
+      "case": "witness-pi-clock-32"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pi-clock-construct-w0",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-construct-w0.scenario.json",
+      "sha256": "8a027763a290b98cd71b2975ca2374183196225431f26df6e5f8d518c237071f",
+      "case": "witness-pi-clock-construct-w0"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-pi-clock-followup-w1",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pi-clock-followup-w1.scenario.json",
+      "sha256": "7857dcf29bf24bbca7c898d05c385f5a1d47c26646bd61e3df7c2cf707a6183b",
+      "case": "witness-pi-clock-followup-w1"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-inject-64",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-64.scenario.json",
+      "sha256": "e1afe566fc8fc04a8603dfef77d59d05b6a73ef3340e831871ea3d663fe3551b",
+      "case": "witness-inject-64"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-inject-65",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-65.scenario.json",
+      "sha256": "787660eb94bd0b659dd02eeebce3d9f05946945455a2e9264c5e0bb24dd07b33",
+      "case": "witness-inject-65"
+    },
+    {
       "reference": "governed-lane-barrier/governed-lane",
       "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
       "sha256": "80d5920504c17f193caf3ffd486cda9d3942f3f59338eff96377ed3188d32fe1",
