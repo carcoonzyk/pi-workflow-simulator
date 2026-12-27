@@ -5,6 +5,7 @@ import { rewriteCatalog } from "./catalog.mjs";
 import { PUBLIC_ANCHOR_REF, rebuildPublicCensus, verifySourceCensus } from "./census-resign.mjs";
 import { ReleaseError } from "./errors.mjs";
 import { commitDate, gitOk, listTree, localBranchName, readBlobs, resolveCommit } from "./git.mjs";
+import { assertNoStructuredTokenLeaks } from "./internal-token.mjs";
 import { applyRenames, assertPathMappings, loadRenameMap, renamePath } from "./rename.mjs";
 import { decodeUtf8, isBinary, sanitizeText } from "./sanitize.mjs";
 
@@ -158,6 +159,7 @@ export function buildPublicTree(options) {
   ensurePublicGitignore(files);
   rewriteCatalog(files, frozenPublicPaths);
   applyPublicAdaptations(files);
+  assertNoStructuredTokenLeaks(files);
   writeTree(outDir, files, modes);
   verifySourceCensus({ sourceFiles, probeDir: outDir });
   resignLedgerProjection({ outDir, repoRoot });

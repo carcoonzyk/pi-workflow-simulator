@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { ReleaseError, reportError, usageError } from "./lib/errors.mjs";
 import { decodeUtf8, isBinary } from "./lib/sanitize.mjs";
+import { findInternalTokens } from "./lib/internal-token.mjs";
 
 const TOOL = "scan-public-tree";
 const USAGE = `usage: node scripts/release/scan-public-tree.mjs [options]
@@ -13,7 +14,6 @@ const USAGE = `usage: node scripts/release/scan-public-tree.mjs [options]
   --help                      print this text
 `;
 const SENSITIVE = /carcoonzyk|onedev\.test/g;
-const INTERNAL = /aether|livingmemory|pi-bookmark|pi-inject/gi;
 const OWNER_FIELD = /("owner"\s*:\s*")((?:\\.|[^"\\])*)(")/g;
 const EXPORT_SURFACE_JSON = /^config\/export-surface\/(?:.*\/)?[^/]+\.json$/;
 
@@ -94,7 +94,7 @@ function scanFile(root, rel, includeInternal) {
         issues.push({ code: "sensitive-token", path: rel, line: index + 1, message: sensitive.join(", ") });
       }
       if (includeInternal) {
-        const internal = [...new Set([...line.matchAll(INTERNAL)].map((match) => match[0]))];
+        const internal = findInternalTokens(line);
         if (internal.length > 0) {
           issues.push({ code: "internal-token", path: rel, line: index + 1, message: internal.join(", ") });
         }
