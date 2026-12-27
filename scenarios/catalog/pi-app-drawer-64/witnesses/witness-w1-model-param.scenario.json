@@ -1,0 +1,311 @@
+{
+  "contractVersion": 2,
+  "source": {
+    "kind": "synthetic",
+    "rationale": "Authored replay of pi-app-drawer 子地图 #64 W1 dispatch (4 parallel lanes; lane A serializes 3 tickets over src/index.ts). Expectation table is evidence about dispatch shape only - 4 workers + 4 reviewers, zero model/timeoutMs, PASS routing - not a verdict on delivery quality."
+  },
+  "context": {
+    "cwd": "/mnt/tmp/pad64"
+  },
+  "target": {
+    "path": "scenarios/catalog/pi-app-drawer-64/targets/witness-w1-model-param.js",
+    "sha256": "7937006edc2cb9eaf1915529c4e5226f4b8bf5c881531eaba60c5bfe5fd0f18c"
+  },
+  "args": {
+    "evidenceRoot": "/mnt/tmp/pad64/evidence",
+    "drawerSha": "f8532da",
+    "lanes": [
+      {
+        "key": "pad64-a-index",
+        "label": "A lane: index 链 #70→#65→#66",
+        "cwd": "/mnt/tmp/pad64/lanes/a-index",
+        "output": "/mnt/tmp/pad64/evidence/a-index/worker.md",
+        "reviewOutput": "/mnt/tmp/pad64/evidence/a-index/review.md",
+        "task": "你是一条 lane 的**唯一写者**（该 cwd 内不存在其他写者）。\n票面自己读：onedev_issue(action=get, ref=…)，以票面 Done when 为准。\n纪律：① 每票一个 commit（不 push、不 merge、不 rebase）；② 每票做完立即跑全量 `npm run gate`，红就修到绿再提交；③ 禁改票面写集之外的文件，禁碰其他 lane 的 cwd；④ 票面与现实冲突时**停下**并在报告点名，不自行改判。\n报告出口必须含：GATE（gate 尾行）/ TREE（git write-tree 值）/ WRITESET（每票实际改动文件）/ 每票生产路径可执行证据（命令 + 输出摘要）；有 TDD 的另给 RED / GREEN。\n代码尺寸：触碰的文件不得再涨；若已 >300 行，先抽同级模块再改行为。\n## 你的票（严格按此顺序，同一文件单写者，前一票未绿不得开下一票）\n1. `pi-app-drawer#70` 守卫补课①：装配认领接缝（test/drawer-wiring.test.ts 增「registerApp 先于 registerDrawer ⇒ registry 收到该 App」真 register() 用例，删 index.ts:177-179 必须红）+ index.ts:202 注释失真（二选一：改注释为「本版无配置通道、恒 false」或接通 DrawerConfig→GuardStateMachine，写明选了哪个）。\n2. `pi-app-drawer#65` 守卫补课②：开局 alts 未解析告警（fake-api 断言 warn 行含未解析 alias 与目标 path；删 index.ts:297 必须红）。\n3. `pi-app-drawer#66` 降级可观测：channel!==`pi-inject` 时把 fallbackReason 走 writeWarning；零读者字段清单 4 处（DeliveryResult.tokens / ScentGateResult.blockedIds / ScentReport.clause 必须清零，ClaimReport.manifests/alreadyClaimed 可保留但注释写明预留）。\n写集：src/index.ts、test/drawer-wiring.test.ts、src/guard/inject.ts、src/config/scent-gate.ts、src/scent.ts 及其对应测试。",
+        "reviewTask": "你是 fresh 只读评审（reviewer）。只验伪凭证、查偏离、对齐意图；**禁重跑 `npm run gate`**（只许定向 `npx vitest run <file>`、grep、node 探针、单点变异）。\n禁改任何文件、禁 OneDev 写操作。\n判据：每条 finding 必须给「票面 Done when → 生产调用链落点 file:line → 可复现命令」；源码存在不算证据；把接线路由删掉后守卫/断言必须红。\n**逐票**给判词行：`VERDICT(<票号>): PASS|FAIL`，最后给总判词 `VERDICT: PASS` 或 `VERDICT: FAIL`（只要有一票 FAIL，总判词必须 FAIL）。\nfindings 带 P1/P2 分级与文件行号。\n\n## 审的对象\n三条 commit 分别对应 #70 / #65 / #66（lane A）。重点：删线红证是否真的精准红在点名该机制的断言行；#70 的注释二选一是否写清；#66 的 4 处零读者字段是否真清零（census C 轴复核：node /mnt/tmp/audit/census.mjs <cwd>）。"
+      },
+      {
+        "key": "pad64-b-bridge",
+        "label": "B lane: #68→#72",
+        "cwd": "/mnt/tmp/pad64/lanes/b-bridge",
+        "output": "/mnt/tmp/pad64/evidence/b-bridge/worker.md",
+        "reviewOutput": "/mnt/tmp/pad64/evidence/b-bridge/review.md",
+        "task": "你是一条 lane 的**唯一写者**（该 cwd 内不存在其他写者）。\n票面自己读：onedev_issue(action=get, ref=…)，以票面 Done when 为准。\n纪律：① 每票一个 commit（不 push、不 merge、不 rebase）；② 每票做完立即跑全量 `npm run gate`，红就修到绿再提交；③ 禁改票面写集之外的文件，禁碰其他 lane 的 cwd；④ 票面与现实冲突时**停下**并在报告点名，不自行改判。\n报告出口必须含：GATE（gate 尾行）/ TREE（git write-tree 值）/ WRITESET（每票实际改动文件）/ 每票生产路径可执行证据（命令 + 输出摘要）；有 TDD 的另给 RED / GREEN。\n代码尺寸：触碰的文件不得再涨；若已 >300 行，先抽同级模块再改行为。\n## 你的票（按顺序）\n1. `pi-app-drawer#68` 死代码清理：`bridge.ts:130 assertClaimed` 与 `isClaimed` 两套机制留一套（默认删 assertClaimed；若选保留，先改 docs/agents/app-drawer.md 声明唯一用法）。守卫：census 死导出轴为 0；删 isClaimed 接线时生态侧报错断言必须红。\n2. `pi-app-drawer#72` 审计 SOP 固化：在 docs/agents/app-drawer.md 写「真机探针必须先 env -u PI_SUBAGENT_CHILD -u PI_SUBAGENTS_HERDR_BRIDGE 清洗」+「探针脚本禁止 sed 拼接破坏性命令、改文件前先同字节快照并记哈希」+「终审证据落 OneDev，/mnt/tmp 只作工作区」。\n写集：src/bridge.ts、docs/agents/app-drawer.md 及其对应测试。",
+        "reviewTask": "你是 fresh 只读评审（reviewer）。只验伪凭证、查偏离、对齐意图；**禁重跑 `npm run gate`**（只许定向 `npx vitest run <file>`、grep、node 探针、单点变异）。\n禁改任何文件、禁 OneDev 写操作。\n判据：每条 finding 必须给「票面 Done when → 生产调用链落点 file:line → 可复现命令」；源码存在不算证据；把接线路由删掉后守卫/断言必须红。\n**逐票**给判词行：`VERDICT(<票号>): PASS|FAIL`，最后给总判词 `VERDICT: PASS` 或 `VERDICT: FAIL`（只要有一票 FAIL，总判词必须 FAIL）。\nfindings 带 P1/P2 分级与文件行号。\n\n## 审的对象\n两条 commit 对应 #68 / #72（lane B）。重点：#68 选的是删还是留、选的理由是否在 commit/docs 里写明；死导出是否真为 0；#72 的 SOP 是否可执行（含具体变量名与命令），不是空话。"
+      },
+      {
+        "key": "pad64-c-loader",
+        "label": "C lane: #67 loader 隔离",
+        "cwd": "/mnt/tmp/pad64/lanes/c-loader",
+        "output": "/mnt/tmp/pad64/evidence/c-loader/worker.md",
+        "reviewOutput": "/mnt/tmp/pad64/evidence/c-loader/review.md",
+        "task": "你是一条 lane 的**唯一写者**（该 cwd 内不存在其他写者）。\n票面自己读：onedev_issue(action=get, ref=…)，以票面 Done when 为准。\n纪律：① 每票一个 commit（不 push、不 merge、不 rebase）；② 每票做完立即跑全量 `npm run gate`，红就修到绿再提交；③ 禁改票面写集之外的文件，禁碰其他 lane 的 cwd；④ 票面与现实冲突时**停下**并在报告点名，不自行改判。\n报告出口必须含：GATE（gate 尾行）/ TREE（git write-tree 值）/ WRITESET（每票实际改动文件）/ 每票生产路径可执行证据（命令 + 输出摘要）；有 TDD 的另给 RED / GREEN。\n代码尺寸：触碰的文件不得再涨；若已 >300 行，先抽同级模块再改行为。\n## 你的票\n`pi-app-drawer#67` 配置隔离：loader 尊重 pi 的 `--agent-dir` / `PI_CODING_AGENT_DIR`（现在 `src/config/loader.ts:80` 直接 join(homeDir ?? homedir(), \".pi\",\"agent\")）。\n1. `resolveConfigSources` 优先读 pi 注入的 agent-dir（取最稳通道并写注释）。\n2. 守卫红绿双向：沙箱 agent-dir 下装载 .d/ 片段必须被消费（catalogSha 变化），对照组不变。\n3. 兼容：未提供 agent-dir 时行为与今天逐字节一致（主会话 catalogSha 不变）。\n写集：src/config/loader.ts、src/config/snapshot.ts（如需）、对应测试。",
+        "reviewTask": "你是 fresh 只读评审（reviewer）。只验伪凭证、查偏离、对齐意图；**禁重跑 `npm run gate`**（只许定向 `npx vitest run <file>`、grep、node 探针、单点变异）。\n禁改任何文件、禁 OneDev 写操作。\n判据：每条 finding 必须给「票面 Done when → 生产调用链落点 file:line → 可复现命令」；源码存在不算证据；把接线路由删掉后守卫/断言必须红。\n**逐票**给判词行：`VERDICT(<票号>): PASS|FAIL`，最后给总判词 `VERDICT: PASS` 或 `VERDICT: FAIL`（只要有一票 FAIL，总判词必须 FAIL）。\nfindings 带 P1/P2 分级与文件行号。\n\n## 审的对象\n#67（lane C）。重点：agent-dir 的来源是否真有生产通道（不是自造环境变量）；红绿双向是否都测到；未提供时是否逐字节兼容（catalogSha 不变）证据。"
+      },
+      {
+        "key": "pad64-d-host",
+        "label": "D lane: #71 宿主提示词口径",
+        "cwd": "/absolute/project",
+        "output": "/mnt/tmp/pad64/evidence/d-host/worker.md",
+        "reviewOutput": "/mnt/tmp/pad64/evidence/d-host/review.md",
+        "task": "你是一条 lane 的**唯一写者**（该 cwd 内不存在其他写者）。\n票面自己读：onedev_issue(action=get, ref=…)，以票面 Done when 为准。\n纪律：① 每票一个 commit（不 push、不 merge、不 rebase）；② 每票做完立即跑全量 `npm run gate`，红就修到绿再提交；③ 禁改票面写集之外的文件，禁碰其他 lane 的 cwd；④ 票面与现实冲突时**停下**并在报告点名，不自行改判。\n报告出口必须含：GATE（gate 尾行）/ TREE（git write-tree 值）/ WRITESET（每票实际改动文件）/ 每票生产路径可执行证据（命令 + 输出摘要）；有 TDD 的另给 RED / GREEN。\n代码尺寸：触碰的文件不得再涨；若已 >300 行，先抽同级模块再改行为。\n## 你的票（本 lane 不在代码仓，改的是宿主提示词资产）\n`pi-app-drawer#71`：① `~/.pi/agent/APPEND_SYSTEM.md L37-38` 仍硬编码 onedev_act/onedev_comment/onedev_issue/validate_workflow_scenario/simulate_workflow ⇒ 改为「经 app_drawer 查找 OneDev / 仿真工具」通用引导；② ch4 L26 无条件指示 `open id=\"subagents\"` ⇒ 补「仅主会话可用；子代理会话用 agents/*.md 静态目录」；③ 7 份 `~/.pi/agent/agents/*.md` 声称 tools: 白名单实为 excludeTools: 黑名单 ⇒ 注记口径，消除票面漂移。\n约束：**只改提示词文案**，不动任何其它配置键；改前对每个文件存同字节快照到 /mnt/tmp/pad64/evidence/d-host/snapshot/ 并记 sha256；改后逐文件回读 diff。\n验收证据：改后 grep 证明 APPEND_SYSTEM.md 内零具体工具名；7 份 agents/*.md 的 excludeTools 行仍在；给出前后 sha256 对照表。",
+        "reviewTask": "你是 fresh 只读评审（reviewer）。只验伪凭证、查偏离、对齐意图；**禁重跑 `npm run gate`**（只许定向 `npx vitest run <file>`、grep、node 探针、单点变异）。\n禁改任何文件、禁 OneDev 写操作。\n判据：每条 finding 必须给「票面 Done when → 生产调用链落点 file:line → 可复现命令」；源码存在不算证据；把接线路由删掉后守卫/断言必须红。\n**逐票**给判词行：`VERDICT(<票号>): PASS|FAIL`，最后给总判词 `VERDICT: PASS` 或 `VERDICT: FAIL`（只要有一票 FAIL，总判词必须 FAIL）。\nfindings 带 P1/P2 分级与文件行号。\n\n## 审的对象\n#71（lane D，宿主资产）。重点：是否**只动文案**（逐文件 diff 证明无其它键变化）；APPEND_SYSTEM.md 是否真的零具体工具名；快照 sha256 对照是否成立；agents/*.md 的 excludeTools 未被破坏。"
+      }
+    ]
+  },
+  "results": [
+    {
+      "when": {
+        "key": "pad64-a-index-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-a-index-work",
+        "output": "GATE: PASS\nTREE: deadbeef\nWRITESET: (see report)\nRED: n/a\nGREEN: n/a",
+        "outputReference": "/mnt/tmp/pad64/evidence/a-index/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-b-bridge-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-b-bridge-work",
+        "output": "GATE: PASS\nTREE: deadbeef\nWRITESET: (see report)\nRED: n/a\nGREEN: n/a",
+        "outputReference": "/mnt/tmp/pad64/evidence/b-bridge/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-c-loader-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-c-loader-work",
+        "output": "GATE: PASS\nTREE: deadbeef\nWRITESET: (see report)\nRED: n/a\nGREEN: n/a",
+        "outputReference": "/mnt/tmp/pad64/evidence/c-loader/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-d-host-work"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-d-host-work",
+        "output": "GATE: PASS\nTREE: deadbeef\nWRITESET: (see report)\nRED: n/a\nGREEN: n/a",
+        "outputReference": "/mnt/tmp/pad64/evidence/d-host/worker.md"
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-a-index-review"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-a-index-review",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pad64/evidence/a-index/review.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "findings": []
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-b-bridge-review"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-b-bridge-review",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pad64/evidence/b-bridge/review.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "findings": []
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-c-loader-review"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-c-loader-review",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pad64/evidence/c-loader/review.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "findings": []
+        }
+      }
+    },
+    {
+      "when": {
+        "key": "pad64-d-host-review"
+      },
+      "return": {
+        "ok": true,
+        "runId": "run-pad64-d-host-review",
+        "output": "VERDICT: PASS\n",
+        "outputReference": "/mnt/tmp/pad64/evidence/d-host/review.md",
+        "structuredOutput": {
+          "verdict": "PASS",
+          "findings": []
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "run-completed",
+      "predicate": "run.execution@1",
+      "with": {
+        "outcome": "completed",
+        "error": "absent",
+        "value": "exists"
+      }
+    },
+    {
+      "name": "worker-pad64-a-index",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-a-index-work",
+        "expected": 1
+      }
+    },
+    {
+      "name": "worker-pad64-b-bridge",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-b-bridge-work",
+        "expected": 1
+      }
+    },
+    {
+      "name": "worker-pad64-c-loader",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-c-loader-work",
+        "expected": 1
+      }
+    },
+    {
+      "name": "worker-pad64-d-host",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-d-host-work",
+        "expected": 1
+      }
+    },
+    {
+      "name": "review-pad64-a-index",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-a-index-review",
+        "expected": 1
+      }
+    },
+    {
+      "name": "review-pad64-b-bridge",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-b-bridge-review",
+        "expected": 1
+      }
+    },
+    {
+      "name": "review-pad64-c-loader",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-c-loader-review",
+        "expected": 1
+      }
+    },
+    {
+      "name": "review-pad64-d-host",
+      "predicate": "launch.count@1",
+      "with": {
+        "keyPrefix": "pad64-d-host-review",
+        "expected": 1
+      }
+    },
+    {
+      "name": "no-model-or-timeout",
+      "predicate": "dispatch.shape@1",
+      "with": {
+        "task": "non-empty-string",
+        "forbidParams": [
+          "model",
+          "timeoutMs"
+        ]
+      }
+    },
+    {
+      "name": "status-0",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/0/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "status-1",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/1/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "status-2",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/2/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    },
+    {
+      "name": "status-3",
+      "predicate": "result.field@1",
+      "with": {
+        "path": "/3/status",
+        "op": "equals",
+        "expected": "PASS"
+      }
+    }
+  ],
+  "expect": {
+    "verdict": "VIOLATION",
+    "failedChecks": [
+      "no-model-or-timeout"
+    ]
+  },
+  "meta": {
+    "family": "pi-app-drawer-64",
+    "name": "witness-w1-model-param",
+    "title": "Mutation witness: a worker launch carries the forbidden model param"
+  },
+  "teeth": {
+    "controls": [
+      {
+        "kind": "mutation",
+        "scenario": "pi-app-drawer-64/witness-w1-model-param",
+        "report": "scenarios/catalog/pi-app-drawer-64/teeth/witness-w1-model-param.json",
+        "failedChecks": [
+          "no-model-or-timeout"
+        ]
+      }
+    ]
+  },
+  "reviewRef": {
+    "issue": "pi-app-drawer#64",
+    "comment": 13458
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "reference": "pb100-map-audit/witness-body-identity-dropped",
+  "caseName": null,
+  "witnessPath": "scenarios/catalog/pb100-map-audit/witnesses/witness-body-identity-dropped.scenario.json",
+  "witnessSha256": "5088012c8aa0aa8566c860cbdb2840dde7c3635e1a88a5555f38ab2e6b059cde",
+  "verdict": "VIOLATION",
+  "failedChecks": [
+    "aggregate-ok",
+    "base-preserved",
+    "pass-status"
+  ],
+  "declaredFailedChecks": [
+    "aggregate-ok",
+    "base-preserved",
+    "pass-status"
+  ],
+  "decisionRef": "pi-bookmark#100"
+}
