@@ -29,7 +29,7 @@ import { CATALOG_ROOT, ROOT, carrierTarget, packagePath, type AuthoringRecord, t
 export const PROVENANCE_DIRECTORY = join(CATALOG_ROOT, "provenance");
 
 /** The R14 authoring bytes, frozen under `test/` so they never enter the package. */
-export const AUTHORING_FIXTURE = join(ROOT, "test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js");
+export const AUTHORING_FIXTURE = join(ROOT, "test/scenario/fixtures/aether-wayfinder-loop.authoring-6dd0d016.js");
 /** Real digest of those bytes, recomputed from Aether `9a91732` while authoring this lane. */
 export const AUTHORING_FIXTURE_SHA256 = "6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a";
 /** The Aether digest the published catalog asset pins (bytes on disk, contract #42 section 1). */

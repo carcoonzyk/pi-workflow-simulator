@@ -61,7 +61,7 @@ function scenario(over: {
   readonly allowedPaths?: readonly string[] | null;
 }): MergeDeltaInput {
   return {
-    target: "d1cbeee93494e8276ef3eaefe0123ea1223baa84",
+    target: "5bd827841fdb1b9be8bef4ee21b9a79f3af74348",
     source: "research/node24-json-validation",
     base: "c47aaf2",
     branchDeltaPaths: over.branchDeltaPaths ?? [],

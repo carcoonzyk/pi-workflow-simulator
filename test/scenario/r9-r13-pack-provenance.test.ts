@@ -187,18 +187,18 @@ test("provenance census: no carrier is missing one, and no document is orphaned"
   assert.deepEqual(
     [...carriersInheritingR9R13Pin()].sort(),
     [
-      "governed-lane",
-      "clean-pass-r1",
-      "worker-fails-barrier",
       "bounded-rounds-r3",
       "clean-pass",
       "clean-pass-2",
       "clean-pass-3",
+      "clean-pass-r1",
+      "governed-lane",
       "hardening-r1",
-      "resume-guard-r2",
-      "worker-fails-barrier-2",
       "loop",
       "loop-resume-rounds",
+      "resume-guard-r2",
+      "worker-fails-barrier",
+      "worker-fails-barrier-2",
     ],
     "the #67 pin covers exactly the twelve C3 carriers; a new carrier must declare its own",
   );

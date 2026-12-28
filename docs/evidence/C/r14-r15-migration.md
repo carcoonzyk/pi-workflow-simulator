@@ -29,7 +29,7 @@
 ### 链 A：作者时刻差分（12 条既有 R14 腿 + 5 条 `a5xx` 腿）
 
 - 作者时刻字节 `6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a` 冻在
-  `test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js`（**test-only**：`package.json` 的
+  `test/scenario/fixtures/aether-wayfinder-loop.authoring-6dd0d016.js`（**test-only**：`package.json` 的
   `files` 只发 `scenarios/catalog`，实测 `npm pack` 负清单 0 命中）。
 - TS 侧：`runTsLeg(..., { target: authoringBinding(leg).target })`，即把旧模块的 target 重新绑定到冻结字节。
 - JSON 侧：把**已发布载体文档**写成 draft 副本（只替换 `target` 绑定），走产品自身的 compile/run 管线。
@@ -58,7 +58,7 @@
   "target": { "path": "…/targets/wayfinder-loop.js", "sha256": "7cde1786…" },
   "authoring": { "sha256": "6dd0d016…", "recordedBy": "frozen-fixture", "recoverable": true,
                  "evidence": "Aether 9a91732:.pi/workflows/wayfinder-loop.js",
-                 "fixture": "test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js" },
+                 "fixture": "test/scenario/fixtures/aether-wayfinder-loop.authoring-6dd0d016.js" },
   "decision": { "issue": "pi-workflow-simulator#69", "comment": 9688 }
 }
 ```

@@ -14,7 +14,7 @@
       "pi-workflow-simulator#33",
       "pi-workflow-simulator#34"
     ],
-    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732; frozen for the differential in test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js) -> pinned live sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191, hashed from the bytes on disk (contract #42 section 1). The authoring digest is recorded machine-readably in provenance/wayfinder-a554.json; the note is the second, independent statement of the same two digests."
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732; frozen for the differential in test/scenario/fixtures/aether-wayfinder-loop.authoring-6dd0d016.js) -> pinned live sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191, hashed from the bytes on disk (contract #42 section 1). The authoring digest is recorded machine-readably in provenance/wayfinder-a554.json; the note is the second, independent statement of the same two digests."
   },
   "reviewRef": {
     "issue": "pi-workflow-simulator#69",

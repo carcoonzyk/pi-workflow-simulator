@@ -164,7 +164,7 @@ const FROZEN_LEG_IDS: readonly string[] = [
 ];
 
 /** sha256 of `JSON.stringify` of the six-field projection of `ALL_LEGS` at `5590852`. */
-const FROZEN_PROJECTION_SHA256 = "d4565d11b75ec554a4fd5ae62f4ec083e3bec5ce23a33430f8eb60e569a6493d";
+const FROZEN_PROJECTION_SHA256 = "be49befae2aec78e2acf59ae8357d4d86394edb474f1b4dae48f4795e420e63d";
 
 interface ProjectedLeg {
   readonly id: string;

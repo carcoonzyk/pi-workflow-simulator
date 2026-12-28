@@ -1,3 +1,0 @@
-# Release tooling is a standalone repository tool, not part of the package graph.
-# A nested ignore keeps it out of knip's file scan without changing the root config.
-*

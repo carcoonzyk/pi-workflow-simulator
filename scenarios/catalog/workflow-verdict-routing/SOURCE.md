@@ -62,7 +62,7 @@ re-anchor 都另开明确证据决策，不做自动 codemod」与 #69 裁决（
 ### #69 两条证据链
 
 - **链 A（作者时刻差分，12 条既有 R14 腿 + 5 条新腿）**：作者时刻字节 `6dd0d016…` 冻在
-  `test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js`（test-only，`files`
+  `test/scenario/fixtures/aether-wayfinder-loop.authoring-6dd0d016.js`（test-only，`files`
   只发 `scenarios/catalog`，故不进发布包），摘要钉在测试里；JSON 侧把载体文档改写成 draft
   （只换 target 绑定）后跑同一轨迹，逐腿比较 execution.outcome / calls（key@occurrence +
   params）/ verdict / failedChecks 四轴。见 `test/scenario/r14-r15-pack-authoring.test.ts`。

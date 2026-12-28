@@ -49,7 +49,7 @@ after(() => cleanup(SANDBOX));
  * already legitimately cleaned, and the signed re-freeze of #100 becomes a "delta that did
  * not happen". Every assertion below is unchanged.
  */
-const BASE_REF = "227cff06f91230c1b5ac07fe0c3a361e8a7a0a80";
+const BASE_REF = "48a5bf951414562607ebcbf4c42c4bf5e1ea7cfd";
 
 /** Top-level entries a measurement copy must not inherit from the caller. */
 const NOT_INHERITED = new Set(["node_modules", "dist", "artifacts"]);

@@ -1,6 +1,6 @@
 {
   "ticket": "pi-workflow-simulator#100",
-  "baseRef": "f16a1662a3e1c0982632804a50b37e569c3c97f5",
+  "baseRef": "fe30c51c964e83abb598f8df1cb171d8c9c393b0",
   "note": "Reviewed census re-freeze (ADR #89 section 5, oracle #95/9982 Q2/Q4). Both sides are measured with the same canonical clean build (manifest.censusBuild), the same knip 6.44.2 and the same argv; the only input that moved is knip.json's audited runtime roots. The four raw JSON files below are the untouched reporter output; their digests are bound here and re-checked by test/guards/export-surface-census-change.test.ts.",
   "raw": {
     "files": {

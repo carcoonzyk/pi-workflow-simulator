@@ -63,17 +63,22 @@
     "entries": [
       {
         "identity": "exports:src/predicates/digest.ts#sha256Hex",
-        "consumers": ["src/dedupe/case-facts.ts"]
+        "consumers": [
+          "src/dedupe/case-facts.ts"
+        ]
       },
       {
         "identity": "exports:src/scenario/compile/build.ts#buildScenarioPack",
-        "consumers": ["src/dedupe/scan.ts", "src/lifecycle/candidate.ts"]
+        "consumers": [
+          "src/dedupe/scan.ts",
+          "src/lifecycle/candidate.ts"
+        ]
       }
     ]
   },
   "censusChange": {
     "ticket": "pi-workflow-simulator#100",
-    "baseRef": "f16a1662a3e1c0982632804a50b37e569c3c97f5",
+    "baseRef": "fe30c51c964e83abb598f8df1cb171d8c9c393b0",
     "rawDigests": {
       "old": {
         "default": "de584538f58eae90470dbd4a6269d3e077466dbf78a0e7954b1973f59e425d06",
@@ -108,7 +113,7 @@
     "evidence": [
       {
         "path": "config/export-surface/census-change/2026-11-13-c100-census-refreeze.json",
-        "sha256": "9332798d4202c2bd8173a4a744ee0f5dabbcf794176bc5ac232cea9db73722e8"
+        "sha256": "7501e6ad5b1283b5047dfb586a8d9d31beeaaf128fdb4507d87065170f94dc28"
       }
     ],
     "owner": "carcoonzyk",

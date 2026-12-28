@@ -1,5 +1,5 @@
 // @derived 2026-11-11 载体：Aether wayfinder 地图循环推进（Aether#553）
-// 骨架继承本仓 `.pi/workflows/governed-lane.js`（Aether#527 ADR 的 worker/reviewer 分工），
+// 骨架继承本仓 `.pi/workflows/aether-governed-lane.js`（Aether#527 ADR 的 worker/reviewer 分工），
 // **本文件是另一份独立载体**：#527 的锚点继续由它自己的守卫盯住，二者互不改写。
 //
 // 为什么另起一份：Aether#528 地图推到 W2/W3（Aether#537 / Aether#539）时，旧载体被证明

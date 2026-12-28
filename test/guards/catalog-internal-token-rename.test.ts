@@ -163,12 +163,12 @@ test("every structured catalog identity carrying an internal token is renamed to
   const entries = loadRenameEntries();
   if (entries !== null) {
     const required: readonly [string, string, string][] = [
-      ["family", "bookmark-construction", "bookmark-construction"],
-      ["target", "bookmark-finish.js", "bookmark-finish.js"],
-      ["target", "bookmark-wiring.js", "bookmark-wiring.js"],
-      ["identifier", "bookmark-42", "bookmark-42"],
-      ["identifier", "inject-64", "inject-64"],
-      ["identifier", "inject-65", "inject-65"],
+      ["family", "pi-bookmark-construction", "bookmark-construction"],
+      ["target", "pi-bookmark-finish.js", "bookmark-finish.js"],
+      ["target", "pi-bookmark-wiring.js", "bookmark-wiring.js"],
+      ["identifier", "pi-bookmark-42", "bookmark-42"],
+      ["identifier", "pi-inject-64", "inject-64"],
+      ["identifier", "pi-inject-65", "inject-65"],
     ];
     for (const [kind, from, to] of required) {
       const mapped: RenameEntry | undefined = entries.find((entry) => entry.from === from);

@@ -318,7 +318,7 @@ meaning and the required edit — is [`config/export-surface/README.md`](../../c
 
 ## Current measured state
 
-At the S5 baseline commit `3cd0c24122934278886ed9967364aee65d2ca8e6` (knip 6.44.2,
+At the S5 baseline commit `c42377e20422969df98fd02788f10f7cc22424a0` (knip 6.44.2,
 canonical clean build): `default=57`, `production=80`, union/findings `80`;
 legal `78` (public contract 21 + exceptions 2 + vendor parity 55); production cascade `2`;
 **actionable 0**, **unclassified 0**, baseline lines 0, reanchors 0, probes 2/2,

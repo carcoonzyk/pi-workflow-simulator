@@ -13,7 +13,7 @@
     "recordedBy": "frozen-fixture",
     "recoverable": true,
     "evidence": "Aether 9a91732:.pi/workflows/wayfinder-loop.js",
-    "fixture": "test/scenario/fixtures/wayfinder-loop.authoring-6dd0d016.js"
+    "fixture": "test/scenario/fixtures/aether-wayfinder-loop.authoring-6dd0d016.js"
   },
   "decision": {
     "issue": "pi-workflow-simulator#69",
