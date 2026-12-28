@@ -164,7 +164,7 @@ export interface LateLegSpec {
 export const LATE_SPECS: readonly LateLegSpec[] = [
   {
     caseName: "declared-blockers-still-repair",
-    authoringSha256: "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e",
+    authoringSha256: "96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970",
     authoringEvidence: "main db168ba:scenarios/r15-delivery/definition.ts:21",
   },
   {
@@ -175,7 +175,7 @@ export const LATE_SPECS: readonly LateLegSpec[] = [
 ];
 
 /** The digest the published carrier pins; the label below is derived against this value. */
-export const LM_PINNED_SHA256 = "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e";
+export const LM_PINNED_SHA256 = "96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970";
 
 /** One late leg: the frozen anchor plus the label derived from it (never hand-written). */
 export interface LateLeg extends MigrationLeg, LateLegSpec {}

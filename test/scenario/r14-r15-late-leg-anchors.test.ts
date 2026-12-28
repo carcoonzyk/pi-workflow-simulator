@@ -27,7 +27,7 @@ import { LATE_RE_ANCHORED_LEGS, RE_ANCHORED_LEGS, RE_ANCHORED_LEGS_TOTAL } from 
 /**
  * The digest the published carrier pins; asserted against the carrier, not assumed.
  */
-const PINNED = "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e";
+const PINNED = "96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970";
 
 /** What the commit that ADDED each leg pinned, read from `main <sha>:…/definition.ts:21`. */
 const EXPECTED = [

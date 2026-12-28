@@ -193,7 +193,7 @@ r14 腿。它们**没有任何 catalog 对应物**，直接 merge main 会把它
 - 新增 commit：`git log --diff-filter=A --oneline 72ef780 -- scenarios/r14-wayfinder-loop/{a559,a563}-clean-pass.ts`
   两条都指向 `17b8cd0`（`feat(r14/r16/r17): Aether#528 W2/W3 replay legs …`）。
 - 该 commit 已钉现行字节：`git show 17b8cd0:scenarios/r14-wayfinder-loop/definition.ts` 第 26 行
-  `TARGET_SHA256 = 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb`，与
+  `TARGET_SHA256 = b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191`，与
   `sha256sum scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js` 相同 ⇒
   **authored-at-pinned**（`authoring.sha256 === target.sha256`、`recordedBy: "pinned"`、`recoverable: true`）。
 - 作者字节一直未动：`git diff 17b8cd0 72ef780~1 -- scenarios/r14-wayfinder-loop/` 为空。

@@ -3,7 +3,7 @@
   "caseName": "fail-then-pass",
   "carrier": "loop",
   "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fail-then-pass.scenario.json",
-  "witnessSha256": "c29fb94fdeb4ecd62866abb2c7650e0268c8f6d195afbefbccc6201b804ba389",
+  "witnessSha256": "13596ae0bcbfb6fe28469b24fb782271865b103c94dd1696b61dd054f2b38491",
   "verdict": "VIOLATION",
   "failedChecks": [
     "round-2-worker-receives-the-reviewer-text-verbatim"

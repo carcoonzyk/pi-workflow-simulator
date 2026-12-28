@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-harness-trailer",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-harness-trailer.scenario.json",
-  "witnessSha256": "e151b07e78fff304b09185b1df78e4fa6299a9eb1f235d0a70d26e8ec577c3c7",
+  "witnessSha256": "eb91d94a7dde10c1fc1549b56140e9b1f4e3cf5cf2bd3f8136b2b0745e2ccaab",
   "verdict": "VIOLATION",
   "failedChecks": [
     "verdict-survives-the-host-trailer"

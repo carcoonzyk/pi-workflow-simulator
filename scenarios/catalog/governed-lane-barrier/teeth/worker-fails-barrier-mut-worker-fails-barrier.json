@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "worker-fails-barrier",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-mut-worker-fails-barrier.scenario.json",
-  "witnessSha256": "39103942fd7806b7f8222537f023823b00b2ab1f767387975a81c107f5e650c6",
+  "witnessSha256": "51b44555337a33e24d969231780004f9c5fb21ae2667d0ac486e1a8ecb58f237",
   "verdict": "VIOLATION",
   "failedChecks": [
     "retries-are-bounded-to-two-launches"

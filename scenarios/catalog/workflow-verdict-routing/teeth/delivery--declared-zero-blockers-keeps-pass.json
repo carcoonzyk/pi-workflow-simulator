@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-declared-zero-blockers",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-zero-blockers.scenario.json",
-  "witnessSha256": "bbfdebf0e58f1942770ed268e7692e1783044121b846e29a3372f7e414ae71b5",
+  "witnessSha256": "c1d7975c5b7eee942dffa37683d635e137a6dde9fcf613054d36bfa764be4e8e",
   "verdict": "VIOLATION",
   "failedChecks": [
     "an-anchored-zero-count-keeps-the-pass",

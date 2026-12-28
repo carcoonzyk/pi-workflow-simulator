@@ -20,7 +20,7 @@ package-relative target. The draft bytes are left untouched.
 | 项 | 值 |
 | --- | --- |
 | 包内资产 | `scenarios/catalog/pb-session-wayfinder/targets/wayfinder-pb-session-research.js` |
-| sha256 | `5d870284e15d88cc3147969d946365e818a6e8966e8b9fec57883a8205d8d1b8` |
+| sha256 | `39e76ae333ca308e60a405ecd408594c6b9ee163fcbb2f598dd5ef2ebed34713` |
 | 作者路径 | draft 记录 `/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark/.pi/workflows/wayfinder-pb-session-research.js`（旧 gitea 路径已不存在；当前 `onedev` 仓同路径文件与 draft `target.sha256` 逐字节相符，固化时物化进 catalog target） |
 | carrier | `pb-session-wayfinder/pb-session-research`（`expect.verdict = PASS`，10 checks / 5 launches） |
 | 运行上下文 | `context.cwd = /mnt/tmp/wfsim-142-cwd`（draft 的 gitea 作者路径已不存在；固化时钉到可运行的 cwd，caller 仍可用 `--cwd` 覆盖） |
@@ -31,7 +31,7 @@ package-relative target. The draft bytes are left untouched.
 | --- | --- |
 | witness | `pb-session-wayfinder/witness-r73-worker-agent`（`expect.verdict = VIOLATION`） |
 | witness 资产 | `scenarios/catalog/pb-session-wayfinder/targets/witness-r73-worker-agent.js` |
-| witness 资产 sha256 | `31755360b10e58f0e681dfa45a0306cf6a6800af96b67ec5cef4ca3bc0a6f155` |
+| witness 资产 sha256 | `bd500bcde952dba3ca5ce24ea11f6e08b2b491b57bb8900e57cfe163808c1a4c` |
 | 变异 | research 子票 r73 的 launch `agent: "debugger"` 改为 `ticket.key === "r73" ? "worker" : "debugger"`（只读 research 扇出里混入一个 worker 派发；其余 4 条轨迹与全部 task 文本不变） |
 | 点名失败判据 | `all-readers-debugger`（`launch.declarations@1`：`launch r73@1 named agent 'worker', but the declaration says 'debugger'`） |
 | 回执 | `scenarios/catalog/pb-session-wayfinder/teeth/pb-session-research.json`、`scenarios/catalog/pb-session-wayfinder/teeth/witness-r73-worker-agent.json` |

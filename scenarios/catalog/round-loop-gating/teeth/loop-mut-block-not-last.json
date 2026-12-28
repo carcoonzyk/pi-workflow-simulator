@@ -3,7 +3,7 @@
   "caseName": "block-not-last",
   "carrier": "loop",
   "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-block-not-last.scenario.json",
-  "witnessSha256": "04a6753278e5dc644ff289bc68644545c52c1d26d3c6986aa8fb0c844686e7d5",
+  "witnessSha256": "213601632582e09210b9ae814b7627362a788b9c6dd11fe3fe2619dcbaae12d7",
   "verdict": "VIOLATION",
   "failedChecks": [
     "trailing-prose-invalidates-the-block/round-1-verdict"

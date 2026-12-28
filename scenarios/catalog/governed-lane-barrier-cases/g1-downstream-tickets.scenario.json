@@ -18,7 +18,7 @@
   },
   "target": {
     "path": "scenarios/catalog/governed-lane-barrier-cases/targets/g1-downstream-tickets.js",
-    "sha256": "94d65379045fc47d452d4900a4a222d39c461d6787db019315ed90b8c0b5d3f8"
+    "sha256": "4d73a83010611472841d9dc975a6e4037f645d5884e42cd9f5ebd522140b74f9"
   },
   "args": {},
   "results": [

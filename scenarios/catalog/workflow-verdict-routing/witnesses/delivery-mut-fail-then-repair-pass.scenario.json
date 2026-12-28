@@ -7,7 +7,7 @@
   },
   "target": {
     "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
-    "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
+    "sha256": "96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970"
   },
   "args": {
     "runTag": "d1-v1",
@@ -251,7 +251,7 @@
       "pi-workflow-simulator#33",
       "pi-workflow-simulator#34"
     ],
-    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists) -> pinned live sha be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4 (unrecoverable: .pi/workflows is untracked and no copy exists) -> pinned live sha 96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
   },
   "teeth": {
     "controls": [

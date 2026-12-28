@@ -18,7 +18,7 @@
   },
   "target": {
     "path": "scenarios/catalog/governed-lane-barrier-cases/targets/witness-g1-downstream-tickets.js",
-    "sha256": "f7fe548c295c1878fa856dd843d24f7fb28d29712c30d42506b54f31567e272a"
+    "sha256": "190afe125867c2f087feeb1a9b743e620f2e309ea769c97c8f5a585755267623"
   },
   "args": {},
   "results": [

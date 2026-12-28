@@ -7,7 +7,7 @@
   },
   "target": {
     "path": "scenarios/catalog/pb-session-wayfinder/targets/witness-r73-worker-agent.js",
-    "sha256": "31755360b10e58f0e681dfa45a0306cf6a6800af96b67ec5cef4ca3bc0a6f155"
+    "sha256": "bd500bcde952dba3ca5ce24ea11f6e08b2b491b57bb8900e57cfe163808c1a4c"
   },
   "args": {
     "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",

@@ -6,7 +6,7 @@
   ],
   "target": {
     "path": "scenarios/catalog/workflow-verdict-routing/targets/lm-delivery-loop.js",
-    "sha256": "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e"
+    "sha256": "96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970"
   },
   "authoring": {
     "sha256": "6d1af38fd02d4b730f20b5eff856afd5ba70a47714ff560919084c87336052c4",

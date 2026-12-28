@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a554-verify-mut-wayfinder-a554-verify",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-verify-mut-wayfinder-a554-verify.scenario.json",
-  "witnessSha256": "d0c6b80a075f727cff8866f1cb7cb7538ffebad50210dcc7fc8e289e47cd9ac2",
+  "witnessSha256": "b3b454b21a106c5ab2912f144198a996205045c2aea2b2ffd14f94f908061b51",
   "verdict": "VIOLATION",
   "failedChecks": [
     "brief-forbids-code-changes-and-carries-the-prior-pass-pointer"

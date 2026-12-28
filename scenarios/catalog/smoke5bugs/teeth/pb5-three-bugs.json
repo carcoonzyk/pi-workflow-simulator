@@ -2,7 +2,7 @@
   "reference": "smoke5bugs/witness-pb5-merge-order",
   "caseName": null,
   "witnessPath": "scenarios/catalog/smoke5bugs/witnesses/witness-pb5-merge-order.scenario.json",
-  "witnessSha256": "84f78600891865ef53d119d7cd47edccc1eb1d723953badbef2f84dcf4bcc5b4",
+  "witnessSha256": "5b6a29d0772db7df52fe280a16d1b3c69d17005c0bb44d43d8f3e330dcc57178",
   "verdict": "VIOLATION",
   "failedChecks": [
     "merge-task-serial-order"

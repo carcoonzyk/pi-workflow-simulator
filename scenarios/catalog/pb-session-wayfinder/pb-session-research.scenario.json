@@ -7,7 +7,7 @@
   },
   "target": {
     "path": "scenarios/catalog/pb-session-wayfinder/targets/wayfinder-pb-session-research.js",
-    "sha256": "5d870284e15d88cc3147969d946365e818a6e8966e8b9fec57883a8205d8d1b8"
+    "sha256": "39e76ae333ca308e60a405ecd408594c6b9ee163fcbb2f598dd5ef2ebed34713"
   },
   "args": {
     "repo": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-bookmark",

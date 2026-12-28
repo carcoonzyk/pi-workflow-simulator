@@ -2,14 +2,14 @@
   "contractVersion": 2,
   "source": {
     "kind": "synthetic",
-    "rationale": "Authored replay of the pi-bookmark#100 four-lane research workflow pb100-research.js with its four-ticket payload (pi-bookmark#101/#102/#103/#106). Authoring record pi-bookmark#100 comment 14506: target sha256 552f7579e510acfb8335ceeeaa42aa1cb9b3ce67bda89077872a2a15d978ddca, scenario sha256 95913c69d4fd89deed645b5b97cf10d2be3ebebd6c4616eae49d68c3f22c0f1f, simulation PASS 12/12 checks / 4 launches. The real run 225a8707-5f71-46b9-a05a-23f5fb0d6e56 (comment 14512) returned ok:false because the child reports lacked the marker lines, so the results table here supplies the marker-bearing output shape the workflow projects; the expectation table is evidence about dispatch shape, four-lane launch count, per-lane marker projection, aggregate ok and task scope text only - not a defect reproduction and not a verdict on research quality."
+    "rationale": "Authored replay of the pi-bookmark#100 four-lane research workflow pb100-research.js with its four-ticket payload (pi-bookmark#101/#102/#103/#106). Authoring record pi-bookmark#100 comment 14506: target sha256 a7307d3c5efbc27a7a8eade7e77019e9aacc678a59e073e2b7fd6b23d37ddc1b, scenario sha256 95913c69d4fd89deed645b5b97cf10d2be3ebebd6c4616eae49d68c3f22c0f1f, simulation PASS 12/12 checks / 4 launches. The real run 225a8707-5f71-46b9-a05a-23f5fb0d6e56 (comment 14512) returned ok:false because the child reports lacked the marker lines, so the results table here supplies the marker-bearing output shape the workflow projects; the expectation table is evidence about dispatch shape, four-lane launch count, per-lane marker projection, aggregate ok and task scope text only - not a defect reproduction and not a verdict on research quality."
   },
   "context": {
     "cwd": "/mnt/tmp/wfsim-148-cwd"
   },
   "target": {
     "path": "scenarios/catalog/pb100-research/targets/pb100-research.js",
-    "sha256": "552f7579e510acfb8335ceeeaa42aa1cb9b3ce67bda89077872a2a15d978ddca"
+    "sha256": "a7307d3c5efbc27a7a8eade7e77019e9aacc678a59e073e2b7fd6b23d37ddc1b"
   },
   "args": {
     "tickets": [

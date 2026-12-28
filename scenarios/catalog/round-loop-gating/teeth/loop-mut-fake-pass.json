@@ -3,7 +3,7 @@
   "caseName": "fake-pass",
   "carrier": "loop",
   "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fake-pass.scenario.json",
-  "witnessSha256": "a448b45dc02767bfc6ca6a6a36453733c075d4ae9026887c29f976b0773f4f5e",
+  "witnessSha256": "83b2f6008e20d708e1cbed8b9e757292b86003cb68453464715e671320a43f98",
   "verdict": "VIOLATION",
   "failedChecks": [
     "incoherent-block-is-not-a-verdict/round-1-verdict"

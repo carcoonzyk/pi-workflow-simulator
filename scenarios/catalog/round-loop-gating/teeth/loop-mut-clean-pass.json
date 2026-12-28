@@ -3,7 +3,7 @@
   "caseName": "clean-pass",
   "carrier": "loop",
   "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-clean-pass.scenario.json",
-  "witnessSha256": "7699bbe883bac80d4a0d149ea0e756d24c08c9cb2b9a5a066cbecb55470034be",
+  "witnessSha256": "dd1099c84d5c3828fb446c89162f1e28c8237f82c1469dc2d5da0f8bc2a55965",
   "verdict": "VIOLATION",
   "failedChecks": [
     "worker-brief-is-the-ticket-and-the-brief-file"

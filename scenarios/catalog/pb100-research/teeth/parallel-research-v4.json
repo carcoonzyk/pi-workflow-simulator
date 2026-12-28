@@ -2,7 +2,7 @@
   "reference": "pb100-research/witness-status-marker-key-dropped",
   "caseName": null,
   "witnessPath": "scenarios/catalog/pb100-research/witnesses/witness-status-marker-key-dropped.scenario.json",
-  "witnessSha256": "25d1370180931c73b96005f89f438e4e54a7e3ee99bc6e0de456ea11b82d6658",
+  "witnessSha256": "90d48fcbae0ad579cdf25c8dd1de2e127f32c060338f7d938386f49bfdd32d39",
   "verdict": "VIOLATION",
   "failedChecks": [
     "aggregate-ok",

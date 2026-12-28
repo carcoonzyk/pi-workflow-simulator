@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-worker-false-shape",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-worker-false-shape.scenario.json",
-  "witnessSha256": "259cfe182edfcf17fc09eeb504e60f55b3667c795b1b37fd4d988c3328635192",
+  "witnessSha256": "83a0da8dcc5a070d229874cd8bf87126a239f46c18d832ac244004b57e063deb",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-failure-reason-is-recorded-not-swallowed"

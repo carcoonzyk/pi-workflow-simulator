@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-clean-pass",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-clean-pass.scenario.json",
-  "witnessSha256": "39e30651be4b0a410511b8a7bd57fa896ad71a275d72404f16044ca3ac18c786",
+  "witnessSha256": "9e90101022e70a054a8ca3f0ff633c0ca5f89b921b5395ab6206202f15eee637",
   "verdict": "VIOLATION",
   "failedChecks": [
     "every-dispatch-is-well-shaped"

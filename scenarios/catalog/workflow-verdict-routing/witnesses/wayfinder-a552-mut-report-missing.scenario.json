@@ -7,7 +7,7 @@
   },
   "target": {
     "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
-    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191"
   },
   "args": {
     "runTag": "pgclean-w2a-a552-v1",
@@ -125,7 +125,7 @@
       "pi-workflow-simulator#33",
       "pi-workflow-simulator#34"
     ],
-    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732) -> pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
+    "note": "target re-anchored under pi-workflow-simulator#69 (contract #44 section Q5): authoring-time sha 6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a (recoverable at Aether 9a91732) -> pinned live sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191, hashed from the bytes on disk (contract #42 section 1). The legacy TS module keeps the authoring digest; the differential re-anchors it at run time."
   },
   "teeth": {
     "controls": [

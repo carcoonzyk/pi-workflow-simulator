@@ -8,7 +8,7 @@ Family migrated by `pi-workflow-simulator#67` (lane C3) from the frozen authored
 | 项 | 值 |
 | --- | --- |
 | 包内资产 | `scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js` |
-| sha256 | `e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4` |
+| sha256 | `43a644247d62e12bd314d67eca5a61e2c6df31500755e639c1125ce9ca9559b3` |
 | 来源仓 | `LivingMemory` @ `/absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory` |
 | 来源路径 | `.pi/workflows/lm-p5-w5-loop.js` |
 | 作者时刻摘要 | `e1a32e36…`（**等于**现行摘要：没有 re-anchor） |

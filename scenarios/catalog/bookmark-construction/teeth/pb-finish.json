@@ -2,7 +2,7 @@
   "reference": "bookmark-construction/witness-fix-brief-uses-old-name",
   "caseName": null,
   "witnessPath": "scenarios/catalog/bookmark-construction/witnesses/witness-fix-brief-uses-old-name.scenario.json",
-  "witnessSha256": "98340c42509292e552eba084360e89fc65c3e4db2ebec18a4a8dd9cc4d54cf72",
+  "witnessSha256": "417393a98066e1456935cd4280c564d9f61acca53a351dbe422cfabfeff87ebf",
   "verdict": "VIOLATION",
   "failedChecks": [
     "fix-task-has-ruling"

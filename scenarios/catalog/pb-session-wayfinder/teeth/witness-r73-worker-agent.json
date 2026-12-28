@@ -2,7 +2,7 @@
   "reference": "pb-session-wayfinder/witness-r73-worker-agent",
   "caseName": null,
   "witnessPath": "scenarios/catalog/pb-session-wayfinder/witnesses/witness-r73-worker-agent.scenario.json",
-  "witnessSha256": "09a71393aaf642cb9efc098659b37a3c29a68e8fcb85652bc0c3006d626bdaed",
+  "witnessSha256": "772ce3e0789cfb78458bf85b70fa4dfd78feef369d492d452634660a4ecb8e71",
   "verdict": "VIOLATION",
   "failedChecks": [
     "all-readers-debugger"

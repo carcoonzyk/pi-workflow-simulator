@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a552-mut-slug-change-continues",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-slug-change-continues.scenario.json",
-  "witnessSha256": "3ab05ea118ad7ee514b27ef05ce6e244549b2c488e398dfa89c47804ceb34e26",
+  "witnessSha256": "14799a72be52a825843790c8c600f547e5419542b79b83d79e39783f8c8d64b3",
   "verdict": "VIOLATION",
   "failedChecks": [
     "two-repairs-are-spent-before-pass"

@@ -14,7 +14,7 @@
  },
  "target": {
   "path": "/absolute/project/Workspace/gitea/github/AI/AGENT/PI/PLUIN/pi-inject/.pi/workflows/smoke-5bugs-inject-repair.js",
-  "sha256": "7eb5d708ae57f098526202b78a7333570fbad2362c15beb589c89fe591816f42"
+  "sha256": "bbdc0dea9fbb116c21b1e84ac06917067b46b83c17b4b62656d4efdd4387f630"
  },
  "args": {
   "runTag": "pijr-20261218",

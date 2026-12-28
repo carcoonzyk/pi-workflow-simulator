@@ -8,7 +8,7 @@ adds the catalog-profile evidence fields (`source`, `teeth`, `reviewRef`) and pi
 a package-relative target. `source.kind = synthetic`: the scenario is an authored
 replay of the `pi-bookmark#100` four-lane research workflow
 (`/absolute/project/.pi/workflows/pb100-research.js`, sha256
-`552f7579e510acfb8335ceeeaa42aa1cb9b3ce67bda89077872a2a15d978ddca`) with its
+`a7307d3c5efbc27a7a8eade7e77019e9aacc678a59e073e2b7fd6b23d37ddc1b`) with its
 four-ticket payload (`pi-bookmark#101/#102/#103/#106`). `context.cwd` is pinned to
 `/mnt/tmp/wfsim-148-cwd` (a caller `--cwd` still overrides it; the draft carried
 the machine path `/absolute/project`).
@@ -32,7 +32,7 @@ the machine path `/absolute/project`).
 | 项 | 值 |
 | --- | --- |
 | 包内资产 | `scenarios/catalog/pb100-research/targets/pb100-research.js` |
-| sha256 | `552f7579e510acfb8335ceeeaa42aa1cb9b3ce67bda89077872a2a15d978ddca` |
+| sha256 | `a7307d3c5efbc27a7a8eade7e77019e9aacc678a59e073e2b7fd6b23d37ddc1b` |
 | 作者路径 | `/absolute/project/.pi/workflows/pb100-research.js`（draft 记录路径；固化时逐字节物化进 catalog target，sha256 与 draft `target.sha256` 逐字节相符） |
 | carrier | `pb100-research/parallel-research-v4`（`expect.verdict = PASS`，12 checks / 4 launches） |
 | 运行上下文 | `context.cwd = /mnt/tmp/wfsim-148-cwd`（caller 仍可用 `--cwd` 覆盖） |
@@ -43,7 +43,7 @@ the machine path `/absolute/project`).
 | --- | --- |
 | witness | `pb100-research/witness-status-marker-key-dropped`（`expect.verdict = VIOLATION`） |
 | witness 资产 | `scenarios/catalog/pb100-research/targets/witness-status-marker-key-dropped.js` |
-| witness 资产 sha256 | `ddf3b40c26d9843f3dbc8188034e9fac0b5ecb60bb9affac9759dba8095e3bbb` |
+| witness 资产 sha256 | `33e5a281c0ccf72c917930b1d6c40e468a54e15dffa6e864d22b194866de6d60` |
 | 变异 | 第 30 行 `marker(result.output, "RESEARCH_STATUS")` → `marker(result.output, "STATUS")`（逐行机器标记读取键漂移；4 次 launch、结果表、任务书字节不变） |
 | 点名失败判据 | `aggregate-ok`、`init-research-done`、`mechanism-research-done`、`model-research-done`、`replay-research-done` |
 | 回执 | `scenarios/catalog/pb100-research/teeth/parallel-research-v4.json`、`scenarios/catalog/pb100-research/teeth/witness-status-marker-key-dropped.json` |

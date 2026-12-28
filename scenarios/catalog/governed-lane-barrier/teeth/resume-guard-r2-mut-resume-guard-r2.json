@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "resume-guard-r2",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/resume-guard-r2-mut-resume-guard-r2.scenario.json",
-  "witnessSha256": "144ec56cda49799234bbe947adab1b831b1b730a92f2b98fcd3cd4c2b974b1f6",
+  "witnessSha256": "2a4d67fdc410b19b6c75f6fc3dc636cc67cfc9052bffe4db993b51519edf6b9a",
   "verdict": "VIOLATION",
   "failedChecks": [
     "reviewer-gets-commands-and-the-three-fix-items"

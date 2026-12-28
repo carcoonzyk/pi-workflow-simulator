@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-report-missing",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-report-missing.scenario.json",
-  "witnessSha256": "fe2fe532e3b22e3304b1a67529de5f71c8186bb950128a02f2fe1815d8ede611",
+  "witnessSha256": "6d5902081dcb9f72c727a23ea9d799de3196a72415038461c900d252b3ccfdb5",
   "verdict": "VIOLATION",
   "failedChecks": [
     "missing-report-is-treated-as-an-unparsed-verdict/rejection",

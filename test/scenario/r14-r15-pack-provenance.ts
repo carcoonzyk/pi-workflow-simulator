@@ -33,9 +33,9 @@ export const AUTHORING_FIXTURE = join(ROOT, "test/scenario/fixtures/wayfinder-lo
 /** Real digest of those bytes, recomputed from Aether `9a91732` while authoring this lane. */
 export const AUTHORING_FIXTURE_SHA256 = "6dd0d01633420b1665cdce75c1950b71020749989d9dff3b492cb87e1382699a";
 /** The Aether digest the published catalog asset pins (bytes on disk, contract #42 section 1). */
-export const PINNED_AETHER_SHA256 = "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb";
+export const PINNED_AETHER_SHA256 = "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191";
 /** The LivingMemory digest the published catalog asset pins. */
-export const PINNED_LIVINGMEMORY_SHA256 = "be697301786c61c00f8830aabb62aa7d3838e7c3dc3d344d8ce1297d2e27bd6e";
+export const PINNED_LIVINGMEMORY_SHA256 = "96a4cb51576bb7157ff963332826f5ee5ce2258742481ea35d209db0c08ec970";
 /**
  * The digest the R15 legs were authored against, frozen here after the TypeScript
  * modules that used to record it were deleted (pi-workflow-simulator#68).

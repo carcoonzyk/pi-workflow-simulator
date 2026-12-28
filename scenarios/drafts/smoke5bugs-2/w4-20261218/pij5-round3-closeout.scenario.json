@@ -15,7 +15,7 @@
  },
  "target": {
   "path": "/mnt/tmp/workflows/pij/smoke-5bugs-inject-round3.js",
-  "sha256": "300cba47b32e1b4033cea6a3bb4d41f60fdee9e10b78a958f46b798f42f047d0"
+  "sha256": "1d8464f0ab1dd08158865d7c830ee11640cb8a43afc0318a666951cdd1a57fe9"
  },
  "args": {
   "runTag": "pij3-20261218",

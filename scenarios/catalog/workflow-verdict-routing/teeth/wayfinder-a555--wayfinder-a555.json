@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a555-mut-wayfinder-a555",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a555-mut-wayfinder-a555.scenario.json",
-  "witnessSha256": "fd0d19734d0503d5e1f6d80830ca369128e1699ddd5e19d8cacba95d71cc135e",
+  "witnessSha256": "e65d09fadbe0f2057360f59a151dac337369c9b79dbb07688135ec678f479a1f",
   "verdict": "VIOLATION",
   "failedChecks": [
     "brief-carries-the-four-gates-and-the-granularity-list"

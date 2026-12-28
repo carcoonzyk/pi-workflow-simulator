@@ -2,7 +2,7 @@
   "reference": "governed-lane-barrier-cases/witness-g1-downstream-tickets",
   "caseName": null,
   "witnessPath": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-downstream-tickets.scenario.json",
-  "witnessSha256": "a71632275ea158eeabec0c40a87f4ab89761200aab3b5996dbeb4d9d79141fa0",
+  "witnessSha256": "4f51003d61a6c3a5f1db83b110f42cce09d22b852c634c57277e7d2921422b5c",
   "verdict": "VIOLATION",
   "failedChecks": [
     "task-lens-bridge"

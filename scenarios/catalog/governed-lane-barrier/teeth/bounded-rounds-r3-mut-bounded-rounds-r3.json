@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "bounded-rounds-r3",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/bounded-rounds-r3-mut-bounded-rounds-r3.scenario.json",
-  "witnessSha256": "396da25de318da9555ae17b9783d061a40415a8e3610abd1d23b9ee172e42a38",
+  "witnessSha256": "e2caac82b5f90b7794e2cbe19612f06d88ad69610f12d88f717010cda5014b6b",
   "verdict": "VIOLATION",
   "failedChecks": [
     "run-fails-after-the-bound-without-a-fourth-fix/ok",

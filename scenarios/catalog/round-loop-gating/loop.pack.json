@@ -10,7 +10,7 @@
         "pi-workflow-simulator#31",
         "pi-workflow-simulator#34"
       ],
-      "note": "authored against the pinned live sha e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha and the pinned live sha are the same digest). The module was frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#67; provenance, including the authoring digest and the source path /absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-p5-w5-loop.js, is recorded machine-readably in provenance/loop.json. pi-workflow-simulator#31 is reproduced by negated-contradiction, block-not-last, fake-pass and verdict-frontmatter; #34 by stall, where the blocker content - not the printed position id - is the identity."
+      "note": "authored against the pinned live sha 43a644247d62e12bd314d67eca5a61e2c6df31500755e639c1125ce9ca9559b3 (no re-anchor: the authoring bytes are the pinned bytes, so the authoring-time sha and the pinned live sha are the same digest). The module was frozen as authored input by pi-workflow-simulator#71 (ruling comment 9694) and migrated to the JSON contract under pi-workflow-simulator#67; provenance, including the authoring digest and the source path /absolute/project/Workspace/gitea/github/AI/Embed/LivingMemory/.pi/workflows/lm-p5-w5-loop.js, is recorded machine-readably in provenance/loop.json. pi-workflow-simulator#31 is reproduced by negated-contradiction, block-not-last, fake-pass and verdict-frontmatter; #34 by stall, where the blocker content - not the printed position id - is the identity."
     },
     "reviewRef": {
       "issue": "pi-workflow-simulator#67",
@@ -19,7 +19,7 @@
   },
   "target": {
     "path": "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
-    "sha256": "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4"
+    "sha256": "43a644247d62e12bd314d67eca5a61e2c6df31500755e639c1125ce9ca9559b3"
   },
   "args": {
     "maxRounds": 3,

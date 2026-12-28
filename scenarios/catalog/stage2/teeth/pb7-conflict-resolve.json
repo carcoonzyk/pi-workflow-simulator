@@ -2,7 +2,7 @@
   "reference": "stage2/witness-pb7-no-resolution-rule",
   "caseName": null,
   "witnessPath": "scenarios/catalog/stage2/witnesses/witness-pb7-no-resolution-rule.scenario.json",
-  "witnessSha256": "3a28e999030376900f5b32c2c5e0ae0d6520aff69edf4df3bdecba5fc5ca0493",
+  "witnessSha256": "d70eb0b8742d7a9eb8f88b689beb0644daaf3bda1cbd7e91fbbcc588a0816f1f",
   "verdict": "VIOLATION",
   "failedChecks": [
     "resolve-task-has-resolution-rule"

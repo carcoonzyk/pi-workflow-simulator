@@ -24,7 +24,7 @@
 
 | 资产 | sha256 | 作者时刻字节来源 | 引用的载体 |
 | --- | --- | --- | --- |
-| `g1-downstream-tickets.js` | `94d65379045fc47d452d4900a4a222d39c461d6787db019315ed90b8c0b5d3f8` | 宿主 `pi-inject/.pi/workflows/g1-downstream-tickets.js`（draft `g1-downstream-tickets` 的 target.sha256；保留作者时刻字节，含原始 cwd 字符串） | g1-downstream-tickets |
+| `g1-downstream-tickets.js` | `4d73a83010611472841d9dc975a6e4037f645d5884e42cd9f5ebd522140b74f9` | 宿主 `pi-inject/.pi/workflows/g1-downstream-tickets.js`（draft `g1-downstream-tickets` 的 target.sha256；保留作者时刻字节，含原始 cwd 字符串） | g1-downstream-tickets |
 | `g1-drop-leafguard.js` | `dc9f248ffba9fc405e94781285504fc60080d79051619decf254041e7fb50c4e` | 宿主对应插件 `.pi/workflows/g1-drop-leafguard.js`（draft 的 target.sha256） | g1-drop-leafguard-loop |
 | `g1-fix-clock-c3.js` | `c8c9041019c6fad2ef6d1e2c78a3432fe86ca2fb865f32477093052bb749062e` | 宿主对应插件 `.pi/workflows/g1-fix-clock-c3.js`（draft 的 target.sha256） | g1-fix-clock-c3-loop |
 | `g1-fix-clock.js` | `8cd16d38692dd80b35a26bfcc929157aafdfb8e17df67ec924964da42c47a5c8` | 宿主对应插件 `.pi/workflows/g1-fix-clock.js`（draft 的 target.sha256） | g1-fix-clock-loop |

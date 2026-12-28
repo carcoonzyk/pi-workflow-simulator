@@ -15,6 +15,42 @@
       "case": "witness-worker-brief-taint-mechanics"
     },
     {
+      "reference": "bookmark-construction/pb-construction",
+      "path": "scenarios/catalog/bookmark-construction/pb-construction.scenario.json",
+      "sha256": "76d3d5a9ce981eee490a5f77cecfcc75193c01577467d27e4730698571dc8ea0",
+      "case": "pb-construction"
+    },
+    {
+      "reference": "bookmark-construction/pb-finish",
+      "path": "scenarios/catalog/bookmark-construction/pb-finish.scenario.json",
+      "sha256": "0cfd1a2d22f9fb7a26a854b30505e1700092cac71117f364941cddaf9ad35527",
+      "case": "pb-finish"
+    },
+    {
+      "reference": "bookmark-construction/pb-wiring",
+      "path": "scenarios/catalog/bookmark-construction/pb-wiring.scenario.json",
+      "sha256": "898c911bd5a6b50b466dd83a0e2409d6b13c7b509fd29614b67e2e07ed315704",
+      "case": "pb-wiring"
+    },
+    {
+      "reference": "bookmark-construction/witness-fix-brief-uses-old-name",
+      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-fix-brief-uses-old-name.scenario.json",
+      "sha256": "417393a98066e1456935cd4280c564d9f61acca53a351dbe422cfabfeff87ebf",
+      "case": "witness-fix-brief-uses-old-name"
+    },
+    {
+      "reference": "bookmark-construction/witness-review-task-gate-leak",
+      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-review-task-gate-leak.scenario.json",
+      "sha256": "9f01f071261f912e909953e34efa651a51cfd6143eb5235cb2bcb6532640bfe6",
+      "case": "witness-review-task-gate-leak"
+    },
+    {
+      "reference": "bookmark-construction/witness-work-brief-drops-recall-chain",
+      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-work-brief-drops-recall-chain.scenario.json",
+      "sha256": "71d887a241436d1f91c41c315ea481524767908b2dc0c82ab6209ba1178cb715",
+      "case": "witness-work-brief-drops-recall-chain"
+    },
+    {
       "reference": "concurrent-write-discipline/concurrent-writers-different-cwd",
       "path": "scenarios/catalog/concurrent-write-discipline/concurrent-writers-different-cwd.scenario.json",
       "sha256": "c289eb001f22d85c67f785550d6030215dedd66a10623585576aa259c007dca8",
@@ -75,6 +111,12 @@
       "case": "witness-undelivered-counted"
     },
     {
+      "reference": "governed-lane-barrier-cases/bookmark-42",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/bookmark-42.scenario.json",
+      "sha256": "2474026f35ae27cb89c9be4c52e714d008393471f1713320e02c0a1e3490f115",
+      "case": "bookmark-42"
+    },
+    {
       "reference": "governed-lane-barrier-cases/clk-33-w1",
       "path": "scenarios/catalog/governed-lane-barrier-cases/clk-33-w1.scenario.json",
       "sha256": "9ccbf47c89ffdc40482e77336696431398c5e07bab9ecdbc50c3b3dcb4621002",
@@ -95,7 +137,7 @@
     {
       "reference": "governed-lane-barrier-cases/g1-downstream-tickets",
       "path": "scenarios/catalog/governed-lane-barrier-cases/g1-downstream-tickets.scenario.json",
-      "sha256": "92ce27072ff10be14cda95a0a26562164b9b8e67dbce1334e251428c287365c8",
+      "sha256": "4f73919493381b78a468a3c0b732fa5f5102c6c14902206250c03a0b9588d543",
       "case": "g1-downstream-tickets"
     },
     {
@@ -153,6 +195,18 @@
       "case": "g1-platform-loop"
     },
     {
+      "reference": "governed-lane-barrier-cases/inject-64",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/inject-64.scenario.json",
+      "sha256": "3569351aad0af15948fb284459d8c85e4ff2118f8b4ece413b860a5ffd7ee867",
+      "case": "inject-64"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/inject-65",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/inject-65.scenario.json",
+      "sha256": "388df0ac8b62a6e0b013b68bfb54be544edc4cb079a4356cb8ad62e496f2cd1a",
+      "case": "inject-65"
+    },
+    {
       "reference": "governed-lane-barrier-cases/pb-46-w1",
       "path": "scenarios/catalog/governed-lane-barrier-cases/pb-46-w1.scenario.json",
       "sha256": "d8b848a154cc9b65e6fe6e64b63a8dd9bea2e8401224fee688d0d958e673d237",
@@ -187,12 +241,6 @@
       "path": "scenarios/catalog/governed-lane-barrier-cases/pb-51-w1.scenario.json",
       "sha256": "764bc1c9967f1f0e45e3b3fc0dce28f3b24888850cef32dd2bdef32263ab2ff3",
       "case": "pb-51-w1"
-    },
-    {
-      "reference": "governed-lane-barrier-cases/bookmark-42",
-      "path": "scenarios/catalog/governed-lane-barrier-cases/bookmark-42.scenario.json",
-      "sha256": "adb5d7712c3778a60550e94e7996d9f53fc5b6220a874fe37d9d081c26fe55fa",
-      "case": "bookmark-42"
     },
     {
       "reference": "governed-lane-barrier-cases/pi-clock-29",
@@ -231,16 +279,10 @@
       "case": "pi-clock-followup-w1"
     },
     {
-      "reference": "governed-lane-barrier-cases/inject-64",
-      "path": "scenarios/catalog/governed-lane-barrier-cases/inject-64.scenario.json",
-      "sha256": "b2a6f8b14258e8b6305845101b4dd8eaa6ad103371da853ce7b5d95bcea78270",
-      "case": "inject-64"
-    },
-    {
-      "reference": "governed-lane-barrier-cases/inject-65",
-      "path": "scenarios/catalog/governed-lane-barrier-cases/inject-65.scenario.json",
-      "sha256": "a12dd66ec7cdba45c291082bf943c6734f87a811f934da31feb4c9af05ba801d",
-      "case": "inject-65"
+      "reference": "governed-lane-barrier-cases/witness-bookmark-42",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-bookmark-42.scenario.json",
+      "sha256": "9cd8fbd4b7cad973913b10206880a8ad9a8597886306de5282c954430e793005",
+      "case": "witness-bookmark-42"
     },
     {
       "reference": "governed-lane-barrier-cases/witness-clk-33-w1",
@@ -263,7 +305,7 @@
     {
       "reference": "governed-lane-barrier-cases/witness-g1-downstream-tickets",
       "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-g1-downstream-tickets.scenario.json",
-      "sha256": "a71632275ea158eeabec0c40a87f4ab89761200aab3b5996dbeb4d9d79141fa0",
+      "sha256": "4f51003d61a6c3a5f1db83b110f42cce09d22b852c634c57277e7d2921422b5c",
       "case": "witness-g1-downstream-tickets"
     },
     {
@@ -321,6 +363,18 @@
       "case": "witness-g1-platform-loop"
     },
     {
+      "reference": "governed-lane-barrier-cases/witness-inject-64",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-64.scenario.json",
+      "sha256": "0a78be75b4416172daf86560f46dc2c18da8a92abc8f397cf13f0f0c4b187bdb",
+      "case": "witness-inject-64"
+    },
+    {
+      "reference": "governed-lane-barrier-cases/witness-inject-65",
+      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-65.scenario.json",
+      "sha256": "5964d70985019df5bbea16136095a1bfb0bf1df252efc90b68f26e70cc829479",
+      "case": "witness-inject-65"
+    },
+    {
       "reference": "governed-lane-barrier-cases/witness-pb-46-w1",
       "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-46-w1.scenario.json",
       "sha256": "247df5fc88086f966b94b432430dd7a546d37367c3a2b7dffc0337421eb4e7e3",
@@ -355,12 +409,6 @@
       "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-pb-51-w1.scenario.json",
       "sha256": "0bd3bac15849eb38b5e9d458f9b915bce8e22301c5086855b975b12c28eddc91",
       "case": "witness-pb-51-w1"
-    },
-    {
-      "reference": "governed-lane-barrier-cases/witness-bookmark-42",
-      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-bookmark-42.scenario.json",
-      "sha256": "2f9731c66d531ba1e34e10094a9ad6583871ea4b7a24fb2b51f7640c6bea4ff8",
-      "case": "witness-bookmark-42"
     },
     {
       "reference": "governed-lane-barrier-cases/witness-pi-clock-29",
@@ -399,172 +447,160 @@
       "case": "witness-pi-clock-followup-w1"
     },
     {
-      "reference": "governed-lane-barrier-cases/witness-inject-64",
-      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-64.scenario.json",
-      "sha256": "e1afe566fc8fc04a8603dfef77d59d05b6a73ef3340e831871ea3d663fe3551b",
-      "case": "witness-inject-64"
-    },
-    {
-      "reference": "governed-lane-barrier-cases/witness-inject-65",
-      "path": "scenarios/catalog/governed-lane-barrier-cases/witnesses/witness-inject-65.scenario.json",
-      "sha256": "787660eb94bd0b659dd02eeebce3d9f05946945455a2e9264c5e0bb24dd07b33",
-      "case": "witness-inject-65"
-    },
-    {
-      "reference": "governed-lane-barrier/governed-lane",
-      "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
-      "sha256": "80d5920504c17f193caf3ffd486cda9d3942f3f59338eff96377ed3188d32fe1",
-      "case": "clean-pass"
-    },
-    {
-      "reference": "governed-lane-barrier/governed-lane",
-      "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
-      "sha256": "80d5920504c17f193caf3ffd486cda9d3942f3f59338eff96377ed3188d32fe1",
-      "case": "review-fail-then-pass"
-    },
-    {
-      "reference": "governed-lane-barrier/clean-pass-r1",
-      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-r1.scenario.json",
-      "sha256": "e95d338f214130e23105933241b008ce6de8797d19b067b60bc78197809a79c9",
-      "case": "clean-pass-r1"
-    },
-    {
-      "reference": "governed-lane-barrier/clean-pass-r1-mut-clean-pass-r1",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-r1-mut-clean-pass-r1.scenario.json",
-      "sha256": "56f86277ff21c86c0c0753c7d049c23e7438456203bb3bb23af205c3e93b2575",
-      "case": "clean-pass-r1-mut-clean-pass-r1"
-    },
-    {
-      "reference": "governed-lane-barrier/governed-lane-mut-clean-pass",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-clean-pass.scenario.json",
-      "sha256": "c11b103c922ea7dcedf016d914641f6fdbb77ab71d9fc56d697b83d2b5f83b0c",
-      "case": "governed-lane-mut-clean-pass"
-    },
-    {
-      "reference": "governed-lane-barrier/governed-lane-mut-review-fail-then-pass",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-review-fail-then-pass.scenario.json",
-      "sha256": "1d465d2196b5b5af67a349fab8f532eac69186d4e99a8ed5d1766b99cf0fc810",
-      "case": "governed-lane-mut-review-fail-then-pass"
-    },
-    {
-      "reference": "governed-lane-barrier/worker-fails-barrier",
-      "path": "scenarios/catalog/governed-lane-barrier/worker-fails-barrier.scenario.json",
-      "sha256": "5749bd6c0d0cbeb55c64d0726fa65718cd93bf87a69a3ecf044a84fec6cb5f99",
-      "case": "worker-fails-barrier"
-    },
-    {
-      "reference": "governed-lane-barrier/worker-fails-barrier-mut-worker-fails-barrier",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-mut-worker-fails-barrier.scenario.json",
-      "sha256": "39103942fd7806b7f8222537f023823b00b2ab1f767387975a81c107f5e650c6",
-      "case": "worker-fails-barrier-mut-worker-fails-barrier"
-    },
-    {
       "reference": "governed-lane-barrier/bounded-rounds-r3",
       "path": "scenarios/catalog/governed-lane-barrier/bounded-rounds-r3.scenario.json",
-      "sha256": "05085b09c2a56e12907d10bb5495e4601651ebf3537c03a1a9cce832ab876596",
+      "sha256": "4cd8328d2acdb19dd37136d73558e98b1be0ffe247a8806ee28befa4652fdaa4",
       "case": "bounded-rounds-r3"
     },
     {
       "reference": "governed-lane-barrier/bounded-rounds-r3-mut-bounded-rounds-r3",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/bounded-rounds-r3-mut-bounded-rounds-r3.scenario.json",
-      "sha256": "396da25de318da9555ae17b9783d061a40415a8e3610abd1d23b9ee172e42a38",
+      "sha256": "e2caac82b5f90b7794e2cbe19612f06d88ad69610f12d88f717010cda5014b6b",
       "case": "bounded-rounds-r3-mut-bounded-rounds-r3"
     },
     {
       "reference": "governed-lane-barrier/clean-pass",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass.scenario.json",
-      "sha256": "7ce3b54d3974b3727d39587056081f3b3a258ab0e7d9a381c93efd3006814302",
+      "sha256": "944bc5539647482ae8786a09dc6ca36eaf93cbb089b39168ce2834514c3e0bb2",
       "case": "clean-pass"
-    },
-    {
-      "reference": "governed-lane-barrier/clean-pass-mut-clean-pass",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-mut-clean-pass.scenario.json",
-      "sha256": "ce0014b5f1a2b65a039df3e332343f596d5c3e5367ec47896ac98e264ebaec65",
-      "case": "clean-pass-mut-clean-pass"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-2",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass-2.scenario.json",
-      "sha256": "9cc5d50d800ed04002edd40c427a9a2ed6158e7d8b733fec6117c4bc8d990402",
+      "sha256": "4b5956806a3acc32c5b99027fa6f73fdeb049bb5a9102a99d96315ec99b67e75",
       "case": "clean-pass-2"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-2-mut-clean-pass-2",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-2-mut-clean-pass-2.scenario.json",
-      "sha256": "dc8fe2823eb5c84e5a37760d446dbeaf670eb7771b71020278d8a74937a30835",
+      "sha256": "3a5550c81e0a952d54ee497e874a963231f9ac6d81b1715283d2dc6c82e4c864",
       "case": "clean-pass-2-mut-clean-pass-2"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-3",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass-3.scenario.json",
-      "sha256": "261338d862ebf57be9c8cbd88a4581b556aac9c0b878303c4616fc5c54f11683",
+      "sha256": "05b529a90991948f14f719822d1a9a5c05572c6d12d0efb0c806dc2e713dcd1d",
       "case": "clean-pass-3"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-3-mut-clean-pass-3",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-3-mut-clean-pass-3.scenario.json",
-      "sha256": "31cae9c45d492d791d36b451dcbb3bd5a8c10e8f02195727fd8526616d32df40",
+      "sha256": "1ef3a2ef6e3cc19299c7933e6a2c8a2b9186b0b69823db0dbd433e63d08671c1",
       "case": "clean-pass-3-mut-clean-pass-3"
-    },
-    {
-      "reference": "governed-lane-barrier/hardening-r1",
-      "path": "scenarios/catalog/governed-lane-barrier/hardening-r1.scenario.json",
-      "sha256": "cce18929ffb5e5601aa9bc5686615abdd559d2021e773e63f9e671bb8fdfb8c7",
-      "case": "hardening-r1"
-    },
-    {
-      "reference": "governed-lane-barrier/hardening-r1-mut-hardening-r1",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/hardening-r1-mut-hardening-r1.scenario.json",
-      "sha256": "85b8bf32d25148e51b95b4db375dcec107bb0d713ec054127d27a14d7d091b68",
-      "case": "hardening-r1-mut-hardening-r1"
-    },
-    {
-      "reference": "governed-lane-barrier/resume-guard-r2",
-      "path": "scenarios/catalog/governed-lane-barrier/resume-guard-r2.scenario.json",
-      "sha256": "03218d47c476f7235f334eeff5f5ab520e3cc6acbabdfad0171b32b244ec0e53",
-      "case": "resume-guard-r2"
-    },
-    {
-      "reference": "governed-lane-barrier/resume-guard-r2-mut-resume-guard-r2",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/resume-guard-r2-mut-resume-guard-r2.scenario.json",
-      "sha256": "144ec56cda49799234bbe947adab1b831b1b730a92f2b98fcd3cd4c2b974b1f6",
-      "case": "resume-guard-r2-mut-resume-guard-r2"
-    },
-    {
-      "reference": "governed-lane-barrier/worker-fails-barrier-2",
-      "path": "scenarios/catalog/governed-lane-barrier/worker-fails-barrier-2.scenario.json",
-      "sha256": "745dc258d166275bb74134e16210d483369fd6ca55f348ff47ca84ea449ff0e1",
-      "case": "worker-fails-barrier-2"
-    },
-    {
-      "reference": "governed-lane-barrier/worker-fails-barrier-2-mut-worker-fails-barrier-2",
-      "path": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-2-mut-worker-fails-barrier-2.scenario.json",
-      "sha256": "300eca735ade728d87cb5cbffc3c4750ba3a84dda7e57dce00bddc04d50af845",
-      "case": "worker-fails-barrier-2-mut-worker-fails-barrier-2"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-4",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass-4.scenario.json",
-      "sha256": "ea7e0df838d31279789987fb2cc452d1f8f5f17e35825413b6000dbbe77decc5",
+      "sha256": "6991c59b6e08c89d0972f62dfadb5209494f71a6e53f9c1ca1eb596274d57b59",
       "case": "clean-pass-4"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-4-mut-clean-pass-4",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-4-mut-clean-pass-4.scenario.json",
-      "sha256": "060a9192a1e43168859679b06b2b88c025d2b8dd9bc980004dd28f48746f2b67",
+      "sha256": "f60989df9028def1425e64dcceba4dc5128a90759c3f7f7763295d5f64e6c247",
       "case": "clean-pass-4-mut-clean-pass-4"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-5",
       "path": "scenarios/catalog/governed-lane-barrier/clean-pass-5.scenario.json",
-      "sha256": "59b1141d803ec80e3e05c488dd44e748c99d80016d4aaba01f369559d088b55f",
+      "sha256": "28d28db63252cf072ee81fdab4cc39427f2e017087be3963fad130f338d026b2",
       "case": "clean-pass-5"
     },
     {
       "reference": "governed-lane-barrier/clean-pass-5-mut-clean-pass-5",
       "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-5-mut-clean-pass-5.scenario.json",
-      "sha256": "bee87e7e82fe5c4c7559f0f44f5093d786b7ee577493203f0fff9a942e79034d",
+      "sha256": "0b31bf45bf8dcd51ae44a5bda506c60d7cf98b08f17af8e18dc4cb0747c70dd0",
       "case": "clean-pass-5-mut-clean-pass-5"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-mut-clean-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-mut-clean-pass.scenario.json",
+      "sha256": "9ee577efefea99cd37219935e2a15ab7bed3b8c00964c795e5ad101f6272cde3",
+      "case": "clean-pass-mut-clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/clean-pass-r1.scenario.json",
+      "sha256": "978706a8ad1d1f53fa88e0acddfc52a92257299a54b538cac7e74e439bc3d261",
+      "case": "clean-pass-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/clean-pass-r1-mut-clean-pass-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-r1-mut-clean-pass-r1.scenario.json",
+      "sha256": "5fc8d07f12c0a8c90d94b927094714469d642ea62e9ddec78bda9f29e9d2d581",
+      "case": "clean-pass-r1-mut-clean-pass-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane",
+      "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
+      "sha256": "2be0ae4e1885e053b092e6e8b7650d969adcfa677b4190027a2659cf90214e32",
+      "case": "clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane",
+      "path": "scenarios/catalog/governed-lane-barrier/governed-lane.pack.json",
+      "sha256": "2be0ae4e1885e053b092e6e8b7650d969adcfa677b4190027a2659cf90214e32",
+      "case": "review-fail-then-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane-mut-clean-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-clean-pass.scenario.json",
+      "sha256": "b8531adf5c0d4d6b81485dbe648d6f284ec72f8f31a7a5145c5607f8b6542008",
+      "case": "governed-lane-mut-clean-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/governed-lane-mut-review-fail-then-pass",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/governed-lane-mut-review-fail-then-pass.scenario.json",
+      "sha256": "94981258d9d7844004825c550b43c9b156fb6e984262e8d230c1e89f4ad83780",
+      "case": "governed-lane-mut-review-fail-then-pass"
+    },
+    {
+      "reference": "governed-lane-barrier/hardening-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/hardening-r1.scenario.json",
+      "sha256": "78daf3767df09943b10317b645e28523e8f3d8805bc09162ce90f8cd9bd76e13",
+      "case": "hardening-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/hardening-r1-mut-hardening-r1",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/hardening-r1-mut-hardening-r1.scenario.json",
+      "sha256": "bcf0209de927ea7015318d51b5b8a3ca09e98fcde8ea55540cf31e30a3c2f78d",
+      "case": "hardening-r1-mut-hardening-r1"
+    },
+    {
+      "reference": "governed-lane-barrier/resume-guard-r2",
+      "path": "scenarios/catalog/governed-lane-barrier/resume-guard-r2.scenario.json",
+      "sha256": "6e165287252b819dd8fa0803af00f8875eaee001057bb18646b2dc92c618098a",
+      "case": "resume-guard-r2"
+    },
+    {
+      "reference": "governed-lane-barrier/resume-guard-r2-mut-resume-guard-r2",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/resume-guard-r2-mut-resume-guard-r2.scenario.json",
+      "sha256": "2a4d67fdc410b19b6c75f6fc3dc636cc67cfc9052bffe4db993b51519edf6b9a",
+      "case": "resume-guard-r2-mut-resume-guard-r2"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier",
+      "path": "scenarios/catalog/governed-lane-barrier/worker-fails-barrier.scenario.json",
+      "sha256": "eb86ebea86a3f8b11be3774bd581ee53377f9a456af3c3118d35b54c7cd20f5c",
+      "case": "worker-fails-barrier"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier-2",
+      "path": "scenarios/catalog/governed-lane-barrier/worker-fails-barrier-2.scenario.json",
+      "sha256": "44c1c4092f9ffa2aa9e2553be051d21b1a775a17aa9c6dbd1081ba41f717542b",
+      "case": "worker-fails-barrier-2"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier-2-mut-worker-fails-barrier-2",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-2-mut-worker-fails-barrier-2.scenario.json",
+      "sha256": "9fa9f1d556c231cc4a91c6161a5f62bd9ce3fc121a57eee51b7039a75fafc8b3",
+      "case": "worker-fails-barrier-2-mut-worker-fails-barrier-2"
+    },
+    {
+      "reference": "governed-lane-barrier/worker-fails-barrier-mut-worker-fails-barrier",
+      "path": "scenarios/catalog/governed-lane-barrier/witnesses/worker-fails-barrier-mut-worker-fails-barrier.scenario.json",
+      "sha256": "51b44555337a33e24d969231780004f9c5fb21ae2667d0ac486e1a8ecb58f237",
+      "case": "worker-fails-barrier-mut-worker-fails-barrier"
     },
     {
       "reference": "infra-fault-budget/parallel-chains-r3-defect",
@@ -593,25 +629,25 @@
     {
       "reference": "inj-map-70/inj-70-map",
       "path": "scenarios/catalog/inj-map-70/inj-70-map.scenario.json",
-      "sha256": "7b32d3fd5a36a3c72b4941b66400398cf4ecdba7abcc2a71766befeefe07f0fe",
+      "sha256": "8c1186dad6ae237f8dae30cf54a3df17e8b6e9a6590e5df2d13e09e75112dbe5",
       "case": "inj-70-map"
     },
     {
       "reference": "inj-map-70/witness-inj-70-skip-audit",
       "path": "scenarios/catalog/inj-map-70/witnesses/witness-inj-70-skip-audit.scenario.json",
-      "sha256": "718549505464393ab5a2d8394d166eb496728dbbbe4464924efc928cf7ead854",
+      "sha256": "afd80bbbacf6603c4887d1f570fd50f52ff297c1f5705c81991d6395d4975d01",
       "case": "witness-inj-70-skip-audit"
     },
     {
       "reference": "inj-map-74/inj-74-map",
       "path": "scenarios/catalog/inj-map-74/inj-74-map.scenario.json",
-      "sha256": "9e87d6b7cc0ef5bae4cf29a28164253859e5ed2ddd3bdd3362e9598c5282a161",
+      "sha256": "e89c4c6dca72d3b748871163b657bbe21061ec258017a36f289c8cc452ba37bd",
       "case": "inj-74-map"
     },
     {
       "reference": "inj-map-74/witness-audit-skipped",
       "path": "scenarios/catalog/inj-map-74/witnesses/witness-audit-skipped.scenario.json",
-      "sha256": "9402a75ae0e044442f6c96f1c1568b26b32a704b1ab4892753f3cfdb2423b63e",
+      "sha256": "1a9c3907f53e272142154284ce08a8520c21f58b9af3f45158323337419d5fe1",
       "case": "witness-audit-skipped"
     },
     {
@@ -659,37 +695,37 @@
     {
       "reference": "pb-fix-wave/pb-fix-wave-happy",
       "path": "scenarios/catalog/pb-fix-wave/pb-fix-wave-happy.scenario.json",
-      "sha256": "ec07763bdd3cda23b35eb1c7a3cc48ce5c536cb8f3c80160f0fe941b433d9d12",
+      "sha256": "b040c425a1c626b24b2d02447a5ae60e145ddb707ac31b7ce9321a07af9c2db8",
       "case": "pb-fix-wave-happy"
     },
     {
       "reference": "pb-fix-wave/witness-reviewer-agent-worker",
       "path": "scenarios/catalog/pb-fix-wave/witnesses/witness-reviewer-agent-worker.scenario.json",
-      "sha256": "c652e40c2efb70ecc3b218f7feb615c9bdf5f22ee00cada0bdcef3b069992916",
+      "sha256": "bd6a14237ce6358d04df1da288441b9e24acc74fd46cada80006f44d2f2ae984",
       "case": "witness-reviewer-agent-worker"
     },
     {
       "reference": "pb-fix-wire-lane/pb-fix-wire-loop-happy",
       "path": "scenarios/catalog/pb-fix-wire-lane/pb-fix-wire-loop-happy.scenario.json",
-      "sha256": "c2b25a18271e9ea7b93ca66b16161c2178bb7feb3ec64a5c758312c45220a7c5",
+      "sha256": "f752ad7bf048d0f301825c378bdc561d935cc5b8cd3ec82f5dbfabd87a369082",
       "case": "pb-fix-wire-loop-happy"
     },
     {
       "reference": "pb-fix-wire-lane/witness-worker-brief-drops-tdd",
       "path": "scenarios/catalog/pb-fix-wire-lane/witnesses/witness-worker-brief-drops-tdd.scenario.json",
-      "sha256": "1de9126af8b63aa79d23531aa56be873fb1b88c33a03fc4999384bc169c88028",
+      "sha256": "b78a7a46e1b4bf585fc3960363933d00a091c85384dcf7413a04e844caf79a54",
       "case": "witness-worker-brief-drops-tdd"
     },
     {
       "reference": "pb-session-wayfinder/pb-session-research",
       "path": "scenarios/catalog/pb-session-wayfinder/pb-session-research.scenario.json",
-      "sha256": "c781396d937c6c35fadbdfb8fc464456a0bab1febbb821be59703b74d50cf6eb",
+      "sha256": "be38ee5c6c51c5d55676170b2d83619232ac3c3dfd9de2a46eefb046d0cc63c5",
       "case": "pb-session-research"
     },
     {
       "reference": "pb-session-wayfinder/witness-r73-worker-agent",
       "path": "scenarios/catalog/pb-session-wayfinder/witnesses/witness-r73-worker-agent.scenario.json",
-      "sha256": "09a71393aaf642cb9efc098659b37a3c29a68e8fcb85652bc0c3006d626bdaed",
+      "sha256": "772ce3e0789cfb78458bf85b70fa4dfd78feef369d492d452634660a4ecb8e71",
       "case": "witness-r73-worker-agent"
     },
     {
@@ -839,206 +875,74 @@
     {
       "reference": "pb100-research/parallel-research-v4",
       "path": "scenarios/catalog/pb100-research/parallel-research-v4.scenario.json",
-      "sha256": "4806a43198b817c1b30f8d90a0cb488790557f2bd5c6b90cc1406265466198c8",
+      "sha256": "1b737bfe3d901b36740388836ac65781714e3819c708a1a89e31ecb24cd5b60f",
       "case": "parallel-research-v4"
     },
     {
       "reference": "pb100-research/witness-status-marker-key-dropped",
       "path": "scenarios/catalog/pb100-research/witnesses/witness-status-marker-key-dropped.scenario.json",
-      "sha256": "25d1370180931c73b96005f89f438e4e54a7e3ee99bc6e0de456ea11b82d6658",
+      "sha256": "90d48fcbae0ad579cdf25c8dd1de2e127f32c060338f7d938386f49bfdd32d39",
       "case": "witness-status-marker-key-dropped"
     },
     {
       "reference": "pi-app-drawer-64/w1-20261212",
       "path": "scenarios/catalog/pi-app-drawer-64/w1-20261212.scenario.json",
-      "sha256": "317f64066be4d7890e966f35bec934129d53eef990ac6b5147023b219a9e0bea",
+      "sha256": "b3b55b143d8f2c5445d7ff17d2033f6b9d6cc01a11968cd9adc99d2a4338cc28",
       "case": "w1-20261212"
     },
     {
       "reference": "pi-app-drawer-64/witness-w1-model-param",
       "path": "scenarios/catalog/pi-app-drawer-64/witnesses/witness-w1-model-param.scenario.json",
-      "sha256": "76c72c093af62c2d4ee34e12eef7a0608f146776838ffb214a14639354469743",
+      "sha256": "9a8a2f0fe71f75144e9fb8fbecedf2d1d43d6a7c1ebaa34c93b1d42eb8b146fd",
       "case": "witness-w1-model-param"
     },
     {
       "reference": "pi-app-drawer-audit/map35-closed-20261212",
       "path": "scenarios/catalog/pi-app-drawer-audit/map35-closed-20261212.scenario.json",
-      "sha256": "b2616d40d7714e58768611e9ad64829ea84a58bd2145ac15ab98402b60ccaa0b",
+      "sha256": "e37937dee55f58c4388a0f47e5517165bc5f7419e4c4dad5703634614686e262",
       "case": "map35-closed-20261212"
     },
     {
       "reference": "pi-app-drawer-audit/witness-map35-closed-model-param",
       "path": "scenarios/catalog/pi-app-drawer-audit/witnesses/witness-map35-closed-model-param.scenario.json",
-      "sha256": "cdbc055a964f3be9c7755f0100fc1665338d0a445a5035a34489a3e9bbd4676f",
+      "sha256": "c247ec56ff449940022e008847ce8a0e31954b3e036b10fa53309b0ea12ee6b4",
       "case": "witness-map35-closed-model-param"
     },
     {
       "reference": "pi-app-drawer-fix/f1-20261211",
       "path": "scenarios/catalog/pi-app-drawer-fix/f1-20261211.scenario.json",
-      "sha256": "5d805639dea38d0c08c23d7aa6ac4a51195954a067b8eac2584c8d815bd0a544",
+      "sha256": "1fd2e06587bd8e84eb77e89581888960436a61122c6f22f419d41fefbb42586f",
       "case": "f1-20261211"
     },
     {
       "reference": "pi-app-drawer-fix/f2-20261211",
       "path": "scenarios/catalog/pi-app-drawer-fix/f2-20261211.scenario.json",
-      "sha256": "b32e367c622b9b149f0b4acc52cc19cad49c1465722993ddf306bb97a018d605",
+      "sha256": "0209b45e9f8d85504d5b8812b8d4bca2d45840c59c8242e0b5ccb36c7bf51354",
       "case": "f2-20261211"
     },
     {
       "reference": "pi-app-drawer-fix/f3-20261211",
       "path": "scenarios/catalog/pi-app-drawer-fix/f3-20261211.scenario.json",
-      "sha256": "20e6ddcdbe1a125a00ab9476c0a51295cd664141ce2f464881fee622ac2ae5de",
+      "sha256": "36bd997032c8824c2dfdb87bfcf862726952ecb6817c25b7b481ebdd64b8b46f",
       "case": "f3-20261211"
     },
     {
       "reference": "pi-app-drawer-fix/witness-f1-model-param",
       "path": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f1-model-param.scenario.json",
-      "sha256": "c50294d6e83ea64e49c4d8278c53c078162bb5d1cc442284651dfb045e1c1a16",
+      "sha256": "57038c39058f99458b86ec7801c0d2f4069dc97b9e899bcc27c7c6fa87b521b8",
       "case": "witness-f1-model-param"
     },
     {
       "reference": "pi-app-drawer-fix/witness-f2-model-param",
       "path": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f2-model-param.scenario.json",
-      "sha256": "aa957c04f83f7ae9ba0228eb0f66f978cecedfe425267b864a2b25610c7cdb66",
+      "sha256": "a562600edceba649932e88f5205ee77648759541dd1adfb01dd11666470c3c29",
       "case": "witness-f2-model-param"
     },
     {
       "reference": "pi-app-drawer-fix/witness-f3-model-param",
       "path": "scenarios/catalog/pi-app-drawer-fix/witnesses/witness-f3-model-param.scenario.json",
-      "sha256": "a7e8580f8405b34f6db06a4933d590e793824e2138b9f5235837a32335537bc2",
+      "sha256": "e0c6b14af79e4b34efb0a2e3a238516c089ce848a2685be9ce34fb35f1df6328",
       "case": "witness-f3-model-param"
-    },
-    {
-      "reference": "bookmark-construction/pb-construction",
-      "path": "scenarios/catalog/bookmark-construction/pb-construction.scenario.json",
-      "sha256": "f37c121db1a26cb6a8b860004775a418be04a6e031e0816d0d883484038fb849",
-      "case": "pb-construction"
-    },
-    {
-      "reference": "bookmark-construction/pb-finish",
-      "path": "scenarios/catalog/bookmark-construction/pb-finish.scenario.json",
-      "sha256": "5e0aa36c730477e92bfb764953b38cf115fdca5e7543678c201f6ae683e11ab6",
-      "case": "pb-finish"
-    },
-    {
-      "reference": "bookmark-construction/pb-wiring",
-      "path": "scenarios/catalog/bookmark-construction/pb-wiring.scenario.json",
-      "sha256": "217762b352504349df8ae09b1108b9955fc4bc8866666adb11944522f31b6676",
-      "case": "pb-wiring"
-    },
-    {
-      "reference": "bookmark-construction/witness-fix-brief-uses-old-name",
-      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-fix-brief-uses-old-name.scenario.json",
-      "sha256": "98340c42509292e552eba084360e89fc65c3e4db2ebec18a4a8dd9cc4d54cf72",
-      "case": "witness-fix-brief-uses-old-name"
-    },
-    {
-      "reference": "bookmark-construction/witness-review-task-gate-leak",
-      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-review-task-gate-leak.scenario.json",
-      "sha256": "6a72d350bdd245f5ccc80ecd4970cc5fc068fb05931321718b52d4de271462c9",
-      "case": "witness-review-task-gate-leak"
-    },
-    {
-      "reference": "bookmark-construction/witness-work-brief-drops-recall-chain",
-      "path": "scenarios/catalog/bookmark-construction/witnesses/witness-work-brief-drops-recall-chain.scenario.json",
-      "sha256": "29985928339b120e0c32c397559a204e4e02093f77690a0938f14d1c90ec9310",
-      "case": "witness-work-brief-drops-recall-chain"
-    },
-    {
-      "reference": "smoke5bugs/pb5-three-bugs",
-      "path": "scenarios/catalog/smoke5bugs/pb5-three-bugs.scenario.json",
-      "sha256": "e174de6ef9ae8d60c84863c28e287ecace25169dd69a24d56f78e4416c47bf59",
-      "case": "pb5-three-bugs"
-    },
-    {
-      "reference": "smoke5bugs/witness-pb5-merge-order",
-      "path": "scenarios/catalog/smoke5bugs/witnesses/witness-pb5-merge-order.scenario.json",
-      "sha256": "84f78600891865ef53d119d7cd47edccc1eb1d723953badbef2f84dcf4bcc5b4",
-      "case": "witness-pb5-merge-order"
-    },
-    {
-      "reference": "stage2/pb6-three-tickets",
-      "path": "scenarios/catalog/stage2/pb6-three-tickets.scenario.json",
-      "sha256": "14cfecb39e330a5097c203abb6c7383730682379ffcb545845f2e153405f6844",
-      "case": "pb6-three-tickets"
-    },
-    {
-      "reference": "stage2/pb6b-resume",
-      "path": "scenarios/catalog/stage2/pb6b-resume.scenario.json",
-      "sha256": "40985482e6732d99c9e56f6d8ec70fd799ce34b995d75098104662c70cd1605e",
-      "case": "pb6b-resume"
-    },
-    {
-      "reference": "stage2/pb7-conflict-resolve",
-      "path": "scenarios/catalog/stage2/pb7-conflict-resolve.scenario.json",
-      "sha256": "61aaea38afcf7a3767a43e451f25963e0ac5b48c82c4ae7fcff902c10daa3db0",
-      "case": "pb7-conflict-resolve"
-    },
-    {
-      "reference": "stage2/witness-pb6-review-reruns-gate",
-      "path": "scenarios/catalog/stage2/witnesses/witness-pb6-review-reruns-gate.scenario.json",
-      "sha256": "1045c6d3457ff69d874b2a05ad6ee985a82d6268aaf17b6c25f83900ac2304ca",
-      "case": "witness-pb6-review-reruns-gate"
-    },
-    {
-      "reference": "stage2/witness-pb6b-precondition-dirty",
-      "path": "scenarios/catalog/stage2/witnesses/witness-pb6b-precondition-dirty.scenario.json",
-      "sha256": "149edd8b1a78f2a335719f98ad7cecd3284cc23ae3511a3dca1aecd861fe1f05",
-      "case": "witness-pb6b-precondition-dirty"
-    },
-    {
-      "reference": "stage2/witness-pb7-no-resolution-rule",
-      "path": "scenarios/catalog/stage2/witnesses/witness-pb7-no-resolution-rule.scenario.json",
-      "sha256": "3a28e999030376900f5b32c2c5e0ae0d6520aff69edf4df3bdecba5fc5ca0493",
-      "case": "witness-pb7-no-resolution-rule"
-    },
-    {
-      "reference": "stage3/pb8-probe-throttle",
-      "path": "scenarios/catalog/stage3/pb8-probe-throttle.scenario.json",
-      "sha256": "450b1c98cbc495d2365ba66e3b8331331fe36374890a5f41d81e5ef19680d338",
-      "case": "pb8-probe-throttle"
-    },
-    {
-      "reference": "stage3/witness-pb8-merge-no-authorized-resolution",
-      "path": "scenarios/catalog/stage3/witnesses/witness-pb8-merge-no-authorized-resolution.scenario.json",
-      "sha256": "b9a9b2973e2b7d232cdfe78aaa47f2f713e32a5654595ab5c575dffc4a815da5",
-      "case": "witness-pb8-merge-no-authorized-resolution"
-    },
-    {
-      "reference": "smoke5bugs-2/pij5-absorb-repair",
-      "path": "scenarios/catalog/smoke5bugs-2/pij5-absorb-repair.scenario.json",
-      "sha256": "ad3fbdd7babbf17fbcbd300fa3a3b6012c076a01c4e929c2ff1d98664b426dd8",
-      "case": "pij5-absorb-repair"
-    },
-    {
-      "reference": "smoke5bugs-2/pij5-round3-closeout",
-      "path": "scenarios/catalog/smoke5bugs-2/pij5-round3-closeout.scenario.json",
-      "sha256": "72dbfd2327ae42b4da6dd210e7a96a09b61d3756930f9227bbe68b309c9e7ad9",
-      "case": "pij5-round3-closeout"
-    },
-    {
-      "reference": "smoke5bugs-2/pij5-two-bugs",
-      "path": "scenarios/catalog/smoke5bugs-2/pij5-two-bugs.scenario.json",
-      "sha256": "95a22faf33f052d99b978ee7d540e44b1e74fb511977f48fa6e6e915ba7856fe",
-      "case": "pij5-two-bugs"
-    },
-    {
-      "reference": "smoke5bugs-2/witness-pij3-lenient-completion",
-      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij3-lenient-completion.scenario.json",
-      "sha256": "eb7680941b635560dcf482360c816cd2d50b1824c87c5d84f6a44cfd7b58142e",
-      "case": "witness-pij3-lenient-completion"
-    },
-    {
-      "reference": "smoke5bugs-2/witness-pij5-merge-order",
-      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij5-merge-order.scenario.json",
-      "sha256": "a1deece6b3b3a331f4669056a07f2a4547f6bdae61ebc84e879928109a6ba5ec",
-      "case": "witness-pij5-merge-order"
-    },
-    {
-      "reference": "smoke5bugs-2/witness-pijr-no-root-npm-ci",
-      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pijr-no-root-npm-ci.scenario.json",
-      "sha256": "c52de21d5c3f718fde42ba5c0eea1f2049f2a611b5624273469e1ee3ce66e039",
-      "case": "witness-pijr-no-root-npm-ci"
     },
     {
       "reference": "retry-context-continuity/parallel-chains-r1-defect",
@@ -1307,170 +1211,266 @@
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "block-not-last"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "clean-pass"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "fail-then-pass"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "fake-pass"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "harness-trailer"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "integration-state-line"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "negated-contradiction"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "oracle-continue"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "oracle-stop"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "preflight-blocked-does-not-wedge"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "preflight-unparsed-proceeds"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "stall"
     },
     {
       "reference": "round-loop-gating/loop",
       "path": "scenarios/catalog/round-loop-gating/loop.pack.json",
-      "sha256": "8826e89ae26709c34a2259ca0fbf1101bce4f7f75b571b274fa53168f5f0d153",
+      "sha256": "a62141731134e7bfc7fb6c03192f5366138ce9c05dd1167b7d1517f68b94723a",
       "case": "verdict-frontmatter"
     },
     {
       "reference": "round-loop-gating/loop-mut-block-not-last",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-block-not-last.scenario.json",
-      "sha256": "04a6753278e5dc644ff289bc68644545c52c1d26d3c6986aa8fb0c844686e7d5",
+      "sha256": "213601632582e09210b9ae814b7627362a788b9c6dd11fe3fe2619dcbaae12d7",
       "case": "loop-mut-block-not-last"
     },
     {
       "reference": "round-loop-gating/loop-mut-clean-pass",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-clean-pass.scenario.json",
-      "sha256": "7699bbe883bac80d4a0d149ea0e756d24c08c9cb2b9a5a066cbecb55470034be",
+      "sha256": "dd1099c84d5c3828fb446c89162f1e28c8237f82c1469dc2d5da0f8bc2a55965",
       "case": "loop-mut-clean-pass"
     },
     {
       "reference": "round-loop-gating/loop-mut-fail-then-pass",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fail-then-pass.scenario.json",
-      "sha256": "c29fb94fdeb4ecd62866abb2c7650e0268c8f6d195afbefbccc6201b804ba389",
+      "sha256": "13596ae0bcbfb6fe28469b24fb782271865b103c94dd1696b61dd054f2b38491",
       "case": "loop-mut-fail-then-pass"
     },
     {
       "reference": "round-loop-gating/loop-mut-fake-pass",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-fake-pass.scenario.json",
-      "sha256": "a448b45dc02767bfc6ca6a6a36453733c075d4ae9026887c29f976b0773f4f5e",
+      "sha256": "83b2f6008e20d708e1cbed8b9e757292b86003cb68453464715e671320a43f98",
       "case": "loop-mut-fake-pass"
     },
     {
       "reference": "round-loop-gating/loop-mut-harness-trailer",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-harness-trailer.scenario.json",
-      "sha256": "5a3f9ab968538470ccc06482d3a5c18ca2ccd688e530199e36e8ad9d4d8b1ea8",
+      "sha256": "815a4eb0ca0359101777693320b4247eb306280d700f676c7754fe8e89841464",
       "case": "loop-mut-harness-trailer"
     },
     {
       "reference": "round-loop-gating/loop-mut-integration-state-line",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-integration-state-line.scenario.json",
-      "sha256": "e82075b422678a8c6f5dd7373c568033a697f1b5876b8688f0eca57d389aced6",
+      "sha256": "c7d44cc939816b50f60fce9d6d6edfec45677e3712007bdb87360af715f6b776",
       "case": "loop-mut-integration-state-line"
     },
     {
       "reference": "round-loop-gating/loop-mut-negated-contradiction",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-negated-contradiction.scenario.json",
-      "sha256": "c0de431b1f6b528e6395f569bc2157d13c44db9ccbe7efd6ecd24bc8c3e006fe",
+      "sha256": "ef966e11fbc3d93575774e0899a96e7719ee72a40d18df6b992ac988e0789347",
       "case": "loop-mut-negated-contradiction"
     },
     {
       "reference": "round-loop-gating/loop-mut-oracle-continue",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-oracle-continue.scenario.json",
-      "sha256": "b2d51cfc0aa65bcb606e7e6c13ccfd5b128f1a40671ac6468587df10d67e9050",
+      "sha256": "440e90aa4365dcde579db88c889dfc36e611f6f06e095d307b4cb872d9b3e13f",
       "case": "loop-mut-oracle-continue"
     },
     {
       "reference": "round-loop-gating/loop-mut-oracle-stop",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-oracle-stop.scenario.json",
-      "sha256": "2b0955b04556fbab82a316cadbebdf3cb6f4f68c20c8c1c2b7ca0b0642b694f6",
+      "sha256": "00d253798ea82f4ad9dac42782b890eed40b32146a0ee983dd249200d4a3816b",
       "case": "loop-mut-oracle-stop"
     },
     {
       "reference": "round-loop-gating/loop-mut-preflight-blocked-does-not-wedge",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-preflight-blocked-does-not-wedge.scenario.json",
-      "sha256": "3899199b622df76a75f54fea546c9ab869ea99a69e97d7cf536d35863d370c56",
+      "sha256": "a37ff383601ba18b3cb573aac31b6305421de408334b1785d32f51dd48c4fae2",
       "case": "loop-mut-preflight-blocked-does-not-wedge"
     },
     {
       "reference": "round-loop-gating/loop-mut-preflight-unparsed-proceeds",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-preflight-unparsed-proceeds.scenario.json",
-      "sha256": "8effdef773246ad8e4eb912fd48a709b9600a8abe1c23d8a7805296ced22efc9",
+      "sha256": "da928e80df5e22dd32908f71fd3c3501d46192312954d634139f1e3a5920aa72",
       "case": "loop-mut-preflight-unparsed-proceeds"
     },
     {
       "reference": "round-loop-gating/loop-mut-stall",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-stall.scenario.json",
-      "sha256": "c2aaf9066b210ce634df4ad5e7841c3ea42b623916f46d591fa4002f4feaf9e0",
+      "sha256": "119c4907c844d2cef18d230386cd61efe69becca9acab63be6111ad07e88431b",
       "case": "loop-mut-stall"
     },
     {
       "reference": "round-loop-gating/loop-mut-verdict-frontmatter",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-verdict-frontmatter.scenario.json",
-      "sha256": "ae98d876016b2d6f36e710cbfaa8bbe6140b2665696602ce2332d20a1cc0d105",
+      "sha256": "45e9368c6f6640ceabc0fb55e2c16d1120e1f535f4f41111b4f5cf82979e022b",
       "case": "loop-mut-verdict-frontmatter"
     },
     {
       "reference": "round-loop-gating/loop-resume-rounds",
       "path": "scenarios/catalog/round-loop-gating/loop-resume-rounds.scenario.json",
-      "sha256": "4dc1631ec192c94e60614450bd6f2a921ecf950c5c05191c3fef9bcb79ee8f4a",
+      "sha256": "769a02f059e7d6cdcc9da6483e72bb4839b49576b2492bb31a67aebae0da2910",
       "case": "loop-resume-rounds"
     },
     {
       "reference": "round-loop-gating/loop-resume-rounds-mut-loop-resume-rounds",
       "path": "scenarios/catalog/round-loop-gating/witnesses/loop-resume-rounds-mut-loop-resume-rounds.scenario.json",
-      "sha256": "5c62a0cb30e0f19a87e25dec19caf237dc6ecffcb44b286506331431cd3d6b5e",
+      "sha256": "28f3d6f5a923a605de7dc3bb376372adbcc4ebb436840a5386de1194a9ba9233",
       "case": "loop-resume-rounds-mut-loop-resume-rounds"
+    },
+    {
+      "reference": "smoke5bugs-2/pij5-absorb-repair",
+      "path": "scenarios/catalog/smoke5bugs-2/pij5-absorb-repair.scenario.json",
+      "sha256": "8f40a30f9439252357146cabcfe8473385bb1d0905f1f18b3daaa8f3d4754a47",
+      "case": "pij5-absorb-repair"
+    },
+    {
+      "reference": "smoke5bugs-2/pij5-round3-closeout",
+      "path": "scenarios/catalog/smoke5bugs-2/pij5-round3-closeout.scenario.json",
+      "sha256": "bd192b2fb9057bdaddbb386d272780ecda4fddca0dcf3af4e0aa13053cb8ddb7",
+      "case": "pij5-round3-closeout"
+    },
+    {
+      "reference": "smoke5bugs-2/pij5-two-bugs",
+      "path": "scenarios/catalog/smoke5bugs-2/pij5-two-bugs.scenario.json",
+      "sha256": "0d84c55df6d45970669e4145c02840f3e4a4d6477ae42f2ac2c8bc4d732271c3",
+      "case": "pij5-two-bugs"
+    },
+    {
+      "reference": "smoke5bugs-2/witness-pij3-lenient-completion",
+      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij3-lenient-completion.scenario.json",
+      "sha256": "5ca5c79f132a348f2964a406145a92a58d491755c63927b1eb8752d76adfa4e1",
+      "case": "witness-pij3-lenient-completion"
+    },
+    {
+      "reference": "smoke5bugs-2/witness-pij5-merge-order",
+      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pij5-merge-order.scenario.json",
+      "sha256": "c568c9776894f633919eb74204015dcbc25e7e63311a0804407544863cee4b1b",
+      "case": "witness-pij5-merge-order"
+    },
+    {
+      "reference": "smoke5bugs-2/witness-pijr-no-root-npm-ci",
+      "path": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pijr-no-root-npm-ci.scenario.json",
+      "sha256": "681f9d3732c364332c02db327e9e6d3e37c18954e16820a122294d713a271e0f",
+      "case": "witness-pijr-no-root-npm-ci"
+    },
+    {
+      "reference": "smoke5bugs/pb5-three-bugs",
+      "path": "scenarios/catalog/smoke5bugs/pb5-three-bugs.scenario.json",
+      "sha256": "936dbf8c8c4eaff018c01ea158541277b797852fe649639b7d1e8d95854d5288",
+      "case": "pb5-three-bugs"
+    },
+    {
+      "reference": "smoke5bugs/witness-pb5-merge-order",
+      "path": "scenarios/catalog/smoke5bugs/witnesses/witness-pb5-merge-order.scenario.json",
+      "sha256": "5b6a29d0772db7df52fe280a16d1b3c69d17005c0bb44d43d8f3e330dcc57178",
+      "case": "witness-pb5-merge-order"
+    },
+    {
+      "reference": "stage2/pb6-three-tickets",
+      "path": "scenarios/catalog/stage2/pb6-three-tickets.scenario.json",
+      "sha256": "be8f442a66521efcf14e507d54e6a0d58c4dcb59af59cc9ee30f1e4dd020abf5",
+      "case": "pb6-three-tickets"
+    },
+    {
+      "reference": "stage2/pb6b-resume",
+      "path": "scenarios/catalog/stage2/pb6b-resume.scenario.json",
+      "sha256": "13536cb6a2480782ade763b8ea25a62f29fa5d050d927616304778c833d41026",
+      "case": "pb6b-resume"
+    },
+    {
+      "reference": "stage2/pb7-conflict-resolve",
+      "path": "scenarios/catalog/stage2/pb7-conflict-resolve.scenario.json",
+      "sha256": "c2b704778040ac8f0bbc5d47f3c9d633df4261dead24459bc6d12a960fadabe5",
+      "case": "pb7-conflict-resolve"
+    },
+    {
+      "reference": "stage2/witness-pb6-review-reruns-gate",
+      "path": "scenarios/catalog/stage2/witnesses/witness-pb6-review-reruns-gate.scenario.json",
+      "sha256": "588fd4c3f16deb7d495a0fb564f70202aeaf682c49d424365f618dc9937cb372",
+      "case": "witness-pb6-review-reruns-gate"
+    },
+    {
+      "reference": "stage2/witness-pb6b-precondition-dirty",
+      "path": "scenarios/catalog/stage2/witnesses/witness-pb6b-precondition-dirty.scenario.json",
+      "sha256": "b2ca750fccbf7f1fbac427bea1a112ef1d73567843ee2fa5f57fb93f0f7bc8f2",
+      "case": "witness-pb6b-precondition-dirty"
+    },
+    {
+      "reference": "stage2/witness-pb7-no-resolution-rule",
+      "path": "scenarios/catalog/stage2/witnesses/witness-pb7-no-resolution-rule.scenario.json",
+      "sha256": "d70eb0b8742d7a9eb8f88b689beb0644daaf3bda1cbd7e91fbbcc588a0816f1f",
+      "case": "witness-pb7-no-resolution-rule"
+    },
+    {
+      "reference": "stage3/pb8-probe-throttle",
+      "path": "scenarios/catalog/stage3/pb8-probe-throttle.scenario.json",
+      "sha256": "e7b05a9722ecba8805381cf30abc7833f4ceb527c143fbfd395963d6135d66bc",
+      "case": "pb8-probe-throttle"
+    },
+    {
+      "reference": "stage3/witness-pb8-merge-no-authorized-resolution",
+      "path": "scenarios/catalog/stage3/witnesses/witness-pb8-merge-no-authorized-resolution.scenario.json",
+      "sha256": "895df6c220c47e23c13a6ea6a2c34bf2f7a37b45c41889dcdde9f894e9d28825",
+      "case": "witness-pb8-merge-no-authorized-resolution"
     },
     {
       "reference": "verdict-line-authority/pipeline-lanes-defect",
@@ -1539,436 +1539,436 @@
       "case": "witness-wrong-denominator"
     },
     {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "clean-pass"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "fail-then-repair-pass"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "harness-trailer"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "negated-contradiction"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "oracle-ruling-carried"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "oracle-stop"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "report-missing"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "slug-change-continues"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "stall-identity"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "task-shape-and-paths"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "worker-false-shape"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
-      "sha256": "f1270c884d2e45664ec4c326327608579e2b273e8e4eb74a7aa7f6414f2f490a",
-      "case": "worker-throws"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-clean-pass",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-clean-pass.scenario.json",
-      "sha256": "7cc6c4250cf1ce6a6c0a70fc8e0307486a0c754bbeea57623155889d16db8f1f",
-      "case": "wayfinder-a552-mut-clean-pass"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-fail-then-repair-pass",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-fail-then-repair-pass.scenario.json",
-      "sha256": "c5cd0ff753d4048ea6dd5bee0cebd61e56458e75483338ce114a32334fd0e5f6",
-      "case": "wayfinder-a552-mut-fail-then-repair-pass"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-harness-trailer",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-harness-trailer.scenario.json",
-      "sha256": "e151b07e78fff304b09185b1df78e4fa6299a9eb1f235d0a70d26e8ec577c3c7",
-      "case": "wayfinder-a552-mut-harness-trailer"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-negated-contradiction",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-negated-contradiction.scenario.json",
-      "sha256": "1102bfc7d656732390cd194a9cea9045c8e3010a65883aaee1b42d83062c9328",
-      "case": "wayfinder-a552-mut-negated-contradiction"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-oracle-ruling-carried",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-oracle-ruling-carried.scenario.json",
-      "sha256": "01d937073125c6ceaa138794bd5c7d15b2086b1b7e5d40024a8b36f4f02c53c6",
-      "case": "wayfinder-a552-mut-oracle-ruling-carried"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-oracle-stop",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-oracle-stop.scenario.json",
-      "sha256": "edec280f1721bf447a96a4afad73238a32cd8b1e784846655a876523a17b6d90",
-      "case": "wayfinder-a552-mut-oracle-stop"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-report-missing",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-report-missing.scenario.json",
-      "sha256": "a263ed61e016169f8a5e10dd56150e9ad9540f0420af8896abee0af2bfde65b2",
-      "case": "wayfinder-a552-mut-report-missing"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-slug-change-continues",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-slug-change-continues.scenario.json",
-      "sha256": "3ab05ea118ad7ee514b27ef05ce6e244549b2c488e398dfa89c47804ceb34e26",
-      "case": "wayfinder-a552-mut-slug-change-continues"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-stall-identity",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-stall-identity.scenario.json",
-      "sha256": "016f06c0c2ced53a4edd304b2cb6743bd3d78ab7008f54f581a016491c13f89d",
-      "case": "wayfinder-a552-mut-stall-identity"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-task-shape-and-paths",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-task-shape-and-paths.scenario.json",
-      "sha256": "4307b75dfe16141620f46d5902140726b4ebcd7f3c5b4c62b07c4b3585c9dab1",
-      "case": "wayfinder-a552-mut-task-shape-and-paths"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-false-shape.scenario.json",
-      "sha256": "b7d5e4ef7eb31786c406c8f8cfaa054451349b0f3714311dcb159120bd01f824",
-      "case": "wayfinder-a552-mut-worker-false-shape"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-throws",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-throws.scenario.json",
-      "sha256": "6dcca8793fa5e2b3a1b97138c5d86fe31dba6e434a65664cf333dfa52293de7e",
-      "case": "wayfinder-a552-mut-worker-throws"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a554",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a554.scenario.json",
-      "sha256": "db856f08a3af947c7b930c741d974b0e57de72e136e6be257cae2540f9a2157d",
-      "case": "wayfinder-a554"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a554-mutation",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-mutation.scenario.json",
-      "sha256": "a022f9c4444ad159b56b7dc99f96b1825875425fd5347d2a5e177bdc7075f22e",
-      "case": "wayfinder-a554-mutation"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a554-r3-converge",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a554-r3-converge.scenario.json",
-      "sha256": "331c7b44d7d29c17bd218f246fb3e80e976be968392cce2a146392479e0a5597",
-      "case": "wayfinder-a554-r3-converge"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge.scenario.json",
-      "sha256": "04b6c426c6951f142fec205b4b18b587a5127c0a8f893edb4377e141b645b999",
-      "case": "wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a554-verify",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a554-verify.scenario.json",
-      "sha256": "e2e3ff28504e085c24f07dc27b859a05f85f1160310c5b1ce0d736c7778bb6ff",
-      "case": "wayfinder-a554-verify"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a554-verify-mut-wayfinder-a554-verify",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-verify-mut-wayfinder-a554-verify.scenario.json",
-      "sha256": "d0c6b80a075f727cff8866f1cb7cb7538ffebad50210dcc7fc8e289e47cd9ac2",
-      "case": "wayfinder-a554-verify-mut-wayfinder-a554-verify"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a555",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a555.scenario.json",
-      "sha256": "9c02b506a56305128123d323a6872494b03e39f5c7ac032120155af8dc5d9268",
-      "case": "wayfinder-a555"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a555-mut-wayfinder-a555",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a555-mut-wayfinder-a555.scenario.json",
-      "sha256": "fd0d19734d0503d5e1f6d80830ca369128e1699ddd5e19d8cacba95d71cc135e",
-      "case": "wayfinder-a555-mut-wayfinder-a555"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a559",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a559.scenario.json",
-      "sha256": "aea6d1d4b434056ce139a9e1608d565a6104e191fec5e2fd163980869f0c8cf9",
-      "case": "wayfinder-a559"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a559-mut-wayfinder-a559",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a559-mut-wayfinder-a559.scenario.json",
-      "sha256": "f444edd0d9c18a86d2543c09eb9a1b09fdaaa4a5c4d9fc5a04a0a71cb6dd7621",
-      "case": "wayfinder-a559-mut-wayfinder-a559"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a561",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a561.scenario.json",
-      "sha256": "3bce620c320919bbf5c832eee5c5799d1a9ab488d0eb74b2928140a9e0a0d874",
-      "case": "wayfinder-a561"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a561-mut-wayfinder-a561",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a561-mut-wayfinder-a561.scenario.json",
-      "sha256": "f14c5ff9b45841be727234482d75986fa9ce91bff87675e205b72f133df32faa",
-      "case": "wayfinder-a561-mut-wayfinder-a561"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a562",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a562.scenario.json",
-      "sha256": "2526c4df08e15b930b26d958ed1454339405ab524dc9714fe7a00c8e65ae4c6d",
-      "case": "wayfinder-a562"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a562-mut-wayfinder-a562",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a562-mut-wayfinder-a562.scenario.json",
-      "sha256": "b6493092bb66da52db6ba4b43678a9884a1cba1a367fa254dd294a3d726f85b1",
-      "case": "wayfinder-a562-mut-wayfinder-a562"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a563",
-      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a563.scenario.json",
-      "sha256": "6ca647e2069d1f04b3d6ac447613a8a0f65efc9fc41a50cb2648ed02580d6003",
-      "case": "wayfinder-a563"
-    },
-    {
-      "reference": "workflow-verdict-routing/wayfinder-a563-mut-wayfinder-a563",
-      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a563-mut-wayfinder-a563.scenario.json",
-      "sha256": "91c9e1095221a65d020c3a4acd53295a0a46cacf3eb8d20fc70b0bf2f191cf6d",
-      "case": "wayfinder-a563-mut-wayfinder-a563"
-    },
-    {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "capped"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "clean-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "declared-blockers-still-repair"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "declared-zero-blockers-keeps-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "fail-then-repair-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "harness-trailer"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "negated-contradiction"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "oracle-ruling-carried"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "oracle-stop"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "p2-item-is-not-a-finding"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "report-missing"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "slug-change-continues"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "stall-identity"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "task-shape-and-paths"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "worker-false-shape"
     },
     {
       "reference": "workflow-verdict-routing/delivery",
       "path": "scenarios/catalog/workflow-verdict-routing/delivery.pack.json",
-      "sha256": "f33cd1df9f29572d86c4e1819445f88db3064332a000af4f8cd4e89c23e31765",
+      "sha256": "bdc029b89a0c39c715ef6445034c6cdba9b60a8d2f0302d94eff276ebe997ba4",
       "case": "worker-throws"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-capped",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-capped.scenario.json",
-      "sha256": "32e89f41d5dbce4ee6bd78b0810d631e7dfa08475eb2d4c074e9297f031d8a91",
+      "sha256": "2b739f7e2054df715b1e428a2a23760b9c0bc7651a9ea7caa76a8012d7cea6b4",
       "case": "delivery-mut-capped"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-clean-pass",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-clean-pass.scenario.json",
-      "sha256": "39e30651be4b0a410511b8a7bd57fa896ad71a275d72404f16044ca3ac18c786",
+      "sha256": "9e90101022e70a054a8ca3f0ff633c0ca5f89b921b5395ab6206202f15eee637",
       "case": "delivery-mut-clean-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-declared-blockers-still-repair",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-blockers-still-repair.scenario.json",
-      "sha256": "1dfa61d75a0f5699342afdf5200f71215b1c8478d6bcca676a273048df9489db",
+      "sha256": "d5f95e0a5fdb1d716e12a3abc43f37899b83aa57f3579892b2bfe7c35d06c45c",
       "case": "delivery-mut-declared-blockers-still-repair"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-declared-zero-blockers",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-declared-zero-blockers.scenario.json",
-      "sha256": "bbfdebf0e58f1942770ed268e7692e1783044121b846e29a3372f7e414ae71b5",
+      "sha256": "c1d7975c5b7eee942dffa37683d635e137a6dde9fcf613054d36bfa764be4e8e",
       "case": "delivery-mut-declared-zero-blockers"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-fail-then-repair-pass",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-fail-then-repair-pass.scenario.json",
-      "sha256": "ca3404c170060b7c604bdb548962698d7ed935597cd43d1a9f13649f47d297d4",
+      "sha256": "d10591594d6f44852811eef3f99cc1cda02d088f89e82689582e4ffc9cb04bdf",
       "case": "delivery-mut-fail-then-repair-pass"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-harness-trailer",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-harness-trailer.scenario.json",
-      "sha256": "f2cf31e3ed01c1e7dcb8d6711d745b84a266d40921ffed5635072c2e3825f923",
+      "sha256": "e9498b05b22819f9535dc3bcfe423143144053eb9dfc213f6cb9c9254e2000ba",
       "case": "delivery-mut-harness-trailer"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-negated-contradiction",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-negated-contradiction.scenario.json",
-      "sha256": "6caa90a8779a26c460266a95fdee2227c484e35a6e7d5eed754f29b975fb94fc",
+      "sha256": "d48914bf8c5459a6fde2a06eb41f1bb1bf021db71dfe3e423836ef5f77d525d6",
       "case": "delivery-mut-negated-contradiction"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-oracle-ruling-carried",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-oracle-ruling-carried.scenario.json",
-      "sha256": "c46300266aaccf3e41603e051987da60adaa1e727f0e777120da9e0f09c24863",
+      "sha256": "f965a6b07ca163f765ac8c53e4c666e71edc96a68349f02fd3c7a55ee6dd664e",
       "case": "delivery-mut-oracle-ruling-carried"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-oracle-stop",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-oracle-stop.scenario.json",
-      "sha256": "4d824b29d978ff290123935ea1f22a79a16fc27f0edf918e46481de80823b0db",
+      "sha256": "ce617ed7124b14f1c8fa596b26a93e135510b85d6915c1bb5f97d40885e37b9e",
       "case": "delivery-mut-oracle-stop"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-p2-item-is-not-a-finding",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-p2-item-is-not-a-finding.scenario.json",
-      "sha256": "9eec32d23c0f7d571f2d4ffd640f9b7a3e677ab8986c8bd039549a47525198b7",
+      "sha256": "215038f70d45ff32928a3cb71cb70558a0131c0cbff392f77835e75648185a10",
       "case": "delivery-mut-p2-item-is-not-a-finding"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-report-missing",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-report-missing.scenario.json",
-      "sha256": "fe2fe532e3b22e3304b1a67529de5f71c8186bb950128a02f2fe1815d8ede611",
+      "sha256": "6d5902081dcb9f72c727a23ea9d799de3196a72415038461c900d252b3ccfdb5",
       "case": "delivery-mut-report-missing"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-slug-change-continues",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-slug-change-continues.scenario.json",
-      "sha256": "6bbccbed15ca8e337c17da0064043841f7274ee978a8c1d428c14466f1a417a9",
+      "sha256": "cb93b624c9c83a3df5642f288bdedc6a4ed4b2f1868a1947d9e1ce585058edf0",
       "case": "delivery-mut-slug-change-continues"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-stall-identity",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-stall-identity.scenario.json",
-      "sha256": "ab441113d450549dcb19043fc17ab17ad5559ae316923f4e5ad9cc218b746202",
+      "sha256": "1ae6f0c81181af89b7411448a99ac3236cf20d32606d302273ac6e3c95427663",
       "case": "delivery-mut-stall-identity"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-task-shape-and-paths",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-task-shape-and-paths.scenario.json",
-      "sha256": "7f70bd52a8aa547b611f6ed72b904d97b1ea4277ddc576f806a8c78a78320c06",
+      "sha256": "e2d36af0c4e6db88d64bb380140367cb559928cac7277c797a750ee18ec72071",
       "case": "delivery-mut-task-shape-and-paths"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-worker-false-shape",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-worker-false-shape.scenario.json",
-      "sha256": "259cfe182edfcf17fc09eeb504e60f55b3667c795b1b37fd4d988c3328635192",
+      "sha256": "83a0da8dcc5a070d229874cd8bf87126a239f46c18d832ac244004b57e063deb",
       "case": "delivery-mut-worker-false-shape"
     },
     {
       "reference": "workflow-verdict-routing/delivery-mut-worker-throws",
       "path": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-worker-throws.scenario.json",
-      "sha256": "722932ff994d1195a294ea7b267c51017dcae5d4a50297c862467374ae024b7d",
+      "sha256": "0aec9e665d72372e49b5084574e62e912bb7eba5fb83688370c98b4be09f5123",
       "case": "delivery-mut-worker-throws"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "clean-pass"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "fail-then-repair-pass"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "harness-trailer"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "negated-contradiction"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "oracle-ruling-carried"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "oracle-stop"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "report-missing"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "slug-change-continues"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "stall-identity"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "task-shape-and-paths"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "worker-false-shape"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a552.pack.json",
+      "sha256": "b73773ae008a5dc9263dd2717760c3d5375f830933fb9e59aa0611969e27c62f",
+      "case": "worker-throws"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-clean-pass",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-clean-pass.scenario.json",
+      "sha256": "d11c01dba1db9f9519603ffc279416f0d42fa09d37fc0fb23192b6708f18b735",
+      "case": "wayfinder-a552-mut-clean-pass"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-fail-then-repair-pass",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-fail-then-repair-pass.scenario.json",
+      "sha256": "543927d7e6e8e33e422a3bf0626ebf8d05a42dc7dceaf7c69309bd4fe9f8c06e",
+      "case": "wayfinder-a552-mut-fail-then-repair-pass"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-harness-trailer",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-harness-trailer.scenario.json",
+      "sha256": "eb91d94a7dde10c1fc1549b56140e9b1f4e3cf5cf2bd3f8136b2b0745e2ccaab",
+      "case": "wayfinder-a552-mut-harness-trailer"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-negated-contradiction",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-negated-contradiction.scenario.json",
+      "sha256": "95c839c0ecd418fc82db5e21d417bd952f6061a8c6b0ab4d9b1456e2ad6f6ed7",
+      "case": "wayfinder-a552-mut-negated-contradiction"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-oracle-ruling-carried",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-oracle-ruling-carried.scenario.json",
+      "sha256": "e746358a59c808a8ef303781876fc55bb1ea8627fe75fe52ed9f70650cbc8549",
+      "case": "wayfinder-a552-mut-oracle-ruling-carried"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-oracle-stop",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-oracle-stop.scenario.json",
+      "sha256": "9bd6e3bfd1641830c99aade609d69c84411fa568f71f3f28d0bdcb9a55c1a6a3",
+      "case": "wayfinder-a552-mut-oracle-stop"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-report-missing",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-report-missing.scenario.json",
+      "sha256": "c6eb9b08f68bab68bceaf65c17065c1f8ff026a2cc3101985ebef0bc605fe36b",
+      "case": "wayfinder-a552-mut-report-missing"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-slug-change-continues",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-slug-change-continues.scenario.json",
+      "sha256": "14799a72be52a825843790c8c600f547e5419542b79b83d79e39783f8c8d64b3",
+      "case": "wayfinder-a552-mut-slug-change-continues"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-stall-identity",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-stall-identity.scenario.json",
+      "sha256": "f7a9f848256f785d6fbef60c98294da2a98b6b4ea76cc6a14b57ad5f75252c4e",
+      "case": "wayfinder-a552-mut-stall-identity"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-task-shape-and-paths",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-task-shape-and-paths.scenario.json",
+      "sha256": "bf22397363de6d5ab9aadcc6453a4517540a199749b205037e62d7fe753b10e8",
+      "case": "wayfinder-a552-mut-task-shape-and-paths"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-false-shape",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-false-shape.scenario.json",
+      "sha256": "488ba4815650df232a72ebd0709dc85915e2412c029f95d100353a92d5e6bb8d",
+      "case": "wayfinder-a552-mut-worker-false-shape"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a552-mut-worker-throws",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a552-mut-worker-throws.scenario.json",
+      "sha256": "5df233799db4004f9cf11267b6291bdb58ba0b5f6196d13b794e9e41bce5965c",
+      "case": "wayfinder-a552-mut-worker-throws"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a554",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a554.scenario.json",
+      "sha256": "42a6225e7d908abc831d85ef44b02d5bb3a053a4b8f8ea8b5d7c427b32ca7110",
+      "case": "wayfinder-a554"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a554-mutation",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-mutation.scenario.json",
+      "sha256": "601a040c2f9b1d2c724f2655bb881e55b0eadd34f8dd2aea19b8460cb8894848",
+      "case": "wayfinder-a554-mutation"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a554-r3-converge",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a554-r3-converge.scenario.json",
+      "sha256": "80f90865155b263745a105a078da2a1102f1b704f4bd4b0b90a835a06cf51c6e",
+      "case": "wayfinder-a554-r3-converge"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge.scenario.json",
+      "sha256": "5d64ba5282d69576dd832802084ca0b744953344a05a6b1cfa70d3462e739f82",
+      "case": "wayfinder-a554-r3-converge-mut-wayfinder-a554-r3-converge"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a554-verify",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a554-verify.scenario.json",
+      "sha256": "c9898dca5dba6648c1814d93a39c7b965be64c1262ada44d983a04bb55d7b3d9",
+      "case": "wayfinder-a554-verify"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a554-verify-mut-wayfinder-a554-verify",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a554-verify-mut-wayfinder-a554-verify.scenario.json",
+      "sha256": "b3b454b21a106c5ab2912f144198a996205045c2aea2b2ffd14f94f908061b51",
+      "case": "wayfinder-a554-verify-mut-wayfinder-a554-verify"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a555",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a555.scenario.json",
+      "sha256": "7a8924c8f81cd472fa38abb9748dae1ec146501daff10d06b1ddbc733bbc1bf9",
+      "case": "wayfinder-a555"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a555-mut-wayfinder-a555",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a555-mut-wayfinder-a555.scenario.json",
+      "sha256": "e65d09fadbe0f2057360f59a151dac337369c9b79dbb07688135ec678f479a1f",
+      "case": "wayfinder-a555-mut-wayfinder-a555"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a559",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a559.scenario.json",
+      "sha256": "2227d8d0920e0bd0a6bb638ba1cb569f63e4df796ee6a03e7835471468b78dab",
+      "case": "wayfinder-a559"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a559-mut-wayfinder-a559",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a559-mut-wayfinder-a559.scenario.json",
+      "sha256": "70223f1f07eed1e354ef4b85155832411aa1c91c844a1fbab3b1395cfd99301f",
+      "case": "wayfinder-a559-mut-wayfinder-a559"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a561",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a561.scenario.json",
+      "sha256": "afcb10314c9a459b8131d6fcfbe30831990367926d033800f571b924a0e340aa",
+      "case": "wayfinder-a561"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a561-mut-wayfinder-a561",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a561-mut-wayfinder-a561.scenario.json",
+      "sha256": "6b381117a1541ba1c5d02fde34b4d56444a1f1c1649b2f1511b1c2dd3eefa6c8",
+      "case": "wayfinder-a561-mut-wayfinder-a561"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a562",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a562.scenario.json",
+      "sha256": "1cbd4141d2385bbf9304b79ab312a9cf702c3243718b914e33620c382f3637c1",
+      "case": "wayfinder-a562"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a562-mut-wayfinder-a562",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a562-mut-wayfinder-a562.scenario.json",
+      "sha256": "bd8299a8a3b422adb0429d45042c75e3a7960dd7ca9d8cba23ccb4109dcd43bf",
+      "case": "wayfinder-a562-mut-wayfinder-a562"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a563",
+      "path": "scenarios/catalog/workflow-verdict-routing/wayfinder-a563.scenario.json",
+      "sha256": "2619f291af63e8e27ed9c9e520dff0d60f8f93bc5f05d17b951f6124395b86c6",
+      "case": "wayfinder-a563"
+    },
+    {
+      "reference": "workflow-verdict-routing/wayfinder-a563-mut-wayfinder-a563",
+      "path": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a563-mut-wayfinder-a563.scenario.json",
+      "sha256": "856e60002fec75f40859e4625f0a3123bdd00e498d1238ba72b1426f3dc2cded",
+      "case": "wayfinder-a563-mut-wayfinder-a563"
     }
   ]
 }

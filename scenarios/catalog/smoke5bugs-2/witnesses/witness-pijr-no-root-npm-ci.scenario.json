@@ -7,7 +7,7 @@
   },
   "target": {
     "path": "scenarios/catalog/smoke5bugs-2/targets/witness-pijr-no-root-npm-ci.js",
-    "sha256": "eeeca78023855692ee1cba8a5881ea787988c0ad425f4395b294379be92d45cd"
+    "sha256": "6ea7a16e4c8c925380eeb889691f9c83182eb41e31ce3b6807141e3b19cff8c1"
   },
   "args": {
     "runTag": "pijr-20261218",

@@ -14,7 +14,7 @@
       "pi-workflow-simulator#33",
       "pi-workflow-simulator#34"
     ],
-    "note": "authored against the pinned live sha 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb (no re-anchor: the leg was added by main 17b8cd0, whose scenarios/r14-wayfinder-loop/definition.ts already pinned 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb, and git diff 17b8cd0 72ef780~1 -- scenarios/r14-wayfinder-loop/a559-clean-pass.ts is empty, so the authoring bytes are the pinned bytes and there is no earlier script digest). Authored input: main 17b8cd0:scenarios/r14-wayfinder-loop/a559-clean-pass.ts (the leg left main in 72ef780 under pi-workflow-simulator#76, which is why the pointer names the adding commit rather than a branch tip). Migrated to the JSON contract under pi-workflow-simulator#76 after #68 deleted the module tree. Provenance, including both digests, is recorded machine-readably in provenance/wayfinder-a559.json."
+    "note": "authored against the pinned live sha b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191 (no re-anchor: the leg was added by main 17b8cd0, whose scenarios/r14-wayfinder-loop/definition.ts already pinned b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191, and git diff 17b8cd0 72ef780~1 -- scenarios/r14-wayfinder-loop/a559-clean-pass.ts is empty, so the authoring bytes are the pinned bytes and there is no earlier script digest). Authored input: main 17b8cd0:scenarios/r14-wayfinder-loop/a559-clean-pass.ts (the leg left main in 72ef780 under pi-workflow-simulator#76, which is why the pointer names the adding commit rather than a branch tip). Migrated to the JSON contract under pi-workflow-simulator#76 after #68 deleted the module tree. Provenance, including both digests, is recorded machine-readably in provenance/wayfinder-a559.json."
   },
   "reviewRef": {
     "issue": "pi-workflow-simulator#71",
@@ -22,7 +22,7 @@
   },
   "target": {
     "path": "scenarios/catalog/workflow-verdict-routing/targets/wayfinder-loop.js",
-    "sha256": "7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb"
+    "sha256": "b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191"
   },
   "args": {
     "runTag": "pgclean-w2d-a559-v1",

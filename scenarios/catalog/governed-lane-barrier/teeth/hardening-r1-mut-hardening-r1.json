@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "hardening-r1",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/hardening-r1-mut-hardening-r1.scenario.json",
-  "witnessSha256": "85b8bf32d25148e51b95b4db375dcec107bb0d713ec054127d27a14d7d091b68",
+  "witnessSha256": "bcf0209de927ea7015318d51b5b8a3ca09e98fcde8ea55540cf31e30a3c2f78d",
   "verdict": "VIOLATION",
   "failedChecks": [
     "reviewer-gets-host-commands-and-review-checks"

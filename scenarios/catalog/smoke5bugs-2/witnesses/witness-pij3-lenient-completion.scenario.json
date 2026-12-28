@@ -7,7 +7,7 @@
   },
   "target": {
     "path": "scenarios/catalog/smoke5bugs-2/targets/witness-pij3-lenient-completion.js",
-    "sha256": "6f75f1e9b09fbda4f712a137f57ede0430e37e799b54d2e5e512823daec8ff3c"
+    "sha256": "255d8e238bd2b7a4ca3e414329c28bb2d6bd2f723ba260fff0b4a1aa21989ab0"
   },
   "args": {
     "runTag": "pij3-20261218",

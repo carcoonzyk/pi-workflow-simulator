@@ -3,7 +3,7 @@
   "caseName": null,
   "carrier": "clean-pass-2",
   "witnessPath": "scenarios/catalog/governed-lane-barrier/witnesses/clean-pass-2-mut-clean-pass-2.scenario.json",
-  "witnessSha256": "dc8fe2823eb5c84e5a37760d446dbeaf670eb7771b71020278d8a74937a30835",
+  "witnessSha256": "3a5550c81e0a952d54ee497e874a963231f9ac6d81b1715283d2dc6c82e4c864",
   "verdict": "VIOLATION",
   "failedChecks": [
     "reviewer-gets-the-host-named-commands-and-c3"

@@ -9,7 +9,7 @@
  *
  * Both legs were **authored at the pinned digest**: git log --diff-filter=A names
  * 17b8cd0 for each of them, that commit's r14/definition.ts already pinned
- * 7cde1786c3f1b79da46f058fc6868db5fb247fd831c13c85fc4791e91d70e7fb (the digest the
+ * b6087b14ed69448ad6ed888f8ec631b323d2b1cf6d75fc9aaa0fe90c3c5e1191 (the digest the
  * published catalog asset holds today), and git diff 17b8cd0 72ef780~1 -- <leg>.ts is
  * empty, so the authoring bytes are the pinned bytes: no re-anchor record is needed.
  *

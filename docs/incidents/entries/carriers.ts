@@ -28,7 +28,7 @@ import type { LedgerLeg, LegKind } from "../types.ts";
 /** R9's target: LivingMemory's `lm-p5-w5-loop.js`, authoring digest == published digest. */
 const TARGET_R9 = {
   targetPath: "scenarios/catalog/round-loop-gating/targets/p5-w5-loop.js",
-  targetSha256: "e1a32e3694ac7da8c27d4766396246f99b5c72e8307eb53f204721809608a4a4",
+  targetSha256: "43a644247d62e12bd314d67eca5a61e2c6df31500755e639c1125ce9ca9559b3",
 } as const;
 
 /** R10-R13's target: Aether's `governed-lane.js`, authoring digest == published digest. */

@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/wayfinder-a562-mut-wayfinder-a562",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/wayfinder-a562-mut-wayfinder-a562.scenario.json",
-  "witnessSha256": "b6493092bb66da52db6ba4b43678a9884a1cba1a367fa254dd294a3d726f85b1",
+  "witnessSha256": "bd8299a8a3b422adb0429d45042c75e3a7960dd7ca9d8cba23ccb4109dcd43bf",
   "verdict": "VIOLATION",
   "failedChecks": [
     "brief-pins-thresholds-coverage-and-forbidden-scope"

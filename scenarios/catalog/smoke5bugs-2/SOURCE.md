@@ -16,16 +16,16 @@ and `pi-inject#60/#61/#62/#63`).
 | 包内资产 | sha256 | 作者路径（draft 记录） | carrier |
 | --- | --- | --- | --- |
 | `scenarios/catalog/smoke5bugs-2/targets/smoke-5bugs-inject.js` | `15596b585823253dd14b4c34cdad75f3289b098430add4e410ec05348519960d` | `.pi/workflows/smoke-5bugs-inject.js` | `smoke5bugs-2/pij5-two-bugs`（`expect.verdict = PASS`） |
-| `scenarios/catalog/smoke5bugs-2/targets/smoke-5bugs-inject-repair.js` | `7eb5d708ae57f098526202b78a7333570fbad2362c15beb589c89fe591816f42` | `.pi/workflows/smoke-5bugs-inject-repair.js` | `smoke5bugs-2/pij5-absorb-repair`（`expect.verdict = PASS`） |
-| `scenarios/catalog/smoke5bugs-2/targets/smoke-5bugs-inject-round3.js` | `300cba47b32e1b4033cea6a3bb4d41f60fdee9e10b78a958f46b798f42f047d0` | `/mnt/tmp/workflows/pij/smoke-5bugs-inject-round3.js` | `smoke5bugs-2/pij5-round3-closeout`（`expect.verdict = PASS`） |
+| `scenarios/catalog/smoke5bugs-2/targets/smoke-5bugs-inject-repair.js` | `bbdc0dea9fbb116c21b1e84ac06917067b46b83c17b4b62656d4efdd4387f630` | `.pi/workflows/smoke-5bugs-inject-repair.js` | `smoke5bugs-2/pij5-absorb-repair`（`expect.verdict = PASS`） |
+| `scenarios/catalog/smoke5bugs-2/targets/smoke-5bugs-inject-round3.js` | `1d8464f0ab1dd08158865d7c830ee11640cb8a43afc0318a666951cdd1a57fe9` | `/mnt/tmp/workflows/pij/smoke-5bugs-inject-round3.js` | `smoke5bugs-2/pij5-round3-closeout`（`expect.verdict = PASS`） |
 
 ## 见证与牙齿
 
 | carrier | witness（`expect.verdict = VIOLATION`） | witness 资产 / sha256 | 变异 | 点名失败判据 | 回执 | reviewRef |
 | --- | --- | --- | --- | --- | --- | --- |
 | `pij5-two-bugs` | `smoke5bugs-2/witness-pij5-merge-order` | `targets/witness-pij5-merge-order.js` / `51673a699adf0353d41a8f3218f321e662d55109bcbabb819905e7320ad16be5` | `MERGE_ORDER = [60, 61]` → `[61, 60]`（保留轨迹，只改合流顺序） | `merge-task-serial-order` | `teeth/pij5-two-bugs.json`、`teeth/witness-pij5-merge-order.json` | `pi-inject#60` comment `14104` |
-| `pij5-absorb-repair` | `smoke5bugs-2/witness-pijr-no-root-npm-ci` | `targets/witness-pijr-no-root-npm-ci.js` / `eeeca78023855692ee1cba8a5881ea787988c0ad425f4395b294379be92d45cd` | `mergeTask()` 第 2 步「仓库根 `npm install` 后必须 `npm ci` 成功」→「lane worktree 内 `npm install` 即可」 | `merge-task-npm-ci-and-cleanup` | `teeth/pij5-absorb-repair.json`、`teeth/witness-pijr-no-root-npm-ci.json` | `pi-inject#62` comment `14106` |
-| `pij5-round3-closeout` | `smoke5bugs-2/witness-pij3-lenient-completion` | `targets/witness-pij3-lenient-completion.js` / `6f75f1e9b09fbda4f712a137f57ede0430e37e799b54d2e5e512823daec8ff3c` | `repairTask()` 第 8 步「首行硬性 `DONE:` / `ABORT:` + `GATE_EXIT` 等逐行声明」→「自行说明进度即可」 | `repair-task-demands-completion-declaration` | `teeth/pij5-round3-closeout.json`、`teeth/witness-pij3-lenient-completion.json` | `pi-inject#63` comment `14108` |
+| `pij5-absorb-repair` | `smoke5bugs-2/witness-pijr-no-root-npm-ci` | `targets/witness-pijr-no-root-npm-ci.js` / `6ea7a16e4c8c925380eeb889691f9c83182eb41e31ce3b6807141e3b19cff8c1` | `mergeTask()` 第 2 步「仓库根 `npm install` 后必须 `npm ci` 成功」→「lane worktree 内 `npm install` 即可」 | `merge-task-npm-ci-and-cleanup` | `teeth/pij5-absorb-repair.json`、`teeth/witness-pijr-no-root-npm-ci.json` | `pi-inject#62` comment `14106` |
+| `pij5-round3-closeout` | `smoke5bugs-2/witness-pij3-lenient-completion` | `targets/witness-pij3-lenient-completion.js` / `255d8e238bd2b7a4ca3e414329c28bb2d6bd2f723ba260fff0b4a1aa21989ab0` | `repairTask()` 第 8 步「首行硬性 `DONE:` / `ABORT:` + `GATE_EXIT` 等逐行声明」→「自行说明进度即可」 | `repair-task-demands-completion-declaration` | `teeth/pij5-round3-closeout.json`、`teeth/witness-pij3-lenient-completion.json` | `pi-inject#63` comment `14108` |
 
 witness 资产路径均在 `scenarios/catalog/smoke5bugs-2/` 下；每份 witness 与对应
 carrier 共享 `args` / `results` / `checks`，只把目标换成上述变异脚本，因此唯一红点就是

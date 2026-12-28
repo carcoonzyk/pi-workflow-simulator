@@ -2,7 +2,7 @@
   "reference": "smoke5bugs-2/witness-pijr-no-root-npm-ci",
   "caseName": null,
   "witnessPath": "scenarios/catalog/smoke5bugs-2/witnesses/witness-pijr-no-root-npm-ci.scenario.json",
-  "witnessSha256": "c52de21d5c3f718fde42ba5c0eea1f2049f2a611b5624273469e1ee3ce66e039",
+  "witnessSha256": "681f9d3732c364332c02db327e9e6d3e37c18954e16820a122294d713a271e0f",
   "verdict": "VIOLATION",
   "failedChecks": [
     "merge-task-npm-ci-and-cleanup"

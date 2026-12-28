@@ -2,7 +2,7 @@
   "reference": "workflow-verdict-routing/delivery-mut-harness-trailer",
   "caseName": null,
   "witnessPath": "scenarios/catalog/workflow-verdict-routing/witnesses/delivery-mut-harness-trailer.scenario.json",
-  "witnessSha256": "f2cf31e3ed01c1e7dcb8d6711d745b84a266d40921ffed5635072c2e3825f923",
+  "witnessSha256": "e9498b05b22819f9535dc3bcfe423143144053eb9dfc213f6cb9c9254e2000ba",
   "verdict": "VIOLATION",
   "failedChecks": [
     "verdict-survives-the-host-trailer"

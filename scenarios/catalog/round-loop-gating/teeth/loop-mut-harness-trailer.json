@@ -3,7 +3,7 @@
   "caseName": "harness-trailer",
   "carrier": "loop",
   "witnessPath": "scenarios/catalog/round-loop-gating/witnesses/loop-mut-harness-trailer.scenario.json",
-  "witnessSha256": "5a3f9ab968538470ccc06482d3a5c18ca2ccd688e530199e36e8ad9d4d8b1ea8",
+  "witnessSha256": "815a4eb0ca0359101777693320b4247eb306280d700f676c7754fe8e89841464",
   "verdict": "VIOLATION",
   "failedChecks": [
     "the-harness-trailer-does-not-invalidate-the-block/run-status"
